@@ -518,8 +518,9 @@ a{color:inherit;text-decoration:none}
   transform:rotate(45deg) translate(-2px,-2px);
   transition:transform .3s var(--ease);
 }
-.faq-item[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.faq-item[open]:not(.closing) summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .faq-answer{
+  overflow:hidden;
   padding:0 2px 22px;
   font-size:.86rem;line-height:1.85;
   color:var(--text-secondary);
@@ -1089,6 +1090,34 @@ window.addEventListener('scroll', function early(){
     : Promise.resolve();
   Promise.all([settled, new Promise(r => setTimeout(r, 450))]).then(start);
 })();
+
+/* ── faq: animate open and close ─────────────────────────── */
+document.querySelectorAll('.faq-item').forEach(item => {
+  const answer = item.querySelector('.faq-answer');
+  let anim;
+  item.querySelector('summary').addEventListener('click', e => {
+    if(!answer.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    e.preventDefault();
+    const closing = item.open && !item.classList.contains('closing');
+    const from = item.open ? answer.offsetHeight : 0;
+    const fromOpacity = item.open ? getComputedStyle(answer).opacity : 0;
+    if(anim) anim.cancel();
+    item.open = true;
+    item.classList.toggle('closing', closing);
+    const full = answer.offsetHeight;
+    const pad = getComputedStyle(answer).paddingBottom;
+    anim = answer.animate([
+      {height: from + 'px', opacity: fromOpacity, paddingBottom: from ? pad : '0px'},
+      {height: (closing ? 0 : full) + 'px', opacity: closing ? 0 : 1, paddingBottom: closing ? '0px' : pad}
+    ], {duration: 340, easing: 'cubic-bezier(.2,1,.3,1)', fill: closing ? 'forwards' : 'none'});
+    anim.onfinish = () => {
+      if(!closing) return;
+      item.open = false;
+      item.classList.remove('closing');
+      anim.cancel();
+    };
+  });
+});
 </script>
 </body>
 </html>
