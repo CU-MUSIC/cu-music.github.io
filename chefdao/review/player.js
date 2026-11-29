@@ -275,7 +275,7 @@ let REPLIES = new Map();
 let MSGS = [];   // 评论下的对话 [{ ver, t, m, who: 'c'|'o', text, ts }]
 let ONOTES = [];   // 刀大厨自己的评论（歌手端显示，来自 /cr）
 const IS_OWNER = !!store.get('insights:key');
-const DL = S.dl || { on: 0, wm: 1 };   // on 允许客户下载（下载的是原文件）；wm 客户播放时前 10 秒随机一处叠一句合唱水印，防内录
+const DL = S.dl || { on: 0, wm: 1 };   // on 允许客户下载（下载的是原文件）；wm 客户播放时叠合唱水印防内录（见下面「播放水印」）
 if (!IS_OWNER) document.documentElement.classList.add('cli');
 // 助理（服务端认出助理钥匙才给 S.helper）：不显示费用、下载、确认这一版、最终文件
 if (!IS_OWNER && S.helper) document.documentElement.classList.add('asst');   // 客户页：不显示响度统一、数据、快捷评论这些
@@ -1841,7 +1841,7 @@ function ownerTools() {
   $('#ownDl').onclick = async () => { const on = DL.on ? 0 : 1;
     try { await post('/radm/meta', { slug: S.slug, dl: { on } }); DL.on = on; if (on) DL.req = []; dlOwn(); busy(on ? '已允许客户下载' : '已关闭客户下载'); } catch (e) { busy('没改成，检查网络再试'); } };
   $('#ownWm').onclick = async () => { const wm = DL.wm ? 0 : 1;
-    try { await post('/radm/meta', { slug: S.slug, dl: { wm } }); DL.wm = wm; dlOwn(); busy(wm ? '客户播放时前 10 秒会出现一句水印' : '客户播放不加水印'); } catch (e) { busy('没改成，检查网络再试'); } };
+    try { await post('/radm/meta', { slug: S.slug, dl: { wm } }); DL.wm = wm; dlOwn(); busy(wm ? '客户播放会带水印：开头 10 秒内一次，没付定金的每 10 秒一次' : '客户播放不加水印'); } catch (e) { busy('没改成，检查网络再试'); } };
   $('#ownColors').hidden = !MULTI;
   $('#ownColors').onclick = () => {
     const names = Object.keys(SINGERS); if (!names.length) return busy('这首歌还没有歌手，先在项目里填歌手或加段落');
@@ -3048,14 +3048,23 @@ $('#dlBtn').onclick = async () => {
   delete b.dataset.busy; b.classList.remove('busy'); dlUi();
 };
 dlUi();
-/* ───────── 播放水印：客户播放时，前 10 秒里随机一处叠一句合唱「混音母带，找刀大厨」（你的设备不放）；每次从头播重新随机 ───────── */
-const WMA = new Audio('../wm.m4a?v=20261110b'); WMA.preload = 'auto';
-let wmAt = 1 + Math.random() * 5.5, wmLast = 0, wmDone = false;
+/* ───────── 试听限制：费用单上还没有任何一位付过定金（也没开下载）的客户，只放前 60 秒；没有费用单的项目、你自己和助理不限 ───────── */
+const PV_SEC = 60;
+const pvLocked = () => !IS_OWNER && !S.helper && !DL.on && !!(Q && Array.isArray(Q.people) && Q.people.length) && !Q.people.some(p => p.dep || p.fin);
+const pvGate = () => {
+  if (!pvLocked() || a.currentTime < PV_SEC) return;
+  a.pause(); a.currentTime = 0; lastT = 0; lastAt = performance.now();
+  hud('试听到 1:00 为止，付款后开放完整版', 4500);
+};
+a.addEventListener('timeupdate', pvGate); a.addEventListener('seeking', pvGate); a.addEventListener('play', pvGate);
+/* ───────── 播放水印：客户播放时叠一句合唱「混音母带，找刀大厨」（你的设备不放）。没付定金：每 10 秒里随机一处；付过定金：只在开头 10 秒里一次 ───────── */
+const WMA = new Audio('../wm-soft.m4a?v=20261129a'); WMA.preload = 'auto';
+let wmWin = -1, wmAt = 0, wmLast = 0, wmDone = false;
 a.addEventListener('timeupdate', () => {
   if (IS_OWNER || !DL.wm) return;
-  const t = a.currentTime;
-  if (wmDone && t < wmAt && t < wmLast - .5) { wmDone = false; wmAt = 1 + Math.random() * 5.5; }   // 拖回开头 / 重播：重新随机
-  if (!wmDone && !a.paused && t >= wmAt && t < wmAt + 1.5 && AB === 'mix') { wmDone = true; try { WMA.currentTime = 0; WMA.play().catch(() => {}); } catch (e) {} }
+  const t = a.currentTime, w = Math.floor(t / 10);
+  if (w !== wmWin || t < wmLast - .5) { wmWin = w; wmAt = w * 10 + .5 + Math.random() * 5.5; wmDone = false; }   // 进新的 10 秒 / 往回拖：重新随机
+  if (!wmDone && (w === 0 || pvLocked()) && !a.paused && t >= wmAt && t < wmAt + 1.5 && AB === 'mix') { wmDone = true; try { WMA.currentTime = 0; WMA.play().catch(() => {}); } catch (e) {} }
   wmLast = t;
 });
 a.addEventListener('pause', () => { try { WMA.pause(); } catch (e) {} });
