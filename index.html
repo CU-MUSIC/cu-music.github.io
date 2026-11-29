@@ -910,9 +910,19 @@ function filterByMember(member){
 }
 
 /* ── album grid ──────────────────────────────────────────── */
+let worksShown = false;
+function showWorks(){
+  if(worksShown) return;
+  const active = document.querySelector('.control-btn.active');
+  renderAlbums(active ? active.dataset.filter : 'all');
+}
+
 function renderAlbums(filter = 'all'){
-  container.style.opacity = '0';
-  setTimeout(() => {
+  worksShown = true;
+  // the first fill runs at once so section links land on the right spot
+  const first = !container.childElementCount;
+  if(!first) container.style.opacity = '0';
+  const draw = () => {
     const list = filter === 'all' ? works : works.filter(a => (a.credits || []).includes(filter));
 
     if(!list.length){
@@ -942,7 +952,8 @@ function renderAlbums(filter = 'all'){
 
     container.style.opacity = '1';
     requestAnimationFrame(observeAlbumItems);
-  }, 220);
+  };
+  if(first) draw(); else setTimeout(draw, 220);
 }
 
 /* ── copy WeChat id ──────────────────────────────────────── */
@@ -1029,6 +1040,14 @@ function observeAlbumItems(){
   items.forEach(it => observer.observe(it));
 }
 
+/* Anyone who scrolls or follows a section link gets the works at once. */
+if(location.hash && location.hash !== '#hero') showWorks();
+window.addEventListener('scroll', function early(){
+  if(window.scrollY < 40) return;
+  window.removeEventListener('scroll', early);
+  showWorks();
+}, {passive:true});
+
 /* Give the browser a clear runway: paint the empty hero first, let fonts and
    layout settle, then start the ring animation. Album images are injected
    afterwards so image decoding never competes with the opening frames. */
@@ -1053,7 +1072,7 @@ function observeAlbumItems(){
       // albums land only after the rings finish drawing, so image decode and
       // layout never share a frame with the animation
       const paint = () => {
-        renderAlbums('all');
+        showWorks();
         const mark = document.querySelector('.mark');
         mark.style.willChange = 'auto';
         hero.style.setProperty('--glow-wc', 'auto');
