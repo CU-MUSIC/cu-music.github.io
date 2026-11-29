@@ -3054,7 +3054,7 @@ const pvLocked = () => !IS_OWNER && !S.helper && !DL.on && !!(Q && Array.isArray
 const pvGate = () => {
   if (!pvLocked() || a.currentTime < PV_SEC) return;
   a.pause(); a.currentTime = 0; lastT = 0; lastAt = performance.now();
-  hud('试听到 1:00 为止，付款后开放完整版', 4500);
+  hud('试听到 1:00 为止，付定金后开放完整版', 4500);
 };
 a.addEventListener('timeupdate', pvGate); a.addEventListener('seeking', pvGate); a.addEventListener('play', pvGate);
 /* ───────── 播放水印：客户播放时叠一句合唱「混音母带，找刀大厨」（你的设备不放）。没付定金：每 10 秒里随机一处；付过定金：只在开头 10 秒里一次 ───────── */
