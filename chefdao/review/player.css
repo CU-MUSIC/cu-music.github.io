@@ -1347,3 +1347,11 @@ html.tune-on{overflow:hidden}
   .vpick .vrow .vdel{min-width:22px}
 }
 @media (max-width:600px){html,body{overflow-x:clip}}   /* 兜底：手机上整页不允许左右晃 */
+
+/* 整体感觉：动过滑块才展开「取消 / 确定」，点确定才保存，防误触 */
+.ovok{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.ovok.show{grid-template-rows:1fr;opacity:1}
+.ovok>div{overflow:hidden;display:flex;gap:10px;padding:0 16px;min-height:0}
+.ovok.show>div{padding:6px 16px 14px}
+.ovok button{flex:1;min-height:44px;border-radius:14px;font:inherit;font-size:16px;border:1px solid var(--hair);background:transparent;color:var(--text-2)}
+.ovok .ovyes{border-color:rgba(143,199,162,.5);background:rgba(143,199,162,.12);color:#9fd2b0;font-weight:700}

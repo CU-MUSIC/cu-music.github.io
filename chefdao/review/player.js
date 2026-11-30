@@ -987,8 +987,9 @@ const OVT = [['人声大小', '人声', 'VOCAL', ['再小很多', '再小一点'
   ['整体亮度', '亮度', 'BRIGHTNESS', ['再暗很多', '再暗一点', '正好', '再亮一点', '再亮很多']],
   ['混响空间', '混响', 'SPACE', ['再少很多', '再少一点', '正好', '再多一点', '再多很多']],
   ['低频', '低频', 'LOW END', ['再薄很多', '再薄一点', '正好', '再厚一点', '再厚很多']]];
-let ovTags = [0, 0, 0, 0];
-const ovLine = () => OVT.map((d, i) => ovTags[i] ? d[1] + '：想要' + d[3][ovTags[i] + 2] : '')   // 「想要再多很多」：写明是希望往哪边调，不会被读成「现在多很多」
+let ovTags = [0, 0, 0, 0], ovSaved = [0, 0, 0, 0];   // ovTags：滑块上显示的（草稿）；ovSaved：点了「确定」才算数，防误触
+const ovDirty = () => ovTags.some((v, i) => v !== ovSaved[i]);
+const ovLine = () => OVT.map((d, i) => ovSaved[i] ? d[1] + '：想要' + d[3][ovSaved[i] + 2] : '')   // 「想要再多很多」：写明是希望往哪边调，不会被读成「现在多很多」
   .filter(Boolean).join(' · ');
 const ovFull = () => { const l = ovLine(), t = ($('#overall') ? $('#overall').value : '').trim(); return l && t ? l + '\n' + t : l || t; };
 function ovPaint(i, v, drag) {
@@ -1000,39 +1001,46 @@ function ovPaint(i, v, drag) {
   r.querySelector('.ovh b').textContent = OVT[i][3][ovTags[i] + 2];
   r.querySelector('.ovtr').setAttribute('aria-valuenow', ovTags[i]); r.querySelector('.ovtr').setAttribute('aria-valuetext', OVT[i][3][ovTags[i] + 2]);
 }
-const ovSum = () => {};
+const ovSum = () => { const c = $('#ovok'); if (c) c.classList.toggle('show', ovDirty()); };
 function ovDraw() {
   const box = $('#ovtags'); if (!box) return;
   if (!box.firstChild) box.innerHTML = OVT.map((d, i) => '<div class="ovr" data-i="' + i + '"><div class="ovh"><span>' + d[0] + '</span><b></b></div>'
     + '<div class="ovk"><i class="ovs">−</i><div class="ovtr" role="slider" tabindex="0" aria-label="' + d[0] + '" aria-valuemin="-2" aria-valuemax="2"><div class="ovfill"></div><i class="ovmid"></i>'
-     + '<div class="ovth"></div></div><i class="ovs">+</i></div></div>').join('');
+     + '<div class="ovth"></div></div><i class="ovs">+</i></div></div>').join('')
+    + '<div class="ovok" id="ovok"><div><button type="button" class="ovno press" id="ovno">取消</button><button type="button" class="ovyes press" id="ovyes">确定</button></div></div>';
   OVT.forEach((_, i) => ovPaint(i, ovTags[i])); ovSum();
 }
 (function () {
   const box = $('#ovtags'); let cur = null;
-  const commit = () => { ovSum(); save(); updateCta(); drawOverall(); };
+  const commit = () => { ovSum(); save(); updateCta(); drawOverall(); try { ovUi(); } catch (_) {} };
+  box.addEventListener('click', e => {
+    if (e.target.closest('#ovyes')) { ovSaved = ovTags.slice(); commit(); hud('整体感觉已更新'); }
+    else if (e.target.closest('#ovno')) { ovTags = ovSaved.slice(); OVT.forEach((_, i) => ovPaint(i, ovTags[i])); ovSum(); }
+  });
   const move = e => {
     if (!cur) return; const b = cur.tr.getBoundingClientRect();
     const v = Math.max(-2, Math.min(2, ((e.clientX - b.left - 10) / Math.max(1, b.width - 20)) * 4 - 2)), n = Math.round(v);
     if (n !== ovTags[cur.i]) { ovTags[cur.i] = n; try { navigator.vibrate && navigator.vibrate(6); } catch (_) {} }
     ovPaint(cur.i, v, true);
   };
-  const end = () => { if (!cur) return; const i = cur.i; cur = null; ovPaint(i, ovTags[i], false); commit(); };
+  // 拖完只改草稿、亮出「确定」；滚动页面被系统接管（pointercancel）时退回按下前的档位
+  const end = e => { if (!cur) return; const i = cur.i; if (e && e.type === 'pointercancel') ovTags[i] = cur.v0; cur = null; ovPaint(i, ovTags[i], false); ovSum(); };
   box.addEventListener('pointerdown', e => { const tr = e.target.closest('.ovtr'); if (!tr) return;
-    cur = { i: +tr.closest('.ovr').dataset.i, tr }; try { tr.setPointerCapture(e.pointerId); } catch (_) {} move(e); });
+    const i0 = +tr.closest('.ovr').dataset.i; cur = { i: i0, tr, v0: ovTags[i0] }; try { tr.setPointerCapture(e.pointerId); } catch (_) {} move(e); });
   box.addEventListener('pointermove', move); box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
   box.addEventListener('keydown', e => { const tr = e.target.closest('.ovtr'); if (!tr || !/^Arrow(Left|Right)$/.test(e.key)) return; e.preventDefault();
-    const i = +tr.closest('.ovr').dataset.i; ovTags[i] = Math.max(-2, Math.min(2, ovTags[i] + (e.key === 'ArrowRight' ? 1 : -1))); ovPaint(i, ovTags[i]); commit(); });
+    const i = +tr.closest('.ovr').dataset.i; ovTags[i] = Math.max(-2, Math.min(2, ovTags[i] + (e.key === 'ArrowRight' ? 1 : -1))); ovPaint(i, ovTags[i]); ovSum(); });
 })();
 function loadNotes() {
   notes = []; $('#overall').value = ''; ovTags = [0, 0, 0, 0];
   try { const s = JSON.parse(store.get(dataKey(vi)) || '{}'); notes = s.notes || []; $('#overall').value = s.ovt !== undefined ? s.ovt : (s.overall || '');
     if (Array.isArray(s.tags)) ovTags = OVT.map((_, i) => Math.max(-2, Math.min(2, +s.tags[i] || 0))); } catch (e) {}
+  ovSaved = ovTags.slice();
   try { ovDraw(); } catch (e) {}
 }
 loadNotes();
 let syncT = 0;
-const save = () => { store.set(dataKey(vi), JSON.stringify({ notes, overall: ovFull(), ovt: $('#overall').value, tags: ovTags })); markSeg();
+const save = () => { store.set(dataKey(vi), JSON.stringify({ notes, overall: ovFull(), ovt: $('#overall').value, tags: ovSaved })); markSeg();
   clearTimeout(syncT); syncT = setTimeout(() => track(vi, true), 1500); ownerPush(vi); };
 // 你自己的评论默认同步给歌手：每次改动后把这个版本的评论整批发到服务端（歌手输对密码后在评论区看到「刀大厨」）
 let ownT = {};
