@@ -1,5 +1,5 @@
 /* Insights「记账」页 —— 手机上直接记资产，写进 Notion Money Routine（Worker GET/POST /money）
-   余额默认填上一条的数，只改变了的；点「记一条」就写进今天那行（今天那行空着就填，已经填过就新增一条）。
+   余额默认填上一条的数，只改变了的；点「记一笔」写进今天那行，一天只留一行（余额用最新、收支累加、备注接后面）。
    收支是选填，收在折叠里。草稿存本机，切走再回来还在。 */
 (() => {
   const G = new Proxy({}, { get: (_, k) => window.__ins[k] });
@@ -53,6 +53,7 @@
   if (!D || typeof D !== 'object') D = { bal: {}, flow: {}, note: '' };
   const saveDraft = () => ls.set('insights:moneyDraft', JSON.stringify(D));
   const yen = x => '¥' + Math.round(x).toLocaleString('en-US'), fmt = x => (Math.round(x * 100) / 100).toLocaleString('en-US');
+  const goLabel = n => ((MD && MD.recent || []).some(r => r.date === new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10)) ? '更新今天这条' : '＋ 记一条') + (n ? '（改了 ' + n + ' 项）' : '');   // 一天一行（韩国时间）
   const base = k => { const c = MD && MD.cur && MD.cur.bal[k], l = MD && MD.last && MD.last.bal[k]; return k === '负债' && c != null ? c : l; };   // 负债今天那行自动带了，以它为准
   const val = k => k in D.bal ? D.bal[k] : base(k);
 
@@ -69,7 +70,7 @@
     return `<div class="mn-row${grp === 'bal' && k in D.bal && d ? ' chg' : ''}"><label for="mn-${grp}-${k}">${lb}</label><input id="mn-${grp}-${k}" data-mg="${grp}" data-mk="${k}" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="${has ? G.esc(String(v)) : ''}" placeholder="${grp === 'flow' ? '0' : '—'}">${grp === 'bal' && k in D.bal && d ? `<small class="${d > 0 ? 'mn-up' : 'mn-dn'}">${d > 0 ? '+' : ''}${fmt(d)}</small>` : ''}</div>`;
   };
 
-  // 记录的时间：日期 + 创建时刻（本机时区），同一天两条能分开
+  // 记录的时间：日期 + 最后修改时刻（本机时区）
   const stamp = r => { const t = r.le || r.ct ? new Date(r.le || r.ct) : null; return r.date.slice(5).replace('-', '/') + (t && !isNaN(t) ? ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') : ''); };
   // 存钱进度：已存 / 目标、和计划线比领先还是落后、每月要存 vs 近 30 天实际
   // 2026-11-27 改目标：每月攒 ¥5,000，从 11/26 的 ¥18,047 起算，2/28 自己攒到 ¥33,500；学费 ¥43,000 剩下的家里补
@@ -105,7 +106,7 @@
     const ser = p.ser || []; SER = ser;
     const spark = ser.length > 1 ? rangeBar() + `<div id="mnCh">${chart()}</div>` : '';
     const need = p.monthly - p.surplus;
-    // 比上一条：直接拿最近两条有余额的记录比（同一天记两次也能看出差多少），不按天
+    // 比上一条：直接拿最近两条有余额的记录比
     const R = (MD && MD.recent) || [], a = R[0], b = R[1], dv = a && b && a.saved != null && b.saved != null ? a.saved - b.saved : null;
     // 本月已攒 = 最新已存 − 上个月最后一条的已存；本月目标按月初那一刻的缺口摊到剩下的月份（月中不会跟着变）
     const ym = p.asOf.slice(0, 7), mStart = ym + '-01', base = [...ser].reverse().find(x => x.d < mStart) || ser[0];
@@ -143,7 +144,7 @@
     return top + cmp + `<div class="mn-h">余额 · 改变了的才改</div><div class="mn-list">${BAL.map(([k, lb]) => inp('bal', k, lb, val(k), base(k))).join('')}</div>
       <details class="mn-fold" id="mnFlow"${fl || ls.get('insights:mnflow') === '1' ? ' open' : ''}><summary>收支（选填）<span>${fl ? '填了 ' + fl + ' 项' : '上一条之后的'}</span></summary><div class="mn-list">${FLOW.map(([k, lb]) => inp('flow', k, lb, D.flow[k], null)).join('')}</div></details>
       <input class="mn-note" id="mnNote" placeholder="备注（选填，比如：买洗发水）" value="${G.esc(D.note || '')}" maxlength="80">
-      <div class="mn-go"><button id="mnSave"${saving ? ' disabled' : ''}>${saving ? '记录中…' : '＋ 记一条' + (chg || fl ? '（改了 ' + (chg + fl) + ' 项）' : '')}</button></div>
+      <div class="mn-go"><button id="mnSave"${saving ? ' disabled' : ''}>${saving ? '记录中…' : goLabel(chg + fl)}</button></div>
       ${hist ? `<div class="mn-h">每天已存</div><div class="mn-hist">${hist}</div>` : ''}`;
   };
 
@@ -163,7 +164,7 @@
           row.classList.toggle('chg', !!d); if (d && !sm) { sm = document.createElement('small'); row.appendChild(sm); }
           if (sm) { sm.textContent = d ? (d > 0 ? '+' : '') + fmt(d) : ''; sm.className = d > 0 ? 'mn-up' : 'mn-dn'; }
         }
-        saveDraft(); const b = q('#mnSave'); if (b && !saving) { const n = Object.keys(D.bal).length + Object.keys(D.flow).length; b.textContent = '＋ 记一条' + (n ? '（改了 ' + n + ' 项）' : ''); } };
+        saveDraft(); const b = q('#mnSave'); if (b && !saving) { const n = Object.keys(D.bal).length + Object.keys(D.flow).length; b.textContent = goLabel(n); } };
       el.onfocus = () => { try { el.select(); } catch (e) {} };
       el.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const all = [...G.root.querySelectorAll('[data-mg]')], i = all.indexOf(el); if (all[i + 1]) all[i + 1].focus(); else el.blur(); } };
     });
@@ -180,12 +181,13 @@
       const bal = {}; BAL.forEach(([k]) => { const v = val(k); if (v !== undefined && v !== null && v !== '') bal[k] = v; });   // 没改的也一起写，今天那行才是完整的
       const flow = { ...D.flow };
       if (!Object.keys(bal).length && !Object.keys(flow).length) return G.toast('还没有可记的数', 2000);
+      if (!D.rid) { D.rid = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); saveDraft(); }   // 没记上时重发用同一个编号，收支不会加两遍
       saving = true; G.render();
       try {
-        const j = await (await fetch(G.API + '/money', { method: 'POST', headers: { Authorization: 'Bearer ' + G.KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ bal, flow, note: D.note || '' }) })).json();
+        const j = await (await fetch(G.API + '/money', { method: 'POST', headers: { Authorization: 'Bearer ' + G.KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ bal, flow, note: D.note || '', rid: D.rid }) })).json();
         if (!j.ok) throw new Error(j.err || 'err');
         D = { bal: {}, flow: {}, note: '' }; ls.del('insights:moneyDraft');
-        const r = j.row || {}; G.toast('已记进 Notion' + (Number.isFinite(r.total) ? ' · 总资产 ' + yen(r.total) : '') + (Number.isFinite(r.diff) ? ' · 对账差额 ' + fmt(r.diff) : ''), 4000);
+        const r = j.row || {}; G.toast((j.mode === 'merge' ? '已合并进今天这条' : '已记进 Notion') + (Number.isFinite(r.total) ? ' · 总资产 ' + yen(r.total) : '') + (Number.isFinite(r.diff) ? ' · 对账差额 ' + fmt(r.diff) : ''), 4000);
         saving = false; await load(); return;
       } catch (e) { G.toast('没记上（' + (e.message === 'no_access' ? 'Notion 没连上 Money Routine' : e.message || '网络') + '），草稿还在', 4000); }
       saving = false; G.render();
