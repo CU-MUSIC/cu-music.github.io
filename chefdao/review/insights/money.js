@@ -50,6 +50,9 @@
 .mn-lg i{width:10px;height:10px;border-radius:3px}.mn-lg span{color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mn-lg b{font-weight:600}.mn-lg small{color:var(--text-3);font-size:12px;font-weight:400;margin-left:4px}
 .mn-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}.mn-two>div{min-width:0}.mn-two .mn-dnt{width:104px;margin:0 auto 10px}.mn-two .mn-lg div{font-size:13px;grid-template-columns:8px 1fr auto;gap:6px}.mn-two .mn-lg i{width:8px;height:8px}
 .mn-pc .k b{font-weight:600}.mn-pc .k b.ok{color:#7fb894}.mn-pc .k b.warn{color:var(--red)}.mn-pc .mn-rg{margin-top:8px}
+.mn-seg{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:6;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:3px;margin:4px 0 6px;border-radius:12px;background:var(--fill-3);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.mn-seg button{padding:8px 0;background:transparent;border-radius:9px;font-size:15px;color:var(--text-2);transition:background .2s,color .2s}.mn-seg button.on{background:var(--pearl);color:var(--ink);font-weight:600}
+#mnPane>.mn-last:first-child{margin:10px 2px 4px}
 .mn-two h4{font-size:13px;font-weight:500;color:var(--text-3);text-align:center;margin:0 0 6px}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -176,7 +179,7 @@
     }
     const L = MD.last, chg = BAL.filter(([k]) => k in D.bal && Number(D.bal[k]) !== base(k)).length, fl = FLOW.filter(([k]) => D.flow[k] !== undefined && D.flow[k] !== '').length;
     const diff = L && Number.isFinite(L.diff) ? L.diff : null;
-    const top = progCard(MD.prog) + assetPie() + `<div id="mnPm">${flowPies()}</div>` + `<div class="mn-last">上一条 ${G.esc(L ? L.date.slice(5).replace('-', '/') + (L.note ? ' · ' + L.note : '') : '还没有记录')} · 总资产 ${L && Number.isFinite(L.total) ? yen(L.total) : '—'}${diff != null ? ` · 对账差额 <b class="${Math.abs(diff) < 50 ? 'ok' : 'warn'}">${diff > 0 ? '+' : ''}${fmt(diff)}</b>` : ''}${loading ? ' · 刷新中…' : ''}</div>`;
+    const last = `<div class="mn-last">上一条 ${G.esc(L ? L.date.slice(5).replace('-', '/') + (L.note ? ' · ' + L.note : '') : '还没有记录')} · 总资产 ${L && Number.isFinite(L.total) ? yen(L.total) : '—'}${diff != null ? ` · 对账差额 <b class="${Math.abs(diff) < 50 ? 'ok' : 'warn'}">${diff > 0 ? '+' : ''}${fmt(diff)}</b>` : ''}${loading ? ' · 刷新中…' : ''}</div>`;
     // 上一条和再上一条：哪几个账户变了
     const R = MD.recent || [], a = R[0], b = R[1], lbOf = k => (BAL.find(x => x[0] === k) || [k, k])[1];
     const moved = a && b ? BAL.map(([k]) => [k, (a.bal[k] || 0) - (b.bal[k] || 0)]).filter(([, d]) => Math.abs(d) >= 0.01) : [];
@@ -184,15 +187,31 @@
     // 最近几天的已存和每天的变化（从存钱进度的序列来）
     const S = ((MD.prog && MD.prog.ser) || []).slice(-8).reverse();
     const hist = S.slice(0, 7).map((x, i) => { const pv = S[i + 1], d = pv ? x.s - pv.s : null; return `<div class="wk-row"><b>${x.d.slice(5).replace('-', '/')}</b><em>${yen(x.s)}${d != null ? ` <i class="${d >= 0 ? 'mn-up' : 'mn-dn'}">${d >= 0 ? '+' : '−'}${yen(Math.abs(d))}</i>` : ''}</em></div>`; }).join('');
-    return top + cmp + `<div class="mn-h">余额 · 改变了的才改</div><div class="mn-list">${BAL.map(([k, lb]) => inp('bal', k, lb, val(k), base(k))).join('')}</div>
+    // 按功能分四块：存钱进度 / 资产 / 收支 / 记一笔，一次只看一块
+    const panes = {
+      sv: () => progCard(MD.prog) + (hist ? `<div class="mn-h">每天已存</div><div class="mn-hist">${hist}</div>` : ''),
+      as: () => assetPie() + last + cmp,
+      fl: () => `<div id="mnPm">${flowPies() || '<div class="msg">还没有收支记录</div>'}</div>`,
+      rec: () => `${last}<div class="mn-h">余额 · 改变了的才改</div><div class="mn-list">${BAL.map(([k, lb]) => inp('bal', k, lb, val(k), base(k))).join('')}</div>
       <details class="mn-fold" id="mnFlow"${fl || ls.get('insights:mnflow') === '1' ? ' open' : ''}><summary>收支（选填）<span>${fl ? '填了 ' + fl + ' 项' : '上一条之后的'}</span></summary><div class="mn-list">${FLOW.map(([k, lb]) => inp('flow', k, lb, D.flow[k], null)).join('')}</div></details>
       <input class="mn-note" id="mnNote" placeholder="备注（选填，比如：买洗发水）" value="${G.esc(D.note || '')}" maxlength="80">
-      <div class="mn-go"><button id="mnSave"${saving ? ' disabled' : ''}>${saving ? '记录中…' : goLabel(chg + fl)}</button></div>
-      ${hist ? `<div class="mn-h">每天已存</div><div class="mn-hist">${hist}</div>` : ''}`;
+      <div class="mn-go"><button id="mnSave"${saving ? ' disabled' : ''}>${saving ? '记录中…' : goLabel(chg + fl)}</button></div>`
+    };
+    PANE_HTML = k => panes[k]();
+    return `<div class="mn-seg" role="tablist">${PANES.map(([k, lb]) => `<button type="button" role="tab" data-pn="${k}" class="${k === PN ? 'on' : ''}" aria-selected="${k === PN}">${lb}${k === 'rec' && chg + fl ? ' ·' + (chg + fl) : ''}</button>`).join('')}</div><div id="mnPane">${panes[PN]()}</div>`;
   };
+  const PANES = [['sv', '存钱'], ['as', '资产'], ['fl', '收支'], ['rec', '记一笔']];
+  let PN = ls.get('insights:mnpane') || 'sv'; if (!PANES.some(p => p[0] === PN)) PN = 'sv';
+  let PANE_HTML = () => '';
 
   window.bindMoney = () => {
     const q = s => G.root.querySelector(s), rt = q('#mnRetry'); if (rt) rt.onclick = () => { err = ''; load(); G.render(); };
+    // 切板块只换下面那块（淡入上移），选哪块记在本机
+    G.root.querySelectorAll('[data-pn]').forEach(b => b.onclick = () => {
+      if (b.dataset.pn === PN) return; PN = b.dataset.pn; ls.set('insights:mnpane', PN);
+      G.root.querySelectorAll('[data-pn]').forEach(x => { const on = x.dataset.pn === PN; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+      const w = q('#mnPane'); if (!w) return; w.innerHTML = PANE_HTML(PN); w.classList.remove('mn-ch'); void w.offsetWidth; w.classList.add('mn-ch'); window.bindMoney();
+    });
     // 切范围只换曲线那一块，不重画整页（淡入上移）
     G.root.querySelectorAll('[data-rg]').forEach(b => b.onclick = () => {
       if (b.dataset.rg === RG) return; RG = b.dataset.rg; ls.set('insights:mnrange', RG);
@@ -236,7 +255,7 @@
         if (!j.ok) throw new Error(j.err || 'err');
         D = { bal: {}, flow: {}, note: '' }; ls.del('insights:moneyDraft');
         const r = j.row || {}; G.toast((j.mode === 'merge' ? '已合并进今天这条' : '已记进 Notion') + (Number.isFinite(r.total) ? ' · 总资产 ' + yen(r.total) : '') + (Number.isFinite(r.diff) ? ' · 对账差额 ' + fmt(r.diff) : ''), 4000);
-        saving = false; await load(); return;
+        saving = false; PN = 'sv'; ls.set('insights:mnpane', PN); await load(); return;   // 记完跳回存钱，直接看到变化
       } catch (e) { G.toast('没记上（' + (e.message === 'no_access' ? 'Notion 没连上 Money Routine' : e.message || '网络') + '），草稿还在', 4000); }
       saving = false; G.render();
     };
