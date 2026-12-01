@@ -83,7 +83,8 @@
   const stamp = r => { const t = r.le || r.ct ? new Date(r.le || r.ct) : null; return r.date.slice(5).replace('-', '/') + (t && !isNaN(t) ? ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') : ''); };
   // 存钱进度：已存 / 目标、和计划线比领先还是落后、每月要存 vs 近 30 天实际
   // 2026-11-27 改目标：每月攒 ¥5,000，从 11/26 的 ¥18,047 起算，2/28 自己攒到 ¥33,500；学费 ¥43,000 剩下的家里补
-  const TUITION = 43000, GOAL = 33500, MONTHLY = 5000, A0 = '2026-11-26', S0 = 18047, END = '2027-02-28';
+  const TUITION = 43000, GOAL = 33500, MONTHLY = 5000, A0 = '2026-11-26', END = '2027-02-28';
+  let S0 = 18047;   // 计划起点 = 11/26 的已存；12/01 起已存含基金，起点从曲线里取同口径的 11/26 值
   const planAt = d => S0 + (GOAL - S0) * Math.max(0, Math.min(1, (Date.parse(d) - Date.parse(A0)) / (Date.parse(END) - Date.parse(A0))));
   // 曲线时间范围：一周 / 一月 / 3 个月 / 一年 / 全部，从最新一条往回数；选哪个记在本机
   const RANGES = [['w', '一周', 7], ['m', '一月', 30], ['q', '3 个月', 91], ['y', '一年', 365], ['a', '全部', Infinity]];
@@ -121,7 +122,7 @@
     const cash = b('银行存款') + b('微信存款') + b('余利宝') + b('月利宝') + b('小荷包') + (rate ? b('韩元') / rate : 0), fund = b('股票'), debt = b('负债');
     const segs = [{ n: '现金', v: cash, c: '#7fb894' }, { n: '基金', v: fund, c: '#6f9fd8' }, { n: '负债', v: debt, c: '#d9776f' }];
     return `<div class="mn-top mn-pc"><div class="k">手里的钱 · ${L.date.slice(5).replace('-', '/')}</div><div class="mn-pie">${donut(segs, '净资产', yen(cash + fund - debt))}${legend(segs, 0)}</div>
-      <div class="d">负债里有 Uin 的 ¥10,000，「已存」按不算它的口径；已存不含基金</div></div>`;
+      <div class="d">负债里有 Uin 的 ¥10,000，「已存」按不算它的口径；已存含基金</div></div>`;
   }
   // 每月收入 / 支出：按类别分
   const PAL = ['#7fb894', '#6f9fd8', '#d8b86f', '#b48ad8', '#d9776f', '#6fc8c0', '#d88fb4', '#a0a39a'];
@@ -142,6 +143,7 @@
   function progCard(p) {
     if (!p) return '';
     // Worker 还按 ¥43,000 算；这里统一换成新目标，只保留它的已存、近 30 天速度、预测
+    const s0a = (p.ser || []).find(x => x.d === A0); if (s0a) S0 = s0a.s;
     p = { ...p, goal: GOAL, plan: Math.round(planAt(p.asOf)), monthly: Math.round(Math.max(0, GOAL - p.saved) / Math.max(1, p.daysLeft / 30.4) / 10) * 10, decide: [(p.decide || [])[0], Math.round(planAt('2027-01-15'))] };
     const pct = Math.min(100, p.saved / p.goal * 100), pp = Math.min(100, p.plan / p.goal * 100), ahead = p.saved - p.plan, md = p.asOf.slice(5).replace('-', '/');
     const ser = p.ser || []; SER = ser;
