@@ -285,6 +285,7 @@
 		/* ── Chef's Taste ── */
 		.qb-preset-card.qb-taste { width: 100%; margin-top: 10px; flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; border-style: dashed; }
 		.qb-preset-card.qb-taste .qb-taste-desc { display: block; flex-basis: 100%; order: 3; font-size: 12.5px; color: var(--text-dim); line-height: 1.6; }
+		.qb-why.qb-lf summary { color: var(--green-soft); }
 		.qb-taste-note { margin-top: 12px; font-size: 12.5px; line-height: 1.7; color: var(--green-soft); }
 		.qb-q { position: relative; }
 		.qb-q::after { content: ""; position: absolute; inset: -11px; }
@@ -4629,6 +4630,9 @@ function renderQuoteBuilder() {
 			+ '<div class="qb-split-row deposit"><span>' + q.depositLabel + '</span><span class="qb-split-val">' + qbFmt(q, c.deposit - c.tasteFee) + (c.from ? "+" : "") + '</span></div>'
 			+ '<div class="qb-split-row"><span>' + q.balanceLabel + '</span><span class="qb-split-val">' + qbFmt(q, c.balance) + (c.from ? "+" : "") + '</span></div>'
 			+ qbWhy(q.depositWhy, qbDepositNote(q, c))
+			// 先听后付入口（2026-12 试行，仅中文、单人）：看到报价后犹豫多半是怕不合心意，这里直接给低风险选项
+			+ (currentLang === "zh" && c.count === 1 ? qbWhy("先听后付 · 开工定金 ¥0（每月限 3 单）",
+				"先交付约 30 分钟的基础混音 Rough Mix，审听页试听前 60 秒；满意再付定金，开放完整版并进入后续制作，不满意不收费。仅限单人混音，芝麻分 650 分以上，复制报价后微信说明「先听后付」即可申请。").replace('class="qb-why"', 'class="qb-why qb-lf"') : '')
 			+ '</div>';
 		html += '<div class="qb-step" data-qstep="summary">'
 			+ '<div class="qb-summary">' + eq + lines
