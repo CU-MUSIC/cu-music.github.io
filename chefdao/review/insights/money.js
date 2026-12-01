@@ -41,7 +41,16 @@
 .mn-go button:disabled{opacity:.5}
 .mn-hist .wk-row{display:grid;grid-template-columns:1fr auto;gap:1px 12px;padding:10px 2px;border-top:.5px solid var(--hair);font-size:15px}.mn-hist em{font-style:normal;color:var(--text-2);font-variant-numeric:tabular-nums}
 .mn-hist small{grid-column:1/-1;font-size:12.5px;color:var(--text-3)}
-@media (min-width:700px){.mn-go{bottom:16px}}`;
+@media (min-width:700px){.mn-go{bottom:16px}}
+.mn-pie{display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:center;margin-top:10px}
+.mn-dnt{position:relative;width:100%;aspect-ratio:1}.mn-dnt svg{width:100%;height:100%;transform:rotate(-90deg)}.mn-dnt circle{fill:none;stroke-width:5.2}
+.mn-dnt .bg{stroke:var(--fill-3)}.mn-dnt>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.2}
+.mn-dnt>div span{font-size:11px;color:var(--text-3)}.mn-dnt>div b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.mn-lg{display:flex;flex-direction:column;gap:5px;min-width:0}.mn-lg div{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.mn-lg i{width:10px;height:10px;border-radius:3px}.mn-lg span{color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mn-lg b{font-weight:600}.mn-lg small{color:var(--text-3);font-size:12px;font-weight:400;margin-left:4px}
+.mn-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}.mn-two>div{min-width:0}.mn-two .mn-dnt{width:104px;margin:0 auto 10px}.mn-two .mn-lg div{font-size:13px;grid-template-columns:8px 1fr auto;gap:6px}.mn-two .mn-lg i{width:8px;height:8px}
+.mn-pc .k b{font-weight:600}.mn-pc .k b.ok{color:#7fb894}.mn-pc .k b.warn{color:var(--red)}.mn-pc .mn-rg{margin-top:8px}
+.mn-two h4{font-size:13px;font-weight:500;color:var(--text-3);text-align:center;margin:0 0 6px}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
@@ -98,6 +107,38 @@
       <div class="mn-cd"><span>${md(S[0].d)} ${yen(S[0].s)}</span><span>${RANGES.find(r => r[0] === RG)[1]}${cut && i0 === 0 && ser[0].d > cut ? '（记录从 ' + md(ser[0].d) + ' 起）' : ''} <b class="${dv >= 0 ? 'ok' : 'warn'}">${dv >= 0 ? '+' : '−'}${yen(Math.abs(dv))}</b></span><span>${md(last.d)} ${yen(last.s)}</span></div>`;
   }
   const rangeBar = () => `<div class="mn-rg" role="group" aria-label="曲线范围">${RANGES.map(([k, lb]) => `<button type="button" data-rg="${k}" class="${k === RG ? 'on' : ''}" aria-pressed="${k === RG}">${lb}</button>`).join('')}</div>`;
+  // 饼图：环形，周长 100，按占比切段
+  const donut = (segs, label, center) => {
+    const tot = segs.reduce((s, x) => s + x.v, 0); let acc = 0;
+    const arcs = tot > 0 ? segs.filter(x => x.v > 0).map(x => { const p = x.v / tot * 100, g = p > 1.5 ? .6 : 0, a = `<circle r="15.915" cx="21" cy="21" stroke="${x.c}" stroke-dasharray="${(p - g).toFixed(2)} ${(100 - p + g).toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}"/>`; acc += p; return a; }).join('') : '';
+    return `<div class="mn-dnt"><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="bg" r="15.915" cx="21" cy="21"/>${arcs}</svg><div><span>${label}</span><b>${center}</b></div></div>`;
+  };
+  const legend = (segs, tot) => `<div class="mn-lg">${segs.filter(x => x.v > 0).map(x => `<div><i style="background:${x.c}"></i><span>${x.n}</span><b>${yen(x.v)}${tot ? `<small>${Math.round(x.v / tot * 100)}%</small>` : ''}</b></div>`).join('') || '<div><span>没有记录</span></div>'}</div>`;
+  // 资产构成：现金 / 基金 / 负债（用最新一条的余额）
+  function assetPie() {
+    const L = MD && MD.last; if (!L || !L.bal) return '';
+    const b = k => Number(L.bal[k]) || 0, rate = Number(L.rate) || 0;
+    const cash = b('银行存款') + b('微信存款') + b('余利宝') + b('月利宝') + b('小荷包') + (rate ? b('韩元') / rate : 0), fund = b('股票'), debt = b('负债');
+    const segs = [{ n: '现金', v: cash, c: '#7fb894' }, { n: '基金', v: fund, c: '#6f9fd8' }, { n: '负债', v: debt, c: '#d9776f' }];
+    return `<div class="mn-top mn-pc"><div class="k">手里的钱 · ${L.date.slice(5).replace('-', '/')}</div><div class="mn-pie">${donut(segs, '净资产', yen(cash + fund - debt))}${legend(segs, 0)}</div>
+      <div class="d">负债里有 Uin 的 ¥10,000，「已存」按不算它的口径；已存不含基金</div></div>`;
+  }
+  // 每月收入 / 支出：按类别分
+  const PAL = ['#7fb894', '#6f9fd8', '#d8b86f', '#b48ad8', '#d9776f', '#6fc8c0', '#d88fb4', '#a0a39a'];
+  let PM = '';
+  function flowPies() {
+    const mon = MD && MD.prog && MD.prog.mon; if (!mon) return '';
+    const ms = Object.keys(mon).filter(m => Object.keys(mon[m]).length).sort().slice(-4); if (!ms.length) return '';
+    if (!ms.includes(PM)) PM = ms[ms.length - 1];
+    const m = mon[PM], lb = k => k.replace(/^收入·|^支出·/, '').replace(/支出$/, '');
+    const inc = Object.keys(m).filter(k => k.startsWith('收入')).map((k, i) => ({ n: lb(k), v: m[k], c: PAL[i % 8] })).sort((x, y) => y.v - x.v);
+    const exp = Object.keys(m).filter(k => !k.startsWith('收入')).map(k => ({ n: lb(k), v: m[k] })).sort((x, y) => y.v - x.v).map((x, i) => ({ ...x, c: PAL[(i + 4) % 8] }));
+    const ti = inc.reduce((s, x) => s + x.v, 0), te = exp.reduce((s, x) => s + x.v, 0);
+    const chips = ms.length > 1 ? `<div class="mn-rg" role="group" aria-label="月份">${ms.map(k => `<button type="button" data-pm="${k}" class="${k === PM ? 'on' : ''}" aria-pressed="${k === PM}">${+k.slice(5)} 月</button>`).join('')}</div>` : '';
+    return `<div class="mn-top mn-pc"><div class="k">${+PM.slice(5)} 月收支 · 结余 <b class="${ti - te >= 0 ? 'ok' : 'warn'}">${ti - te >= 0 ? '+' : '−'}${yen(Math.abs(ti - te))}</b></div>${chips}
+      <div class="mn-two"><div><h4>收入</h4>${donut(inc, '收入', yen(ti))}${legend(inc, ti)}</div><div><h4>支出</h4>${donut(exp, '支出', yen(te))}${legend(exp, te)}</div></div>
+      <div class="d">零散 = 对不上账的小额花销</div></div>`;
+  }
   function progCard(p) {
     if (!p) return '';
     // Worker 还按 ¥43,000 算；这里统一换成新目标，只保留它的已存、近 30 天速度、预测
@@ -133,7 +174,7 @@
     }
     const L = MD.last, chg = BAL.filter(([k]) => k in D.bal && Number(D.bal[k]) !== base(k)).length, fl = FLOW.filter(([k]) => D.flow[k] !== undefined && D.flow[k] !== '').length;
     const diff = L && Number.isFinite(L.diff) ? L.diff : null;
-    const top = progCard(MD.prog) + `<div class="mn-last">上一条 ${G.esc(L ? L.date.slice(5).replace('-', '/') + (L.note ? ' · ' + L.note : '') : '还没有记录')} · 总资产 ${L && Number.isFinite(L.total) ? yen(L.total) : '—'}${diff != null ? ` · 对账差额 <b class="${Math.abs(diff) < 50 ? 'ok' : 'warn'}">${diff > 0 ? '+' : ''}${fmt(diff)}</b>` : ''}${loading ? ' · 刷新中…' : ''}</div>`;
+    const top = progCard(MD.prog) + assetPie() + `<div id="mnPm">${flowPies()}</div>` + `<div class="mn-last">上一条 ${G.esc(L ? L.date.slice(5).replace('-', '/') + (L.note ? ' · ' + L.note : '') : '还没有记录')} · 总资产 ${L && Number.isFinite(L.total) ? yen(L.total) : '—'}${diff != null ? ` · 对账差额 <b class="${Math.abs(diff) < 50 ? 'ok' : 'warn'}">${diff > 0 ? '+' : ''}${fmt(diff)}</b>` : ''}${loading ? ' · 刷新中…' : ''}</div>`;
     // 上一条和再上一条：哪几个账户变了
     const R = MD.recent || [], a = R[0], b = R[1], lbOf = k => (BAL.find(x => x[0] === k) || [k, k])[1];
     const moved = a && b ? BAL.map(([k]) => [k, (a.bal[k] || 0) - (b.bal[k] || 0)]).filter(([, d]) => Math.abs(d) >= 0.01) : [];
@@ -155,6 +196,11 @@
       if (b.dataset.rg === RG) return; RG = b.dataset.rg; ls.set('insights:mnrange', RG);
       G.root.querySelectorAll('[data-rg]').forEach(x => { const on = x.dataset.rg === RG; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
       const ch = q('#mnCh'); if (ch) { ch.innerHTML = chart(); ch.classList.remove('mn-ch'); void ch.offsetWidth; ch.classList.add('mn-ch'); }
+    });
+    // 切月份只换收支饼图那块（淡入上移）
+    G.root.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => {
+      if (b.dataset.pm === PM) return; PM = b.dataset.pm; const w = q('#mnPm'); if (!w) return;
+      w.innerHTML = flowPies(); w.classList.remove('mn-ch'); void w.offsetWidth; w.classList.add('mn-ch'); window.bindMoney();
     });
     G.root.querySelectorAll('[data-mg]').forEach(el => {
       el.oninput = () => { const g = el.dataset.mg, k = el.dataset.mk, v = el.value.replace(/[,，\s¥₩]/g, '');
