@@ -42,7 +42,7 @@
 .mn-hist .wk-row{display:grid;grid-template-columns:1fr auto;gap:1px 12px;padding:10px 2px;border-top:.5px solid var(--hair);font-size:15px}.mn-hist em{font-style:normal;color:var(--text-2);font-variant-numeric:tabular-nums}
 .mn-hist small{grid-column:1/-1;font-size:13.5px;line-height:1.6;color:var(--text-3)}
 @media (min-width:700px){.mn-go{bottom:16px}}
-.mn-pie{display:grid;grid-template-columns:108px 1fr;gap:18px;align-items:center;margin-top:10px}
+.mn-pie{display:grid;grid-template-columns:92px 1fr;gap:18px;align-items:center;margin-top:10px}
 .mn-dnt{position:relative;width:100%;aspect-ratio:1}.mn-dnt svg{width:100%;height:100%;transform:rotate(-90deg)}.mn-dnt circle{fill:none;stroke-width:4.2}
 .mn-dnt .bg{stroke:var(--fill-3)}.mn-dnt>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.2}
 .mn-dnt>div span{font-size:12px;margin-bottom:2px;color:var(--text-3)}.mn-dnt>div b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -53,7 +53,8 @@
 .mn-seg{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:6;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:3px;margin:4px 0 6px;border-radius:12px;background:var(--fill-3);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .mn-seg button{padding:8px 0;background:transparent;border-radius:9px;font-size:15px;color:var(--text-2);transition:background .2s,color .2s}.mn-seg button.on{background:var(--pearl);color:var(--ink);font-weight:600}
 #mnPane>.mn-last:first-child{margin:10px 2px 4px}
-.mn-fl h4{font-size:14px;font-weight:500;color:var(--text-2);margin:0}`;
+.mn-fl h4{font-size:14px;font-weight:500;color:var(--text-2);margin:0}.mn-fl h4 b{margin-left:6px;font-size:20px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+:where([class*="mn-"]) .warn{margin-top:0;font-size:inherit}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
@@ -115,7 +116,7 @@
   const donut = (segs, label, center) => {
     const tot = segs.reduce((s, x) => s + x.v, 0); let acc = 0;
     const arcs = tot > 0 ? segs.filter(x => x.v > 0).map(x => { const p = x.v / tot * 100, g = p > 1.5 ? .6 : 0, a = `<circle r="15.915" cx="21" cy="21" stroke="${x.c}" stroke-dasharray="${(p - g).toFixed(2)} ${(100 - p + g).toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}"/>`; acc += p; return a; }).join('') : '';
-    return `<div class="mn-dnt"><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="bg" r="15.915" cx="21" cy="21"/>${arcs}</svg><div><span>${label}</span><b style="font-size:${String(center).length > 7 ? 12.5 : String(center).length > 6 ? 14 : 16}px">${center}</b></div></div>`;
+    return `<div class="mn-dnt"><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="bg" r="15.915" cx="21" cy="21"/>${arcs}</svg></div>`;
   };
   const legend = (segs, tot) => `<div class="mn-lg">${segs.filter(x => x.v > 0).map(x => `<div><i style="background:${x.c}"></i><span>${x.n}</span><b>${yen(x.v)}${tot ? `<small>${Math.round(x.v / tot * 100)}%</small>` : ''}</b></div>`).join('') || '<div><span>没有记录</span></div>'}</div>`;
   // 资产构成：现金 / 基金 / 负债（用最新一条的余额）
@@ -124,7 +125,7 @@
     const b = k => Number(L.bal[k]) || 0, rate = Number(L.rate) || 0;
     const cash = b('银行存款') + b('微信存款') + b('余利宝') + b('月利宝') + b('小荷包') + (rate ? b('韩元') / rate : 0), fund = b('股票'), debt = b('负债');
     const segs = [{ n: '现金', v: cash, c: '#7fb894' }, { n: '基金', v: fund, c: '#6f9fd8' }, { n: '负债', v: debt, c: '#d9776f' }];
-    return `<div class="mn-top mn-pc"><div class="k">手里的钱 · ${L.date.slice(5).replace('-', '/')}</div><div class="mn-pie">${donut(segs, '净资产', yen(cash + fund - debt))}${legend(segs, 0)}</div>
+    return `<div class="mn-top mn-pc"><div class="k">净资产 · ${L.date.slice(5).replace('-', '/')}</div><div class="n">${yen(cash + fund - debt)}</div><div class="mn-pie">${donut(segs)}${legend(segs, 0)}</div>
       <div class="d">负债里有 Uin 的 ¥10,000，「已存」按不算它的口径；已存含基金</div></div>`;
   }
   // 每月收入 / 支出：按类别分
@@ -140,7 +141,7 @@
     const ti = inc.reduce((s, x) => s + x.v, 0), te = exp.reduce((s, x) => s + x.v, 0);
     const chips = ms.length > 1 ? `<div class="mn-rg" role="group" aria-label="月份">${ms.map(k => `<button type="button" data-pm="${k}" class="${k === PM ? 'on' : ''}" aria-pressed="${k === PM}">${+k.slice(5)} 月</button>`).join('')}</div>` : '';
     return `<div class="mn-top mn-pc"><div class="k">${+PM.slice(5)} 月收支 · 结余 <b class="${ti - te >= 0 ? 'ok' : 'warn'}">${ti - te >= 0 ? '+' : '−'}${yen(Math.abs(ti - te))}</b></div>${chips}
-      <div class="mn-fl"><h4>收入</h4><div class="mn-pie">${donut(inc, '收入', yen(ti))}${legend(inc, ti)}</div></div><div class="mn-fl"><h4>支出</h4><div class="mn-pie">${donut(exp, '支出', yen(te))}${legend(exp, te)}</div></div>
+      <div class="mn-fl"><h4>收入 <b>${yen(ti)}</b></h4><div class="mn-pie">${donut(inc)}${legend(inc, ti)}</div></div><div class="mn-fl"><h4>支出 <b>${yen(te)}</b></h4><div class="mn-pie">${donut(exp)}${legend(exp, te)}</div></div>
       <div class="d">零散 = 对不上账的小额花销</div></div>`;
   }
   function progCard(p) {
@@ -183,7 +184,7 @@
     // 上一条和再上一条：哪几个账户变了
     const R = MD.recent || [], a = R[0], b = R[1], lbOf = k => (BAL.find(x => x[0] === k) || [k, k])[1];
     const moved = a && b ? BAL.map(([k]) => [k, (a.bal[k] || 0) - (b.bal[k] || 0)]).filter(([, d]) => Math.abs(d) >= 0.01) : [];
-    const cmp = a && b ? `<div class="mn-cmp"><div class="mn-h" style="margin-top:0">最近两条 · ${G.esc(stamp(b))} → ${G.esc(stamp(a))}${a.saved != null && b.saved != null ? ` · 已存 <b class="${a.saved >= b.saved ? 'ok' : 'warn'}">${a.saved >= b.saved ? '+' : '−'}¥${fmt(Math.abs(a.saved - b.saved))}</b>` : ''}</div>${moved.length ? moved.map(([k, d]) => `<div class="mn-mv"><span>${lbOf(k)}</span><b class="${(d > 0) !== (k === '负债') ? 'ok' : 'warn'}">${d > 0 ? '+' : '−'}${fmt(Math.abs(d))}${k === '韩元' ? ' ₩' : ''}</b></div>`).join('') : '<div class="mn-mv"><span>余额都没变</span></div>'}</div>` : '';
+    const cmp = a && b ? `<div class="mn-cmp"><div class="mn-h" style="margin-top:0">最近两条 · ${G.esc(stamp(b))} → ${G.esc(stamp(a))}${a.saved != null && b.saved != null ? ` · <span style="white-space:nowrap">已存 <b class="${a.saved >= b.saved ? 'ok' : 'warn'}">${a.saved >= b.saved ? '+' : '−'}¥${fmt(Math.abs(a.saved - b.saved))}</b></span>` : ''}</div>${moved.length ? moved.map(([k, d]) => `<div class="mn-mv"><span>${lbOf(k)}</span><b class="${(d > 0) !== (k === '负债') ? 'ok' : 'warn'}">${d > 0 ? '+' : '−'}${fmt(Math.abs(d))}${k === '韩元' ? ' ₩' : ''}</b></div>`).join('') : '<div class="mn-mv"><span>余额都没变</span></div>'}</div>` : '';
     // 最近几天的已存和每天的变化（从存钱进度的序列来）
     const S = ((MD.prog && MD.prog.ser) || []).slice(-8).reverse();
     const hist = S.slice(0, 7).map((x, i) => { const pv = S[i + 1], d = pv ? x.s - pv.s : null; return `<div class="wk-row"><b>${x.d.slice(5).replace('-', '/')}</b><em>${yen(x.s)}${d != null ? ` <i class="${d >= 0 ? 'mn-up' : 'mn-dn'}">${d >= 0 ? '+' : '−'}${yen(Math.abs(d))}</i>` : ''}</em></div>`; }).join('');
