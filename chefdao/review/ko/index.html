@@ -342,7 +342,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   #wd .wdfb{height:132px}
 }
 .wdnew.cj{color:#fff;background:#7c4dff}.wdnew.ear{color:#fff;background:#ff9500}.wdnew.sp{color:#fff;background:#34c759}.wdk.ear{font-size:56px}
-.spf{display:flex;gap:8px;grid-column:1/-1;animation:fadeUp .25s ease-out}.spf input{flex:1;min-width:0;font-size:24px;padding:12px 14px;border:2px solid var(--line,#ddd);border-radius:14px;font-family:inherit;background:var(--card,#fff);color:inherit}.spf input:focus{outline:none;border-color:#007aff}.spf input.good{border-color:#34c759;background:rgba(52,199,89,.08)}.spf input.bad{border-color:#ff3b30;background:rgba(255,59,48,.06)}.spf .btn{width:auto;padding:0 20px;margin:0}.wdans u{color:#ff3b30;text-decoration-thickness:3px}.wdk.sent{font-size:24px;line-height:1.6;font-weight:600;padding:0 6px}.wdk.sent b{color:#7c4dff;font-weight:900;border-bottom:3px solid #c9b6ff}.wdans.okc{color:var(--gt)}
+.spf{display:flex;gap:8px;grid-column:1/-1;animation:fadeUp .25s ease-out}.spf input{flex:1;min-width:0;font-size:24px;padding:12px 14px;border:2px solid var(--line,#ddd);border-radius:14px;font-family:inherit;background:var(--card,#fff);color:inherit}.spf input:focus{outline:none;border-color:#007aff}.spf input.good{border-color:#34c759;background:rgba(52,199,89,.08)}.spf input.bad{border-color:#ff3b30;background:rgba(255,59,48,.06)}.spf input.copy{border-color:#ff9500;background:rgba(255,149,0,.06)}.spf input.shake{animation:spShake .3s}@keyframes spShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.spf .btn{width:auto;padding:0 20px;margin:0}.wdans u{color:#ff3b30;text-decoration-thickness:3px}.wdk.sent{font-size:24px;line-height:1.6;font-weight:600;padding:0 6px}.wdk.sent b{color:#7c4dff;font-weight:900;border-bottom:3px solid #c9b6ff}.wdans.okc{color:var(--gt)}
 .wdnew.ch{color:#fff;background:linear-gradient(90deg,#ff9600,#ff4b4b)}
 .wbar{position:relative;height:12px;border-radius:99px;background:var(--bd);overflow:hidden;margin:8px 0 6px}.wbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;transition:width 1s cubic-bezier(.2,.8,.2,1)}.wbar .kn{background:#84d8ff}.wbar .ms{background:var(--b)}
 .wleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;font-weight:700;color:var(--tx3)}.wleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.wleg i.kn{background:#84d8ff}.wleg i.ms{background:var(--b)}
@@ -1602,7 +1602,13 @@ function spAnswer(idk) {
     ST.sp[k] = (ST.sp[k] || 0) + 1; ST.w[k] = { ...r, b: Math.max(1, r.b - 1), due: Date.now() + WGAP[0] }; W.again.push({ k, at: W.n }); W.combo = 0; sfx(false); say(k, 1);
     const mark = [...k].map((c, i) => v[i] === c ? esc(c) : `<u>${esc(c)}</u>`).join('');   // 拼错的字标出来
     $('wdFb').insertAdjacentHTML('beforeend', `<div class="wdans"><span class="ko">${mark}</span> = ${esc(word.z)}</div>${v ? `<div class="wdvs">你打的是 <b class="ko">${esc(v)}</b></div>` : ''}`);
-    $('wdIdk').textContent = '继续'; $('wdIdk').onclick = wdShow;
+    $('wdIdk').textContent = '跳过'; $('wdIdk').onclick = wdShow;
+    // 不会 / 拼错：看着韩文照打一遍，打对才算过（手上留个印象）
+    W.cur.copy = true; const inp = $('spIn'); inp.disabled = false; inp.value = ''; inp.classList.remove('bad'); inp.classList.add('copy'); inp.placeholder = '照着打一遍：' + k;
+    $('spF').onsubmit = e => { e.preventDefault(); const c = inp.value.normalize('NFC').replace(/\s/g, '');
+      if (c === k.replace(/\s/g, '')) { W.cur.copy = false; inp.disabled = true; inp.classList.remove('copy'); inp.classList.add('good'); sfx(true); $('wdIdk').textContent = '继续'; W.nt = setTimeout(wdShow, 700); }
+      else { inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); } };
+    setTimeout(() => inp.focus(), 50);
   }
   const t = today(); ST.wDay = ST.wDay && ST.wDay.d === t ? ST.wDay : { d: t, n: 0 }; ST.wDay.n++;
   $('wdc').innerHTML = `<b>${W.n}</b> 个 · 对 ${W.ok}${wdDayTxt()}`; $('wdCombo').textContent = W.combo >= 3 ? '连对 ' + W.combo : ''; $('wdCombo').classList.toggle('on', W.combo >= 3);
@@ -1777,7 +1783,7 @@ function wdEnd() {
 $('wdQuit').onclick = wdEnd;
 document.addEventListener('keydown', e => {   // 刷词快捷键：1–4 选，回车 / 0 = 不会或继续，空格 = 再听一遍，Esc = 结束
   if (!W || !$('wd').classList.contains('on') || e.metaKey || e.ctrlKey) return;
-  if (W.cur.sp && !W.cur.done) return;   // 打字卡：键盘留给输入框
+  if (W.cur.sp && (!W.cur.done || W.cur.copy)) return;   // 打字卡：键盘留给输入框
   if (W.cur.sp && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return wdShow(); }
   if (/^[1-4]$/.test(e.key) && W.cur.hid) { e.preventDefault(); wdReveal(); }
   else if (/^[1-4]$/.test(e.key)) { const b = document.querySelectorAll('.wo')[+e.key - 1]; if (b) { e.preventDefault(); b.click(); } }
