@@ -322,7 +322,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes bump{40%{transform:scale(1.18)}}
 .wdgo{margin-top:10px;background:var(--card);border:2px solid var(--bd);border-bottom-width:4px;color:var(--tx);font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}
 .wdgo small{font-size:13px;color:var(--tx3);font-weight:700}
-#wd{min-height:100vh;min-height:100dvh;display:none;flex-direction:column}#wd.on{display:flex}
+#wd{min-height:100vh;min-height:100dvh;display:none;flex-direction:column}#wd.on{display:flex}#wd.sp{min-height:0}#wd.sp .wdch{margin-top:0!important}#wd.sp .wdcard{margin-top:8px;padding-top:24px}#wd.sp .wdfb{height:auto;min-height:60px}
 #wd .top{display:flex;align-items:center;gap:12px}
 .wdo{margin-top:12px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;animation:fadeUp .2s ease-out}.wdo .hj{font-size:22px;font-weight:700;color:#1a6fd1;background:#e8f1ff;padding:2px 12px;border-radius:8px;font-family:'PingFang TC','Noto Serif TC',serif}.wdo .en{font-size:16px;font-style:italic;color:var(--tx2);padding:4px 6px}
 @media (prefers-color-scheme:dark){.wdo .hj{background:#16304f;color:#7fb6ff}}
@@ -1521,7 +1521,7 @@ function wdOpts(word) {
 function wdDayTxt() { const n = ST.wDay && ST.wDay.d === today() ? ST.wDay.n : 0; return `<small>${n < WGOAL ? '第 1 步 ' + n + ' / ' + WGOAL : '今天共 ' + n + ' 个'}</small>`; }
 function wdStart() { W = { a0: actNow(), knB: wordStats().known, slow: [], xp: 0, dayB: ST.day === today() ? ST.dayXp : 0, lvB: lvInfo(ST.xp).lv, n: 0, ok: 0, combo: 0, best: 0, hist: [], again: [], newM: 0, log: [], t0: Date.now() }; ST.w = ST.w || {}; show('wd'); wdShow(); }
 function wdShow() { if (!W) return; if (W.endNow) { W.endNow = 0; return wdEnd(); }
-  clearTimeout(W.nt); stopAudio(); $('wdCh').classList.remove('mt');
+  clearTimeout(W.nt); stopAudio(); $('wdCh').classList.remove('mt'); $('wd').classList.remove('sp');
   // 连对每满 5 个，下一张是「挑战词」：挑最高级别的新词，而且反过来考（看中文选韩语），对了 +3 XP，错了不断连对
   const chal = W.combo > 0 && W.combo % 5 === 0 && W.lastCh !== W.n;
   if (chal) W.lastCh = W.n;
@@ -1582,7 +1582,7 @@ function spPool() { const w = ST.w || {}, rec = W.hist.slice(-3); return WL.filt
 function spShow() {
   const sp = ST.sp || {}, pool = spPool().sort((a, b) => ((sp[a.k] || 0) - (sp[b.k] || 0)) + (Math.random() - .5) * 1.5);   // 拼错过的优先
   const word = W.hist.slice(-12).map(k => WBY[k]).find(x => x && pool.includes(x) && Math.random() < .5) || pool[0], k = word.k;
-  W.cur = { sp: true, k, done: false, t0: performance.now() }; W.hist.push(k);
+  W.cur = { sp: true, k, done: false, t0: performance.now() }; W.hist.push(k); $('wd').classList.add('sp');   // 打字卡：输入框紧贴卡片下面，弹出键盘也能看到题
   $('wdc').innerHTML = `<b>${W.n}</b> 个 · 对 ${W.ok}${wdDayTxt()}`;
   $('wdCard').innerHTML = `<div class="wdk zh">${esc(word.z)}</div><button class="spk" id="wdSpk">${ICON_SPK}</button><span class="wdnew sp">⌨️ 打出来 · ${k.length} 个字</span><div class="wdfb" id="wdFb"></div>`;
   $('wdCard').classList.remove('in'); void $('wdCard').offsetWidth; $('wdCard').classList.add('in');
@@ -1591,7 +1591,7 @@ function spShow() {
   $('spF').onsubmit = e => { e.preventDefault(); if (!$('spIn').value.trim()) return; spAnswer(false); };
   $('wdIdk').textContent = '不会'; $('wdIdk').onclick = () => spAnswer(true);
   say(k, 1); $('wdSpk').onclick = () => say(k, 1);
-  setTimeout(() => $('spIn') && $('spIn').focus(), 50);
+  setTimeout(() => { $('spIn') && $('spIn').focus(); setTimeout(() => scrollTo(0, 0), 350); }, 50);
 }
 function spAnswer(idk) {
   if (W.cur.done) return wdShow(); W.cur.done = true;
@@ -1615,7 +1615,7 @@ function spAnswer(idk) {
     $('spF').onsubmit = e => { e.preventDefault(); const c = inp.value.normalize('NFC').replace(/\s/g, '');
       if (c === k.replace(/\s/g, '')) { W.cur.copy = false; inp.disabled = true; inp.classList.remove('copy'); inp.classList.add('good'); sfx(true); $('wdIdk').textContent = '继续'; W.nt = setTimeout(wdShow, 700); }
       else { inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); } };
-    setTimeout(() => inp.focus(), 50);
+    setTimeout(() => { inp.focus(); setTimeout(() => scrollTo(0, 0), 350); }, 50);
   }
   const t = today(); ST.wDay = ST.wDay && ST.wDay.d === t ? ST.wDay : { d: t, n: 0 }; ST.wDay.n++;
   $('wdc').innerHTML = `<b>${W.n}</b> 个 · 对 ${W.ok}${wdDayTxt()}`; $('wdCombo').textContent = W.combo >= 3 ? '连对 ' + W.combo : ''; $('wdCombo').classList.toggle('on', W.combo >= 3);
