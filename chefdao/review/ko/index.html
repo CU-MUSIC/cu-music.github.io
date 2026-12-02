@@ -1569,12 +1569,13 @@ function mtShow() {
   document.querySelectorAll('#wdCh .wo').forEach(b => b.onclick = () => mtTap(b));
 }
 function mtTap(b) {
-  const c = W.cur; if (!c || !c.mt || c.done || b.classList.contains('gone')) return;
+  const c = W.cur; if (!c || !c.mt || c.done || b.dataset.ok) return;
   if (b.dataset.s === 'k') say(b.dataset.k, 1);
   const s = c.sel;
   if (!s || s.dataset.s === b.dataset.s) { if (s) s.classList.remove('sel'); if (s === b) { c.sel = null; return; } b.classList.add('sel'); c.sel = b; hap('tap'); return; }
   c.sel = null; s.classList.remove('sel');
   if (s.dataset.k === b.dataset.k) {
+    s.dataset.ok = b.dataset.ok = 1;   // 马上锁住，变灰动画的 0.35 秒里再点不会重复算
     [s, b].forEach(x => { x.classList.add('good'); setTimeout(() => { x.classList.remove('good'); x.classList.add('gone'); }, 350); });
     hap('tap'); if (--c.left === 0) setTimeout(() => mtEnd(false), 500);
   } else {
