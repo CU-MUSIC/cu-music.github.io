@@ -362,6 +362,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .tyk{position:relative;width:min(9vw,46px);height:44px;border:1.5px solid var(--bd);border-bottom-width:3px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--card);font-size:17px;transition:background .15s,border-color .15s,transform .1s}
 .tyk i{position:absolute;top:1px;right:3px;font-size:10px;font-style:normal;color:var(--tx3)}.tyk.bump b{border-bottom:2px solid var(--tx3)}
 .tyk.sh{width:70px;font-size:13px}.tyk.spc{width:150px;font-size:13px;color:var(--tx3)}
+.tyk.f1,.tyleg .f1{background:rgba(255,149,0,.13)}.tyk.f2,.tyleg .f2{background:rgba(52,199,89,.13)}.tyk.f3,.tyleg .f3{background:rgba(175,82,222,.13)}.tyk.f4,.tyleg .f4{background:rgba(255,59,48,.11)}
+.tyleg{display:flex;gap:10px;justify-content:center;font-size:12px;color:var(--tx3);margin-top:6px}.tyleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px;vertical-align:-1px}
 .tyk.nx{background:var(--bl);border-color:var(--b);color:var(--bdk)}.tyk.hit{animation:tyHit .2s}.tyk.bad{animation:tyBad .35s}
 @keyframes tyHit{50%{transform:translateY(2px);background:var(--gl)}}@keyframes tyBad{0%,100%{transform:none}25%{transform:translateX(-3px);background:var(--rl);border-color:var(--r)}75%{transform:translateX(3px);background:var(--rl)}}
 .tyskip{margin-top:18px;width:100%}
@@ -777,7 +779,9 @@ function weakTypes(min = 2) {   // 做过 ≥ min 次、正确率 < 70% 的题�
 }
 // ───────── 3 级语法：一课一个语法，知识卡 + 9 题（3 道陷阱），首次 9 题对 7 题算过关，再加 2 道旧语法复习 ─────────
 const GR = () => window.KO_GRAM || [];
-const gNext = () => GR().find(g => !(ST.gmPass || []).includes(g.id)) || null;
+// 过关：一次七成对；或者第 2 次起过半（错的题会在复习里再出）。旧记录里已经七成的也算过
+const gOk = (ok, n, tries) => n && (ok / n >= 0.7 || (tries >= 2 && ok / n >= 0.5));
+const gNext = () => { const gm = ST.gm || {}; GR().forEach(g => { const m = /^(\d+)\/(\d+)$/.exec(gm[g.id] || ""); if (m && gOk(+m[1], +m[2], 1) && !(ST.gmPass || []).includes(g.id)) ST.gmPass = (ST.gmPass || []).concat(g.id); }); return GR().find(g => !(ST.gmPass || []).includes(g.id)) || null; };
 // 题干里的韩语指令配中文，「밑줄」题把要比较的部分加下划线（不然不知道在问什么）
 const GQI = [[/다음 중 맞는 문장은\?/, '下面哪一句是对的？'], [/다음 중 틀린 문장은\?/, '下面哪一句是错的？'], [/밑줄과 비슷한 것은\?/, '和划线部分意思最接近的是？'], [/무슨 뜻입니까\?/, '这句话是什么意思？']];
 function gStem(s) {
@@ -1032,7 +1036,7 @@ function planSteps() {
   return [
     tyStep(),
     { k: 'w', name: '刷词 ' + WGOAL + ' 个', why: ws.due ? `${ws.due} 个词到期，今天不复习就会忘` : '新词加复习，先把脑子热起来', cur: Math.min(wn, WGOAL), need: WGOAL, min: 5, go: wdStart },
-    ...(GR().length ? [(() => { const g = gNext(), r = g && (ST.gm || {})[g.id]; return { k: 'g', name: g ? '3 级语法：' + g.name : '3 级语法 · 复习', why: g ? (r ? `上次 ${r}，八成对过关` : g.zh + ' · TOPIK II 必考') : '10 个语法都过了，随机复习一课', cur: Math.min(pd.g || 0, 1), need: 1, min: 5, go: () => start('gram', buildGram()) }; })()] : []),
+    ...(GR().length ? [(() => { const g = gNext(), r = g && (ST.gm || {})[g.id]; return { k: 'g', name: g ? '3 级语法：' + g.name : '3 级语法 · 复习', why: g ? (r ? `上次 ${r}，七成对过关` : g.zh + ' · TOPIK II 必考') : '10 个语法都过了，随机复习一课', cur: Math.min(pd.g || 0, 1), need: 1, min: 5, go: () => start('gram', buildGram()) }; })()] : []),
     { k: 'wr', name: '写作模板 · 4 题', why: wrWhy(), cur: Math.min(pd.wr || 0, 1), need: 1, min: 6, go: () => start('write', buildWrite()) },
     { k: 's', name: TIERS[tier()].split(' · ')[0] + '题 · 10 题', why: due ? `含 ${Math.min(3, due)} 道之前错的题，再做一遍才算会` : '新题，做完更新预测分', cur: Math.min(pd.s, 1), need: 1, min: 6, go: () => start('study', buildStudy()) },
     { k: 'x', ...x, cur: Math.min(pd.x, 1), need: 1, min: 5 }
@@ -1753,7 +1757,7 @@ function finish() {
   else if (S.mode === 'gram') {
     pDay().g = (pDay().g || 0) + 1;
     const g = S.items[0] && S.items[0].g;
-    if (g) { const own = Object.entries(S.first).filter(([id]) => id.startsWith('G:' + g.id + ':')), okc = own.filter(([, v]) => v).length; ST.gm = ST.gm || {}; ST.gm[g.id] = okc + '/' + own.length; if (own.length && okc / own.length >= 0.8 && !(ST.gmPass || []).includes(g.id)) { ST.gmPass = (ST.gmPass || []).concat(g.id); S.gPassed = g.name; } }
+    if (g) { const own = Object.entries(S.first).filter(([id]) => id.startsWith('G:' + g.id + ':')), okc = own.filter(([, v]) => v).length; ST.gm = ST.gm || {}; ST.gm[g.id] = okc + '/' + own.length; ST.gmTry = ST.gmTry || {}; ST.gmTry[g.id] = (ST.gmTry[g.id] || 0) + 1; if (gOk(okc, own.length, ST.gmTry[g.id]) && !(ST.gmPass || []).includes(g.id)) { ST.gmPass = (ST.gmPass || []).concat(g.id); S.gPassed = g.name; } }
   }
   else if (S.mode === 'real') {   // 真题：记这一段的成绩；按题号算进预测（1–24 题 ≈ 3 级，25–50 题 ≈ 4 级）
     const r0 = S.items[0].rr, own = Object.entries(S.first).filter(([id]) => id.startsWith('RR:'));
@@ -1816,7 +1820,7 @@ function finish() {
     ${estHtml}
     ${S.mode === 'endless' ? (() => { const c = wCover(), d = Math.round((c - (ST.covB || c)) * 10) / 10; return `<div class="pdone"><small>真题词汇覆盖率</small><b>${c}%</b><span class="${d > 0 ? 'up' : ''}">${d > 0 ? '↑ ' + d + '%' : '持平'}</span><em>真题里出现的词，你认识的比例（按出现次数算）</em></div>`; })() : ''}
     ${S.rDone ? `<div class="sec" style="text-align:left">真题第 ${S.rDone.n} 回 · 阅读 ${RCH[S.rDone.c][0]}–${RCH[S.rDone.c][1]} 题：对 ${S.rDone.s}</div>` : ''}
-    ${S.gPassed ? `<div class="burst lvup">📘 语法过关：<span class="ko">${esc(S.gPassed)}</span><small>3 级语法 ${(ST.gmPass || []).length} / ${GR().length} · 明天学下一个</small></div>` : S.mode === 'gram' && S.items[0] && S.items[0].g ? `<div class="sec" style="text-align:left">这课 ${ST.gm[S.items[0].g.id]}，八成对才算过关，明天再来一次</div>` : ''}
+    ${S.gPassed ? `<div class="burst lvup">📘 语法过关：<span class="ko">${esc(S.gPassed)}</span><small>3 级语法 ${(ST.gmPass || []).length} / ${GR().length} · 明天学下一个</small></div>` : S.mode === 'gram' && S.items[0] && S.items[0].g ? `<div class="sec" style="text-align:left">这课 ${ST.gm[S.items[0].g.id]}，七成对就过关；明天第 2 次过半也放行</div>` : ''}
     ${S.mk && Object.keys(S.mk).length ? `<div class="sec" style="text-align:left">📌 标了 ${Object.keys(S.mk).length} 个生词：${Object.keys(S.mk).map(esc).join('、')}</div>` : ''}
     ${fz.length ? `<div class="sec" style="text-align:left">🤔 ${fz.length} 道模糊的题，明天再考一次</div>` : ''}
     ${wrong.length ? `<div class="sec" style="text-align:left">${S.mode === 'endless' ? '这几个词答错了，已放进刷词复习' : '这几题进了错题复习'}</div><div class="wl">${[...new Set(wrong.map(w => w.k))].map(k => `<div class="ko">${esc(k)}</div>`).join('')}</div>` : ''}
