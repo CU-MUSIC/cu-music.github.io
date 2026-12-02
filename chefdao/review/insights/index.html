@@ -355,7 +355,7 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
   padding:10px 16px;border-radius:14px;background:rgba(235,233,229,.96);color:#121213;font-size:14px;font-weight:500;line-height:1.45;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45);
   transition:opacity .25s ease,transform .35s cubic-bezier(.22,.8,.25,1)}.toast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:760px){.toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
-.nbar:not(.open){display:none!important}.nbar.open{padding:12px 14px;border-radius:14px;background:var(--fill);margin:0 0 16px}
+.nbar:not(.open){display:none!important}.lout:not(.open){display:none}.lout{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:-8px 0 16px;padding:0 14px;font-size:12.5px;color:var(--text-3)}.lout button{padding:4px 12px;border-radius:99px;background:var(--fill-2);color:var(--red);font-size:12.5px}.nbar.open{padding:12px 14px;border-radius:14px;background:var(--fill);margin:0 0 16px}
 button,.tabs,.seg,.chips{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media (max-width:760px){
   .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
@@ -551,6 +551,16 @@ function login(err) {
     e.preventDefault(); KEY = document.getElementById('k').value.trim(); if (!KEY) return;
     store.set('insights:key', KEY); load();
   };
+}
+
+// 退出这台设备：手机丢了 / 借给别人之前点一下。钥匙、看板缓存、记账余额和草稿、离线封面、通知订阅全部清掉
+async function logout() {
+  if (!confirm('退出这台设备？\n会清掉钥匙和这台设备上的所有缓存（包括没记完的记账草稿），也不再收通知。下次打开要重新输钥匙。')) return;
+  try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); const s = reg && await reg.pushManager.getSubscription(); if (s) await s.unsubscribe(); } catch (e) {}
+  try { Object.keys(localStorage).filter(k => k.startsWith('insights')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  try { await IDB.set('raw', null); indexedDB.deleteDatabase('insights'); } catch (e) {}
+  try { await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
+  KEY = null; data = null; location.replace(location.pathname);
 }
 
 // 正在看板里打字时，自动刷新先不重画，免得输入被冲掉
@@ -848,7 +858,7 @@ function render() {
   const TTL = Object.fromEntries(TABS), GR = groupOf(tab);
   const head = `<div class="top"><div class="ttl"><div class="eyebrow">Insights <span class="bv" title="页面版本号">v${BUILD}</span></div><h1>${TTL[tab] || 'Insights'}</h1></div><a class="rfb kofb" href="../ko/" aria-label="韩语学习" title="韩语学习">한</a><button class="rfb nfb${NOPEN ? ' on' : ''}" id="nfb" aria-label="通知设置" title="通知设置"><svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i></i></button><button class="rfb ofb${OFF ? ' on' : ''}" id="ofb" aria-label="离线保存" title="${OFF ? '已离线保存在这台设备' : '离线保存：数据和封面存在这台设备，打开秒开'}"><svg viewBox="0 0 24 24"><path d="M12 4v10M7.5 9.5 12 14l4.5-4.5"/><path d="M5 17.5c0 1.4 1.1 2.5 2.5 2.5h9c1.4 0 2.5-1.1 2.5-2.5"/></svg></button><button class="rfb" id="rfb" aria-label="刷新" title="刷新"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></button>
     ${tab === 'orders' || tab === 'lib' || tab === 'rlib' || tab === 'work' || tab === 'money' ? '' : `<div class="seg" id="seg">${[7, 30, 90].map(d => `<button data-d="${d}" class="${d === days ? 'on' : ''}">${d} 天</button>`).join('')}</div>`}</div>
-    <div class="nbar${NOPEN ? ' open' : ''}" id="nbar" hidden></div><div class="missed" id="missed" hidden></div>
+    <div class="nbar${NOPEN ? ' open' : ''}" id="nbar" hidden></div><div class="lout${NOPEN ? ' open' : ''}" id="lout"><button id="loutb">退出这台设备</button><span>清掉钥匙和本机缓存，下次要重新输钥匙</span></div><div class="missed" id="missed" hidden></div>
     <nav class="tabs" id="tabs">${TABS.filter(([k]) => !groupOf(k) || GROUPS[k]).map(([k, t]) => `<button data-t="${k}" class="${GROUPS[k] ? (GR === k ? 'on' : '') : tab === k ? 'on' : ''}">${TICON[k] || ''}<span class="tl">${GNAME[k] || t}</span>${k === 'orders' && nNew ? '<span class="dot">' + nNew + '</span>' : ''}</button>`).join('')}</nav>${GR ? `<div class="seg subseg">${GROUPS[GR].map(k => `<button data-t2="${k}" class="${tab === k ? 'on' : ''}">${TTL[k]}</button>`).join('')}</div>` : ''}`;
   root.innerHTML = head + (tab === 'money' ? renderMoney() : tab === 'work' ? renderWork() : tab === 'lib' ? renderLib() : tab === 'rlib' ? renderRlib() : tab === 'beat' ? renderBeat() : tab === 'survey' ? renderSurvey() : tab === 'price' ? renderPrice() : tab === 'home' ? renderHome() : tab === 'orders' ? renderOrders() : renderSongs() + '<button class="upbtn" id="upOpen">＋ 上传审听版本</button>' + renderListen());
   const uo = document.getElementById('upOpen'); if (uo) uo.onclick = openUpload;
@@ -857,7 +867,8 @@ function render() {
   opened.forEach(id => { const d = root.querySelector('details[data-id="' + id + '"]'); if (d) d.open = true; });
   const pmb = root.querySelector('.pmbox'); if (pmb) pmb.ontoggle = () => { pmOpen = pmb.open; };
   root.querySelectorAll('[data-t2]').forEach(b => b.onclick = () => { tab = b.dataset.t2; store.set('insights:tab', tab); if (groupOf(tab)) store.set('insights:g:' + groupOf(tab), tab); render(); scrollTo(0, 0); });
-  document.getElementById('nfb').onclick = () => { NOPEN = !NOPEN; document.getElementById('nfb').classList.toggle('on', NOPEN); const nb = document.getElementById('nbar'); nb.classList.toggle('open', NOPEN); if (NOPEN) nb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  document.getElementById('nfb').onclick = () => { NOPEN = !NOPEN; document.getElementById('nfb').classList.toggle('on', NOPEN); const nb = document.getElementById('nbar'); nb.classList.toggle('open', NOPEN); document.getElementById('lout').classList.toggle('open', NOPEN); if (NOPEN) nb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  document.getElementById('loutb').onclick = logout;
   document.getElementById('tabs').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.t) { const g = GROUPS[b.dataset.t]; tab = g ? (g.includes(store.get('insights:g:' + b.dataset.t)) ? store.get('insights:g:' + b.dataset.t) : b.dataset.t) : b.dataset.t; store.set('insights:tab', tab); render(); scrollTo(0, 0); } };
   const sg = document.getElementById('seg');
   if (sg) sg.onclick = e => { const d = +e.target.dataset.d; if (d) { days = d; store.set('insights:days', d); render(); } };

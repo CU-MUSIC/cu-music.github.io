@@ -5666,19 +5666,24 @@ function qbPromoApply() {
 	if (!inp || !pm) return;
 	var code = inp.value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, ""), sym = { zh: "¥", en: "$", ko: "₩" }[currentLang] || "¥";
 	qbPromo = null; pm.className = "qbo-pm";
-	if (!code) { pm.textContent = ""; qbLsSet("cd_promo", ""); return; }
+	var my = ++qbPromoSeq;   // 连着改码时只认最后一次的结果，慢回来的旧结果丢掉
+	if (!code) { qbPromoBusy = false; pm.textContent = ""; qbLsSet("cd_promo", ""); return; }
+	qbPromoBusy = true;
 	pm.textContent = "…";
 	fetch(QBS_API + "/promo?c=" + encodeURIComponent(code) + "&total=" + (qbOrderLast && qbOrderLast.total || 0) + "&lang=" + currentLang
 		+ "&mem=" + (qbOrderLast && qbOrderLast.mem || 0) + "&old=" + (qbOrderLast && qbOrderLast.old || 0) + "&nb=" + (qbOrderLast && qbOrderLast.nb || 0) + "&pre=" + (qbOrderLast && qbOrderLast.pre || 0) + "&lid=" + encodeURIComponent(qbs.lid || ""))
 		.then(function (r) { return r.json(); })
 		.then(function (j) {
+			if (my !== qbPromoSeq) return;
+			qbPromoBusy = false;
 			if (!j.ok) { pm.className = "qbo-pm err"; pm.textContent = (t["promo_" + j.e] || t.promoErr).replace("{min}", j.min || ""); return; }
 			qbPromo = { code: j.code, off: j.off, final: j.final };
 			pm.className = "qbo-pm ok"; pm.textContent = t.promoOk.replace("{off}", sym + j.off.toLocaleString("en-US")).replace("{final}", sym + j.final.toLocaleString("en-US"));
 			qbLsSet("cd_promo", j.code);
 		})
-		.catch(function () { pm.className = "qbo-pm err"; pm.textContent = t.promoErr; });
+		.catch(function () { if (my !== qbPromoSeq) return; qbPromoBusy = false; pm.className = "qbo-pm err"; pm.textContent = t.promoErr; });
 }
+var qbPromoSeq = 0, qbPromoBusy = false;
 // ── 价格问卷 ────────────────────────────────────────────────
 // 开屏页底部一条入口；分页答 11 题（一页 1–3 题，单选答完自动翻页），Worker 发专属立减码。
 // 码的规则在后台模板 SURVEY26：满 ¥400 减 ¥100，2026-12-31 前有效；刀门会员先减后打 8 折。
@@ -6031,6 +6036,12 @@ function qbOrderSend(e) {
 	if (!name) return qbOrderFieldErr("qbo-name", t.errName);
 	if (wx && !/^[A-Za-z0-9_\-+.@ ]{5,40}$/.test(wx)) return qbOrderFieldErr("qbo-wx", t.errWechat);
 	qbOrderFieldErr(); err.textContent = "";
+	// 填了优惠码但还没校验 / 改过没重新校验：先校验完再提交，避免按原价下单
+	var pinp = document.getElementById("qbo-promo"), pcode = pinp ? pinp.value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "") : "";
+	if (pcode && !qbPromoBusy && (!qbPromo || String(qbPromo.code).toUpperCase() !== pcode)) qbPromoApply();
+	if (pcode && qbPromoBusy) { var n = (e.__n || 0) + 1; if (n <= 40) { btn.disabled = true; setTimeout(function () { btn.disabled = false; qbOrderSend({ preventDefault: function () {}, __n: n }); }, 200); return; } }
+	if (pcode && qbPromoBusy) { btn.disabled = false; err.textContent = t.promoErr; return; }   // 校验超时：提示一下，客户可以再点提交
+	if (pcode && !qbPromo) { btn.disabled = false; return; }   // 码无效：下面已显示原因，客户删掉码或换一个再提交
 	btn.disabled = true; btn.textContent = t.sending;
 	qbLsSet("cd_order_me", JSON.stringify({ name: name, wechat: wx }));
 	var detail = ""; try { detail = qbMO ? qbMO.detail : qbQuoteText(); } catch (x) {}
@@ -6064,7 +6075,7 @@ function qbOrderSend(e) {
 				+ '<button type="button" class="qb-reset" onclick="qbOrderClose()">' + t.close + '</button>';
 			document.getElementById("qbo-copy").onclick = function () {
 				var b = this, ok = function () { b.textContent = t.copied; setTimeout(function () { b.textContent = t.copyLink; }, 2000); };
-				qbWriteClipboard(url).then(ok).catch(function () { var r = document.createRange(); r.selectNodeContents(document.getElementById("qbo-link")); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); });
+				qbWriteClipboard(url).then(ok).catch(function () { b.textContent = I18N[currentLang].quote.copyFail; var r = document.createRange(); r.selectNodeContents(document.getElementById("qbo-link")); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); });
 			};
 		})
 		.catch(function () { fail(t.errNet); });
