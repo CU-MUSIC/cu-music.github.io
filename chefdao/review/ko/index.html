@@ -470,7 +470,9 @@ function predict(ab) {
     out[sec] = { k: ks, I: Math.round(100 * (.5 * P(ks[0]) + .5 * P(ks[1]))), II: Math.round(100 * (.4 * P(ks[2]) + .3 * P(ks[3]) + .3 * P(ks[3] * .5))) };
   }
   const k3 = (out.L.k[2] + out.R.k[2]) / 2, k4 = (out.L.k[3] + out.R.k[3]) / 2;
-  out.W = Math.round(20 * k3 * .8 + 30 * k3 * .45 + 50 * k4 * .3);
+  const wa = (ks, n0) => { const r = ks.flatMap(k => (ST.typ || {})[k] || []).slice(-12); return r.length >= n0 ? r.filter(Boolean).length / r.length : null; };   // 写作有练习就用真实正确率（自判对也算），没有才按读听推
+  const w12 = wa(['W51', 'W52'], 4), w3 = wa(['W53'], 3), w4 = wa(['W54'], 3);
+  out.W = Math.round(20 * (w12 === null ? k3 * .8 : w12 * .85) + 30 * (w3 === null ? k3 * .45 : w3 * .7) + 50 * (w4 === null ? k4 * .3 : Math.max(k4 * .3, w4 * .35)));
   out.II = out.L.II + out.R.II + out.W; out.I = out.L.I + out.R.I;
   out.pm = Math.min(35, Math.max(6, Math.round(45 / Math.sqrt(1 + out.n34 + out.n / 4))) + (out.n34 < 10 ? 15 : 0));   // 3 级以上没怎么做过，误差加大
   out.g2 = (GRADE2.find(([s]) => out.II >= s) || [0, 0])[1]; out.g1 = (GRADE1.find(([s]) => out.I >= s) || [0, 0])[1];
@@ -889,6 +891,14 @@ function buildType(no) {   // 专项突破：先看解题方法，再刷这一�
   if (TIP[no]) items.unshift({ kind: 'tip', id: no + '!tip', points: TIP[no], title: NO[no] || no, tag: '专项突破' });
   return items;
 }
+function buildWrite() {   // 写作模板（12-02 加）：51/52/53/54 各 1 题，错过的先、没做过的再、最久没做的最后；最弱的题型先看方法
+  const seen = ST.tseen || {}, ts = typeStats(), nos = ['W51', 'W52', 'W53', 'W54'];
+  const acc = no => ts[no] && ts[no].n ? ts[no].ok / ts[no].n : -1;   // 没做过的排最前
+  const order = nos.slice().sort((a, b) => acc(a) - acc(b));
+  const items = order.map(no => { const pool = TQ.filter(q => q.no === no); return pool.filter(q => ST.srs[q.id]).concat(shuffle(pool.filter(q => !seen[q.id])), pool.slice().sort((a, b) => (+seen[a.id] || 0) - (+seen[b.id] || 0)))[0]; }).filter(Boolean).map(topEx);
+  if (TIP[order[0]]) items.unshift({ kind: 'tip', id: order[0] + '!tip', points: TIP[order[0]], title: NO[order[0]] || order[0], tag: '写作模板' });
+  return items;
+}
 function buildStudy() {
   const t = tier(), ids = [], add = id => { if (id && TBY[id] && !ids.includes(id)) ids.push(id); }, seen = ST.tseen || {};
   const ok = q => lvOf(q) <= t && !(q.sec === 'W' && t < 3);
@@ -995,10 +1005,12 @@ function planSteps() {
   return [
     { k: 'w', name: '刷词 ' + WGOAL + ' 个', why: ws.due ? `${ws.due} 个词到期，今天不复习就会忘` : '新词加复习，先把脑子热起来', cur: Math.min(wn, WGOAL), need: WGOAL, min: 5, go: wdStart },
     ...(GR().length ? [(() => { const g = gNext(), r = g && (ST.gm || {})[g.id]; return { k: 'g', name: g ? '3 级语法：' + g.name : '3 级语法 · 复习', why: g ? (r ? `上次 ${r}，八成对过关` : g.zh + ' · TOPIK II 必考') : '10 个语法都过了，随机复习一课', cur: Math.min(pd.g || 0, 1), need: 1, min: 5, go: () => start('gram', buildGram()) }; })()] : []),
+    { k: 'wr', name: '写作模板 · 4 题', why: wrWhy(), cur: Math.min(pd.wr || 0, 1), need: 1, min: 6, go: () => start('write', buildWrite()) },
     { k: 's', name: TIERS[tier()].split(' · ')[0] + '题 · 10 题', why: due ? `含 ${Math.min(3, due)} 道之前错的题，再做一遍才算会` : '新题，做完更新预测分', cur: Math.min(pd.s, 1), need: 1, min: 6, go: () => start('study', buildStudy()) },
     { k: 'x', ...x, cur: Math.min(pd.x, 1), need: 1, min: 5 }
   ].map(o => ({ ...o, done: o.cur >= o.need }));
 }
+function wrWhy() { const t = typeStats(), n = ['W51', 'W52', 'W53', 'W54'].reduce((a, k) => a + (t[k] ? t[k].n : 0), 0); return n < 8 ? '写作占 100 分，背熟模板就能拿 20–30 分，3 级最快的涨分点' : '51–54 各一题，模板写到不用想'; }
 function planNext() { return planSteps().find(o => !o.done); }
 function askCard() {   // 老师答疑：有新讲解时显示在首页最上面，看过就收起
   const A = window.KO_ASK || {}, mine = ST.ask || {}, seen = ST.askSeen || {};
@@ -1016,7 +1028,7 @@ function planCard() {
   return `<div class="plan" id="plan"><div class="ph"><h2>今天的 ${st.length} 步</h2><span>${nx ? `<b>${n}</b> / ${st.length} · 还要约 ${left} 分钟` : `<b>全部完成 ✓</b> · 学了 ${mToday()} 分钟`}</span></div>
     ${st.map((o, i) => `<button class="pst${o.done ? ' ok' : o === nx ? ' cur' : ''}" data-i="${i}"><span class="n">${o.done ? '✓' : i + 1}</span><span class="m"><b>${esc(o.name)}</b><small>${esc(o.why)}</small>${o.need > 1 && !o.done ? `<div class="pbar2"><i data-w="${o.cur / o.need * 100}"></i></div>` : ''}</span><em>${o.done ? '' : o.need > 1 ? o.cur + '/' + o.need : '约 ' + o.min + ' 分'}</em></button>`).join('')}
     ${nx ? `<button class="btn green big-go" id="planGo">开始第 ${st.indexOf(nx) + 1} 步</button>`
-      : `<div class="allok">🎉 4 步做完了 · 接下来都交给无尽模式</div><button class="btn green big-go" id="goEndless">♾️ 进入无尽模式</button><div class="sec" style="margin:14px 0 0">不方便的时候按场景选</div><div class="scn">
+      : `<div class="allok">🎉 ${st.length} 步做完了 · 接下来都交给无尽模式</div><button class="btn green big-go" id="goEndless">♾️ 进入无尽模式</button><div class="sec" style="margin:14px 0 0">不方便的时候按场景选</div><div class="scn">
         <button data-x="R"><b>📖 上课</b><small>不出声 · 阅读 10 题（按水平：过渡 → 真题）</small></button>
         <button data-x="L"><b>🚌 公交</b><small>戴耳机 · 听力 8 题</small></button>
         <button data-x="G"><b>🏠 在家</b><small>${gNext() ? '下一课语法 · ' + esc(gNext().name) : '语法复习一课'}</small></button>
@@ -1035,7 +1047,7 @@ function nextHtml() {   // 结束页：告诉下一步是什么
   if (!nx) return `<div class="nxt"><small>今天的 ${st.length} 步 · 学了 ${mToday()} 分钟</small><b>全部完成 ✓</b><span>剩下的时间交给无尽模式：学词 → 马上用在句子里</span></div>`;
   return `<div class="nxt"><small>今天 ${n} / ${st.length} · 下一步</small><b>第 ${st.indexOf(nx) + 1} 步：${esc(nx.name)}</b><span>${esc(nx.why)}</span></div>`;
 }
-function bindNext(primary) {   // primary = 结束页主按钮：有下一步就直接开始下一步；4 步都做完了就进无尽模式（11-27 用户定：先 4 步，剩下全用无尽模式）
+function bindNext(primary) {   // primary = 结束页主按钮：有下一步就直接开始下一步；几步都做完了就进无尽模式（11-27 用户定：先 4 步，剩下全用无尽模式）
   const nx = planNext();
   if (!nx) { if (S && S.mode === 'endless') return; primary.textContent = '♾️ 进入无尽模式'; primary.onclick = () => { S = null; startEndless(); }; return; }
   primary.textContent = '开始下一步'; primary.onclick = () => { S = null; nx.go(); };
@@ -1701,6 +1713,7 @@ function finish() {
   if (S.partial) { if (S.mode === 'real') { const r0 = S.items[0].rr, k = r0.n + ':' + r0.c; ST.rpos = ST.rpos || {}; ST.rpos[k] = [...new Set((ST.rpos[k] || []).concat(Object.keys(S.first).filter(id => id.startsWith('RR:')).map(id => +id.split(':')[2])))]; } }   // 中途退出：不算完成这一步
   else if (S.mode === 'daily' || S.mode === 'study') { ST.dailyDone = DAILY.date; pDay().s++; }
   else if (/^(sec|type)-/.test(S.mode)) pDay().x++;
+  else if (S.mode === 'write') pDay().wr = (pDay().wr || 0) + 1;
   else if (S.mode === 'gram') {
     pDay().g = (pDay().g || 0) + 1;
     const g = S.items[0] && S.items[0].g;
