@@ -397,6 +397,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .wo.gone{animation:none;opacity:.35;border-bottom-width:2px;transform:translateY(2px);pointer-events:none;transition:opacity .35s,transform .2s,border-color .2s,background .2s}
 .wo.shake{animation:mtShake .35s ease-in-out}
 @keyframes mtShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.wdch.mt .wo.mtear{color:#ff9500}.wdch.mt .wo.mtear svg{width:28px;height:28px;vertical-align:middle}.wdch.mt .wo.mtear.sel{color:#fff}
 .mtq{margin-top:14px;font-size:26px;font-weight:800;color:var(--tx)}
 #wdIdk{border:2px solid var(--bd);border-bottom-width:4px;border-radius:14px;padding:14px;font-size:17px;font-weight:800;color:var(--tx2);background:var(--card)}
 .rkl{display:flex;align-items:center;gap:8px;margin-bottom:6px}.rkl em{font-style:normal;font-size:13px;font-weight:700;color:var(--tx2);margin-left:auto}
@@ -1666,12 +1667,13 @@ function mtPool() {   // 本轮刷过的词优先，不够用认识的词补；�
 }
 function mtShow() {
   const ks = mtPool(), L = shuffle(ks.slice()), R = shuffle(ks.slice());
-  W.cur = { mt: true, ks, left: 5, miss: {}, sel: null, done: false, t0: performance.now() };
+  const ear = !((ST.quiet || 0) > Date.now()) && (W.mtN = (W.mtN || 0) + 1) % 2 === 0;   // 每隔一轮是「听音配对」：右边不给韩文，点一下听，配对了才显示字
+  W.cur = { mt: true, ear, ks, left: 5, miss: {}, sel: null, done: false, t0: performance.now() };
   $('wdc').innerHTML = `<b>${W.n}</b> 个 · 对 ${W.ok}${wdDayTxt()}`;
-  $('wdCard').innerHTML = `<div class="mtq">选择配对</div><span class="wdnew cj">5 对 · 中文 ↔ 韩语</span>`;
+  $('wdCard').innerHTML = `<div class="mtq">选择配对</div><span class="wdnew ${ear ? 'ear' : 'cj'}">5 对 · 中文 ↔ ${ear ? '听读音' : '韩语'}</span>`;
   $('wdCard').classList.remove('in'); void $('wdCard').offsetWidth; $('wdCard').classList.add('in');
   clearTimeout(W.rt); $('wdCh').classList.remove('hid'); $('wdCh').classList.add('mt');
-  $('wdCh').innerHTML = L.map((k, i) => `<button class="wo" data-s="z" data-k="${esc(k)}" style="animation-delay:${i * 50}ms">${esc(zh1(k))}</button><button class="wo ko" data-s="k" data-k="${esc(R[i])}" style="animation-delay:${i * 50 + 25}ms">${esc(R[i])}</button>`).join('');
+  $('wdCh').innerHTML = L.map((k, i) => `<button class="wo" data-s="z" data-k="${esc(k)}" style="animation-delay:${i * 50}ms">${esc(zh1(k))}</button><button class="wo ko${ear ? ' mtear' : ''}" data-s="k" data-k="${esc(R[i])}" style="animation-delay:${i * 50 + 25}ms">${ear ? ICON_SPK : esc(R[i])}</button>`).join('');
   $('wdIdk').textContent = '跳过'; $('wdIdk').onclick = () => mtEnd(true);
   document.querySelectorAll('#wdCh .wo').forEach(b => b.onclick = () => mtTap(b));
 }
@@ -1682,6 +1684,7 @@ function mtTap(b) {
   if (!s || s.dataset.s === b.dataset.s) { if (s) s.classList.remove('sel'); if (s === b) { c.sel = null; return; } b.classList.add('sel'); c.sel = b; hap('tap'); return; }
   c.sel = null; s.classList.remove('sel');
   if (s.dataset.k === b.dataset.k) {
+    if (c.ear) [s, b].forEach(x => { if (x.dataset.s === 'k') x.textContent = x.dataset.k; });   // 听音配对：配对了才露出韩文
     s.dataset.ok = b.dataset.ok = 1;   // 马上锁住，变灰动画的 0.35 秒里再点不会重复算
     [s, b].forEach(x => { x.classList.add('good'); setTimeout(() => { x.classList.remove('good'); x.classList.add('gone'); }, 350); });
     hap('tap'); if (--c.left === 0) setTimeout(() => mtEnd(false), 500);
