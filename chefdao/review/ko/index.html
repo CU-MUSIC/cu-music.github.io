@@ -371,6 +371,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .wo{position:relative}.wo .wn{position:absolute;top:6px;left:9px;font-size:11px;font-weight:800;color:var(--tx3)}
 .wo.ko{font-size:20px}.wo:active{transform:translateY(2px)}
 .wo.good{border-color:var(--g);background:var(--gl);color:var(--gt)}.wo.bad{border-color:var(--r);background:var(--rl);color:var(--rt)}.wo.dim{opacity:.4}
+/* 选择配对：左中文、右韩语，点一对 */
+#wd .wdch.mt,.wdch.mt{grid-template-columns:1fr 1fr;gap:10px}
+#wd .wdch.mt .wo,.wdch.mt .wo{padding:12px 6px;text-align:center;min-height:60px;font-size:18px}
+.wo.sel{border-color:var(--b);background:var(--bl);color:var(--bdk)}
+.wo.gone{animation:none;opacity:.35;border-bottom-width:2px;transform:translateY(2px);pointer-events:none;transition:opacity .35s,transform .2s,border-color .2s,background .2s}
+.wo.shake{animation:mtShake .35s ease-in-out}
+@keyframes mtShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.mtq{margin-top:14px;font-size:26px;font-weight:800;color:var(--tx)}
 #wdIdk{border:2px solid var(--bd);border-bottom-width:4px;border-radius:14px;padding:14px;font-size:17px;font-weight:800;color:var(--tx2);background:var(--card)}
 .rkl{display:flex;align-items:center;gap:8px;margin-bottom:6px}.rkl em{font-style:normal;font-size:13px;font-weight:700;color:var(--tx2);margin-left:auto}
 .rk{display:inline-block;font-size:13px;font-weight:900;padding:3px 10px;border-radius:8px;color:#fff;background:#9aa4ad}
@@ -1460,10 +1468,11 @@ function wdOpts(word) {
 function wdDayTxt() { const n = ST.wDay && ST.wDay.d === today() ? ST.wDay.n : 0; return `<small>${n < WGOAL ? '第 1 步 ' + n + ' / ' + WGOAL : '今天共 ' + n + ' 个'}</small>`; }
 function wdStart() { W = { knB: wordStats().known, slow: [], xp: 0, dayB: ST.day === today() ? ST.dayXp : 0, lvB: lvInfo(ST.xp).lv, n: 0, ok: 0, combo: 0, best: 0, hist: [], again: [], newM: 0, log: [], t0: Date.now() }; ST.w = ST.w || {}; show('wd'); wdShow(); }
 function wdShow() { if (!W) return; if (W.endNow) { W.endNow = 0; return wdEnd(); }
-  clearTimeout(W.nt); stopAudio();
+  clearTimeout(W.nt); stopAudio(); $('wdCh').classList.remove('mt');
   // 连对每满 5 个，下一张是「挑战词」：挑最高级别的新词，而且反过来考（看中文选韩语），对了 +3 XP，错了不断连对
   const chal = W.combo > 0 && W.combo % 5 === 0 && W.lastCh !== W.n;
   if (chal) W.lastCh = W.n;
+  if (!chal && W.n >= 8 && W.n % 10 === 8 && W.lastMt !== W.n && mtPool().length >= 5) { W.lastMt = W.n; return mtShow(); }   // 每 10 张插一轮「选择配对」：5 对，左中文右韩语
   if (!chal && W.n >= 2 && W.n % 4 === 2 && W.lastCj !== W.n && cjPool().length >= 4) { W.lastCj = W.n; return cjShow(); }   // 每 4 张插一张「变形」：认出时态 / 句型
   const k = chal ? wdChallenge() : wdNext(), word = WBY[k], r = (ST.w || {})[k], rev = chal ? chLevel().rev : (r && r.b >= 1 && Math.random() < .35);   // 认识过的词偶尔反过来：看中文选韩语
   W.cur = { k, rev, chal, done: false, t0: performance.now() }; W.hist.push(k);
@@ -1540,6 +1549,48 @@ function cjShow() {
   const text = sent ? sent[0] : form; say(text, 1); $('wdSpk').onclick = () => say(text, 1);
   document.querySelectorAll('.wo').forEach(b => b.onclick = () => wdAnswer(b));
   $('wdThink').onclick = () => wdReveal();
+}
+// ───────── 选择配对：刚刷过的 5 个词，左边中文、右边韩语打乱，点一对；配错的词等会再考 ─────────
+function mtPool() {   // 本轮刷过的词优先，不够用认识的词补；中文意思不能重复
+  const w = ST.w || {}, seen = new Set(), zs = new Set(), out = [];
+  const cand = [...new Set(W.hist.slice().reverse())].concat(shuffle(Object.keys(w).filter(k => w[k].b >= 1)));
+  for (const k of cand) { if (out.length >= 5) break; if (seen.has(k) || !WBY[k] || !w[k]) continue; seen.add(k); const z = zh1(k); if (!z || zs.has(z)) continue; zs.add(z); out.push(k); }
+  return out;
+}
+function mtShow() {
+  const ks = mtPool(), L = shuffle(ks.slice()), R = shuffle(ks.slice());
+  W.cur = { mt: true, ks, left: 5, miss: {}, sel: null, done: false, t0: performance.now() };
+  $('wdc').innerHTML = `<b>${W.n}</b> 个 · 对 ${W.ok}${wdDayTxt()}`;
+  $('wdCard').innerHTML = `<div class="mtq">选择配对</div><span class="wdnew cj">5 对 · 中文 ↔ 韩语</span>`;
+  $('wdCard').classList.remove('in'); void $('wdCard').offsetWidth; $('wdCard').classList.add('in');
+  clearTimeout(W.rt); $('wdCh').classList.remove('hid'); $('wdCh').classList.add('mt');
+  $('wdCh').innerHTML = L.map((k, i) => `<button class="wo" data-s="z" data-k="${esc(k)}" style="animation-delay:${i * 50}ms">${esc(zh1(k))}</button><button class="wo ko" data-s="k" data-k="${esc(R[i])}" style="animation-delay:${i * 50 + 25}ms">${esc(R[i])}</button>`).join('');
+  $('wdIdk').textContent = '跳过'; $('wdIdk').onclick = () => mtEnd(true);
+  document.querySelectorAll('#wdCh .wo').forEach(b => b.onclick = () => mtTap(b));
+}
+function mtTap(b) {
+  const c = W.cur; if (!c || !c.mt || c.done || b.classList.contains('gone')) return;
+  if (b.dataset.s === 'k') say(b.dataset.k, 1);
+  const s = c.sel;
+  if (!s || s.dataset.s === b.dataset.s) { if (s) s.classList.remove('sel'); if (s === b) { c.sel = null; return; } b.classList.add('sel'); c.sel = b; hap('tap'); return; }
+  c.sel = null; s.classList.remove('sel');
+  if (s.dataset.k === b.dataset.k) {
+    [s, b].forEach(x => { x.classList.add('good'); setTimeout(() => { x.classList.remove('good'); x.classList.add('gone'); }, 350); });
+    hap('tap'); if (--c.left === 0) setTimeout(() => mtEnd(false), 500);
+  } else {
+    [s, b].forEach(x => { x.classList.add('bad', 'shake'); setTimeout(() => x.classList.remove('bad', 'shake'), 450); });
+    [s.dataset.k, b.dataset.k].forEach(k => { c.miss[k] = 1; }); sfx(false);
+  }
+}
+function mtEnd(skip) {
+  const c = W.cur; if (!c || c.done) return; c.done = true;
+  $('wdCh').classList.remove('mt');
+  const miss = Object.keys(c.miss), ok = !skip && !miss.length;
+  miss.forEach(k => { const r = ST.w[k]; if (r) ST.w[k] = { ...r, b: Math.min(r.b, 1), due: Date.now() + WGAP[0] }; W.again.push({ k, at: W.n + 2 }); });   // 配错的词降回 1 盒，本轮隔两张再考
+  if (!skip) { W.n++; W.log.push({ id: 'M:' + c.ks.join(','), t: 'mt', k: c.ks.join(' '), ok: ok ? 1 : 0, a: (miss.length ? '配错 ' + miss.join(' ') : '全对') + ' · ' + ((performance.now() - c.t0) / 1000).toFixed(1) + 's' }); }
+  if (ok) { W.ok++; W.combo++; W.best = Math.max(W.best, W.combo); sfx(true, 'combo'); wdXp(3); toast('配对全对 +3'); }
+  else if (!skip) { W.combo = 0; toast('配错的词等会再考'); }
+  save(); push(); wdShow();
 }
 function cjAnswer(b) {
   W.cur.done = true; const c = W.cur, ok = !!b && b.dataset.k === c.key;
@@ -1632,7 +1683,7 @@ document.addEventListener('keydown', e => {   // 刷词快捷键：1–4 选，�
   if (/^[1-4]$/.test(e.key) && W.cur.hid) { e.preventDefault(); wdReveal(); }
   else if (/^[1-4]$/.test(e.key)) { const b = document.querySelectorAll('.wo')[+e.key - 1]; if (b) { e.preventDefault(); b.click(); } }
   else if (e.key === 'Enter' || e.key === '0') { e.preventDefault(); if (W.cur.hid && e.key === 'Enter') wdReveal(); else $('wdIdk').click(); }
-  else if (e.key === ' ') { e.preventDefault(); if (W.cur.done) wdShow(); else if (W.cur.hid) wdReveal(); else if (!W.cur.rev) say(W.cur.k, 1); }   // 空格：答完 = 继续，盖着 = 翻开
+  else if (e.key === ' ') { e.preventDefault(); if (W.cur.mt) return; if (W.cur.done) wdShow(); else if (W.cur.hid) wdReveal(); else if (!W.cur.rev) say(W.cur.k, 1); }   // 空格：答完 = 继续，盖着 = 翻开
   else if (e.key === 'f' || e.key === 'F') { if (W.cur.done) { e.preventDefault(); wdFuzzy(); } }
   else if (e.key === 'Escape') wdEnd();
 });
