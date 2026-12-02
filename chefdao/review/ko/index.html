@@ -1725,11 +1725,11 @@ function wdAnswer(b) {
   if (ok) {
     const wasNew = !ST.w[k];
     // 秒认才升盒；想了一下：新词只进 1 盒、旧词照升；慢：不升，10 分钟后再考
-    const nb = sp === 'fast' ? Math.min(5, wasNew ? 2 : r.b + 1) : sp === 'mid' ? Math.min(5, wasNew ? 1 : r.b + 1) : Math.max(1, Math.min(r.b, 2));
+    const nb = sp === 'fast' ? Math.min(5, wasNew ? 3 : r.b + (r.f ? 2 : 1)) : sp === 'mid' ? Math.min(5, wasNew ? 1 : r.b + 1) : Math.max(1, Math.min(r.b, 2));
     if (r.b < 3 && nb >= 3) W.newM++;
-    ST.w[k] = { b: nb, due: now + (sp === 'slow' ? WGAP[0] : WGAP[Math.min(nb, WGAP.length) - 1]), rt };
+    ST.w[k] = { b: nb, due: now + (sp === 'slow' ? WGAP[0] : WGAP[Math.min(nb, WGAP.length) - 1]), rt, ...(sp === 'fast' ? { f: 1 } : {}) };   // f = 上次秒认：再秒认一次跳两级
     if (sp === 'slow') { W.slow.push({ k, rt }); W.again.push({ k, at: W.n + 3 }); }   // 慢的本轮隔几张再考一次
-    $('wdFb').insertAdjacentHTML('beforeend', `<div class="wdrt ${sp}">${W.cur.chal ? '🔥 挑战成功 +3 · ' : ''}${W.cur.auto ? '没自己想起' : '想起 ' + (think / 1000).toFixed(1) + ' 秒'} · 选 ${(find / 1000).toFixed(1)} 秒${sp === 'fast' ? ' ⚡' : sp === 'slow' ? ' · 有点慢，等会再考' : ''}</div>`);
+    $('wdFb').insertAdjacentHTML('beforeend', `<div class="wdrt ${sp}">${W.cur.chal ? '🔥 挑战成功 +3 · ' : ''}${W.cur.auto ? '没自己想起' : '想起 ' + (think / 1000).toFixed(1) + ' 秒'} · 选 ${(find / 1000).toFixed(1)} 秒${sp === 'fast' ? (wasNew ? ' ⚡ 已经会了，一周后再见' : r.f ? ' ⚡⚡ 跳两级' : ' ⚡') : sp === 'slow' ? ' · 有点慢，等会再考' : ''}</div>`);
     W.ok++; W.combo++; W.best = Math.max(W.best, W.combo); sfx(true, W.combo % 5 === 0 ? 'combo' : 0);
     wdXp(1 + (W.combo % 5 === 0 ? 2 : 0) + (W.cur.chal ? 3 : 0));   // 1 个对 = 1 XP，每连对 5 个多 2 XP，挑战词多 3 XP，当场记上
     if (W.cur.chal) { W.chOk = (W.chOk || 0) + 1; const c = chResult(true); if (c) toast('挑战升档：' + CH_NAME[ST.chStep]); }
@@ -1737,7 +1737,7 @@ function wdAnswer(b) {
     W.cur.fzUndo = { k, r: wasNew ? null : r };
     $('wdFb').insertAdjacentHTML('beforeend', '<button class="fzb" id="fzb">🤔 蒙的 <small>F</small></button>');
     $('fzb').onclick = wdFuzzy;
-    W.nt = setTimeout(wdShow, sp === 'fast' ? 900 : 1500);   // 留时间点「蒙的」
+    W.nt = setTimeout(wdShow, sp === 'fast' ? 450 : 1500);   // 秒认的马上下一张   // 留时间点「蒙的」
   } else {
     ST.w[k] = { b: 0, due: now + WGAP[0], rt }; W.again.push({ k, at: W.n }); if (!W.cur.chal) W.combo = 0; else { const c = chResult(false); if (c) toast('挑战降一档：' + CH_NAME[ST.chStep]); } sfx(false); say(k, 1);
     const pk = b && b.dataset.k, pw = pk && WBY[pk];
