@@ -351,6 +351,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .wdc small{display:block;font-size:12px;color:var(--tx3);font-weight:600}
 .wdc{flex:1;font-size:15px;font-weight:700;color:var(--tx2)}.wdc b{font-size:20px;color:var(--tx);font-weight:900}
 #wdCombo{opacity:0;transition:opacity .25s}#wdCombo.on{opacity:1}
+#ty .top{display:flex;align-items:center;gap:12px}.tyhd{flex:1;display:flex;align-items:center;gap:10px}.tyhd .bar{flex:1}.tys{font-size:14px;color:var(--tx2);white-space:nowrap}
+.tytip{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--bl);font-size:15px;line-height:1.7;color:var(--tx)}.tytip b{display:block;color:var(--bdk)}
+.tycard{margin:16px 0;padding:22px 14px;border:2px solid var(--bd);border-bottom-width:4px;border-radius:20px;text-align:center;background:var(--card);min-height:150px}
+.tyz{font-size:17px;color:var(--tx2);margin-bottom:8px}.tyline{font-size:32px;line-height:1.5;letter-spacing:1px;word-break:keep-all}
+.tyc{color:var(--tx3);transition:color .15s}.tyc.ok{color:var(--gt)}.tyc.cur{position:relative;color:var(--b)}.tyc.cur em{font-style:normal;color:var(--b);border-bottom:3px solid var(--b)}.tyc.cur u{text-decoration:none;opacity:.35}.tyc.cur em+u{display:none}
+.tyh{margin-top:10px;font-size:15px;color:var(--tx2);min-height:24px}.tyh b{color:var(--b);font-size:18px}
+.tyau{margin-top:10px;border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:8px 16px;font-size:15px}
+.tykb{display:flex;flex-direction:column;gap:5px;align-items:center;user-select:none}.tyr{display:flex;gap:4px}
+.tyk{position:relative;width:min(9vw,46px);height:44px;border:1.5px solid var(--bd);border-bottom-width:3px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--card);font-size:17px;transition:background .15s,border-color .15s,transform .1s}
+.tyk i{position:absolute;top:1px;right:3px;font-size:10px;font-style:normal;color:var(--tx3)}.tyk.bump b{border-bottom:2px solid var(--tx3)}
+.tyk.sh{width:70px;font-size:13px}.tyk.spc{width:150px;font-size:13px;color:var(--tx3)}
+.tyk.nx{background:var(--bl);border-color:var(--b);color:var(--bdk)}.tyk.hit{animation:tyHit .2s}.tyk.bad{animation:tyBad .35s}
+@keyframes tyHit{50%{transform:translateY(2px);background:var(--gl)}}@keyframes tyBad{0%,100%{transform:none}25%{transform:translateX(-3px);background:var(--rl);border-color:var(--r)}75%{transform:translateX(3px);background:var(--rl)}}
+.tyskip{margin-top:18px;width:100%}
+.tydone h2{margin:0 0 12px}.tyst{display:flex;justify-content:center;gap:22px;margin-bottom:12px}.tyst b{display:block;font-size:26px}.tyst small{color:var(--tx2);font-size:13px}.tydone p{font-size:16px;line-height:1.7}
+.resume{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px 14px;border:2px solid var(--b);border-radius:16px;background:var(--bl);animation:wdIn .3s}.resume span{flex:1;font-size:15px;line-height:1.6}.resume button{border:0;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:700}.resume .go{background:var(--b);color:#fff}.resume .no{background:transparent;color:var(--tx2)}
 .wdcard{position:relative;margin:28px 0 22px;padding:40px 16px 30px;border:2px solid var(--bd);border-bottom-width:4px;border-radius:20px;text-align:center;background:var(--card)}
 .wdcard.in{animation:wdIn .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes wdIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
@@ -417,6 +433,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <button class="btn ghost" id="wdIdk">不会</button>
 </section>
 
+<section class="screen" id="ty">
+  <div class="top"><button class="x" id="tyQuit" aria-label="结束">×</button><div class="tyhd" id="tyHead"></div></div>
+  <div class="tytip" id="tyTip"></div>
+  <div class="tycard" id="tyCard"></div>
+  <div id="tyKbBox"></div>
+  <button class="btn ghost tyskip" id="tySkip">今天没带键盘，先跳过</button>
+</section>
+
 <div class="sheet" id="sheet"><div id="sheetBody"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -425,7 +449,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 const _t = Math.floor(Date.now() / 6e5);
 // 一打开就先去拿云端进度，和题库并行下载
 try { const k = (/[#&]k=([\w-]+)/.exec(location.hash) || [])[1] || localStorage.getItem('insights:key'); if (k) window._pre = fetch('https://stats.cumusic.work/ko?days=30', { headers: { Authorization: 'Bearer ' + k }, cache: 'no-store' }); } catch (e) {}
-document.write('<script src="data.js?t=' + _t + '"><\/script><script src="topik.js?t=' + _t + '"><\/script><script src="a/index.js?t=' + _t + '"><\/script><script src="words.js?t=' + _t + '"><\/script><script src="words-origin.js?t=' + _t + '"><\/script><script src="conj.js?t=' + _t + '"><\/script><script src="grammar.js?t=' + _t + '"><\/script><script src="freq.js?t=' + _t + '"><\/script><script src="ex.js?t=' + _t + '"><\/script><script src="ask.js?t=' + _t + '"><\/script><script src="exd.js?t=' + _t + '"><\/script>');
+document.write('<script src="data.js?t=' + _t + '"><\/script><script src="topik.js?t=' + _t + '"><\/script><script src="a/index.js?t=' + _t + '"><\/script><script src="words.js?t=' + _t + '"><\/script><script src="words-origin.js?t=' + _t + '"><\/script><script src="conj.js?t=' + _t + '"><\/script><script src="grammar.js?t=' + _t + '"><\/script><script src="freq.js?t=' + _t + '"><\/script><script src="ex.js?t=' + _t + '"><\/script><script src="ask.js?t=' + _t + '"><\/script><script src="exd.js?t=' + _t + '"><\/script><script src="typing.js?t=' + _t + '"><\/script>');
 </script>
 <script>
 const { LESSONS, INTRO, SENT, DAILY } = window.KO;
@@ -448,6 +472,9 @@ const ICON_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 // ───────── 进度（本机 + 云端同步）─────────
 let ST = { xp: 0, streak: 0, last: null, day: null, dayXp: 0, goal: 150, done: {}, seen: {}, srs: {}, noSpeak: 0, ts: 0 };
 try { const s = JSON.parse(localStorage.getItem('ko:st') || 'null'); if (s) ST = { ...ST, ...s }; } catch (e) {}
+let actMs = 0, lastIn = 0; const IDLE = 180000;   // 只算真在动的时间：两次操作隔超过 3 分钟（上课停着）只记 3 分钟
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { const n = Date.now(); if (lastIn) actMs += Math.min(n - lastIn, IDLE); lastIn = n; }, { capture: true, passive: true }));
+const actNow = () => actMs + (lastIn ? Math.min(Date.now() - lastIn, IDLE) : 0);
 const save = () => { ST.ts = Date.now(); try { localStorage.setItem('ko:st', JSON.stringify(ST)); } catch (e) {} };
 let syncMsg = '';
 // 等级：Lv1→2 要 40 XP，之后每级多 20（40、60、80…），越往后越难
@@ -1003,6 +1030,7 @@ function planSteps() {
   if (wt) { const v = typeStats()[wt]; x = { name: '专项：' + short(wt), why: `最近 ${v.n} 题只对 ${v.ok} 题，错得最多，先看方法再刷`, go: () => start('type-' + wt, buildType(wt)) }; }
   else { const s = p ? p.weak : 'R', o = s === 'L' ? 'R' : 'L', d = p ? p[o].II - p[s].II : 0; x = { name: '补' + SEC[s] + ' · 8 题', why: d > 0 ? `${SEC[s]}比${SEC[o]}低 ${d} 分，补它涨分最快` : `${SEC[s]}是现在最拖分的一项`, go: () => start('sec-' + s, buildSec(s, 8)) }; }
   return [
+    tyStep(),
     { k: 'w', name: '刷词 ' + WGOAL + ' 个', why: ws.due ? `${ws.due} 个词到期，今天不复习就会忘` : '新词加复习，先把脑子热起来', cur: Math.min(wn, WGOAL), need: WGOAL, min: 5, go: wdStart },
     ...(GR().length ? [(() => { const g = gNext(), r = g && (ST.gm || {})[g.id]; return { k: 'g', name: g ? '3 级语法：' + g.name : '3 级语法 · 复习', why: g ? (r ? `上次 ${r}，八成对过关` : g.zh + ' · TOPIK II 必考') : '10 个语法都过了，随机复习一课', cur: Math.min(pd.g || 0, 1), need: 1, min: 5, go: () => start('gram', buildGram()) }; })()] : []),
     { k: 'wr', name: '写作模板 · 4 题', why: wrWhy(), cur: Math.min(pd.wr || 0, 1), need: 1, min: 6, go: () => start('write', buildWrite()) },
@@ -1011,6 +1039,12 @@ function planSteps() {
   ].map(o => ({ ...o, done: o.cur >= o.need }));
 }
 function wrWhy() { const t = typeStats(), n = ['W51', 'W52', 'W53', 'W54'].reduce((a, k) => a + (t[k] ? t[k].n : 0), 0); return n < 8 ? '写作占 100 分，背熟模板就能拿 20–30 分，3 级最快的涨分点' : '51–54 各一题，模板写到不用想'; }
+// 做题中切走（上课、锁屏、App 被系统杀掉）：把这一组存下来，回首页能接着做；只留 12 小时
+function sKeep() { if (!S || !S.items || S.fin || S.mode === 'place' || !Object.keys(S.first || {}).length) return; try { localStorage.setItem('ko:S', JSON.stringify({ S: { ...S, a0: 0 }, act: actNow() - (S.a0 || 0), ts: Date.now() })); } catch (e) {} }
+function sDrop() { try { localStorage.removeItem('ko:S'); } catch (e) {} }
+function sSaved() { if (S) return null; try { const r = JSON.parse(localStorage.getItem('ko:S') || 'null'); if (!r || !r.S || Date.now() - r.ts > 12 * 36e5 || r.S.i >= r.S.total) return null; const d = new Date(r.ts); r.when = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); return r; } catch (e) { return null; } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sKeep(); });
+addEventListener('pagehide', sKeep);
 function planNext() { return planSteps().find(o => !o.done); }
 function askCard() {   // 老师答疑：有新讲解时显示在首页最上面，看过就收起
   const A = window.KO_ASK || {}, mine = ST.ask || {}, seen = ST.askSeen || {};
@@ -1025,7 +1059,8 @@ function askSheet() {
 }
 function planCard() {
   const st = planSteps(), n = st.filter(o => o.done).length, nx = st.find(o => !o.done), left = st.filter(o => !o.done).reduce((a, o) => a + o.min, 0);
-  return `<div class="plan" id="plan"><div class="ph"><h2>今天的 ${st.length} 步</h2><span>${nx ? `<b>${n}</b> / ${st.length} · 还要约 ${left} 分钟` : `<b>全部完成 ✓</b> · 学了 ${mToday()} 分钟`}</span></div>
+  const rs = sSaved();
+  return `${rs ? `<div class="resume" id="resume"><span>上次停在第 ${rs.S.i + 1} / ${rs.S.total} 题（${esc(rs.when)}），接着做？</span><button class="go" id="rsGo">继续</button><button class="no" id="rsNo">不要了</button></div>` : ''}<div class="plan" id="plan"><div class="ph"><h2>今天的 ${st.length} 步</h2><span>${nx ? `<b>${n}</b> / ${st.length} · 还要约 ${left} 分钟` : `<b>全部完成 ✓</b> · 学了 ${mToday()} 分钟`}</span></div>
     ${st.map((o, i) => `<button class="pst${o.done ? ' ok' : o === nx ? ' cur' : ''}" data-i="${i}"><span class="n">${o.done ? '✓' : i + 1}</span><span class="m"><b>${esc(o.name)}</b><small>${esc(o.why)}</small>${o.need > 1 && !o.done ? `<div class="pbar2"><i data-w="${o.cur / o.need * 100}"></i></div>` : ''}</span><em>${o.done ? '' : o.need > 1 ? o.cur + '/' + o.need : '约 ' + o.min + ' 分'}</em></button>`).join('')}
     ${nx ? `<button class="btn green big-go" id="planGo">开始第 ${st.indexOf(nx) + 1} 步</button>`
       : `<div class="allok">🎉 ${st.length} 步做完了 · 接下来都交给无尽模式</div><button class="btn green big-go" id="goEndless">♾️ 进入无尽模式</button><div class="sec" style="margin:14px 0 0">不方便的时候按场景选</div><div class="scn">
@@ -1036,6 +1071,7 @@ function planCard() {
 }
 function bindPlan() {
   const st = planSteps();
+  if ($('rsGo')) { $('rsGo').onclick = () => { const r = sSaved(); if (!r) return renderHome(); S = r.S; S.a0 = actNow() - (r.act || 0); sDrop(); show('lesson'); renderEx(); }; $('rsNo').onclick = () => { sDrop(); const e = $('resume'); e.style.transition = 'opacity .2s'; e.style.opacity = 0; setTimeout(renderHome, 200); }; }
   document.querySelectorAll('.pst').forEach(b => b.onclick = () => st[+b.dataset.i].go());
   if ($('planGo')) $('planGo').onclick = () => planNext().go();
   if ($('goEndless')) $('goEndless').onclick = startEndless;
@@ -1116,13 +1152,13 @@ function bindStrike(st) {   // 点选项右边的 ✕ 划掉（排除法），�
 }
 function start(mode, items) {
   if (!items.length) return toast('这里暂时没有题');
-  S = { mode, items, i: 0, total: items.length, done: 0, combo: 0, best: 0, ok: 0, first: {}, log: [], t0: Date.now(), wrongIds: [] };
-  show('lesson'); renderEx();
+  S = { mode, items, i: 0, total: items.length, done: 0, combo: 0, best: 0, ok: 0, first: {}, log: [], t0: Date.now(), a0: actNow(), wrongIds: [] };
+  sDrop(); show('lesson'); renderEx();
 }
 $('quit').onclick = () => {   // 退出：做过的题照样记分、记错题；真题记下做到哪，下次接着做
   stopAudio(); stopRec();
   if (S && Object.keys(S.first).length) { S.partial = true; return finish(); }
-  S = null; show('home'); renderHome();
+  sDrop(); S = null; show('home'); renderHome();
 };
 function setBar() {
   const f = $('fill'); f.style.width = (S.done / S.total * 100) + '%';
@@ -1478,7 +1514,7 @@ function wdOpts(word) {
   return shuffle([word].concat(pick));
 }
 function wdDayTxt() { const n = ST.wDay && ST.wDay.d === today() ? ST.wDay.n : 0; return `<small>${n < WGOAL ? '第 1 步 ' + n + ' / ' + WGOAL : '今天共 ' + n + ' 个'}</small>`; }
-function wdStart() { W = { knB: wordStats().known, slow: [], xp: 0, dayB: ST.day === today() ? ST.dayXp : 0, lvB: lvInfo(ST.xp).lv, n: 0, ok: 0, combo: 0, best: 0, hist: [], again: [], newM: 0, log: [], t0: Date.now() }; ST.w = ST.w || {}; show('wd'); wdShow(); }
+function wdStart() { W = { a0: actNow(), knB: wordStats().known, slow: [], xp: 0, dayB: ST.day === today() ? ST.dayXp : 0, lvB: lvInfo(ST.xp).lv, n: 0, ok: 0, combo: 0, best: 0, hist: [], again: [], newM: 0, log: [], t0: Date.now() }; ST.w = ST.w || {}; show('wd'); wdShow(); }
 function wdShow() { if (!W) return; if (W.endNow) { W.endNow = 0; return wdEnd(); }
   clearTimeout(W.nt); stopAudio(); $('wdCh').classList.remove('mt');
   // 连对每满 5 个，下一张是「挑战词」：挑最高级别的新词，而且反过来考（看中文选韩语），对了 +3 XP，错了不断连对
@@ -1675,7 +1711,7 @@ function wdXp(x) {
 function wdEnd() {
   stopAudio(); if (W) { clearTimeout(W.rt); clearTimeout(W.nt); } if (!W || !W.n) { W = null; show('home'); renderHome(); return; }
   const xp = W.xp, dayBefore = W.dayB, lvBefore = W.lvB, L2 = lvInfo(ST.xp);   // XP 答题时已经记上了
-  mAdd(Math.round((Date.now() - W.t0) / 1000)); save(); push({ lesson: 'words', dur: Math.round((Date.now() - W.t0) / 1000), xp, items: W.log.slice(-80) });
+  mAdd(Math.round((actNow() - W.a0) / 1000)); save(); push({ lesson: 'words', dur: Math.round((actNow() - W.a0) / 1000), xp, items: W.log.slice(-80) });
   const m = wordStats(), acc = Math.round(W.ok / W.n * 100);
   $('done').innerHTML = `<div class="big-e">${acc >= 90 ? '🔥' : '📚'}</div><h2>刷了 ${W.n} 个词</h2>
     ${L2.lv > lvBefore ? `<div class="burst lvup">⭐ 升到 Lv ${L2.lv}</div>` : ''}
@@ -1702,7 +1738,7 @@ document.addEventListener('keydown', e => {   // 刷词快捷键：1–4 选，�
 });
 
 function finish() {
-  const sec = Math.round((Date.now() - S.t0) / 1000), firstVals = Object.values(S.first), n = firstVals.length, okN = firstVals.filter(Boolean).length;
+  sDrop(); S.fin = 1; const sec = Math.round((actNow() - (S.a0 || 0)) / 1000), firstVals = Object.values(S.first), n = firstVals.length, okN = firstVals.filter(Boolean).length;
   const acc = n ? Math.round(okN / n * 100) : 100, xp = (S.partial ? 0 : 10) + okN + (!S.partial && n && okN === n ? 5 : 0), t = today();
   // 连续天数
   if (ST.last !== t) { ST.streak = ST.last === today(Date.now() - DAY) ? ST.streak + 1 : 1; ST.last = t; }
