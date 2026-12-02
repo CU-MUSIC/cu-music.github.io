@@ -341,7 +341,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   #wd{padding-bottom:calc(env(safe-area-inset-bottom) + 11vh)}   /* 选项整体抬高：拇指常放在屏幕中下部，不在最底下 */
   #wd .wdfb{height:132px}
 }
-.wdnew.cj{color:#fff;background:#7c4dff}.wdnew.ear{color:#fff;background:#ff9500}.wdnew.sp{color:#fff;background:#34c759}.wdk.ear{font-size:56px}
+.wdnew.cj{color:#fff;background:#7c4dff}.wdnew.ear{color:#fff;background:#ff9500}.wdnew.sp{color:#fff;background:#34c759}.wdk.ear{font-size:56px}.wdquiet{position:absolute;top:10px;right:12px;font-size:13px;font-weight:700;color:var(--mut,#888);background:none;border:1.5px solid var(--line,#ddd);border-radius:10px;padding:3px 10px;font-family:inherit;animation:fadeUp .25s ease-out}
 .spf{display:flex;gap:8px;grid-column:1/-1;animation:fadeUp .25s ease-out}.spf input{flex:1;min-width:0;font-size:24px;padding:12px 14px;border:2px solid var(--line,#ddd);border-radius:14px;font-family:inherit;background:var(--card,#fff);color:inherit}.spf input:focus{outline:none;border-color:#007aff}.spf input.good{border-color:#34c759;background:rgba(52,199,89,.08)}.spf input.bad{border-color:#ff3b30;background:rgba(255,59,48,.06)}.spf input.copy{border-color:#ff9500;background:rgba(255,149,0,.06)}.spf input.shake{animation:spShake .3s}@keyframes spShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.spf .btn{width:auto;padding:0 20px;margin:0}.wdans u{color:#ff3b30;text-decoration-thickness:3px}.wdk.sent{font-size:24px;line-height:1.6;font-weight:600;padding:0 6px}.wdk.sent b{color:#7c4dff;font-weight:900;border-bottom:3px solid #c9b6ff}.wdans.okc{color:var(--gt)}
 .wdnew.ch{color:#fff;background:linear-gradient(90deg,#ff9600,#ff4b4b)}
 .wbar{position:relative;height:12px;border-radius:99px;background:var(--bd);overflow:hidden;margin:8px 0 6px}.wbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;transition:width 1s cubic-bezier(.2,.8,.2,1)}.wbar .kn{background:#84d8ff}.wbar .ms{background:var(--b)}
@@ -1529,12 +1529,12 @@ function wdShow() { if (!W) return; if (W.endNow) { W.endNow = 0; return wdEnd()
   if (!chal && W.n >= 2 && W.n % 4 === 2 && W.lastCj !== W.n && cjPool().length >= 4) { W.lastCj = W.n; return cjShow(); }
   if (!chal && W.n >= 5 && W.n % 6 === 5 && W.lastSp !== W.n && spPool().length) { W.lastSp = W.n; return spShow(); }   // 每 6 张插一张「打出来」：看中文用键盘打韩语（机考写作要会拼）   // 每 4 张插一张「变形」：认出时态 / 句型
   const k = chal ? wdChallenge() : wdNext(), word = WBY[k], r = (ST.w || {})[k], rev = chal ? chLevel().rev : (r && r.b >= 1 && Math.random() < .35);   // 认识过的词偶尔反过来：看中文选韩语
-  const ear = !chal && !rev && r && r.b >= 2 && Math.random() < .3;   // 熟一点的词有时只放读音不给字：练听力反应
+  const ear = !chal && !rev && r && r.b >= 2 && !((ST.quiet || 0) > Date.now()) && Math.random() < .3;   // 点过「现在不方便听」15 分钟内不出   // 熟一点的词有时只放读音不给字：练听力反应
   W.cur = { k, rev, chal, ear, done: false, t0: performance.now() }; W.hist.push(k);
   const opts = wdOpts(word);
   $('wdc').innerHTML = `<b>${W.n}</b> 个 · 对 ${W.ok}${wdDayTxt()}`;
   $('wdCombo').textContent = W.combo >= 3 ? '连对 ' + W.combo : ''; $('wdCombo').classList.toggle('on', W.combo >= 3);
-  $('wdCard').innerHTML = `<div class="wdk ${rev ? 'zh' : 'ko'}${ear ? ' ear' : ''}">${ear ? '👂' : esc(rev ? word.z : word.k)}</div>${rev ? '' : `<button class="spk" id="wdSpk">${ICON_SPK}</button>`}${ear ? '<span class="wdnew ear">只听不看</span>' : chal ? `<span class="wdnew ch">🔥 挑战 +3 · ${CH_NAME[chLevel().st]}</span>` : r ? '' : `<span class="wdnew">新词${(window.KO_FREQ || {})[k] >= 3 ? ' · 真题出现 ' + window.KO_FREQ[k] + ' 次' : ''}</span>`}<div class="wdfb" id="wdFb"></div>`;   // 答完的反馈放进固定高度的格子，卡片不变高、选项不挪
+  $('wdCard').innerHTML = `<div class="wdk ${rev ? 'zh' : 'ko'}${ear ? ' ear' : ''}">${ear ? '👂' : esc(rev ? word.z : word.k)}</div>${rev ? '' : `<button class="spk" id="wdSpk">${ICON_SPK}</button>`}${ear ? '<span class="wdnew ear">只听不看</span><button class="wdquiet" id="wdQuiet">🙉 现在不方便听</button>' : chal ? `<span class="wdnew ch">🔥 挑战 +3 · ${CH_NAME[chLevel().st]}</span>` : r ? '' : `<span class="wdnew">新词${(window.KO_FREQ || {})[k] >= 3 ? ' · 真题出现 ' + window.KO_FREQ[k] + ' 次' : ''}</span>`}<div class="wdfb" id="wdFb"></div>`;   // 答完的反馈放进固定高度的格子，卡片不变高、选项不挪
   $('wdCard').classList.remove('in'); void $('wdCard').offsetWidth; $('wdCard').classList.add('in');
   // 先回想：选项先藏 2 秒（盖着一层「先在心里想」），想好了点一下 / 按回车马上翻开
   clearTimeout(W.rt); W.cur.hid = true;
@@ -1545,6 +1545,13 @@ function wdShow() { if (!W) return; if (W.endNow) { W.endNow = 0; return wdEnd()
   if (!rev) { say(k, 1); $('wdSpk').onclick = () => say(k, 1); }
   document.querySelectorAll('.wo').forEach(b => b.onclick = () => wdAnswer(b));
   $('wdThink').onclick = () => wdReveal();
+  if (ear) $('wdQuiet').onclick = () => {   // 像多邻国：15 分钟内不出听力卡，这张直接换成看字
+    ST.quiet = Date.now() + 15 * 60e3; save(); W.cur.ear = false;
+    const kk = document.querySelector('.wdk.ear'); kk.classList.remove('ear'); kk.textContent = k;
+    document.querySelector('.wdnew.ear').remove(); $('wdQuiet').remove();
+    const th = $('wdThink'); if (th && th.firstChild) th.firstChild.textContent = '先在心里想是什么意思';
+    $('wdFb').insertAdjacentHTML('beforeend', '<div class="wdrt">15 分钟内不考听力</div>');
+  };
 }
 // 汉字词拆开看：每个音节对应哪个汉字、中文写成什么、和韩语意思一不一样、同一个汉字还出现在哪些词里（学会了就能自己猜词）
 function wCover(w) {   // 真题词汇覆盖率：12 套真题里出现的词（按次数加权），你认识的占多少
