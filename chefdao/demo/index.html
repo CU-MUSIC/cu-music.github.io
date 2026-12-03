@@ -237,7 +237,7 @@ button.chip.ok[aria-expanded=true]::after{transform:rotate(-135deg) translate(-1
       <div class="row" id="lyrRow" style="--k:2"><textarea id="ly" maxlength="6000" rows="3" placeholder="歌词（选填，可直接粘贴）" spellcheck="false"></textarea></div>
       <div class="row" style="--k:3"><span class="lab" id="memLab">刀门会员</span><button type="button" class="switch" id="mem" role="switch" aria-checked="false" aria-labelledby="memLab"></button></div>
       <div class="row" style="--k:4"><span class="lab" id="frLab">已是刀大厨微信好友</span><button type="button" class="switch" id="fr" role="switch" aria-checked="false" aria-labelledby="frLab"></button></div>
-      <div class="row" id="wxRow" style="--k:5"><label class="fl"><input id="wx" maxlength="40" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder=" "><span>你的微信号</span></label><div class="wxhint">还不是好友？请先加刀大厨微信 <b>Cookdao</b>，备注艺名。</div></div>
+      <div class="row" id="wxRow" style="--k:5"><label class="fl"><input id="wx" maxlength="40" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder=" "><span>微信号</span></label><div class="wxhint">还不是好友？请先加刀大厨微信 <b>Cookdao</b>，备注艺名。</div></div>
       <div class="row file" style="--k:6"><input id="file" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.amr,.wma,.aif,.aiff,.mp4" aria-label="选择音频" multiple><span class="lab empty" id="fl">选择音频</span><em id="fmeta">MP3 · M4A · WAV</em></div>
     </div>
     <button class="go idle" id="go" type="submit" style="--k:7">投递</button>
@@ -260,7 +260,7 @@ button.chip.ok[aria-expanded=true]::after{transform:rotate(-135deg) translate(-1
     <button class="again" id="again" type="button">再投一首</button>
   </div>
 
-  <section class="mine" id="mine" hidden><h3>我的投递</h3><div class="group" id="list"></div></section>
+  <section class="mine" id="mine" hidden><h3>投递记录</h3><div class="group" id="list"></div></section>
 
   <section class="qa" id="qa">
     <button class="find" id="qBtn" type="button">刀门会员提问</button>
@@ -272,7 +272,7 @@ button.chip.ok[aria-expanded=true]::after{transform:rotate(-135deg) translate(-1
       <button class="go" id="qgo" type="button" style="opacity:1">提交</button>
       <div class="err" id="qerr" role="alert"></div>
     </div>
-    <section class="mine" id="qmine" hidden><h3>我的提问</h3><div class="group" id="qml"></div></section>
+    <section class="mine" id="qmine" hidden><h3>提问记录</h3><div class="group" id="qml"></div></section>
     <section class="mine" id="qpub" hidden><h3>问答</h3><div class="group" id="qpl"></div></section>
   </section>
 </main>
@@ -400,7 +400,7 @@ $('#form').addEventListener('submit', e => {
   if (!n) { err.textContent = '请填写艺名。'; $('#n').focus(); return nudge(); }
   if (!t && files.length < 2) { err.textContent = '请填写歌名。'; $('#t').focus(); return nudge(); }
   const wx = $('#wx').value.trim();
-  if (!isFr() && !wx) { err.textContent = '请填写微信号，方便刀大厨加你。'; $('#wx').focus(); return nudge(); }
+  if (!isFr() && !wx) { err.textContent = '请填写微信号，方便刀大厨添加好友。'; $('#wx').focus(); return nudge(); }
   if (!isFr() && !WX.test(wx)) { err.textContent = '微信号填字母、数字或下划线（手机号也可以）。'; $('#wx').focus(); return nudge(); }
   if (!files.length) { err.textContent = '请选择音频。'; return nudge(); }
   if (wx) store.set('demo:wx', wx);
@@ -477,7 +477,7 @@ async function load() {
   const box = $('#list'); box.textContent = ''; rows.forEach(d => box.append(card(d)));
   $('#mine').hidden = !rows.length;
   const pubN = rows.filter(d => d.pub).length, nt = $('#notice');
-  nt.hidden = !pubN || !!FB; if (pubN && !FB) { nt.textContent = '你有 ' + pubN + ' 条反馈已发布，点这里查看'; nt.onclick = () => $('#mine').scrollIntoView({ behavior: 'smooth' }); }
+  nt.hidden = !pubN || !!FB; if (pubN && !FB) { nt.textContent = pubN + ' 条反馈已发布，点这里查看'; nt.onclick = () => $('#mine').scrollIntoView({ behavior: 'smooth' }); }
 }
 function sniff(u) {
   const at = (a, o = 0) => a.every((v, i) => u[o + i] === v);
