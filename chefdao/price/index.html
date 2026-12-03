@@ -551,16 +551,23 @@
 		.qb-rc-d.off { color: rgba(var(--ink), 0.22); }
 		.qb-rc-d.today .qb-rc-n { color: var(--green-soft); font-weight: 700; }
 		.qb-rc-d.sel .qb-rc-n { background: var(--green-soft); color: var(--bg, #0d1410); font-weight: 700; }
-		.qb-rc-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 420px; margin-top: 14px; }
-		.qb-rc-t { padding: 11px 0; border: 0.5px solid var(--border); border-radius: 10px; background: rgba(var(--ink), 0.03); font: inherit; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-secondary); cursor: pointer; transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.12s ease; }
-		.qb-rc-t:active { transform: scale(0.95); }
-		@media (hover: hover) { .qb-rc-t:hover { border-color: var(--border-hover); color: var(--text-primary); } }
-		.qb-rc-t.sel { background: var(--green-soft); border-color: var(--green-soft); color: var(--bg, #0d1410); }
+		.qb-rc-slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-width: 420px; margin-top: 14px; }
+		.qb-rc-t { position: relative; overflow: hidden; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 0; border: 0; border-radius: 10px; background: rgba(var(--ink), 0.06); font: inherit; font-variant-numeric: tabular-nums; color: var(--text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.2s ease, color 0.2s ease, transform 0.12s ease; }
+		.qb-rc-t > span { position: relative; z-index: 1; }
+		.qb-rc-h { font-size: 19px; font-weight: 650; line-height: 1.1; }
+		.qb-rc-mm { font-size: 11px; font-weight: 600; opacity: 0.55; }
+		.qb-rc-t:active { transform: scale(0.92); }
+		@media (hover: hover) { .qb-rc-t:not(.on):hover { background: rgba(var(--ink), 0.11); color: var(--text-primary); } }
+		.qb-rc-t.on { background: var(--green-soft); color: var(--bg, #0d1410); animation: qbRcPop 0.34s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+		.qb-rc-t.on:not([style]) { animation: none; }
+		.qb-rc-t.on.half { background: rgba(var(--ink), 0.06); color: var(--text-primary); }
+		.qb-rc-t.on.half::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 50%; background: var(--green-soft); }
+		@keyframes qbRcPop { 0% { transform: scale(0.8); opacity: 0.4; } 100% { transform: scale(1); opacity: 1; } }
 		.qb-rc-sum { margin-top: 12px; font-size: 14px; color: var(--text-dim); }
 		.qb-rc-sum.on { color: var(--green-soft); font-weight: 600; }
 		.qb-rc-slots.in, .qb-rc-sum.in { animation: qbRcIn 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 		@keyframes qbRcIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-		@media (prefers-reduced-motion: reduce) { .qb-rc-slots.in, .qb-rc-sum.in { animation: none; } }
+		@media (prefers-reduced-motion: reduce) { .qb-rc-slots.in, .qb-rc-sum.in, .qb-rc-t.on { animation: none; } }
 		.qb-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 		.qb-cal-wd { padding: 4px 0 6px; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: rgba(var(--ink), 0.4); }
 		.qb-cal-wd.off { color: rgba(var(--ink), 0.26); }
@@ -3809,7 +3816,9 @@ function qbRecDay(iso) {
 	renderQuoteBuilder(); qbRecAnim = "";
 }
 function qbRecTime(t) {
-	if (!qbState.rec || !qbState.rec.d || !qbRecSlotOk(t, qbState.rec.h)) return;
+	if (!qbState.rec || !qbState.rec.d) return;
+	t = Math.min(t, Math.floor(REC_CLOSE - qbState.rec.h)); // 点太晚的格子：往前挪到刚好收工
+	if (!qbRecSlotOk(t, qbState.rec.h)) return;
 	qbState.rec.t = t; qbRecAnim = "when";
 	renderQuoteBuilder(); qbRecAnim = "";
 }
@@ -3831,9 +3840,14 @@ function qbRecWhenHtml(q, rs) {
 	for (var w = 0; w < 7; w++) html += '<span class="qb-rc-wd' + (w === 6 ? ' off' : '') + '">' + q.recWd[w] + '</span>';
 	html += cells + '</div>';
 	if (rs.d) {
+		// 一小时一格，点哪格就从哪格开始，按时长连着亮几格（半小时的最后一格亮一半）
+		var lit = rs.t != null ? Math.ceil(rs.h) : 0, half = rs.h % 1 !== 0;
 		html += '<div class="qb-rc-slots' + (qbRecAnim === "slots" ? " in" : "") + '">';
-		for (var t = REC_OPEN; t + rs.h <= REC_CLOSE; t++) {
-			html += '<button type="button" class="qb-rc-t' + (rs.t === t ? " sel" : "") + '" onclick="qbRecTime(' + t + ')">' + qbRecHm(t) + '</button>';
+		for (var t = REC_OPEN; t < REC_CLOSE; t++) {
+			var k = t - (rs.t == null ? -99 : rs.t), on = k >= 0 && k < lit;
+			var bc = "qb-rc-t" + (on ? " on" : "") + (on && k === 0 ? " first" : "") + (on && half && k === lit - 1 ? " half" : "");
+			var st = on && qbRecAnim === "when" ? ' style="animation-delay:' + (k * 70) + 'ms"' : "";
+			html += '<button type="button" class="' + bc + '"' + st + ' onclick="qbRecTime(' + t + ')"><span class="qb-rc-h">' + t + '</span><span class="qb-rc-mm">:00</span></button>';
 		}
 		html += '</div>';
 	}
@@ -3844,7 +3858,7 @@ function qbRecWhenHtml(q, rs) {
 function qbRecHours(d) {
 	if (!qbState.rec) return;
 	qbState.rec.h = Math.min(8, Math.max(2, qbState.rec.h + d));
-	if (qbState.rec.t != null && !qbRecSlotOk(qbState.rec.t, qbState.rec.h)) qbState.rec.t = null;
+	if (qbState.rec.t != null && !qbRecSlotOk(qbState.rec.t, qbState.rec.h)) qbState.rec.t = Math.floor(REC_CLOSE - qbState.rec.h);
 	renderQuoteBuilder();
 }
 function qbSetMem(i, val) {
