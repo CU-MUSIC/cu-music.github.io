@@ -539,6 +539,28 @@
 			.qb-payback.dim:hover { background: rgba(var(--ink), 0.06); }
 		.qb-seg.two { grid-template-columns: repeat(2, 1fr); }
 		.qb-cal { margin-top: 12px; }
+		.qb-rc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px 4px; max-width: 420px; }
+		.qb-rc-wd { padding: 2px 0 4px; text-align: center; font-size: 12px; font-weight: 600; color: rgba(var(--ink), 0.45); }
+		.qb-rc-wd.off { color: rgba(var(--ink), 0.25); }
+		.qb-rc-d { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 2px 0 4px; background: none; border: 0; font: inherit; color: var(--text-primary); -webkit-tap-highlight-color: transparent; }
+		button.qb-rc-d { cursor: pointer; }
+		.qb-rc-m { min-height: 13px; font-size: 10px; font-weight: 700; color: var(--green-soft); letter-spacing: 0.02em; }
+		.qb-rc-n { display: flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 4px; border-radius: 18px; font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease; }
+		@media (hover: hover) { button.qb-rc-d:hover .qb-rc-n { background: rgba(var(--ink), 0.07); } }
+		button.qb-rc-d:active .qb-rc-n { transform: scale(0.92); }
+		.qb-rc-d.off { color: rgba(var(--ink), 0.22); }
+		.qb-rc-d.today .qb-rc-n { color: var(--green-soft); font-weight: 700; }
+		.qb-rc-d.sel .qb-rc-n { background: var(--green-soft); color: var(--bg, #0d1410); font-weight: 700; }
+		.qb-rc-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 420px; margin-top: 14px; }
+		.qb-rc-t { padding: 11px 0; border: 0.5px solid var(--border); border-radius: 10px; background: rgba(var(--ink), 0.03); font: inherit; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-secondary); cursor: pointer; transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.12s ease; }
+		.qb-rc-t:active { transform: scale(0.95); }
+		@media (hover: hover) { .qb-rc-t:hover { border-color: var(--border-hover); color: var(--text-primary); } }
+		.qb-rc-t.sel { background: var(--green-soft); border-color: var(--green-soft); color: var(--bg, #0d1410); }
+		.qb-rc-sum { margin-top: 12px; font-size: 14px; color: var(--text-dim); }
+		.qb-rc-sum.on { color: var(--green-soft); font-weight: 600; }
+		.qb-rc-slots.in, .qb-rc-sum.in { animation: qbRcIn 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+		@keyframes qbRcIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+		@media (prefers-reduced-motion: reduce) { .qb-rc-slots.in, .qb-rc-sum.in { animation: none; } }
 		.qb-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 		.qb-cal-wd { padding: 4px 0 6px; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: rgba(var(--ink), 0.4); }
 		.qb-cal-wd.off { color: rgba(var(--ink), 0.26); }
@@ -1622,7 +1644,7 @@ var I18N = {
 			pbYesSub: "8 折终身有效 · <span class=\"qb-hl\">交付快{fast}</span> · 点此加入 ›",
 			pbNoMain: "加入刀门 {fee}，<span class=\"qb-hl\">交付快{fast}</span>",
 			pbNoSub: "本单省 {save} · 权益终身有效 · 点此加入 ›",
-			recLabel: "需要录音吗？", recNone: "不需要，直接混音", recNeed: "录音 + 混音", recOnly: "只录音", modeRec: "只录音", recOnlyWhen: "录音时间", recOnlyWhenV: "微信确认档期", recDepLabel: "定金（锁档期）", recBalLabel: "尾款（录完结清）", recPlace: "选场地与方式", recHrUnit: " 小时", recHrUnitShort: "时", recLine: "录音", recPerk: 100,
+			recLabel: "需要录音吗？", recNone: "不需要，直接混音", recNeed: "录音 + 混音", recOnly: "只录音", modeRec: "只录音", recOnlyWhen: "录音时间", recOnlyWhenV: "微信确认档期", recWhenLabel: "选录音时间", recWhenTz: "首尔时间", recWhenPick: "先点日期，再选开始时间", recWhenOk: "微信确认", recWd: ["一","二","三","四","五","六","日"], recDepLabel: "定金（锁档期）", recBalLabel: "尾款（录完结清）", recPlace: "选场地与方式", recHrUnit: " 小时", recHrUnitShort: "时", recLine: "录音", recPerk: 100,
 			recOpts: [
 				{ name: "首尔 · 棚内录制", rate: 300, perk: true, lead: true },
 				{ name: "首尔 · 监制（含录音）", rate: 450, perk: true, lead: true },
@@ -2226,7 +2248,7 @@ var I18N = {
 			pbYesSub: "20% off for life · <span class=\"qb-hl\">{fast} faster</span> · tap to join ›",
 			pbNoMain: "Join Daomen for {fee}, <span class=\"qb-hl\">{fast} faster</span>",
 			pbNoSub: "Saves {save} here · membership is for life · tap to join ›",
-			recLabel: "Need a recording session?", recNone: "No — straight to mixing", recNeed: "Record + mix", recOnly: "Recording only", modeRec: "Recording only", recOnlyWhen: "Session date", recOnlyWhenV: "Confirmed on WeChat", recDepLabel: "Deposit (books the slot)", recBalLabel: "Balance (after the session)", recPlace: "Pick a location", recHrUnit: " hrs", recHrUnitShort: "hr", recLine: "Recording", recPerk: 15,
+			recLabel: "Need a recording session?", recNone: "No — straight to mixing", recNeed: "Record + mix", recOnly: "Recording only", modeRec: "Recording only", recOnlyWhen: "Session date", recOnlyWhenV: "Confirmed on WeChat", recWhenLabel: "Pick a session time", recWhenTz: "Seoul time", recWhenPick: "Tap a date, then a start time", recWhenOk: "confirmed on WeChat", recWd: ["M","T","W","T","F","S","S"], recDepLabel: "Deposit (books the slot)", recBalLabel: "Balance (after the session)", recPlace: "Pick a location", recHrUnit: " hrs", recHrUnitShort: "hr", recLine: "Recording", recPerk: 15,
 			recOpts: [
 				{ name: "Seoul · Studio session", rate: 50, perk: true, lead: true },
 				{ name: "Seoul · Direction (recording incl.)", rate: 75, perk: true, lead: true },
@@ -2818,7 +2840,7 @@ var I18N = {
 			pbYesSub: "평생 20% 할인 · <span class=\"qb-hl\">납품 {fast} 단축</span> · 탭하여 가입 ›",
 			pbNoMain: "{fee} 가입, <span class=\"qb-hl\">납품 {fast} 단축</span>",
 			pbNoSub: "이번에 {save} 절약 · 혜택은 평생 · 탭하여 가입 ›",
-			recLabel: "녹음이 필요하신가요?", recNone: "아니요, 바로 믹스", recNeed: "녹음 + 믹스", recOnly: "녹음만", modeRec: "녹음만", recOnlyWhen: "녹음 일정", recOnlyWhenV: "위챗으로 확정", recDepLabel: "계약금 (일정 확정)", recBalLabel: "잔금 (녹음 후 정산)", recPlace: "장소 선택", recHrUnit: "시간", recHrUnitShort: "시간", recLine: "녹음", recPerk: 20000,
+			recLabel: "녹음이 필요하신가요?", recNone: "아니요, 바로 믹스", recNeed: "녹음 + 믹스", recOnly: "녹음만", modeRec: "녹음만", recOnlyWhen: "녹음 일정", recOnlyWhenV: "위챗으로 확정", recWhenLabel: "녹음 시간 선택", recWhenTz: "서울 시간", recWhenPick: "날짜를 누른 뒤 시작 시간을 고르세요", recWhenOk: "위챗으로 확정", recWd: ["월","화","수","목","금","토","일"], recDepLabel: "계약금 (일정 확정)", recBalLabel: "잔금 (녹음 후 정산)", recPlace: "장소 선택", recHrUnit: "시간", recHrUnitShort: "시간", recLine: "녹음", recPerk: 20000,
 			recOpts: [
 				{ name: "서울 · 스튜디오 녹음", rate: 60000, perk: true, lead: true },
 				{ name: "서울 · 디렉팅 (녹음 포함)", rate: 90000, perk: true, lead: true },
@@ -3476,7 +3498,11 @@ function qbNormalizeState() {
 	// 录音：选项越界或时长不合法就收回；2 小时起约，半小时一档
 	var rc = qbState.rec;
 	if (rc && (typeof rc.o !== "number" || rc.o < 0 || rc.o > 4)) qbState.rec = null;
-	else if (rc) rc.h = Math.min(8, Math.max(2, Math.round((Number(rc.h) || 2) * 2) / 2));
+	else if (rc) {
+		rc.h = Math.min(8, Math.max(2, Math.round((Number(rc.h) || 2) * 2) / 2));
+		if (rc.d && !qbRecDayOk(rc.d)) { rc.d = null; rc.t = null; }
+		if (rc.t != null && !(rc.d && qbRecSlotOk(rc.t, rc.h))) rc.t = null;
+	}
 }
 function qbSaveState() {
 	qbLsSet(LS_STATE, JSON.stringify({ v: 1, t: Date.now(), s: qbState }));
@@ -3744,7 +3770,7 @@ function qbToggleAaCopy() { qbState.aaCopy = !(qbState.aaCopy !== false); render
 // 录音：o = 选项索引（-1 关闭），2 小时起约，半小时一档，封顶 8 小时
 function qbSetRec(o) {
 	if (o < 0) qbState.rec = null;
-	else qbState.rec = { o: o, h: qbState.rec ? qbState.rec.h : 2 };
+	else qbState.rec = { o: o, h: qbState.rec ? qbState.rec.h : 2, d: qbState.rec ? qbState.rec.d : null, t: qbState.rec ? qbState.rec.t : null };
 	if (o < 0 && qbState.mode === "rec") qbState.mode = "vocal";
 	renderQuoteBuilder();
 	// 「不需要」= 这一步答完了，带客户滑到混音；选「需要」则留在原地选场地
@@ -3756,9 +3782,69 @@ function qbSetRecOnly(on) {
 	else { if (qbState.mode === "rec") qbState.mode = "vocal"; if (!qbState.rec) qbState.rec = { o: 0, h: 2 }; }
 	renderQuoteBuilder();
 }
+// 录音时间：像苹果日历一样点日期、再点开始时间。只是意向，档期仍微信确认。
+// 首尔时间 10:00 开始，最晚 22:00 收工；只休周日；场地需提前 1 天，所以最早明天。
+var REC_OPEN = 10, REC_CLOSE = 22, REC_WEEKS = 3;
+function qbRecIso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+function qbRecDayOk(iso) {
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return false;
+	var d = new Date(iso + "T00:00:00"), t = new Date(); t.setHours(0, 0, 0, 0);
+	var diff = Math.round((d - t) / 86400000);
+	return d.getDay() !== 0 && diff >= 1 && diff <= REC_WEEKS * 7 + 6;
+}
+function qbRecSlotOk(t, h) { return typeof t === "number" && t >= REC_OPEN && t + h <= REC_CLOSE && t % 1 === 0; }
+function qbRecHm(x) { var h = Math.floor(x), m = Math.round((x - h) * 60); return h + ":" + (m < 10 ? "0" : "") + m; }
+// 「12月5日 周五 14:00–16:00」
+function qbRecWhenText(q, rs) {
+	if (!rs || !rs.d || rs.t == null) return "";
+	var d = new Date(rs.d + "T00:00:00"), wd = q.recWd[(d.getDay() + 6) % 7];
+	var wdTxt = currentLang === "zh" ? " 周" + wd : currentLang === "ko" ? " (" + wd + ")" : "";
+	if (currentLang === "en") wdTxt = " " + ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()];
+	return qbFmtDate(rs.d, currentLang) + wdTxt + " " + qbRecHm(rs.t) + "–" + qbRecHm(rs.t + rs.h);
+}
+var qbRecAnim = "";
+function qbRecDay(iso) {
+	if (!qbState.rec || !qbRecDayOk(iso)) return;
+	if (qbState.rec.d !== iso) { qbState.rec.d = iso; qbState.rec.t = null; qbRecAnim = "slots"; }
+	renderQuoteBuilder(); qbRecAnim = "";
+}
+function qbRecTime(t) {
+	if (!qbState.rec || !qbState.rec.d || !qbRecSlotOk(t, qbState.rec.h)) return;
+	qbState.rec.t = t; qbRecAnim = "when";
+	renderQuoteBuilder(); qbRecAnim = "";
+}
+function qbRecWhenHtml(q, rs) {
+	var today = new Date(); today.setHours(0, 0, 0, 0);
+	var start = new Date(today); start.setDate(start.getDate() - ((start.getDay() + 6) % 7)); // 本周一
+	var html = '<div class="qb-perhead" style="margin:18px 0 8px">' + q.recWhenLabel + ' · ' + q.recWhenTz + '</div><div class="qb-rc">';
+	var cells = "";
+	for (var i = 0; i < REC_WEEKS * 7; i++) {
+		var d = new Date(start); d.setDate(start.getDate() + i);
+		var iso = qbRecIso(d), ok = qbRecDayOk(iso), m = d.getMonth();
+		var cls = "qb-rc-d" + (ok ? "" : " off") + (+d === +today ? " today" : "") + (rs.d === iso ? " sel" : "");
+		var num = d.getDate();
+		var mon = (i === 0 || num === 1) ? '<span class="qb-rc-m">' + (currentLang === "en" ? ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m] : (m + 1) + (currentLang === "ko" ? "월" : "月")) + '</span>' : '<span class="qb-rc-m"></span>';
+		cells += ok ? '<button type="button" class="' + cls + '" onclick="qbRecDay(\'' + iso + '\')">' + mon + '<span class="qb-rc-n">' + num + '</span></button>'
+			: '<span class="' + cls + '">' + mon + '<span class="qb-rc-n">' + num + '</span></span>';
+	}
+	html += '<div class="qb-rc-grid">';
+	for (var w = 0; w < 7; w++) html += '<span class="qb-rc-wd' + (w === 6 ? ' off' : '') + '">' + q.recWd[w] + '</span>';
+	html += cells + '</div>';
+	if (rs.d) {
+		html += '<div class="qb-rc-slots' + (qbRecAnim === "slots" ? " in" : "") + '">';
+		for (var t = REC_OPEN; t + rs.h <= REC_CLOSE; t++) {
+			html += '<button type="button" class="qb-rc-t' + (rs.t === t ? " sel" : "") + '" onclick="qbRecTime(' + t + ')">' + qbRecHm(t) + '</button>';
+		}
+		html += '</div>';
+	}
+	var when = qbRecWhenText(q, rs);
+	html += '<div class="qb-rc-sum' + (when ? " on" : "") + (qbRecAnim === "when" || qbRecAnim === "slots" ? " in" : "") + '">' + (when ? '✓ ' + when + ' · ' + q.recWhenOk : q.recWhenPick) + '</div>';
+	return html + '</div>';
+}
 function qbRecHours(d) {
 	if (!qbState.rec) return;
 	qbState.rec.h = Math.min(8, Math.max(2, qbState.rec.h + d));
+	if (qbState.rec.t != null && !qbRecSlotOk(qbState.rec.t, qbState.rec.h)) qbState.rec.t = null;
 	renderQuoteBuilder();
 }
 function qbSetMem(i, val) {
@@ -4153,7 +4239,8 @@ function renderQuoteBuilder() {
 				+ '<button class="qb-step-btn" onclick="qbRecHours(-0.5)" aria-label="-"' + (rs.h <= 2 ? ' disabled' : '') + '>−</button>'
 				+ '<span class="qb-count">' + rs.h + '<span class="qb-perhead"> ' + q.recHrUnit + '</span></span>'
 				+ '<button class="qb-step-btn" onclick="qbRecHours(0.5)" aria-label="+"' + (rs.h >= 8 ? ' disabled' : '') + '>+</button>'
-				+ '<span class="qb-perhead">' + qbFmt(q, rOpt.rate) + '/' + q.recHrUnitShort + ' × ' + rs.h + ' = ' + qbFmt(q, rTot) + '</span></div>';
+				+ '<span class="qb-perhead">' + qbFmt(q, rOpt.rate) + '/' + q.recHrUnitShort + ' × ' + rs.h + ' = ' + qbFmt(q, rTot) + '</span></div>'
+				+ qbRecWhenHtml(q, rs);
 			rc = c; if (!rc) { try { rc = qbCompute(q); } catch (e) { rc = null; } }
 			recNote = qbState.mode === "rec" ? "" : !rOpt.perk ? q.recPerkNo
 				: (rc && rc.memBeatsPerk) ? q.recPerkMember
@@ -4542,7 +4629,7 @@ function renderQuoteBuilder() {
 			+ '<div class="qb-bd-line"><span>' + q.recLine + ' · ' + c.recOpt.name + ' · ' + c.recH + q.recHrUnit + '</span><span class="qb-bd-val">' + qbFmt(q, c.rec) + '</span></div>'
 			+ (c.roundOff > 0 ? '<div class="qb-bd-line discount"><span>' + q.roundLine + '</span><span class="qb-bd-val">−' + qbFmt(q, c.roundOff) + '</span></div>' : '')
 			+ '<div class="qb-total-row"><span class="qb-total-label">' + q.totalLabel + '</span><span class="qb-total">' + qbFmt(q, c.total) + '</span></div>'
-			+ '<div class="qb-bd-line deliver"><span>' + q.recOnlyWhen + '</span><span class="qb-bd-val">' + q.recOnlyWhenV + '</span></div>'
+			+ '<div class="qb-bd-line deliver"><span>' + q.recOnlyWhen + '</span><span class="qb-bd-val">' + (qbRecWhenText(q, qbState.rec) ? qbRecWhenText(q, qbState.rec) + ' · ' + q.recWhenOk : q.recOnlyWhenV) + '</span></div>'
 			+ '<div class="qb-split">'
 			+ '<div class="qb-split-row deposit"><span>' + q.recDepLabel + '</span><span class="qb-split-val">' + qbFmt(q, c.deposit) + '</span></div>'
 			+ (c.balance > 0 ? '<div class="qb-split-row"><span>' + q.recBalLabel + '</span><span class="qb-split-val">' + qbFmt(q, c.balance) + '</span></div>' : '')
@@ -4578,6 +4665,7 @@ function renderQuoteBuilder() {
 		}
 		if (c.rec > 0) {
 			lines += '<div class="qb-bd-line"><span>' + q.recLine + ' · ' + c.recOpt.name + ' · ' + c.recH + q.recHrUnit + '</span><span class="qb-bd-val">+' + qbFmt(q, c.rec) + '</span></div>';
+			if (qbRecWhenText(q, qbState.rec)) lines += '<div class="qb-bd-line"><span>' + q.recOnlyWhen + '</span><span class="qb-bd-val">' + qbRecWhenText(q, qbState.rec) + '</span></div>';
 		}
 		if (c.recPerk > 0) {
 			lines += '<div class="qb-bd-line discount"><span>' + q.recPerkLine + '</span><span class="qb-bd-val">−' + qbFmt(q, c.recPerk) + '</span></div>';
@@ -4844,7 +4932,7 @@ function qbQuoteText() {
 		R.push(H);
 		R.push("▍" + q.totalLabel + "　" + qbFmt(q, c.total));
 		R.push(q.recDepLabel + " " + qbFmt(q, c.deposit) + (c.balance > 0 ? " ／ " + q.recBalLabel + " " + qbFmt(q, c.balance) : ""));
-		R.push(q.recOnlyWhen + " " + q.recOnlyWhenV);
+		R.push(q.recOnlyWhen + " " + (qbRecWhenText(q, qbState.rec) ? qbRecWhenText(q, qbState.rec) + "（" + q.recWhenTz + "）· " + q.recWhenOk : q.recOnlyWhenV));
 		R.push(H);
 		R.push(q.copyWeChat + " · " + CONTACT.wechat);
 		return R.join("\n");
@@ -4886,7 +4974,7 @@ function qbQuoteText() {
 		qbFmt(q, q.perHead) + " × " + (c.count - 1) + q.countUnit);
 	if (c.producer > 0) item("+" + qbFmt(q, c.producer), q.producerLine + " +" + Math.round(PRODUCER_RATE * 100) + "%");
 	if (c.rush > 0) item("+" + qbFmt(q, c.rush), q.rushName + " +" + Math.round(c.rushRate * 100) + "%");
-	if (c.rec > 0) item("+" + qbFmt(q, c.rec), q.recLine + " · " + c.recOpt.name, qbFmt(q, c.recOpt.rate) + "/" + q.recHrUnitShort + " × " + c.recH);
+	if (c.rec > 0) item("+" + qbFmt(q, c.rec), q.recLine + " · " + c.recOpt.name, qbFmt(q, c.recOpt.rate) + "/" + q.recHrUnitShort + " × " + c.recH + (qbRecWhenText(q, qbState.rec) ? " · " + qbRecWhenText(q, qbState.rec) + "（" + q.recWhenTz + "）" : ""));
 	if (c.recPerk > 0) item("−" + qbFmt(q, c.recPerk), q.recPerkLine);
 	if (c.joinFee > 0) item("+" + qbFmt(q, c.joinFee), q.joinLine, per(q.memberFee, c.joinCount));
 	if (c.discount > 0) item("−" + qbFmt(q, c.discount), q.memberLine + (c.capped ? q.memberCapTag : ""), c.memCount > 1 ? c.memCount + q.countUnit : "");
@@ -5460,7 +5548,7 @@ function qbStatPicks() {
 // 中文方案名，看板按它分组：贴唱混音 · 标准 · 1 位
 function qbStatPlan() {
 	var z = I18N.zh.quote, s = qbState;
-	if (s.mode === "rec" && s.rec) return z.modeRec + " · " + z.recOpts[s.rec.o].name + " · " + s.rec.h + z.recHrUnit;
+	if (s.mode === "rec" && s.rec) return z.modeRec + " · " + z.recOpts[s.rec.o].name + " · " + s.rec.h + z.recHrUnit + (qbRecWhenText(z, s.rec) ? " · " + qbRecWhenText(z, s.rec) : "");
 	var name = qbRapSetOn() ? (QB_SETS[z === I18N.zh.quote ? "zh" : currentLang] || QB_SETS.zh).rapName : s.taste ? "Chef's Taste" : s.preset === null ? z.presetCustom : z.presets[s.preset].name;
 	return (s.mode === "stems" ? z.modeStems : z.modeVocal) + " · " + name + " · " + s.count + z.countUnit;
 }
@@ -5652,7 +5740,7 @@ function qbOrderOpen() {
 // 表单里给客户看的方案名跟随当前语言
 function qbStatPlanLocal() {
 	var z = I18N[currentLang].quote, s = qbState;
-	if (s.mode === "rec" && s.rec) return z.modeRec + " · " + z.recOpts[s.rec.o].name + " · " + s.rec.h + z.recHrUnit;
+	if (s.mode === "rec" && s.rec) return z.modeRec + " · " + z.recOpts[s.rec.o].name + " · " + s.rec.h + z.recHrUnit + (qbRecWhenText(z, s.rec) ? " · " + qbRecWhenText(z, s.rec) : "");
 	var name = qbRapSetOn() ? (QB_SETS[z === I18N.zh.quote ? "zh" : currentLang] || QB_SETS.zh).rapName : s.taste ? "Chef's Taste" : s.preset === null ? z.presetCustom : z.presets[s.preset].name;
 	return (s.mode === "stems" ? z.modeStems : z.modeVocal) + " · " + name + " · " + s.count + z.countUnit;
 }
