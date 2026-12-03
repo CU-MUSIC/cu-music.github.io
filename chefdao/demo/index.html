@@ -140,6 +140,10 @@ body:not(.ready) .notice{visibility:hidden}   /* 开场动画还没走完时不�
 .find{display:block;margin:22px auto 0;font-size:13px;color:var(--text-3);transition:color .2s}
 .find:hover{color:var(--text)}
 .fbox{margin-top:16px}
+.fbox:not([hidden]){animation:boxin .45s var(--ease) both}
+.fbox.closing{animation:boxout .25s var(--ease) both}
+@keyframes boxin{from{opacity:0;transform:translateY(-8px)}}
+@keyframes boxout{to{opacity:0;transform:translateY(-6px)}}
 .fbox .go{margin-top:12px}
 .fbox .err{margin-top:10px}
 .notice{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 18px;padding:12px 16px;border-radius:var(--r);background:rgba(31,138,91,.14);border:1px solid rgba(31,138,91,.4);color:var(--green-soft);font-size:14px;font-weight:600;transition:background .2s}
@@ -452,7 +456,8 @@ $('#again').onclick = () => {
 };
 
 /* 找回反馈：换设备、清了浏览器、没存链接，都能用投递时的艺名 + 歌名找回（只能找回已发布的） */
-$('#findBtn').onclick = () => { const b = $('#fbox'); b.hidden = !b.hidden; if (!b.hidden) setTimeout(() => $('#fn').focus({ preventScroll: true }), 50); };
+const shut = b => { if (b.hidden || REDUCE) { b.hidden = true; return; } b.classList.add('closing'); setTimeout(() => { b.hidden = true; b.classList.remove('closing'); }, 250); };
+$('#findBtn').onclick = () => { const b = $('#fbox'); if (!b.hidden) return shut(b); b.hidden = false; if (!b.hidden) setTimeout(() => $('#fn').focus({ preventScroll: true }), 50); };
 const doFind = async () => {
   const n = $('#fn').value.trim(), t = $('#ft').value.trim(), err = $('#ferr'); err.textContent = '';
   if (!n || !t) { err.textContent = '请填写艺名和歌名。'; return; }
@@ -568,7 +573,7 @@ async function qLoad() {
   if (ts.length) { try { const j = await (await fetch(API + '/demo/qme?t=' + ts.join(','), { cache: 'no-store' })).json(); const box = $('#qml'); box.textContent = ''; (j.qs || []).forEach(x => box.append(qItem(x.q, x.a, x.a ? '已回复 · ' + qDay(x.ats) : '已收到 · ' + qDay(x.ts)))); $('#qmine').hidden = !(j.qs || []).length; } catch (e) {} }
   try { const j = await (await fetch(API + '/demo/qa')).json(); const box = $('#qpl'); box.textContent = ''; (j.qa || []).forEach(x => box.append(qItem(x.q, x.a, qDay(x.ts)))); $('#qpub').hidden = !(j.qa || []).length; } catch (e) {}
 }
-$('#qBtn').onclick = () => { const b = $('#qbox'); b.hidden = !b.hidden; if (!b.hidden) { if (!$('#qn').value) $('#qn').value = ($('#n').value || store.get('demo:qn') || '').trim(); ($('#qn').value ? $('#qt') : $('#qn')).focus(); } };
+$('#qBtn').onclick = () => { const b = $('#qbox'); if (!b.hidden) return shut(b); b.hidden = false; if (!b.hidden) { if (!$('#qn').value) $('#qn').value = ($('#n').value || store.get('demo:qn') || '').trim(); ($('#qn').value ? $('#qt') : $('#qn')).focus(); } };
 $('#qgo').onclick = async () => {
   const n = $('#qn').value.trim(), text = $('#qt').value.trim(), er = $('#qerr'); er.textContent = '';
   if (!n) { er.textContent = '填一下艺名'; return; }
