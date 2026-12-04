@@ -343,6 +343,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 .wdnew.cj{color:#fff;background:#7c4dff}.wdnew.ear{color:#fff;background:#ff9500}.wdnew.sp{color:#fff;background:#34c759}.wdk.ear{font-size:56px}.wdquiet{position:absolute;top:10px;right:12px;font-size:13px;font-weight:700;color:var(--mut,#888);background:none;border:1.5px solid var(--line,#ddd);border-radius:10px;padding:3px 10px;font-family:inherit;animation:fadeUp .25s ease-out}
 .wo .kk{display:none}@media (pointer:fine){.wo .kk{display:inline-block;font-style:normal;font-size:12px;font-weight:800;color:var(--tx3);border:1.5px solid var(--bd);border-radius:6px;min-width:20px;line-height:18px;margin-right:8px;vertical-align:2px}.wo.gone .kk{opacity:0}}
+.wdch.mt[data-side="k"] .wo[data-s="z"] .kk,.wdch.mt[data-side="z"] .wo[data-s="k"] .kk{opacity:.25}.wdch.mt .kk{transition:opacity .15s}
 .wo .mpx{color:#ff9500;font-weight:900}
 .spg{grid-column:1/-1;text-align:center;animation:fadeUp .25s ease-out}.spg .tyline{margin-bottom:2px}.spg .tykb{margin-top:12px}
 .spf{display:flex;gap:8px;grid-column:1/-1;animation:fadeUp .25s ease-out}.spf input{flex:1;min-width:0;font-size:24px;padding:12px 14px;border:2px solid var(--line,#ddd);border-radius:14px;font-family:inherit;background:var(--card,#fff);color:inherit}.spf input:focus{outline:none;border-color:#007aff}.spf input.good{border-color:#34c759;background:rgba(52,199,89,.08)}.spf input.bad{border-color:#ff3b30;background:rgba(255,59,48,.06)}.spf input.copy{border-color:#ff9500;background:rgba(255,149,0,.06)}.spf input.shake{animation:spShake .3s}@keyframes spShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.spf .btn{width:auto;padding:0 20px;margin:0}.wdans u{color:#ff3b30;text-decoration-thickness:3px}.wdk.sent{font-size:24px;line-height:1.6;font-weight:600;padding:0 6px}.wdk.sent b{color:#7c4dff;font-weight:900;border-bottom:3px solid #c9b6ff}.wdans.okc{color:var(--gt)}
@@ -1757,9 +1758,10 @@ function mtShow() {
   $('wdCard').innerHTML = `<div class="mtq">选择配对</div><span class="wdnew ${ear ? 'ear' : 'cj'}">5 对 · 中文 ↔ ${ear ? '听读音' : '韩语'}</span>`;
   $('wdCard').classList.remove('in'); void $('wdCard').offsetWidth; $('wdCard').classList.add('in');
   clearTimeout(W.rt); $('wdCh').classList.remove('hid'); $('wdCh').classList.add('mt');
-  $('wdCh').innerHTML = L.map((k, i) => `<button class="wo" data-s="z" data-k="${esc(k)}" style="animation-delay:${i * 50}ms"><i class="kk">${i + 1}</i>${esc(zh1(k))}</button><button class="wo ko${ear ? ' mtear' : ''}" data-s="k" data-k="${esc(R[i])}" style="animation-delay:${i * 50 + 25}ms"><i class="kk">${(i + 6) % 10}</i><span class="mtt">${ear ? ICON_SPK : esc(R[i])}</span></button>`).join('');
+  $('wdCh').innerHTML = L.map((k, i) => `<button class="wo" data-s="z" data-k="${esc(k)}" style="animation-delay:${i * 50}ms"><i class="kk">${i + 1}</i>${esc(zh1(k))}</button><button class="wo ko${ear ? ' mtear' : ''}" data-s="k" data-k="${esc(R[i])}" style="animation-delay:${i * 50 + 25}ms"><i class="kk">${i + 1}</i><span class="mtt">${ear ? ICON_SPK : esc(R[i])}</span></button>`).join('');
   $('wdIdk').textContent = '跳过'; $('wdIdk').onclick = () => mtEnd(true);
-  document.querySelectorAll('#wdCh .wo').forEach(b => b.onclick = () => mtTap(b));
+  $('wdCh').dataset.side = 'k';   // 键盘数字先选右边（先听），选中一边后数字自动换到另一边
+  document.querySelectorAll('#wdCh .wo').forEach(b => b.onclick = () => { mtTap(b); const s = W.cur.sel; $('wdCh').dataset.side = s ? (s.dataset.s === 'k' ? 'z' : 'k') : 'k'; });
 }
 function mtTap(b) {
   const c = W.cur; if (!c || !c.mt || c.done || b.dataset.ok) return;
@@ -1878,8 +1880,9 @@ $('wdQuit').onclick = wdEnd;
 document.addEventListener('keydown', e => {   // 刷词快捷键：1–4 选，回车 / 0 = 不会或继续，空格 = 再听一遍，Esc = 结束
   if (!W || !$('wd').classList.contains('on') || e.metaKey || e.ctrlKey) return;
   if (W.cur.mp && /^[fF]$/.test(e.key)) return;   // 听辨卡没有「蒙的」
-  if (W.cur.mt) {   // 配对：左边 1–5，右边 6–0；回车不跳过（跳过用鼠标点，免得误按）
-    if (/^[0-9]$/.test(e.key) && !W.cur.done) { e.preventDefault(); const n = +e.key, side = n >= 1 && n <= 5 ? 'z' : 'k', i = side === 'z' ? n - 1 : (n + 4) % 10; const b = document.querySelectorAll(`#wdCh .wo[data-s="${side}"]`)[i]; if (b) b.click(); }
+  if (W.cur.mt) {   // 配对：两边都用 1–5，先右后左；回车不跳过（跳过用鼠标点，免得误按）
+    if (/^[1-5]$/.test(e.key) && !W.cur.done) { e.preventDefault(); const b = document.querySelectorAll(`#wdCh .wo[data-s="${$('wdCh').dataset.side || 'k'}"]`)[+e.key - 1]; if (b && !b.dataset.ok) b.click(); }
+    else if (e.key === 'Backspace' && W.cur.sel) { e.preventDefault(); W.cur.sel.click(); }   // 退格：取消已选的
     else if (e.key === 'Escape') wdEnd();
     return;
   }
