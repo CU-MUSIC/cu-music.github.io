@@ -378,7 +378,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .tydone h2{margin:0 0 12px}.tyst{display:flex;justify-content:center;gap:22px;margin-bottom:12px}.tyst b{display:block;font-size:26px}.tyst small{color:var(--tx2);font-size:13px}.tydone p{font-size:16px;line-height:1.7}
 .resume{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px 14px;border:2px solid var(--b);border-radius:16px;background:var(--bl);animation:wdIn .3s}.resume span{flex:1;font-size:15px;line-height:1.6}.resume button{border:0;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:700}.resume .go{background:var(--b);color:#fff}.resume .no{background:transparent;color:var(--tx2)}
 .wdcard{position:relative;margin:28px 0 22px;padding:40px 16px 30px;border:2px solid var(--bd);border-bottom-width:4px;border-radius:20px;text-align:center;background:var(--card)}
-.wdcard.in{animation:wdIn .3s cubic-bezier(.2,.8,.2,1)}
+.wdcard.in{animation:wdIn .15s cubic-bezier(.2,.8,.2,1)}
 @keyframes wdIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
 .wdk{font-size:44px;font-weight:800;line-height:1.3;word-break:keep-all}.wdk.zh{font-size:34px}
 .wdcard .spk{margin-top:12px;width:48px;height:48px;border-radius:14px;background:var(--bl);color:var(--b);border:0;display:inline-grid;place-items:center}
@@ -386,7 +386,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .wdnew{position:absolute;top:12px;left:14px;font-size:12px;font-weight:800;color:var(--p);background:var(--pl);padding:2px 8px;border-radius:8px}
 .wdans{margin-top:14px;font-size:20px;font-weight:800;color:var(--rt);animation:fadeUp .25s ease-out}
 .wdch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.wo{border:2px solid var(--bd);border-bottom-width:4px;border-radius:14px;padding:16px 10px;font-size:18px;font-weight:700;background:var(--card);color:var(--tx);min-height:64px;animation:fadeUp .25s ease-out both;transition:background .15s,border-color .15s,opacity .2s}
+.wo{border:2px solid var(--bd);border-bottom-width:4px;border-radius:14px;padding:16px 10px;font-size:18px;font-weight:700;background:var(--card);color:var(--tx);min-height:64px;animation:fadeUp .12s ease-out both;transition:background .15s,border-color .15s,opacity .2s}
 .wdch{position:relative}
 .wdthink{position:absolute;inset:0;z-index:2;border:2px dashed var(--bd);border-radius:16px;background:var(--card);font-size:18px;font-weight:800;color:var(--tx2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .25s}
 .wdthink small{font-size:13px;color:var(--tx3);font-weight:600}
@@ -1558,8 +1558,8 @@ function wdShow() { if (!W) return; if (window.tyGuideOff) tyGuideOff(); if (W.e
   // 先回想：选项先藏 2 秒（盖着一层「先在心里想」），想好了点一下 / 按回车马上翻开
   clearTimeout(W.rt); W.cur.hid = true;
   $('wdCh').classList.add('hid');
-  W.rt = setTimeout(() => wdReveal(true), 3000);
-  $('wdCh').innerHTML = `<button class="wdthink" id="wdThink">${ear ? '听清楚，想是什么意思' : '先在心里想' + (rev ? '韩语怎么说' : '是什么意思')}<small>点这里或按回车看选项</small><i style="animation-duration:3s"></i></button>` + opts.map((o, i) => `<button class="wo${rev ? ' ko' : ''}" data-k="${esc(o.k)}" style="animation-delay:${i * 40}ms"><span class="wn">${i + 1}</span>${esc(rev ? o.k : o.z)}</button>`).join('');
+  W.rt = setTimeout(() => wdReveal(true), 2000);
+  $('wdCh').innerHTML = `<button class="wdthink" id="wdThink">${ear ? '听清楚，想是什么意思' : '先在心里想' + (rev ? '韩语怎么说' : '是什么意思')}<small>点这里或按回车看选项</small><i style="animation-duration:2s"></i></button>` + opts.map((o, i) => `<button class="wo${rev ? ' ko' : ''}" data-k="${esc(o.k)}" style="animation-delay:${i * 15}ms"><span class="wn">${i + 1}</span>${esc(rev ? o.k : o.z)}</button>`).join('');
   $('wdIdk').textContent = '不会'; $('wdIdk').onclick = () => wdAnswer(null);
   if (!rev) { say(k, 1); $('wdSpk').onclick = () => say(k, 1); }
   document.querySelectorAll('.wo').forEach(b => b.onclick = () => wdAnswer(b));
@@ -1630,7 +1630,7 @@ function spGuided(res) {
   else { ST.sp[k] = (ST.sp[k] || 0) + 1; ST.w[k] = { ...r, b: Math.max(1, r.b - 1), due: Date.now() + WGAP[0] }; W.again.push({ k, at: W.n }); W.combo = 0; sfx(false); say(k, 1);
     $('wdFb').insertAdjacentHTML('beforeend', `<div class="wdans"><span class="ko">${esc(k)}</span> = ${esc(word.z)}</div><div class="wdvs">${res.idk ? '看着打完了，过几张再考' : `按错 ${res.wbad} 下，过几张再考`}</div>`); }
   $('wdIdk').textContent = '继续'; $('wdIdk').onclick = wdShow;
-  W.nt = setTimeout(wdShow, ok ? 1200 : 2200);
+  W.nt = setTimeout(wdShow, ok ? 650 : 1500);
   const t = today(); ST.wDay = ST.wDay && ST.wDay.d === t ? ST.wDay : { d: t, n: 0 }; ST.wDay.n++;
   $('wdc').innerHTML = `<b>${W.n}</b> 个 · 对 ${W.ok}${wdDayTxt()}`; $('wdCombo').textContent = W.combo >= 3 ? '连对 ' + W.combo : ''; $('wdCombo').classList.toggle('on', W.combo >= 3);
   if (ST.wDay.n === WGOAL) W.endNow = 1;
@@ -1647,7 +1647,7 @@ function spAnswer(idk) {
     W.ok++; W.combo++; W.best = Math.max(W.best, W.combo); sfx(true, W.combo % 5 === 0 ? 'combo' : 0); wdXp(2);
     ST.sp[k] = Math.max(0, (ST.sp[k] || 0) - 1);
     $('wdFb').insertAdjacentHTML('beforeend', `<div class="wdrt fast">拼对了 +2 · ${(rt / 1000).toFixed(1)} 秒</div>`);
-    W.nt = setTimeout(wdShow, 1200);
+    W.nt = setTimeout(wdShow, 650);
   } else {
     ST.sp[k] = (ST.sp[k] || 0) + 1; ST.w[k] = { ...r, b: Math.max(1, r.b - 1), due: Date.now() + WGAP[0] }; W.again.push({ k, at: W.n }); W.combo = 0; sfx(false); say(k, 1);
     const mark = [...k].map((c, i) => v[i] === c ? esc(c) : `<u>${esc(c)}</u>`).join('');   // 拼错的字标出来
@@ -1656,7 +1656,7 @@ function spAnswer(idk) {
     // 不会 / 拼错：看着韩文照打一遍，打对才算过（手上留个印象）
     W.cur.copy = true; const inp = $('spIn'); inp.disabled = false; inp.value = ''; inp.classList.remove('bad'); inp.classList.add('copy'); inp.placeholder = '照着打一遍：' + k;
     $('spF').onsubmit = e => { e.preventDefault(); const c = inp.value.normalize('NFC').replace(/\s/g, '');
-      if (c === k.replace(/\s/g, '')) { W.cur.copy = false; inp.disabled = true; inp.classList.remove('copy'); inp.classList.add('good'); sfx(true); $('wdIdk').textContent = '继续'; W.nt = setTimeout(wdShow, 700); }
+      if (c === k.replace(/\s/g, '')) { W.cur.copy = false; inp.disabled = true; inp.classList.remove('copy'); inp.classList.add('good'); sfx(true); $('wdIdk').textContent = '继续'; W.nt = setTimeout(wdShow, 400); }
       else { inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); } };
     setTimeout(() => { inp.focus(); setTimeout(() => scrollTo(0, 0), 350); }, 50);
   }
@@ -1710,7 +1710,7 @@ function mpAnswer(b) {
   W.n++; W.log.push({ id: 'P:' + k, t: 'mp', k, ok: ok ? 1 : 0, a: (pick || '听不出来') + ' · ' + (rt / 1000).toFixed(1) + 's' });
   const kind = MPK[c.v.L], wrongKind = pL != null && !ok ? MPK[pL] : '';
   $('wdFb').insertAdjacentHTML('beforeend', `<div class="wdans ${ok ? 'okc' : ''}"><span class="ko">${esc(k)}</span> = ${esc(WBY[k].z)}</div><div class="wdvs">这里是 <b>${MPN[c.v.L]}</b>（${MPT[kind]}）${wrongKind ? `<br>你选的 ${MPN[pL]} 是${wrongKind}` : ''}</div>`);
-  if (ok) { W.ok++; W.combo++; W.best = Math.max(W.best, W.combo); sfx(true, W.combo % 5 === 0 ? 'combo' : 0); wdXp(2); W.nt = setTimeout(wdShow, 1800); }
+  if (ok) { W.ok++; W.combo++; W.best = Math.max(W.best, W.combo); sfx(true, W.combo % 5 === 0 ? 'combo' : 0); wdXp(2); W.nt = setTimeout(wdShow, 900); }
   else { W.combo = 0; sfx(false); ST.sp = ST.sp || {}; ST.sp[k] = (ST.sp[k] || 0) + 1; setTimeout(() => say(k, 0.75), 500); }   // 听错：慢速再放一遍，「打出来」也会优先考这个词
   $('wdIdk').textContent = '继续'; $('wdIdk').onclick = wdShow;
   const t = today(); ST.wDay = ST.wDay && ST.wDay.d === t ? ST.wDay : { d: t, n: 0 }; ST.wDay.n++;
@@ -1746,8 +1746,8 @@ function cjShow() {
   $('wdc').innerHTML = `<b>${W.n}</b> 个 · 对 ${W.ok}${wdDayTxt()}`;
   $('wdCard').innerHTML = `<div class="wdk ko ${sent ? 'sent' : ''}">${show}</div><button class="spk" id="wdSpk">${ICON_SPK}</button><span class="wdnew cj">变形${sent ? ' · 句子' : ''}</span><div class="wdfb" id="wdFb"></div>`;
   $('wdCard').classList.remove('in'); void $('wdCard').offsetWidth; $('wdCard').classList.add('in');
-  clearTimeout(W.rt); W.cur.hid = true; $('wdCh').classList.add('hid'); W.rt = setTimeout(() => wdReveal(true), 3000);
-  $('wdCh').innerHTML = `<button class="wdthink" id="wdThink">${sent ? '这句话是什么意思？看加粗的部分' : '这个是哪个词的什么形式？'}<small>点这里或按回车看选项</small><i style="animation-duration:3s"></i></button>` + opts.map((o, i) => { const [ok, of] = o.split('|'); return `<button class="wo" data-k="${esc(o)}" style="animation-delay:${i * 40}ms"><span class="wn">${i + 1}</span>${esc(lab(ok, of))}</button>`; }).join('');
+  clearTimeout(W.rt); W.cur.hid = true; $('wdCh').classList.add('hid'); W.rt = setTimeout(() => wdReveal(true), 2000);
+  $('wdCh').innerHTML = `<button class="wdthink" id="wdThink">${sent ? '这句话是什么意思？看加粗的部分' : '这个是哪个词的什么形式？'}<small>点这里或按回车看选项</small><i style="animation-duration:2s"></i></button>` + opts.map((o, i) => { const [ok, of] = o.split('|'); return `<button class="wo" data-k="${esc(o)}" style="animation-delay:${i * 15}ms"><span class="wn">${i + 1}</span>${esc(lab(ok, of))}</button>`; }).join('');
   $('wdIdk').textContent = '不会'; $('wdIdk').onclick = () => wdAnswer(null);
   const text = sent ? sent[0] : form; say(text, 1); $('wdSpk').onclick = () => say(text, 1);
   document.querySelectorAll('.wo').forEach(b => b.onclick = () => wdAnswer(b));
@@ -1768,7 +1768,7 @@ function mtShow() {
   $('wdCard').innerHTML = `<div class="mtq">选择配对</div><span class="wdnew ${ear ? 'ear' : 'cj'}">5 对 · ${ear ? '听读音' : '韩语'} ↔ 中文</span>`;
   $('wdCard').classList.remove('in'); void $('wdCard').offsetWidth; $('wdCard').classList.add('in');
   clearTimeout(W.rt); $('wdCh').classList.remove('hid'); $('wdCh').classList.add('mt');
-  $('wdCh').innerHTML = L.map((k, i) => `<button class="wo ko${ear ? ' mtear' : ''}" data-s="k" data-k="${esc(R[i])}" style="animation-delay:${i * 50 + 25}ms"><i class="kk">${i + 1}</i><span class="mtt">${ear ? ICON_SPK : esc(R[i])}</span></button><button class="wo" data-s="z" data-k="${esc(k)}" style="animation-delay:${i * 50}ms"><i class="kk">${i + 1}</i>${esc(zh1(k))}</button>`).join('');   // 韩语 / 读音放左边（先选），中文放右边
+  $('wdCh').innerHTML = L.map((k, i) => `<button class="wo ko${ear ? ' mtear' : ''}" data-s="k" data-k="${esc(R[i])}" style="animation-delay:${i * 15 + 8}ms"><i class="kk">${i + 1}</i><span class="mtt">${ear ? ICON_SPK : esc(R[i])}</span></button><button class="wo" data-s="z" data-k="${esc(k)}" style="animation-delay:${i * 15}ms"><i class="kk">${i + 1}</i>${esc(zh1(k))}</button>`).join('');   // 韩语 / 读音放左边（先选），中文放右边
   $('wdIdk').textContent = '跳过'; $('wdIdk').onclick = () => mtEnd(true);
   $('wdCh').dataset.side = 'k';   // 键盘数字先选左边的韩语 / 读音，选中一边后数字自动换到另一边
   document.querySelectorAll('#wdCh .wo').forEach(b => b.onclick = () => { mtTap(b); const s = W.cur.sel; $('wdCh').dataset.side = s ? (s.dataset.s === 'k' ? 'z' : 'k') : 'k'; });
@@ -1782,8 +1782,8 @@ function mtTap(b) {
   if (s.dataset.k === b.dataset.k) {
     if (c.ear) [s, b].forEach(x => { if (x.dataset.s === 'k') x.querySelector('.mtt').textContent = x.dataset.k; });   // 听音配对：配对了才露出韩文
     s.dataset.ok = b.dataset.ok = 1;   // 马上锁住，变灰动画的 0.35 秒里再点不会重复算
-    [s, b].forEach(x => { x.classList.add('good'); setTimeout(() => { x.classList.remove('good'); x.classList.add('gone'); }, 350); });
-    hap('tap'); if (--c.left === 0) setTimeout(() => mtEnd(false), 500);
+    [s, b].forEach(x => { x.classList.add('good'); setTimeout(() => { x.classList.remove('good'); x.classList.add('gone'); }, 180); });
+    hap('tap'); if (--c.left === 0) setTimeout(() => mtEnd(false), 250);
   } else {
     [s, b].forEach(x => { x.classList.add('bad', 'shake'); setTimeout(() => x.classList.remove('bad', 'shake'), 450); });
     [s.dataset.k, b.dataset.k].forEach(k => { c.miss[k] = 1; }); sfx(false);
@@ -1806,7 +1806,7 @@ function cjAnswer(b) {
   ST.cf = ST.cf || {}; ST.cf[c.f] = (ST.cf[c.f] || []).concat(ok ? 1 : 0).slice(-10);
   W.n++; W.log.push({ id: 'C:' + c.key, t: 'cj', k: (c.sent ? c.sent[0] : CJ[c.k][c.f]), ok: ok ? 1 : 0, a: (b ? b.textContent.replace(/^\d/, '') : '不会') + ' · ' + (rt / 1000).toFixed(1) + 's' });
   $('wdFb').insertAdjacentHTML('beforeend', `<div class="wdans ${ok ? 'okc' : ''}">${esc(c.k)} → ${esc(CJ[c.k][c.f])}</div><div class="wdvs">${esc(CJR[c.f])}${c.sent ? `<br>${esc(c.sent[3])}` : ''}</div>`);
-  if (ok) { W.ok++; W.combo++; W.best = Math.max(W.best, W.combo); sfx(true, W.combo % 5 === 0 ? 'combo' : 0); wdXp(2); $('wdFb').insertAdjacentHTML('beforeend', '<button class="fzb" id="fzb">🤔 蒙的 <small>F</small></button>'); $('fzb').onclick = wdFuzzy; W.nt = setTimeout(wdShow, c.sent ? 2600 : 1900); }
+  if (ok) { W.ok++; W.combo++; W.best = Math.max(W.best, W.combo); sfx(true, W.combo % 5 === 0 ? 'combo' : 0); wdXp(2); $('wdFb').insertAdjacentHTML('beforeend', '<button class="fzb" id="fzb">🤔 蒙的 <small>F</small></button>'); $('fzb').onclick = wdFuzzy; W.nt = setTimeout(wdShow, c.sent ? 1800 : 1100); }
   else { W.combo = 0; sfx(false); say(c.sent ? c.sent[0] : CJ[c.k][c.f], 1); $('wdIdk').textContent = '继续'; $('wdIdk').onclick = wdShow; }
   $('wdc').innerHTML = `<b>${W.n}</b> 个 · 对 ${W.ok}${wdDayTxt()}`; $('wdCombo').textContent = W.combo >= 3 ? '连对 ' + W.combo : ''; $('wdCombo').classList.toggle('on', W.combo >= 3);
   save(); if (W.n % 5 === 0) push();
@@ -1831,7 +1831,7 @@ function wdAnswer(b) {
   // 秒认 = 3 秒内自己翻开、4 秒内选中；慢 = 没自己翻开（等它自动出）且找了 4 秒以上，或者总共超过 10 秒
   const now2 = performance.now(), tr = W.cur.tr || now2, think = Math.round(tr - W.cur.t0), find = Math.round(now2 - tr), rt = think + find;
   const afk = rt > 30000;   // 超过 30 秒多半是走开了，不算慢
-  const sp = afk ? 'mid' : !W.cur.auto && think <= 3000 && find <= 4000 ? 'fast' : (W.cur.auto && find > 4000) || rt > 10000 ? 'slow' : 'mid';
+  const sp = afk ? 'mid' : (!W.cur.auto && think <= 3000 && find <= 4000) || (W.cur.auto && find <= 1000) ? 'fast'   /* 遮罩 2 秒自动翻开后 1 秒内选中，总共也在 3 秒内，照样算秒认 */ : (W.cur.auto && find > 4000) || rt > 10000 ? 'slow' : 'mid';
   W.n++; W.log.push({ id: 'W:' + k, t: 'wd', k, ok: ok ? 1 : 0, a: (b ? b.textContent.replace(/^\d/, '') : '不会') + ' · ' + (W.cur.auto ? 'auto' : (think / 1000).toFixed(1)) + '+' + (find / 1000).toFixed(1) + ' · ' + (rt / 1000).toFixed(1) + 's' });
   wdOrigin(k);
   if (ok) {
@@ -1849,7 +1849,7 @@ function wdAnswer(b) {
     W.cur.fzUndo = { k, r: wasNew ? null : r };
     $('wdFb').insertAdjacentHTML('beforeend', '<button class="fzb" id="fzb">🤔 蒙的 <small>F</small></button>');
     $('fzb').onclick = wdFuzzy;
-    W.nt = setTimeout(wdShow, sp === 'fast' ? 450 : 1500);   // 秒认的马上下一张   // 留时间点「蒙的」
+    W.nt = setTimeout(wdShow, sp === 'fast' ? 250 : 900);   // 秒认的马上下一张   // 留时间点「蒙的」
   } else {
     ST.w[k] = { b: 0, due: now + WGAP[0], rt }; W.again.push({ k, at: W.n }); if (!W.cur.chal) W.combo = 0; else { const c = chResult(false); if (c) toast('挑战降一档：' + CH_NAME[ST.chStep]); } sfx(false); say(k, 1);
     const pk = b && b.dataset.k, pw = pk && WBY[pk];
