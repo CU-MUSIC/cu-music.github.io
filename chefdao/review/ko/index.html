@@ -344,6 +344,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .wdnew.cj{color:#fff;background:#7c4dff}.wdnew.ear{color:#fff;background:#ff9500}.wdnew.sp{color:#fff;background:#34c759}.wdk.ear{font-size:56px}.wdquiet{position:absolute;top:10px;right:12px;font-size:13px;font-weight:700;color:var(--mut,#888);background:none;border:1.5px solid var(--line,#ddd);border-radius:10px;padding:3px 10px;font-family:inherit;animation:fadeUp .25s ease-out}
 .wo .kk{display:none}@media (pointer:fine){.wo .kk{display:inline-block;font-style:normal;font-size:12px;font-weight:800;color:var(--tx3);border:1.5px solid var(--bd);border-radius:6px;min-width:20px;line-height:18px;margin-right:8px;vertical-align:2px}.wo.gone .kk{opacity:0}}
 .wdch.mt[data-side="k"] .wo[data-s="z"] .kk,.wdch.mt[data-side="z"] .wo[data-s="k"] .kk{opacity:.25}.wdch.mt .kk{transition:opacity .15s}
+.wdclk.away{color:#ff9500;font-weight:800}.wdrb{display:block;height:4px;border-radius:2px;background:var(--bd);margin-top:4px;overflow:hidden;max-width:220px}.wdrb b{display:block;height:100%;background:#58cc02;transition:width .3s}
+.foc .away{color:#ff9500}.foc .ftip{margin-top:8px;font-size:15px;font-weight:700;color:var(--tx)}
 .wo .mpx{color:#ff9500;font-weight:900}
 .spg{grid-column:1/-1;text-align:center;animation:fadeUp .25s ease-out}.spg .tyline{margin-bottom:2px}.spg .tykb{margin-top:12px}
 .spf{display:flex;gap:8px;grid-column:1/-1;animation:fadeUp .25s ease-out}.spf input{flex:1;min-width:0;font-size:24px;padding:12px 14px;border:2px solid var(--line,#ddd);border-radius:14px;font-family:inherit;background:var(--card,#fff);color:inherit}.spf input:focus{outline:none;border-color:#007aff}.spf input.good{border-color:#34c759;background:rgba(52,199,89,.08)}.spf input.bad{border-color:#ff3b30;background:rgba(255,59,48,.06)}.spf input.copy{border-color:#ff9500;background:rgba(255,149,0,.06)}.spf input.shake{animation:spShake .3s}@keyframes spShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.spf .btn{width:auto;padding:0 20px;margin:0}.wdans u{color:#ff3b30;text-decoration-thickness:3px}.wdk.sent{font-size:24px;line-height:1.6;font-weight:600;padding:0 6px}.wdk.sent b{color:#7c4dff;font-weight:900;border-bottom:3px solid #c9b6ff}.wdans.okc{color:var(--gt)}
@@ -484,6 +486,13 @@ try { const s = JSON.parse(localStorage.getItem('ko:st') || 'null'); if (s) ST =
 let actMs = 0, lastIn = 0; const IDLE = 180000;   // 只算真在动的时间：两次操作隔超过 3 分钟（上课停着）只记 3 分钟
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { const n = Date.now(); if (lastIn) actMs += Math.min(n - lastIn, IDLE); lastIn = n; }, { capture: true, passive: true }));
 const actNow = () => actMs + (lastIn ? Math.min(Date.now() - lastIn, IDLE) : 0);
+// 刷词专注计时：两次按键 / 点击隔 20 秒以内算专注，超出 20 秒的部分算走神。每 20 张一轮，轮末结算
+const FTOL = 20000, WROUND = 20;
+const mmss = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { if (!W || !W.f) return; const n = Date.now(), g = n - W.f.last; W.f.act += Math.min(g, FTOL); W.f.idle += Math.max(0, g - FTOL); W.f.last = n; W.f.warned = 0; }, { capture: true, passive: true }));
+const fNow = () => { const f = W.f, g = Date.now() - f.last; return { act: f.act + Math.min(g, FTOL), idle: f.idle + Math.max(0, g - FTOL), away: g > FTOL }; };
+const fTxt = () => { if (!W || !W.f) return ''; const x = fNow(); return `专注 ${mmss(x.act)}${x.idle >= 1000 ? ' · 走神 ' + mmss(x.idle) : ''}`; };
+setInterval(() => { if (!W || !W.f || !$('wd').classList.contains('on')) return; const x = fNow(), e = $('wdClk'); if (e) { e.textContent = fTxt(); e.classList.toggle('away', x.away); } if (x.away && !W.f.warned) { W.f.warned = 1; toast('走神了？按任意键回来'); } }, 1000);
 const save = () => { ST.ts = Date.now(); try { localStorage.setItem('ko:st', JSON.stringify(ST)); } catch (e) {} };
 let syncMsg = '';
 // 等级：Lv1→2 要 40 XP，之后每级多 20（40、60、80…），越往后越难
@@ -1526,9 +1535,10 @@ function wdOpts(word) {
   const pick = []; for (const x of conf.concat(fam, near, any)) { if (pick.length >= 3) break; if (!pick.includes(x)) pick.push(x); }
   return shuffle([word].concat(pick));
 }
-function wdDayTxt() { const n = ST.wDay && ST.wDay.d === today() ? ST.wDay.n : 0; return `<small>${n < WGOAL ? '第 1 步 ' + n + ' / ' + WGOAL : '今天共 ' + n + ' 个'}</small>`; }
-function wdStart() { W = { a0: actNow(), knB: wordStats().known, slow: [], xp: 0, dayB: ST.day === today() ? ST.dayXp : 0, lvB: lvInfo(ST.xp).lv, n: 0, ok: 0, combo: 0, best: 0, hist: [], again: [], newM: 0, log: [], t0: Date.now() }; ST.w = ST.w || {}; show('wd'); wdShow(); }
+function wdDayTxt() { const n = ST.wDay && ST.wDay.d === today() ? ST.wDay.n : 0; return `<small>本轮 ${W ? W.n : 0} / ${WROUND} · <span id="wdClk" class="wdclk">${fTxt()}</span> · ${n < WGOAL ? '第 1 步 ' + n + ' / ' + WGOAL : '今天 ' + n + ' 个'}</small><i class="wdrb"><b style="width:${W ? Math.min(100, W.n / WROUND * 100) : 0}%"></b></i>`; }
+function wdStart() { W = { a0: actNow(), knB: wordStats().known, slow: [], xp: 0, dayB: ST.day === today() ? ST.dayXp : 0, lvB: lvInfo(ST.xp).lv, n: 0, ok: 0, combo: 0, best: 0, hist: [], again: [], newM: 0, log: [], t0: Date.now(), f: { act: 0, idle: 0, last: Date.now() } }; ST.w = ST.w || {}; show('wd'); wdShow(); }
 function wdShow() { if (!W) return; if (window.tyGuideOff) tyGuideOff(); if (W.endNow) { W.endNow = 0; return wdEnd(); }
+  if (W.n >= WROUND) return wdEnd();   // 一轮 20 张：结算一下，自己决定再来一轮、休息还是换别的
   clearTimeout(W.nt); stopAudio(); $('wdCh').classList.remove('mt'); $('wd').classList.remove('sp');
   // 连对每满 5 个，下一张是「挑战词」：挑最高级别的新词，而且反过来考（看中文选韩语），对了 +3 XP，错了不断连对
   const chal = W.combo > 0 && W.combo % 5 === 0 && W.lastCh !== W.n;
@@ -1858,15 +1868,29 @@ function wdXp(x) {
   if (ST.day !== t) { ST.day = t; ST.dayXp = 0; }
   ST.xp += x; ST.dayXp += x; W.xp += x;
 }
+function focusHtml(F, xp, avg) {   // 这一轮专注多久、走神多久、每专注 1 分钟拿多少经验；连着刷久了提醒休息
+  const rate = Math.round(F.act / Math.max(1, F.act + F.idle) * 100), xpm = F.act > 30000 ? xp / (F.act / 60000) : 0;
+  const all = ST.foc || [], td = all.filter(x => x.d === today()), tdA = td.reduce((s, x) => s + x.a, 0), tdI = td.reduce((s, x) => s + x.i, 0);
+  let run = 0; for (let j = all.length - 1; j >= 0; j--) { run += all[j].a; const p = all[j - 1]; if (!p || all[j].t - all[j].a - all[j].i - p.t > 300000) break; }   // 中间停了不到 5 分钟算连着刷
+  const tip = run >= 20 * 60000 ? `已经连着刷了 ${Math.round(run / 60000)} 分钟，休息 5 分钟，或者换一步别的学` : rate < 70 ? '这轮走神有点多：累了就先休息，别硬刷' : xpm && avg && xpm < avg * 0.75 ? '这轮效率比平时低，可能累了' : '状态不错，可以再来一轮';
+  return `<div class="reward foc"><div class="r"><span>专注 <b>${mmss(F.act)}</b>${F.idle >= 1000 ? ` · 走神 <b class="away">${mmss(F.idle)}</b>` : ''}</span><em>专注率 ${rate}%</em></div>
+    <div class="r"><span>每专注 1 分钟 <b>${xpm ? xpm.toFixed(1) : '–'}</b> XP</span><em>${avg ? `平时 ${avg.toFixed(1)}` : '多刷几轮就有平均值'}</em></div>
+    <div class="r"><span>今天刷词专注 ${Math.round(tdA / 60000)} 分钟${tdI >= 60000 ? ` · 走神 ${Math.round(tdI / 60000)} 分钟` : ''}</span></div>
+    <div class="ftip">${tip}</div></div>`;
+}
 function wdEnd() {
   stopAudio(); if (W) { clearTimeout(W.rt); clearTimeout(W.nt); } if (!W || !W.n) { W = null; show('home'); renderHome(); return; }
   const xp = W.xp, dayBefore = W.dayB, lvBefore = W.lvB, L2 = lvInfo(ST.xp);   // XP 答题时已经记上了
-  mAdd(Math.round((actNow() - W.a0) / 1000)); save(); push({ lesson: 'words', dur: Math.round((actNow() - W.a0) / 1000), xp, items: W.log.slice(-80) });
+  const F = fNow(); mAdd(Math.round(F.act / 1000));
+  const prev = (ST.foc || []).filter(x => x.a > 60000), avgXpm = prev.length >= 2 ? prev.reduce((s, x) => s + x.x, 0) / (prev.reduce((s, x) => s + x.a, 0) / 60000) : 0;
+  ST.foc = (ST.foc || []).concat({ t: Date.now(), d: today(), a: F.act, i: F.idle, x: xp, n: W.n }).slice(-60);
+  save(); push({ lesson: 'words', dur: Math.round(F.act / 1000), idle: Math.round(F.idle / 1000), xp, items: W.log.slice(-80) });
   const m = wordStats(), acc = Math.round(W.ok / W.n * 100);
   $('done').innerHTML = `<div class="big-e">${acc >= 90 ? '🔥' : '📚'}</div><h2>刷了 ${W.n} 个词</h2>
     ${L2.lv > lvBefore ? `<div class="burst lvup">⭐ 升到 Lv ${L2.lv}</div>` : ''}
     ${dayBefore < ST.goal && ST.dayXp >= ST.goal ? `<div class="burst goal">🎯 今日目标达成<small>🔥 连续 ${ST.streak} 天</small></div>` : ''}
     <div class="stats"><div class="st a"><small>经验</small><b>+${xp}</b></div><div class="st b"><small>正确率</small><b>${acc}%</b></div><div class="st c"><small>最长连对</small><b>${W.best}</b></div></div>
+    ${focusHtml(F, xp, avgXpm)}
     <div class="reward"><div class="r"><span>认识 ${m.known} · 掌握 ${m.done} / ${m.all} 词</span><em>${W.newM ? '这轮新掌握 ' + W.newM : ''}</em></div><div class="wbar"><i class="kn" id="wmFill" style="width:${W.knB / m.all * 100}%" data-w="${m.known / m.all * 100}"></i><i class="ms" style="width:${m.done / m.all * 100}%"></i></div><div class="wleg"><span><i class="kn"></i>认识（这轮 +${m.known - W.knB}）</span><span><i class="ms"></i>掌握（隔天还记得）</span>${W.chOk ? `<span>🔥 挑战成功 ${W.chOk} 个</span>` : ''}</div>
     <div class="r" style="margin-top:8px"><span>今日 ${ST.dayXp} / ${ST.goal} XP</span><em>${ST.dayXp >= ST.goal ? '达标 ✓' : '还差 ' + (ST.goal - ST.dayXp)}</em></div></div>
     ${(() => { const okRt = W.log.filter(x => x.ok).map(x => parseFloat(x.a.split(' · ').pop())).filter(v => v < 30), avg = okRt.length ? (okRt.reduce((a, b) => a + b, 0) / okRt.length).toFixed(1) : 0, sl = [...new Map(W.slow.map(x => [x.k, x])).values()]; return `<div class="reward"><div class="r"><span>平均反应 ${avg} 秒</span><em>秒认 = 3 秒内自己翻开</em></div>${sl.length ? `<div class="wslow">${sl.map(x => `<span><b class="ko">${esc(x.k)}</b> ${esc(WBY[x.k].z)} <i>${x.fz ? '蒙的' : (x.rt / 1000).toFixed(1) + 's'}</i></span>`).join('')}</div><small style="color:var(--tx3);font-size:13px">这些是等选项出来才想起来的，10 分钟后会再出</small>` : ''}</div>`; })()}
