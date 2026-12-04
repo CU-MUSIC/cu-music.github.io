@@ -487,10 +487,14 @@ let actMs = 0, lastIn = 0; const IDLE = 180000;   // 只算真在动的时间：
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { const n = Date.now(); if (lastIn) actMs += Math.min(n - lastIn, IDLE); lastIn = n; }, { capture: true, passive: true }));
 const actNow = () => actMs + (lastIn ? Math.min(Date.now() - lastIn, IDLE) : 0);
 // 刷词专注计时：两次按键 / 点击隔 20 秒以内算专注，超出 20 秒的部分算走神。每 20 张一轮，轮末结算
-const FTOL = 20000, WROUND = 20;
+const FTOL = 20000, WROUND = 40;   // 12-02、12-04 记录：一组刷到 70 张，反应中位数一直在 2.2–2.6 秒，没有变慢，一轮 40 张
 const mmss = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { if (!W || !W.f) return; const n = Date.now(), g = n - W.f.last; W.f.act += Math.min(g, FTOL); W.f.idle += Math.max(0, g - FTOL); W.f.last = n; W.f.warned = 0; }, { capture: true, passive: true }));
-const fNow = () => { const f = W.f, g = Date.now() - f.last; return { act: f.act + Math.min(g, FTOL), idle: f.idle + Math.max(0, g - FTOL), away: g > FTOL }; };
+// 切到别的窗口（比如去跟 Claude 提意见）不算走神：离开时停表，回来从回来那一刻接着算，这张卡的反应时间也不算离开的那段
+let fAway = 0;
+addEventListener('blur', () => { if (W && W.f && !fAway) { const n = Date.now(), g = n - W.f.last; W.f.act += Math.min(g, FTOL); W.f.idle += Math.max(0, g - FTOL); fAway = n; } });
+addEventListener('focus', () => { if (!fAway) return; const gap = Date.now() - fAway; fAway = 0; if (!W || !W.f) return; W.f.last = Date.now(); W.f.out = (W.f.out || 0) + 1; W.f.outMs = (W.f.outMs || 0) + gap; if (W.cur && W.cur.t0) { W.cur.t0 += gap; if (W.cur.tr) W.cur.tr += gap; } });
+const fNow = () => { if (fAway) { const f = W.f; return { act: f.act, idle: f.idle, away: false }; } const f = W.f, g = Date.now() - f.last; return { act: f.act + Math.min(g, FTOL), idle: f.idle + Math.max(0, g - FTOL), away: g > FTOL }; };
 const fTxt = () => { if (!W || !W.f) return ''; const x = fNow(); return `专注 ${mmss(x.act)}${x.idle >= 1000 ? ' · 走神 ' + mmss(x.idle) : ''}`; };
 setInterval(() => { if (!W || !W.f || !$('wd').classList.contains('on')) return; const x = fNow(), e = $('wdClk'); if (e) { e.textContent = fTxt(); e.classList.toggle('away', x.away); } if (x.away && !W.f.warned) { W.f.warned = 1; toast('走神了？按任意键回来'); } }, 1000);
 const save = () => { ST.ts = Date.now(); try { localStorage.setItem('ko:st', JSON.stringify(ST)); } catch (e) {} };
@@ -1879,6 +1883,7 @@ function focusHtml(F, xp, avg) {   // 这一轮专注多久、走神多久、每
   const tip = run >= 20 * 60000 ? `已经连着刷了 ${Math.round(run / 60000)} 分钟，休息 5 分钟，或者换一步别的学` : rate < 70 ? '这轮走神有点多：累了就先休息，别硬刷' : xpm && avg && xpm < avg * 0.75 ? '这轮效率比平时低，可能累了' : '状态不错，可以再来一轮';
   return `<div class="reward foc"><div class="r"><span>专注 <b>${mmss(F.act)}</b>${F.idle >= 1000 ? ` · 走神 <b class="away">${mmss(F.idle)}</b>` : ''}</span><em>专注率 ${rate}%</em></div>
     <div class="r"><span>每专注 1 分钟 <b>${xpm ? xpm.toFixed(1) : '–'}</b> XP</span><em>${avg ? `平时 ${avg.toFixed(1)}` : '多刷几轮就有平均值'}</em></div>
+    ${W.f.out ? `<div class="r"><span>切出去 ${W.f.out} 次 · ${mmss(W.f.outMs)}</span><em>不算走神</em></div>` : ''}
     <div class="r"><span>今天刷词专注 ${Math.round(tdA / 60000)} 分钟${tdI >= 60000 ? ` · 走神 ${Math.round(tdI / 60000)} 分钟` : ''}</span></div>
     <div class="ftip">${tip}</div></div>`;
 }
