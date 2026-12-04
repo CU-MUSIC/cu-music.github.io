@@ -5145,7 +5145,7 @@ function qbBookedText(paid) {
 	var H = "━━━━━━━━━━━━", L = [];
 	L.push("刀大厨 ChefDao ｜ " + (paid ? "录音预约确认" : "录音档期预留"));
 	L.push(H);
-	L.push("【　　】您好");
+	L.push("尊敬的【　　】："); // 称呼留空，发微信前自己填
 	L.push(paid ? "录音已预约 ✓" : "以下时段已预留，定金到账后正式确认。");
 	L.push("");
 	L.push("▍时间");
