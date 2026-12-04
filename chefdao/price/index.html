@@ -573,6 +573,8 @@
 		@media (hover: hover) { .qb-rc-t:not(.on):hover { background: rgba(var(--ink), 0.11); color: var(--text-primary); } }
 		.qb-rc-t.on { background: var(--green-soft); color: var(--bg, #0d1410); animation: qbRcPop 0.34s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
 		.qb-rc-t.on:not([style]) { animation: none; }
+		.qb-rc-t.busy { background: transparent; box-shadow: inset 0 0 0 1px rgba(var(--ink), 0.08); color: rgba(var(--ink), 0.2); cursor: default; pointer-events: none; }
+		.qb-rc-t.busy .qb-rc-h { text-decoration: line-through; text-decoration-thickness: 1px; }
 		.qb-rc-t.on.half { background: rgba(var(--ink), 0.06); color: var(--text-primary); }
 		.qb-rc-t.on.half::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 50%; background: var(--green-soft); }
 		@keyframes qbRcPop { 0% { transform: scale(0.8); opacity: 0.4; } 100% { transform: scale(1); opacity: 1; } }
@@ -3526,7 +3528,7 @@ function qbNormalizeState() {
 	else if (rc) {
 		rc.h = Math.min(8, Math.max(2, Math.round((Number(rc.h) || 2) * 2) / 2));
 		if (rc.d && !qbRecDayOk(rc.d)) { rc.d = null; rc.t = null; }
-		if (rc.t != null && !(rc.d && qbRecSlotOk(rc.t, rc.h))) rc.t = null;
+		if (rc.t != null && !(rc.d && qbRecSlotOk(rc.t, rc.h, rc.d))) rc.t = null;
 	}
 }
 function qbSaveState() {
@@ -3815,9 +3817,35 @@ function qbRecDayOk(iso) {
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return false;
 	var d = new Date(iso + "T00:00:00"), t = new Date(); t.setHours(0, 0, 0, 0);
 	var diff = Math.round((d - t) / 86400000);
-	return d.getDay() !== 0 && diff >= 1 && diff <= REC_WEEKS * 7 + 6;
+	if (!(d.getDay() !== 0 && diff >= 1 && diff <= REC_WEEKS * 7 + 6) || REC_BUSY[iso] === "all") return false;
+	return qbRecNear(iso, qbState.rec ? qbState.rec.h : 2, REC_OPEN) != null; // 这天剩下的空档连一段都放不下也算不可约
 }
-function qbRecSlotOk(t, h) { return typeof t === "number" && t >= REC_OPEN && t + h <= REC_CLOSE && t % 1 === 0; }
+// 不可约的小时：Worker /recbusy 从刀大厨的 Apple 日历算出来（首尔时间，只有小时，没有日程内容）
+var REC_BUSY = {}, qbRecBusyAsked = false;
+function qbRecBusyLoad() {
+	if (qbRecBusyAsked) return; qbRecBusyAsked = true;
+	fetch(QBS_API + "/recbusy", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+		if (!j || !j.ok || !j.b) return;
+		REC_BUSY = j.b;
+		var rc = qbState.rec; if (!rc) return;
+		if (rc.d && !qbRecDayOk(rc.d)) { rc.d = null; rc.t = null; }
+		else if (rc.t != null && !qbRecSlotOk(rc.t, rc.h)) rc.t = null;
+		renderQuoteBuilder();
+	}).catch(function () {});
+}
+function qbRecHourBusy(iso, t) { var b = REC_BUSY[iso]; return b === "all" || !!(b && b.indexOf(t) >= 0); }
+function qbRecSlotOk(t, h, iso) {
+	if (!(typeof t === "number" && t >= REC_OPEN && t + h <= REC_CLOSE && t % 1 === 0)) return false;
+	iso = iso || (qbState.rec && qbState.rec.d);
+	for (var k = t; k < t + h; k++) if (qbRecHourBusy(iso, k)) return false;
+	return true;
+}
+// 离 t 最近、放得下 h 小时的开始时间（一样近就取早的）；一个都没有返回 null
+function qbRecNear(iso, h, t) {
+	var best = null;
+	for (var c = REC_OPEN; c + h <= REC_CLOSE; c++) if (qbRecSlotOk(c, h, iso) && (best == null || Math.abs(c - t) < Math.abs(best - t))) best = c;
+	return best;
+}
 function qbRecHm(x) { var h = Math.floor(x), m = Math.round((x - h) * 60); return h + ":" + (m < 10 ? "0" : "") + m; }
 // 「12月5日 周五 14:00–16:00」
 function qbRecWhenText(q, rs) {
@@ -3835,12 +3863,17 @@ function qbRecDay(iso) {
 }
 function qbRecTime(t) {
 	if (!qbState.rec || !qbState.rec.d) return;
-	t = Math.min(t, Math.floor(REC_CLOSE - qbState.rec.h)); // 点太晚的格子：往前挪到刚好收工
-	if (!qbRecSlotOk(t, qbState.rec.h)) return;
+	var h = qbState.rec.h;
+	t = Math.min(t, Math.floor(REC_CLOSE - h)); // 点太晚的格子：往前挪到刚好收工
+	// 后面撞上不可约的时段：往前挪，但要包住点的那一格
+	for (var c = t; c > t - Math.ceil(h) && !qbRecSlotOk(c, h); c--);
+	if (c <= t - Math.ceil(h) || !qbRecSlotOk(c, h)) return;
+	t = c;
 	qbState.rec.t = t; qbRecAnim = "when";
 	renderQuoteBuilder(); qbRecAnim = "";
 }
 function qbRecWhenHtml(q, rs) {
+	qbRecBusyLoad();
 	var today = new Date(); today.setHours(0, 0, 0, 0);
 	var start = new Date(today); start.setDate(start.getDate() - ((start.getDay() + 6) % 7)); // 本周一
 	var html = '<div class="qb-perhead" style="margin:18px 0 8px">' + q.recWhenLabel + ' · ' + q.recWhenTz + '</div><div class="qb-rc">';
@@ -3862,10 +3895,10 @@ function qbRecWhenHtml(q, rs) {
 		var lit = rs.t != null ? Math.ceil(rs.h) : 0, half = rs.h % 1 !== 0;
 		html += '<div class="qb-rc-slots' + (qbRecAnim === "slots" ? " in" : "") + '">';
 		for (var t = REC_OPEN; t < REC_CLOSE; t++) {
-			var k = t - (rs.t == null ? -99 : rs.t), on = k >= 0 && k < lit;
-			var bc = "qb-rc-t" + (on ? " on" : "") + (on && k === 0 ? " first" : "") + (on && half && k === lit - 1 ? " half" : "");
+			var k = t - (rs.t == null ? -99 : rs.t), on = k >= 0 && k < lit, busy = !on && qbRecHourBusy(rs.d, t);
+			var bc = "qb-rc-t" + (on ? " on" : "") + (busy ? " busy" : "") + (on && k === 0 ? " first" : "") + (on && half && k === lit - 1 ? " half" : "");
 			var st = on && qbRecAnim === "when" ? ' style="animation-delay:' + (k * 70) + 'ms"' : "";
-			html += '<button type="button" class="' + bc + '"' + st + ' onclick="qbRecTime(' + t + ')"><span class="qb-rc-h">' + t + '</span><span class="qb-rc-mm">:00</span></button>';
+			html += '<button type="button" class="' + bc + '"' + st + (busy ? ' disabled' : ' onclick="qbRecTime(' + t + ')"') + '><span class="qb-rc-h">' + t + '</span><span class="qb-rc-mm">:00</span></button>';
 		}
 		html += '</div>';
 	}
@@ -3876,7 +3909,9 @@ function qbRecWhenHtml(q, rs) {
 function qbRecHours(d) {
 	if (!qbState.rec) return;
 	qbState.rec.h = Math.min(8, Math.max(2, qbState.rec.h + d));
-	if (qbState.rec.t != null && !qbRecSlotOk(qbState.rec.t, qbState.rec.h)) qbState.rec.t = Math.floor(REC_CLOSE - qbState.rec.h);
+	var rc = qbState.rec;
+	if (rc.d && !qbRecDayOk(rc.d)) { rc.d = null; rc.t = null; } // 时长加长后这天放不下了
+	else if (rc.t != null && !qbRecSlotOk(rc.t, rc.h)) rc.t = qbRecNear(rc.d, rc.h, rc.t);
 	renderQuoteBuilder();
 }
 function qbSetMem(i, val) {
