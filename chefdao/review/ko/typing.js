@@ -67,15 +67,15 @@ function paraItems() {   // 机考段落：拿写作 51–54 题的范文，空�
   const out = [];
   shuf(Q).forEach(q => { let k = 0; const t = q.p.replace(/\[[^\]]*\]/g, '').replace(/\(\s*[㉠-㉣]\s*\)/g, () => (q.bl[k++] || {}).m || '').replace(/\s+/g, ' ');
     t.split(/(?<=[.?])\s+/).forEach(s => { s = s.trim(); if (s.length >= 8 && s.length <= 45 && /^[가-힣0-9 ,.?]+$/.test(s)) out.push(s); }); });
-  return [...new Set(out)].slice(0, 6).map(k => ({ k }));
+  return [...new Set(out)].slice(0, 6).map(k => ({ k, sent: 1 }));
 }
 function lessonItems(i) {
   const L = LESSONS[i], items = [];
   if (L.para) return paraItems();
-  if (L.s) { shuf(L.s).slice(0, 6).forEach(k => items.push({ k })); return items; }
+  if (L.s) { shuf(L.s).slice(0, 6).forEach(k => items.push({ k, sent: 1 })); return items; }
   const nw = L.keys.split('').filter(j => J2K[j]), old = BASE(i).filter(j => !nw.includes(j));
   if (nw.length) {
-    nw.forEach(j => items.push({ k: Array(4).fill(j + j + j).join(' ') }));   // 1. 每个新键单独按，先把位置按进手指里
+    nw.forEach(j => items.push({ k: Array(4).fill(j + j + j).join(' '), intro: 1 }));   // 1. 每个新键单独按，先把位置按进手指里
     if (nw.length > 1) items.push({ k: Array.from({ length: 6 }, () => shuf(nw).join('')).join(' ') });
     if (old.length) items.push({ k: Array.from({ length: 6 }, () => Array.from({ length: 3 }, () => Math.random() < .6 ? rnd(nw) : rnd(old)).join('')).join(' ') });
   }
@@ -118,8 +118,9 @@ window.tyStart = lv => {
 function tyLoad() {
   const it = T.items[T.i];
   T.toks = Array.from(it.k).map(ch => ({ ch, ...strokes(ch) }));
-  T.flat = []; T.toks.forEach((t, ti) => t.seq.forEach((j, si) => T.flat.push({ j, ti, si })));
-  T.m = 0; T.wbad = 0; T.reveal = !it.dict;
+  // 练键位时空格自动跳过，只有写作句子、机考段落要按空格
+  T.flat = []; T.toks.forEach((t, ti) => { if (t.ch === ' ' && !it.sent) return; t.seq.forEach((j, si) => T.flat.push({ j, ti, si })); });
+  T.m = 0; T.wbad = 0; T.reveal = !it.dict; T.hint = !!it.intro;
   if (it.dict) setTimeout(() => say(it.k, 0.85), 250);
 }
 function kbHtml() {
@@ -134,13 +135,15 @@ function tyRender(first) {
     if (cur) { const p = partial(t.parts, nx.si); return `<span class="tyc cur">${p ? `<em>${esc(p)}</em>` : ''}${T.reveal && t.ch !== ' ' ? `<u>${esc(t.ch)}</u>` : (t.ch === ' ' ? '␣' : '<u>□</u>')}</span>`; }
     return `<span class="tyc${done ? ' ok' : ''}">${t.ch === ' ' ? ' ' : esc(show || '□')}</span>`;
   }).join('');
-  const hint = nx && T.reveal ? (() => { const k = J2K[nx.j]; return k ? `下一键 <b>${esc(nx.j)}</b>${k.sh ? ' · 按住 Shift' : ''}${FING[k.c.replace('Key', '')] ? ' · ' + FING[k.c.replace('Key', '')] : ''}` : ''; })() : (it.dict ? '听发音打出来 · 打错一下会给提示' : '');
+  const hint = nx && T.reveal && T.hint ? (() => { const k = J2K[nx.j]; return k ? `下一键 <b>${esc(nx.j)}</b>${k.sh ? ' · 按住 Shift' : ''}${FING[k.c.replace('Key', '')] ? ' · ' + FING[k.c.replace('Key', '')] : ''}` : ''; })() : (it.dict ? '听发音打出来 · 打错一下会给提示' : nx ? '凭手感打，别低头看键盘 · 卡 3 秒或按错才亮键位' : '');
   $('tyHead').innerHTML = `<div class="bar"><div class="fill" style="width:${T.i / T.items.length * 100}%"></div></div><div class="tys">${T.k0 ? spm() + ' 타/分 · ' : ''}${acc()}%</div>`;
-  if (first) $('tyTip').innerHTML = L ? `<b>第 ${T.lv + 1} 课 · ${esc(L.t)}</b>${esc(L.tip)}` : '<b>听写打词</b>听发音打出整个词，打完自动下一个；🔊 可以重听';
+  if (first) $('tyTip').innerHTML = L ? `<b>第 ${T.lv + 1} 课 · ${esc(L.t)}</b>${esc(L.tip)}${T.lv + 1 < LESSONS.length ? '<button class="tyjump" id="tyJump">这课太简单，跳到下一课 →</button>' : ''}` : '<b>听写打词</b>听发音打出整个词，打完自动下一个；🔊 可以重听';
   $('tyCard').innerHTML = `${it.z ? `<div class="tyz">${esc(it.z)}</div>` : ''}<div class="tyline ko">${line}</div><div class="tyh">${hint}</div>${it.dict ? '<button class="tyau" id="tyAu">🔊 再听</button>' : ''}`;
   if ($('tyAu')) $('tyAu').onclick = () => say(it.k, 0.8);
+  if (first && $('tyJump')) $('tyJump').onclick = () => { const n = T.lv + 1; ST.ty = ST.ty || { lv: 0 }; if ((ST.ty.lv || 0) < n) ST.ty.lv = n; save(); tyStart(n); };
+  clearTimeout(T.idt); if (nx && T.reveal && !T.hint && !T.over) { const me = T; T.idt = setTimeout(() => { if (T === me && !T.over) { T.hint = true; tyRender(); } }, 3000); }
   document.querySelectorAll('#ty .tyk').forEach(e => e.classList.remove('nx'));
-  if (nx && T.reveal) { const k = J2K[nx.j]; if (k) { const e = document.querySelector(`#ty .tyk[data-c="${k.c}"]`); e && e.classList.add('nx'); if (k.sh) document.querySelector('#ty .tyk.sh').classList.add('nx'); } }
+  if (nx && T.reveal && T.hint) { const k = J2K[nx.j]; if (k) { const e = document.querySelector(`#ty .tyk[data-c="${k.c}"]`); e && e.classList.add('nx'); if (k.sh) document.querySelector('#ty .tyk.sh').classList.add('nx'); } }
 }
 const acc = () => T.ok + T.bad ? Math.round(T.ok / (T.ok + T.bad) * 100) : 100;
 const spm = () => { const s = (actNow() - T.k0) / 60000; return s > 0.05 ? Math.round(T.ok / s) : 0; };
@@ -157,10 +160,11 @@ document.addEventListener('keydown', e => {
     T.bad++; T.wbad++; flash(e.code, 'bad');
     const it = T.items[T.i];
     if (it.dict && !T.reveal) { T.reveal = true; }   // 听写打错一下就把键位提示亮出来
+    T.hint = true;   // 按错才亮这一键的位置
     if (it.dict && T.wbad === 3) say(it.k, 0.7);
     return tyRender();
   }
-  T.ok++; T.m++; flash(e.code, 'hit');
+  T.ok++; T.m++; flash(e.code, 'hit'); T.hint = !!T.items[T.i].intro;   // 打对了提示再藏起来
   if (T.m < T.flat.length) return tyRender();
   const it = T.items[T.i]; T.log.push({ k: it.k, ok: T.wbad <= 1 });
   if (it.dict) eWord(it.k, T.wbad <= 1, !(ST.w || {})[it.k]);
@@ -190,7 +194,7 @@ function tyDone() {
   T.over = true;
   $('tyNx').onclick = () => { T = null; if (nx) nx.go(); else { show('home'); renderHome(); } };
 }
-window.tyQuit = () => { if (T && T.k0 && T.i) { mAdd(Math.round((actNow() - T.a0) / 1000)); save(); } T = null; show('home'); renderHome(); };
+window.tyQuit = () => { if (T) clearTimeout(T.idt); if (T && T.k0 && T.i) { mAdd(Math.round((actNow() - T.a0) / 1000)); save(); } T = null; show('home'); renderHome(); };
 window.tySkip = () => { pDay().tySkip = 1; save(); T = null; show('home'); renderHome(); toast('今天先跳过打字'); };
 window.tyKb = kbHtml;
 })();
