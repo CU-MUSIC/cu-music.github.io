@@ -319,6 +319,11 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 .up-s{width:100%;max-width:520px;max-height:92vh;max-height:92dvh;overflow-y:auto;background:#161617;border-radius:18px 18px 0 0;
   padding:18px max(20px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
 @media (min-width:600px){.up{align-items:center}.up-s{border-radius:18px}}
+/* 弹层：遮罩淡入、面板上移；关闭反着来（upShut）；项目弹窗刷新重建时不重播（noin） */
+.up{animation:upFade .22s ease-out}.up>.up-s{animation:upRise .34s cubic-bezier(.22,.8,.25,1)}.up.noin,.up.noin>.up-s{animation:none}
+.up.out{animation:upFadeOut .18s ease-in forwards;pointer-events:none}.up.out>.up-s{animation:upSink .18s ease-in forwards}
+@keyframes upFade{from{opacity:0}}@keyframes upFadeOut{to{opacity:0}}@keyframes upRise{from{opacity:0;transform:translateY(28px)}}@keyframes upSink{to{opacity:0;transform:translateY(20px)}}
+@media (prefers-reduced-motion:reduce){.up,.up>.up-s{animation-duration:.01s!important}}
 .up-h{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:700}
 .up-h button{font-size:15px;color:var(--text-2);font-weight:400}
 .up label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-2)}
@@ -488,7 +493,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261204.1700';
+const BUILD = '261205.0610';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1667,11 +1672,12 @@ function artistSuggest(inp) {
     inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus(); });
 }
 const trackNo = t => { for (const x of [t.title, t.fn]) { const m = /^\s*(?:track\s*)?(\d{1,3})(?=[\s._\-、．)）]|$)/i.exec(x || ''); if (m) return +m[1]; } return null; };
+const upShut = el => { if (!el.isConnected || el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => el.remove(), 180); };   // 弹层关闭：先淡出下沉再移除
 function openProject(slug) {
   const old = document.getElementById('pj'); if (old) old.remove();
   const p = LIB.projects.find(x => x.slug === slug); if (!p) return;
   const others = [...LIB.projects.filter(x => x.slug !== slug).flatMap(x => x.tracks.map(t => ({ ...t, from: x.title }))), ...LIB.loose.map(x => ({ ...x, from: '' }))];
-  const el = document.createElement('div'); el.className = 'up'; el.id = 'pj';
+  const el = document.createElement('div'); el.className = 'up' + (old && !old.classList.contains('out') ? ' noin' : ''); el.id = 'pj';
   el.innerHTML = `<div class="up-s pjs"><div class="up-h">项目<button type="button" id="pjX">关闭</button></div>
     <div class="pjtop"><button type="button" class="pjcv" id="pjCv" title="换封面">${coverOf(p)}<span>换封面</span></button>
       <div class="pjf"><label>项目名<input type="text" id="pjT" value="${esc(p.title)}"></label><label>歌手<input type="text" id="pjA" value="${esc(p.artist || '')}" placeholder="多位用逗号分开，例如：阿杰, Uin"></label>
@@ -1705,7 +1711,7 @@ function openProject(slug) {
     <div class="row"><button type="button" class="go" id="pjSave">保存</button><button type="button" class="ghost" id="pjArch">${p.archived ? '取消归档' : '归档'}</button><button type="button" class="ghost danger" id="pjDel">删除项目</button></div></div>`;
   document.body.appendChild(el);
   const $p = id => document.getElementById(id), msg = (t, e) => { $p('pjMsg').textContent = t; $p('pjMsg').className = 'msg2' + (e ? ' err' : ''); };
-  const close = () => { el.remove(); if (feeDirty) render(); };   // 收费改过：Library 卡片上的「已收」跟着刷新
+  const close = () => { upShut(el); if (feeDirty) render(); };   // 收费改过：Library 卡片上的「已收」跟着刷新
   artistSuggest(document.getElementById('pjA'));
   $p('pjX').onclick = close; el.onclick = e => { if (e.target === el) close(); };
   const setTracks = async list => { try { await lib('/lib/tracks', { project: slug, songs: list }); await libReload(slug); } catch (e) { msg('没改成，检查网络再试', true); } };
@@ -2001,7 +2007,7 @@ function openEmojiCover(slug, song) {   // song：给项目里某一首歌单独
   document.body.appendChild(el);
   const $e = id => document.getElementById(id), draw = () => { const c = emojiCover(curE(), 440, night); const g = $e('emP').getContext('2d'); g.clearRect(0, 0, 440, 440); g.drawImage(c, 0, 0); };
   const grid = () => { $e('emG').innerHTML = EMOJIS.map((e, i) => `<button type="button" data-e="${i}"${EMOJIS[i] === base ? ' class="on"' : ''}>${withTone(e, TONES[tone])}</button>`).join(''); $e('emTn').textContent = isBase(base) ? '肤色' : '这个 emoji 没有肤色'; $e('emT').classList.toggle('off', !isBase(base)); };
-  const close = () => el.remove(); $e('emX').onclick = close; el.onclick = e => { if (e.target === el) close(); }; grid(); draw();
+  const close = () => upShut(el); $e('emX').onclick = close; el.onclick = e => { if (e.target === el) close(); }; grid(); draw();
   $e('emN').onclick = e => { const b = e.target.closest('button'); if (!b) return; night = +b.dataset.n; $e('emN').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw(); };
   $e('emG').onclick = e => { const b = e.target.closest('button'); if (!b) return; base = EMOJIS[+b.dataset.e]; $e('emI').value = ''; grid(); draw(); };
   $e('emT').onclick = e => { const b = e.target.closest('button'); if (!b) return; tone = +b.dataset.t; $e('emT').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); grid(); draw(); };
@@ -2266,7 +2272,7 @@ async function openUpload(opt) {
     <button type="button" class="go" id="upGo" disabled>上传</button><div id="upDone"></div></div>`;
   document.body.appendChild(el);
   const $u = id => document.getElementById(id);
-  const close = () => { if (!upBusy) el.remove(); };
+  const close = () => { if (!upBusy) upShut(el); };
   $u('upX').onclick = close; el.onclick = e => { if (e.target === el) close(); };
   let list = [], file = null;
   const syncNew = () => { $u('upNew').hidden = $u('upSong').value !== '__new'; ready(); };
