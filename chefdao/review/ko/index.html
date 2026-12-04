@@ -669,7 +669,10 @@ function playClips(list, el) {   // list: [{src, text, v}]，按顺序播，中�
     if (!x.src) return fall();
     AU.onended = () => { if (my === auSeq) go(); }; AU.onerror = fall;
     if (AU.src && AU.src.endsWith('/' + x.src)) AU.currentTime = 0; else AU.src = x.src;
-    AU.playbackRate = 1; AU.play().catch(e => { if (e && e.name !== 'AbortError') fall(); });
+    AU.playbackRate = 1;
+    // 12-04：重播时 play() 偶尔被「中断」(AbortError)，以前直接吞掉 → 那一遍没声音。现在被中断就重试，0.9 秒还没响再补一次
+    const tryPlay = k => AU.play().catch(e => { if (my !== auSeq) return; if (e && e.name === 'AbortError' && k < 4) return setTimeout(() => my === auSeq && tryPlay(k + 1), 150); fall(); });
+    tryPlay(0); setTimeout(() => { if (my === auSeq && AU.paused && !AU.ended && AU.currentTime < 0.05) tryPlay(1); }, 900);
   };
   next(0);
 }
@@ -876,25 +879,25 @@ function rItem(n, c, q) {
       return { kind: 'tq', id: `RR:${n}:${q.no}`, tag: `真题 · 第 ${n} 回 · 阅读第 ${q.no} 题`, rr: { n, c, no: q.no },
         q: { id: `RR:${n}:${q.no}`, sec: 'R', no: 'RR', q: head + (long ? `<div class="psg ko">${rU(q.t)}</div>` : ''), p: q.psg, after: long ? '' : rU(q.t) + (q.tz ? `<small class="qz">${q.tz}</small>` : ''), ch: q.o, a: q.a, ex: z.e || '', zs: [z.psg, z.t].filter(Boolean).join('\n'), cz: z.o || null } };
 }
-// 每日测试（12-04 用户定）：每天第 1 步，按 TOPIK II 出：听力 4（3 级 3 + 4 级 1）+ 真题阅读 6（1–24 题 4 道 + 25–50 题 2 道难题），由易到难，结果算进预测分
+// 每日测试（12-04 用户定，同天改简单：真题阅读长文看不懂、全按了不会）：听力 2.5 级 2 + 3 级 2；阅读 2.5 级 2 + 3 级 2 + TOPIK II 真题短题（第 1–8 题，原文短）2，由易到难
+const TEST_MIX = { L: [[2.5, 2], [3, 2]], R: [[2.5, 2], [3, 2]], real: 2, realMax: 8, realLen: 160 };   // 每晚任务按正确率调：≥80% 往难调，<40% 往简单调
 async function startTest() {
   const seen = ST.tseen || {}, rs = ST.rseen || {};
   const old = (a, f) => shuffle(a).sort((x, y) => (f(x) || 0) - (f(y) || 0));   // 没做过的先，再出最久没见的
-  const L = old(TQ.filter(q => q.sec === 'L' && lvOf(q) >= 4), q => seen[q.id]).slice(0, 1);
-  const L3 = old(TQ.filter(q => q.sec === 'L' && lvOf(q) === 3), q => seen[q.id]).slice(0, 4 - L.length);
-  let R = [], RH = [];
-  try {
-    const ix = await rIndex(), pass = await rPass(), all = ix.rounds.flatMap(r => r.nos.map(no => ({ n: r.n, no })));
-    const pk = old(all.filter(x => x.no <= 24), x => rs[x.n + ':' + x.no]).slice(0, 4).concat(old(all.filter(x => x.no >= 25), x => rs[x.n + ':' + x.no]).slice(0, 2)).sort((a, b) => a.no - b.no);
+  const tq = (sec, lv, n) => old(TQ.filter(q => q.sec === sec && lvOf(q) === lv && !(sec === 'L' && !q.d)), q => seen[q.id]).slice(0, n).map(topEx);
+  const [l1, l2] = TEST_MIX.L.map(([lv, n]) => tq('L', lv, n)), [r1, r2] = TEST_MIX.R.map(([lv, n]) => tq('R', lv, n));
+  let RR = [];
+  if (TEST_MIX.real) try {
+    const ix = await rIndex(), pass = await rPass(), all = old(ix.rounds.flatMap(r => r.nos.filter(no => no <= TEST_MIX.realMax).map(no => ({ n: r.n, no }))), x => rs[x.n + ':' + x.no]);
     toast('正在出今天的测试…');
-    for (const x of pk) { const d = await rLoad(x.n, pass), q = d.qs.find(q => q.no === x.no); if (!q) continue; const it = rItem(x.n, RCH.findIndex(([lo, hi]) => x.no >= lo && x.no <= hi), q); it.tag = `每日测试 · 真题第 ${x.n} 回阅读第 ${x.no} 题`; (x.no <= 24 ? R : RH).push(it); }
+    for (const x of all.slice(0, 12)) {
+      if (RR.length >= TEST_MIX.real) break;
+      const d = await rLoad(x.n, pass), q = d.qs.find(q => q.no === x.no); if (!q || (q.t || '').length + (q.psg || '').length > TEST_MIX.realLen) continue;   // 长文先不出
+      const it = rItem(x.n, RCH.findIndex(([lo, hi]) => x.no >= lo && x.no <= hi), q); it.tag = `每日测试 · 真题第 ${x.n} 回阅读第 ${x.no} 题`; RR.push(it);
+    }
     localStorage.setItem('ko:rp', pass);
-  } catch (e) {   // 密码不对 / 没网：阅读改用题库的 3、4 级题
-    localStorage.removeItem('ko:rp'); toast('真题没打开，这次阅读先用题库题');
-    R = old(TQ.filter(q => q.sec === 'R' && lvOf(q) === 3), q => seen[q.id]).slice(0, 4).map(topEx);
-    RH = old(TQ.filter(q => q.sec === 'R' && lvOf(q) >= 4), q => seen[q.id]).slice(0, 2).map(topEx);
-  }
-  start('test', L3.map(topEx).concat(R, L.map(topEx), RH).filter(Boolean));
+  } catch (e) { localStorage.removeItem('ko:rp'); toast('真题没打开，这次换成题库题'); RR = tq('R', 3, TEST_MIX.real); }
+  start('test', l1.concat(r1, l2, r2, RR).filter(Boolean));
 }
 // ───────── ♾️ 无尽模式：一轮 = 学几个真题高频新词 → 马上在句子里认出它（选整句中文）→ 旧词在句子里填空 → 一道阅读 / 听力梯子题。
 // 难度跟着最近 12 题的正确率走：高就多给新词、加中级题；低就少给新词、多复习。不会停，点 ✕ 结束（进度照存）。
@@ -1077,7 +1080,7 @@ function planSteps() {
   if (wt) { const v = typeStats()[wt]; x = { name: '专项：' + short(wt), why: `最近 ${v.n} 题只对 ${v.ok} 题，错得最多，先看方法再刷`, go: () => start('type-' + wt, buildType(wt)) }; }
   else { const s = p ? p.weak : 'R', o = s === 'L' ? 'R' : 'L', d = p ? p[o].II - p[s].II : 0; x = { name: '补' + SEC[s] + ' · 8 题', why: d > 0 ? `${SEC[s]}比${SEC[o]}低 ${d} 分，补它涨分最快` : `${SEC[s]}是现在最拖分的一项`, go: () => start('sec-' + s, buildSec(s, 8)) }; }
   return [   // 12-04 用户定：每天第一件事先做一套测试，后面的「补弱项」按它的结果挑
-    { k: 's', name: '每日测试 · TOPIK II 10 题', why: '听力 4 + 真题阅读 6，最后几题偏难；做完更新预测分，最后一步按它补弱项', cur: Math.min(pd.s, 1), need: 1, min: 12, go: startTest },
+    { k: 's', name: '每日测试 · TOPIK II 10 题', why: '听力 4 + 阅读 6，大部分是你现在能做的，最后 2 道是 TOPIK 真题短题；做完更新预测分', cur: Math.min(pd.s, 1), need: 1, min: 10, go: startTest },
     tyStep(),
     { k: 'w', name: '刷词 ' + WGOAL + ' 个', why: ws.due ? `${ws.due} 个词到期，今天不复习就会忘` : '新词加复习，先把脑子热起来', cur: Math.min(wn, WGOAL), need: WGOAL, min: 5, go: wdStart },
     ...(GR().length ? [(() => { const g = gNext(), r = g && (ST.gm || {})[g.id]; return { k: 'g', name: g ? '3 级语法：' + g.name : '3 级语法 · 复习', why: g ? (r ? `上次 ${r}，七成对过关` : g.zh + ' · TOPIK II 必考') : '10 个语法都过了，随机复习一课', cur: Math.min(pd.g || 0, 1), need: 1, min: 5, go: () => start('gram', buildGram()) }; })()] : []),
