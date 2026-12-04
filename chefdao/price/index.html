@@ -562,6 +562,12 @@
 		@media (hover: hover) { button.qb-rc-d:hover .qb-rc-n { background: rgba(var(--ink), 0.07); } }
 		button.qb-rc-d:active .qb-rc-n { transform: scale(0.92); }
 		.qb-rc-d.off { color: rgba(var(--ink), 0.22); }
+		.qb-rc-d.sun:not(.sel) .qb-rc-n { color: rgba(var(--ink), 0.42); box-shadow: inset 0 0 0 1px rgba(var(--ink), 0.14); }
+		.qb-bd-line.deliver > span:first-child { flex-shrink: 0; white-space: nowrap; margin-right: 12px; }
+		.qb-rc-sunnote { margin-top: 6px; font-size: 13px; line-height: 1.6; color: var(--amber-t); }
+		.qb-own { margin-top: 18px; padding: 14px; border-radius: 12px; border: 0.5px dashed var(--border-hover); }
+		.qb-own-h { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--text-secondary); margin-bottom: 10px; }
+		.qb-own input { display: block; width: 100%; box-sizing: border-box; margin-bottom: 10px; padding: 10px 12px; border-radius: 10px; border: 0.5px solid var(--border-hover); background: var(--surface); color: var(--text-primary); font: inherit; font-size: 16px; }
 		.qb-rc-d.today .qb-rc-n { color: var(--green-soft); font-weight: 700; }
 		.qb-rc-d.sel .qb-rc-n { background: var(--green-soft); color: var(--bg, #0d1410); font-weight: 700; }
 		.qb-rc-slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-width: 420px; margin-top: 14px; }
@@ -1671,7 +1677,7 @@ var I18N = {
 			pbYesSub: "8 折终身有效 · <span class=\"qb-hl\">交付快{fast}</span> · 点此加入 ›",
 			pbNoMain: "加入刀门 {fee}，<span class=\"qb-hl\">交付快{fast}</span>",
 			pbNoSub: "本单省 {save} · 权益终身有效 · 点此加入 ›",
-			recLabel: "需要录音吗？", recNone: "不需要，直接混音", recNeed: "录音 + 混音", recOnly: "只录音", modeRec: "只录音", recOnlyWhen: "录音时间", recOnlyWhenV: "微信确认档期", recWhenLabel: "选录音时间", recWhenTz: "首尔时间", recWhenPick: "先点日期，再选开始时间", recWhenOk: "微信确认", recWd: ["一","二","三","四","五","六","日"], recDepLabel: "定金（锁档期）", recBalLabel: "尾款（录完结清）", recPlace: "选场地与方式", recHrUnit: " 小时", recHrUnitShort: "时", recLine: "录音", recPerk: 100,
+			recLabel: "需要录音吗？", recNone: "不需要，直接混音", recNeed: "录音 + 混音", recOnly: "只录音", modeRec: "只录音", recOnlyWhen: "录音时间", recOnlyWhenV: "微信确认档期", recWhenLabel: "选录音时间", recWhenTz: "首尔时间", recWhenPick: "先点日期，再选开始时间", recWhenOk: "微信确认", recWd: ["一","二","三","四","五","六","日"], recDepLabel: "定金（锁档期）", recBalLabel: "尾款（录完结清）", recPlace: "选场地与方式", recHrUnit: " 小时", recHrUnitShort: "时", recLine: "录音", recPerk: 100, recSunTag: "休息日 · 需确认", recSunPick: "周日休息，可选，需微信确认是否可约", recAskTitle: "录音预约询问", recAskWant: "想约", recAskLine: "请确认该时段是否可约。", recAskMix: "录音时段请确认是否可约。",
 			recOpts: [
 				{ name: "首尔 · 棚内录制", rate: 300, perk: true, lead: true },
 				{ name: "首尔 · 监制（含录音）", rate: 450, perk: true, lead: true },
@@ -2275,7 +2281,7 @@ var I18N = {
 			pbYesSub: "20% off for life · <span class=\"qb-hl\">{fast} faster</span> · tap to join ›",
 			pbNoMain: "Join Daomen for {fee}, <span class=\"qb-hl\">{fast} faster</span>",
 			pbNoSub: "Saves {save} here · membership is for life · tap to join ›",
-			recLabel: "Need a recording session?", recNone: "No — straight to mixing", recNeed: "Record + mix", recOnly: "Recording only", modeRec: "Recording only", recOnlyWhen: "Session date", recOnlyWhenV: "Confirmed on WeChat", recWhenLabel: "Pick a session time", recWhenTz: "Seoul time", recWhenPick: "Tap a date, then a start time", recWhenOk: "confirmed on WeChat", recWd: ["M","T","W","T","F","S","S"], recDepLabel: "Deposit (books the slot)", recBalLabel: "Balance (after the session)", recPlace: "Pick a location", recHrUnit: " hrs", recHrUnitShort: "hr", recLine: "Recording", recPerk: 15,
+			recLabel: "Need a recording session?", recNone: "No — straight to mixing", recNeed: "Record + mix", recOnly: "Recording only", modeRec: "Recording only", recOnlyWhen: "Session date", recOnlyWhenV: "Confirmed on WeChat", recWhenLabel: "Pick a session time", recWhenTz: "Seoul time", recWhenPick: "Tap a date, then a start time", recWhenOk: "confirmed on WeChat", recWd: ["M","T","W","T","F","S","S"], recDepLabel: "Deposit (books the slot)", recBalLabel: "Balance (after the session)", recPlace: "Pick a location", recHrUnit: " hrs", recHrUnitShort: "hr", recLine: "Recording", recPerk: 15, recSunTag: "day off · to be confirmed", recSunPick: "Sunday is a day off — selectable, confirm on WeChat", recAskTitle: "Session request", recAskWant: "Requested", recAskLine: "Please confirm whether this slot is available.", recAskMix: "Please confirm the recording slot.",
 			recOpts: [
 				{ name: "Seoul · Studio session", rate: 50, perk: true, lead: true },
 				{ name: "Seoul · Direction (recording incl.)", rate: 75, perk: true, lead: true },
@@ -2867,7 +2873,7 @@ var I18N = {
 			pbYesSub: "평생 20% 할인 · <span class=\"qb-hl\">납품 {fast} 단축</span> · 탭하여 가입 ›",
 			pbNoMain: "{fee} 가입, <span class=\"qb-hl\">납품 {fast} 단축</span>",
 			pbNoSub: "이번에 {save} 절약 · 혜택은 평생 · 탭하여 가입 ›",
-			recLabel: "녹음이 필요하신가요?", recNone: "아니요, 바로 믹스", recNeed: "녹음 + 믹스", recOnly: "녹음만", modeRec: "녹음만", recOnlyWhen: "녹음 일정", recOnlyWhenV: "위챗으로 확정", recWhenLabel: "녹음 시간 선택", recWhenTz: "서울 시간", recWhenPick: "날짜를 누른 뒤 시작 시간을 고르세요", recWhenOk: "위챗으로 확정", recWd: ["월","화","수","목","금","토","일"], recDepLabel: "계약금 (일정 확정)", recBalLabel: "잔금 (녹음 후 정산)", recPlace: "장소 선택", recHrUnit: "시간", recHrUnitShort: "시간", recLine: "녹음", recPerk: 20000,
+			recLabel: "녹음이 필요하신가요?", recNone: "아니요, 바로 믹스", recNeed: "녹음 + 믹스", recOnly: "녹음만", modeRec: "녹음만", recOnlyWhen: "녹음 일정", recOnlyWhenV: "위챗으로 확정", recWhenLabel: "녹음 시간 선택", recWhenTz: "서울 시간", recWhenPick: "날짜를 누른 뒤 시작 시간을 고르세요", recWhenOk: "위챗으로 확정", recWd: ["월","화","수","목","금","토","일"], recDepLabel: "계약금 (일정 확정)", recBalLabel: "잔금 (녹음 후 정산)", recPlace: "장소 선택", recHrUnit: "시간", recHrUnitShort: "시간", recLine: "녹음", recPerk: 20000, recSunTag: "휴무일 · 확인 필요", recSunPick: "일요일은 휴무 — 선택 가능, 위챗으로 확인", recAskTitle: "녹음 예약 문의", recAskWant: "희망 일정", recAskLine: "해당 시간 예약 가능 여부 확인 부탁드립니다.", recAskMix: "녹음 시간 예약 가능 여부 확인 부탁드립니다.",
 			recOpts: [
 				{ name: "서울 · 스튜디오 녹음", rate: 60000, perk: true, lead: true },
 				{ name: "서울 · 디렉팅 (녹음 포함)", rate: 90000, perk: true, lead: true },
@@ -3810,14 +3816,15 @@ function qbSetRecOnly(on) {
 	renderQuoteBuilder();
 }
 // 录音时间：像苹果日历一样点日期、再点开始时间。只是意向，档期仍微信确认。
-// 首尔时间 10:00 开始，最晚 22:00 收工；只休周日；场地需提前 1 天，所以最早明天。
+// 首尔时间 10:00 开始，最晚 22:00 收工；场地需提前 1 天，所以最早明天。
+// 周日休息但也能选（重要客户偶尔约周日）：日历上淡显，选中后标「周日 · 需确认」，复制的文字里也带上。
 var REC_OPEN = 10, REC_CLOSE = 22, REC_WEEKS = 3;
 function qbRecIso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
 function qbRecDayOk(iso) {
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return false;
 	var d = new Date(iso + "T00:00:00"), t = new Date(); t.setHours(0, 0, 0, 0);
 	var diff = Math.round((d - t) / 86400000);
-	if (!(d.getDay() !== 0 && diff >= 1 && diff <= REC_WEEKS * 7 + 6) || REC_BUSY[iso] === "all") return false;
+	if (!(diff >= 1 && diff <= REC_WEEKS * 7 + 6) || REC_BUSY[iso] === "all") return false;
 	return qbRecNear(iso, qbState.rec ? qbState.rec.h : 2, REC_OPEN) != null; // 这天剩下的空档连一段都放不下也算不可约
 }
 // 不可约的小时：Worker /recbusy 从刀大厨的 Apple 日历算出来（首尔时间，只有小时，没有日程内容）
@@ -3846,6 +3853,8 @@ function qbRecNear(iso, h, t) {
 	for (var c = REC_OPEN; c + h <= REC_CLOSE; c++) if (qbRecSlotOk(c, h, iso) && (best == null || Math.abs(c - t) < Math.abs(best - t))) best = c;
 	return best;
 }
+function qbNoParen(t) { return String(t).replace(/\s*[（(][^）)]*[）)]/g, ""); }
+function qbRecSun(rs) { return !!(rs && rs.d && new Date(rs.d + "T00:00:00").getDay() === 0); }
 function qbRecHm(x) { var h = Math.floor(x), m = Math.round((x - h) * 60); return h + ":" + (m < 10 ? "0" : "") + m; }
 // 「12月5日 周五 14:00–16:00」
 function qbRecWhenText(q, rs) {
@@ -3881,7 +3890,7 @@ function qbRecWhenHtml(q, rs) {
 	for (var i = 0; i < REC_WEEKS * 7; i++) {
 		var d = new Date(start); d.setDate(start.getDate() + i);
 		var iso = qbRecIso(d), ok = qbRecDayOk(iso), m = d.getMonth();
-		var cls = "qb-rc-d" + (ok ? "" : " off") + (+d === +today ? " today" : "") + (rs.d === iso ? " sel" : "");
+		var cls = "qb-rc-d" + (ok ? "" : " off") + (ok && d.getDay() === 0 ? " sun" : "") + (+d === +today ? " today" : "") + (rs.d === iso ? " sel" : "");
 		var num = d.getDate();
 		var mon = (i === 0 || num === 1) ? '<span class="qb-rc-m">' + (currentLang === "en" ? ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m] : (m + 1) + (currentLang === "ko" ? "월" : "月")) + '</span>' : '<span class="qb-rc-m"></span>';
 		cells += ok ? '<button type="button" class="' + cls + '" onclick="qbRecDay(\'' + iso + '\')">' + mon + '<span class="qb-rc-n">' + num + '</span></button>'
@@ -3903,7 +3912,8 @@ function qbRecWhenHtml(q, rs) {
 		html += '</div>';
 	}
 	var when = qbRecWhenText(q, rs);
-	html += '<div class="qb-rc-sum' + (when ? " on" : "") + (qbRecAnim === "when" || qbRecAnim === "slots" ? " in" : "") + '">' + (when ? '✓ ' + when + ' · ' + q.recWhenOk : q.recWhenPick) + '</div>';
+	html += '<div class="qb-rc-sum' + (when ? " on" : "") + (qbRecAnim === "when" || qbRecAnim === "slots" ? " in" : "") + '">' + (when ? '✓ ' + when + ' · ' + (qbRecSun(rs) ? q.recSunTag : q.recWhenOk) : q.recWhenPick) + '</div>'
+		+ (rs.d && qbRecSun(rs) ? '<div class="qb-rc-sunnote">' + q.recSunPick + '</div>' : '');
 	return html + '</div>';
 }
 function qbRecHours(d) {
@@ -4696,7 +4706,7 @@ function renderQuoteBuilder() {
 			+ '<div class="qb-bd-line"><span>' + q.recLine + ' · ' + c.recOpt.name + ' · ' + c.recH + q.recHrUnit + '</span><span class="qb-bd-val">' + qbFmt(q, c.rec) + '</span></div>'
 			+ (c.roundOff > 0 ? '<div class="qb-bd-line discount"><span>' + q.roundLine + '</span><span class="qb-bd-val">−' + qbFmt(q, c.roundOff) + '</span></div>' : '')
 			+ '<div class="qb-total-row"><span class="qb-total-label">' + q.totalLabel + '</span><span class="qb-total">' + qbFmt(q, c.total) + '</span></div>'
-			+ '<div class="qb-bd-line deliver"><span>' + q.recOnlyWhen + '</span><span class="qb-bd-val">' + (qbRecWhenText(q, qbState.rec) ? qbRecWhenText(q, qbState.rec) + ' · ' + q.recWhenOk : q.recOnlyWhenV) + '</span></div>'
+			+ '<div class="qb-bd-line deliver"><span>' + q.recOnlyWhen + '</span><span class="qb-bd-val">' + (qbRecWhenText(q, qbState.rec) ? qbRecWhenText(q, qbState.rec) + ' · ' + (qbRecSun(qbState.rec) ? q.recSunTag : q.recWhenOk) : q.recOnlyWhenV) + '</span></div>'
 			+ '<div class="qb-split">'
 			+ '<div class="qb-split-row deposit"><span>' + q.recDepLabel + '</span><span class="qb-split-val">' + qbFmt(q, c.deposit) + '</span></div>'
 			+ (c.balance > 0 ? '<div class="qb-split-row"><span>' + q.recBalLabel + '</span><span class="qb-split-val">' + qbFmt(q, c.balance) + '</span></div>' : '')
@@ -4705,6 +4715,7 @@ function renderQuoteBuilder() {
 			+ '<button class="qb-cta" onclick="qbOrderOpen()">' + qbOrderT().btn + '</button>'
 			+ '<button class="qb-reset qb-copy" onclick="qbCopy()">' + q.cta + '</button>'
 			+ '<button class="qb-reset" onclick="qbReset()">' + q.reset + '</button>'
+			+ qbOwnHtml()
 			+ '</div>';
 	}
 	// 全部作答完毕，报价单才登场
@@ -4801,6 +4812,7 @@ function renderQuoteBuilder() {
 			+ (c.count > 1 ? '<button class="qb-share" onclick="qbShareLink()">' + q.share + '</button>' : '')
 			+ '<button class="qb-reset qb-copy" onclick="qbCopy()">' + q.cta + '</button>'
 			+ '<button class="qb-reset" onclick="qbReset()">' + q.reset + '</button>'
+			+ qbOwnHtml()
 			+ '</div>';
 	}
 
@@ -4933,8 +4945,11 @@ function qbApplyFocus(mount, q) {
 	if (qbFocusShown !== qbFocus) {
 		cur.classList.add("qb-focus"); if (qbFocusDir < 0) cur.classList.add("back");
 		if (qbFocusShown !== null) {
+			// 换题 = 整块内容换掉，页面高度跟着变。以前用弹簧慢慢滚回去：长题（录音日历）换短题时
+			// 先露出一大片空白，要滚 1 秒多才到；手指一碰屏幕滚动就被取消，直接停在空白里。
+			// 换题时直接把新题顶部放到视野上方，顺滑感交给题目自己的淡入动画。
 			var top = prog.getBoundingClientRect().top, offY = (document.querySelector(".qb-prog") ? 70 : 20);
-			if (top < 70 || top > 260) qbSmoothTo(top + (window.pageYOffset || document.documentElement.scrollTop) - 90 - offY + 20);
+			if (top < 70 || top > 260) { qbScrollCancel(); window.scrollTo({ top: Math.max(0, top + (window.pageYOffset || document.documentElement.scrollTop) - 90 - offY + 20), behavior: "instant" }); }
 		}
 		qbFocusShown = qbFocus;
 	} else {
@@ -4987,20 +5002,15 @@ function qbQuoteText() {
 	var q = I18N[currentLang].quote;
 	var c = qbCompute(q);
 	if (c.recOnly) {
-		var dd = new Date(), pd = function (n) { return (n < 10 ? "0" : "") + n; }, H = "━━━━━━━━━━━━", R = [];
-		R.push(q.brand + " ｜ " + q.copyTitle);
-		R.push(dd.getFullYear() + "." + pd(dd.getMonth() + 1) + "." + pd(dd.getDate()));
+		// 客户拿去微信问档期：只留时间、场地、费用，一眼能回「可以 / 换个时间」
+		var H = "━━━━━━━━━━━━", R = [], wt = qbRecWhenText(q, qbState.rec);
+		R.push(q.brand + " ｜ " + q.recAskTitle);
 		R.push(H);
-		R.push(q.modeRec);
-		R.push("");
-		R.push(qbFmt(q, c.rec) + "　" + q.recLine + " · " + c.recOpt.name);
-		R.push("　　　" + qbFmt(q, c.recOpt.rate) + "/" + q.recHrUnitShort + " × " + c.recH);
-		if (c.roundOff > 0) R.push("−" + qbFmt(q, c.roundOff) + "　" + q.roundLine);
+		R.push(q.recAskWant + "：" + (wt ? wt + "（" + q.recWhenTz + "）" + (qbRecSun(qbState.rec) ? " · " + q.recSunTag : "") : q.recOnlyWhenV));
+		R.push(c.recOpt.name + " · " + c.recH + q.recHrUnit);
+		R.push(q.totalLabel + " " + qbFmt(q, c.total) + "（" + qbNoParen(q.recDepLabel) + " " + qbFmt(q, c.deposit) + (c.balance > 0 ? " ／ " + qbNoParen(q.recBalLabel) + " " + qbFmt(q, c.balance) : "") + "）");
 		R.push(H);
-		R.push("▍" + q.totalLabel + "　" + qbFmt(q, c.total));
-		R.push(q.recDepLabel + " " + qbFmt(q, c.deposit) + (c.balance > 0 ? " ／ " + q.recBalLabel + " " + qbFmt(q, c.balance) : ""));
-		R.push(q.recOnlyWhen + " " + (qbRecWhenText(q, qbState.rec) ? qbRecWhenText(q, qbState.rec) + "（" + q.recWhenTz + "）· " + q.recWhenOk : q.recOnlyWhenV));
-		R.push(H);
+		if (wt) R.push(q.recAskLine);
 		R.push(q.copyWeChat + " · " + CONTACT.wechat);
 		return R.join("\n");
 	}
@@ -5041,7 +5051,7 @@ function qbQuoteText() {
 		qbFmt(q, q.perHead) + " × " + (c.count - 1) + q.countUnit);
 	if (c.producer > 0) item("+" + qbFmt(q, c.producer), q.producerLine + " +" + Math.round(PRODUCER_RATE * 100) + "%");
 	if (c.rush > 0) item("+" + qbFmt(q, c.rush), q.rushName + " +" + Math.round(c.rushRate * 100) + "%");
-	if (c.rec > 0) item("+" + qbFmt(q, c.rec), q.recLine + " · " + c.recOpt.name, qbFmt(q, c.recOpt.rate) + "/" + q.recHrUnitShort + " × " + c.recH + (qbRecWhenText(q, qbState.rec) ? " · " + qbRecWhenText(q, qbState.rec) + "（" + q.recWhenTz + "）" : ""));
+	if (c.rec > 0) item("+" + qbFmt(q, c.rec), q.recLine + " · " + c.recOpt.name, qbFmt(q, c.recOpt.rate) + "/" + q.recHrUnitShort + " × " + c.recH + (qbRecWhenText(q, qbState.rec) ? " · " + qbRecWhenText(q, qbState.rec) + "（" + q.recWhenTz + "）" + (qbRecSun(qbState.rec) ? " · " + q.recSunTag : "") : ""));
 	if (c.recPerk > 0) item("−" + qbFmt(q, c.recPerk), q.recPerkLine);
 	if (c.joinFee > 0) item("+" + qbFmt(q, c.joinFee), q.joinLine, per(q.memberFee, c.joinCount));
 	if (c.discount > 0) item("−" + qbFmt(q, c.discount), q.memberLine + (c.capped ? q.memberCapTag : ""), c.memCount > 1 ? c.memCount + q.countUnit : "");
@@ -5076,8 +5086,48 @@ function qbQuoteText() {
 	// 只带跟这份配置直接相关的接单条件；通用条款放 FAQ，不塞进报价单
 	for (var ne = 0; ne < c.count; ne++) if (qbState.edits[ne] === 0) { L.push(HH); L.push(q.copyNoEdit); break; }
 	L.push(HH);
+	if (c.rec > 0 && qbRecWhenText(q, qbState.rec)) L.push(q.recAskMix);
 	L.push(q.copyWeChat + " · " + CONTACT.wechat);
 	return L.join("\n");
+}
+// ── 刀大厨视角：收到录音款后，一键复制「录音已预约」发给客户 ──────────
+// 只在打开过 Insights 看板的设备上出现（同域 localStorage 里有 insights:key），客户看不到。
+// 地址加 #me 也能临时打开（换设备时用）。
+function qbIsOwner() {
+	if (/(^|[#&])me\b/.test(location.hash || "")) return true;
+	try { return !!localStorage.getItem("insights:key"); } catch (e) { return false; }
+}
+var qbOwnName = "";
+function qbOwnHtml() {
+	if (!qbIsOwner() || !qbState.rec || !qbRecWhenText(I18N.zh.quote, qbState.rec)) return "";
+	return '<div class="qb-own"><div class="qb-own-h">刀大厨视角 · 收到录音款后发给客户</div>'
+		+ '<input id="qb-own-name" type="text" placeholder="客户称呼，例如 A&amp;C" value="' + qbOwnName.replace(/"/g, "&quot;") + '" oninput="qbOwnName=this.value">'
+		+ '<button class="qb-reset qb-own-copy" onclick="qbCopyBooked()">复制「录音已预约」</button></div>';
+}
+function qbBookedText() {
+	var q = I18N.zh.quote, c = qbCompute(q), rs = qbState.rec;
+	var dep = c.recOnly ? c.deposit : c.recDeposit, recTotal = c.recOnly ? c.total : c.rec, bal = Math.max(0, recTotal - dep);
+	var name = (qbOwnName || "").trim();
+	var L = [];
+	L.push((name ? "【" + name + "】" : "") + "您好，录音已预约 ✓");
+	L.push("");
+	L.push("时间：" + qbRecWhenText(q, rs) + "（首尔时间）");
+	L.push("项目：" + c.recOpt.name + " · " + c.recH + " 小时");
+	L.push("费用：录音 " + qbFmt(q, recTotal) + "，定金 " + qbFmt(q, dep) + " 已收" + (bal > 0 ? "，尾款 " + qbFmt(q, bal) + " 录完结清" : ""));
+	L.push("");
+	L.push("注意事项");
+	L.push("1. 从进棚准备开始计时，录音与文件整理完成离开为止");
+	L.push("2. 迟到仍按预约时间开始计时");
+	L.push("3. 超时按半小时计，不足半小时按半小时算");
+	L.push("4. 提前 48 小时以上可免费改期 1 次；取消按提前时间退定金：72 小时以上全退，48–72 小时退 70%，24–48 小时退 30%，24 小时内不退");
+	L.push("");
+	L.push("刀大厨 ChefDao · 期待见面");
+	return L.join("\n");
+}
+function qbCopyBooked() {
+	var txt = qbBookedText(), btn = document.querySelector(".qb-own-copy");
+	var flash = function (t) { if (!btn) return; btn.textContent = t; setTimeout(function () { btn.textContent = "复制「录音已预约」"; }, 2200); };
+	qbWriteClipboard(txt).then(function () { flash("已复制 ✓"); }).catch(function () { window.prompt("复制下面的文字", txt); });
 }
 function qbCopy() {
 	var q = I18N[currentLang].quote;
