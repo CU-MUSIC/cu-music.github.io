@@ -864,15 +864,36 @@ async function startReal(n, c) {
     let d; const pass = await rPass();
     try { d = await rLoad(n, pass); } catch (e) { localStorage.removeItem('ko:rp'); return toast('密码不对，再点一次重新输入'); }
     localStorage.setItem('ko:rp', pass);
-    const [lo, hi] = RCH[c], skip = (ST.rpos || {})[n + ':' + c] || [], items = d.qs.filter(q => q.no >= lo && q.no <= hi && !skip.includes(q.no)).map(q => {
+    const [lo, hi] = RCH[c], skip = (ST.rpos || {})[n + ':' + c] || [], items = d.qs.filter(q => q.no >= lo && q.no <= hi && !skip.includes(q.no)).map(q => rItem(n, c, q));
+    if (skip.length) toast('接着上次做，还剩 ' + items.length + ' 题');
+    start('real', items);
+  } catch (e) { toast('真题没打开：' + (e.message || e)); }
+}
+function rItem(n, c, q) {
       const z = q.z || {}, long = q.t.length > 60;
       const head = `<div class="qi"><span class="ko">${rU(q.ins)}</span>${q.insz ? `<small>${q.insz}</small>` : ''}</div>${q.img ? `<img class="rimg" src="${q.img}" alt="">` : ''}`;
       return { kind: 'tq', id: `RR:${n}:${q.no}`, tag: `真题 · 第 ${n} 回 · 阅读第 ${q.no} 题`, rr: { n, c, no: q.no },
         q: { id: `RR:${n}:${q.no}`, sec: 'R', no: 'RR', q: head + (long ? `<div class="psg ko">${rU(q.t)}</div>` : ''), p: q.psg, after: long ? '' : rU(q.t) + (q.tz ? `<small class="qz">${q.tz}</small>` : ''), ch: q.o, a: q.a, ex: z.e || '', zs: [z.psg, z.t].filter(Boolean).join('\n'), cz: z.o || null } };
-    });
-    if (skip.length) toast('接着上次做，还剩 ' + items.length + ' 题');
-    start('real', items);
-  } catch (e) { toast('真题没打开：' + (e.message || e)); }
+}
+// 每日测试（12-04 用户定）：每天第 1 步，按 TOPIK II 出：听力 4（3 级 3 + 4 级 1）+ 真题阅读 6（1–24 题 4 道 + 25–50 题 2 道难题），由易到难，结果算进预测分
+async function startTest() {
+  const seen = ST.tseen || {}, rs = ST.rseen || {};
+  const old = (a, f) => shuffle(a).sort((x, y) => (f(x) || 0) - (f(y) || 0));   // 没做过的先，再出最久没见的
+  const L = old(TQ.filter(q => q.sec === 'L' && lvOf(q) >= 4), q => seen[q.id]).slice(0, 1);
+  const L3 = old(TQ.filter(q => q.sec === 'L' && lvOf(q) === 3), q => seen[q.id]).slice(0, 4 - L.length);
+  let R = [], RH = [];
+  try {
+    const ix = await rIndex(), pass = await rPass(), all = ix.rounds.flatMap(r => r.nos.map(no => ({ n: r.n, no })));
+    const pk = old(all.filter(x => x.no <= 24), x => rs[x.n + ':' + x.no]).slice(0, 4).concat(old(all.filter(x => x.no >= 25), x => rs[x.n + ':' + x.no]).slice(0, 2)).sort((a, b) => a.no - b.no);
+    toast('正在出今天的测试…');
+    for (const x of pk) { const d = await rLoad(x.n, pass), q = d.qs.find(q => q.no === x.no); if (!q) continue; const it = rItem(x.n, RCH.findIndex(([lo, hi]) => x.no >= lo && x.no <= hi), q); it.tag = `每日测试 · 真题第 ${x.n} 回阅读第 ${x.no} 题`; (x.no <= 24 ? R : RH).push(it); }
+    localStorage.setItem('ko:rp', pass);
+  } catch (e) {   // 密码不对 / 没网：阅读改用题库的 3、4 级题
+    localStorage.removeItem('ko:rp'); toast('真题没打开，这次阅读先用题库题');
+    R = old(TQ.filter(q => q.sec === 'R' && lvOf(q) === 3), q => seen[q.id]).slice(0, 4).map(topEx);
+    RH = old(TQ.filter(q => q.sec === 'R' && lvOf(q) >= 4), q => seen[q.id]).slice(0, 2).map(topEx);
+  }
+  start('test', L3.map(topEx).concat(R, L.map(topEx), RH).filter(Boolean));
 }
 // ───────── ♾️ 无尽模式：一轮 = 学几个真题高频新词 → 马上在句子里认出它（选整句中文）→ 旧词在句子里填空 → 一道阅读 / 听力梯子题。
 // 难度跟着最近 12 题的正确率走：高就多给新词、加中级题；低就少给新词、多复习。不会停，点 ✕ 结束（进度照存）。
@@ -1043,7 +1064,7 @@ function renderHome() {
   if ($('syncBtn')) $('syncBtn').onclick = syncSheet;
   if ($('copyKey')) $('copyKey').onclick = () => navigator.clipboard.writeText(KEY).then(() => toast('已复制，到手机韩语 App 底部点「连接同步」粘贴'), () => sheet(`<h3>同步码</h3><p class="ko" style="word-break:break-all;user-select:all;font-size:15px">${esc(KEY)}</p>`));
 }
-// ───────── 今天的 3 步：按顺序做，做完一步自动接下一步 ─────────
+// ───────── 今天的几步（第 1 步固定是测试）：按顺序做，做完一步自动接下一步 ─────────
 const WGOAL = 30;
 function mAdd(sec) { const t = today(); if (!ST.mDay || ST.mDay.d !== t) ST.mDay = { d: t, s: 0 }; ST.mDay.s += Math.min(sec, 1800); }   // 今天学了多久（单组最多算 30 分钟，挂机不算）
 const mToday = () => ST.mDay && ST.mDay.d === today() ? Math.round(ST.mDay.s / 60) : 0;
@@ -1054,12 +1075,12 @@ function planSteps() {
   let x;
   if (wt) { const v = typeStats()[wt]; x = { name: '专项：' + short(wt), why: `最近 ${v.n} 题只对 ${v.ok} 题，错得最多，先看方法再刷`, go: () => start('type-' + wt, buildType(wt)) }; }
   else { const s = p ? p.weak : 'R', o = s === 'L' ? 'R' : 'L', d = p ? p[o].II - p[s].II : 0; x = { name: '补' + SEC[s] + ' · 8 题', why: d > 0 ? `${SEC[s]}比${SEC[o]}低 ${d} 分，补它涨分最快` : `${SEC[s]}是现在最拖分的一项`, go: () => start('sec-' + s, buildSec(s, 8)) }; }
-  return [
+  return [   // 12-04 用户定：每天第一件事先做一套测试，后面的「补弱项」按它的结果挑
+    { k: 's', name: '每日测试 · TOPIK II 10 题', why: '听力 4 + 真题阅读 6，最后几题偏难；做完更新预测分，最后一步按它补弱项', cur: Math.min(pd.s, 1), need: 1, min: 12, go: startTest },
     tyStep(),
     { k: 'w', name: '刷词 ' + WGOAL + ' 个', why: ws.due ? `${ws.due} 个词到期，今天不复习就会忘` : '新词加复习，先把脑子热起来', cur: Math.min(wn, WGOAL), need: WGOAL, min: 5, go: wdStart },
     ...(GR().length ? [(() => { const g = gNext(), r = g && (ST.gm || {})[g.id]; return { k: 'g', name: g ? '3 级语法：' + g.name : '3 级语法 · 复习', why: g ? (r ? `上次 ${r}，七成对过关` : g.zh + ' · TOPIK II 必考') : '10 个语法都过了，随机复习一课', cur: Math.min(pd.g || 0, 1), need: 1, min: 5, go: () => start('gram', buildGram()) }; })()] : []),
     { k: 'wr', name: '写作模板 · 4 题', why: wrWhy(), cur: Math.min(pd.wr || 0, 1), need: 1, min: 6, go: () => start('write', buildWrite()) },
-    { k: 's', name: TIERS[tier()].split(' · ')[0] + '题 · 10 题', why: due ? `含 ${Math.min(3, due)} 道之前错的题，再做一遍才算会` : '新题，做完更新预测分', cur: Math.min(pd.s, 1), need: 1, min: 6, go: () => start('study', buildStudy()) },
     { k: 'x', ...x, cur: Math.min(pd.x, 1), need: 1, min: 5 }
   ].map(o => ({ ...o, done: o.cur >= o.need }));
 }
@@ -1949,7 +1970,7 @@ function finish() {
   ST.xp += xp; ST.dayXp += xp;
   const L2 = lvInfo(ST.xp), goalHit = dayBefore < ST.goal && ST.dayXp >= ST.goal, lvUp = L2.lv > lvBefore;
   if (S.partial) { if (S.mode === 'real') { const r0 = S.items[0].rr, k = r0.n + ':' + r0.c; ST.rpos = ST.rpos || {}; ST.rpos[k] = [...new Set((ST.rpos[k] || []).concat(Object.keys(S.first).filter(id => id.startsWith('RR:')).map(id => +id.split(':')[2])))]; } }   // 中途退出：不算完成这一步
-  else if (S.mode === 'daily' || S.mode === 'study') { ST.dailyDone = DAILY.date; pDay().s++; }
+  else if (S.mode === 'daily' || S.mode === 'study' || S.mode === 'test') { ST.dailyDone = DAILY.date; pDay().s++; }
   else if (/^(sec|type)-/.test(S.mode)) pDay().x++;
   else if (S.mode === 'write') pDay().wr = (pDay().wr || 0) + 1;
   else if (S.mode === 'gram') {
@@ -1977,7 +1998,9 @@ function finish() {
   fz.forEach(id => { const r = ST.srs[id]; ST.srs[id] = { box: 0, due: Date.now() + DAY, n: (r ? r.n : 0) + 1, fz: 1 }; });
   let estHtml = '';
   const predBefore = predict();
-  S.log.forEach(x => { if (x.t === 'tq' && !x.hint) abAdd(x.id, x.ok); }); predMark();   // 看了提示的不算进预测
+  S.log.forEach(x => { if (x.t !== 'tq' || x.hint) return; if (/^RR:/.test(x.id) && S.mode === 'test') { const k = +x.id.split(':')[2] <= 24 ? 'R3' : 'R4'; ST.ab = ST.ab || {}; ST.ab[k] = (ST.ab[k] || []).concat(x.ok ? 1 : 0).slice(-30); } else abAdd(x.id, x.ok); });   // 每日测试里的真题：1–24 题算 3 级、25–50 算 4 级
+  if (S.mode === 'test') { ST.rseen = ST.rseen || {}; S.items.forEach(it => { if (it.rr) ST.rseen[it.rr.n + ':' + it.rr.no] = Date.now(); }); }
+  predMark();   // 看了提示的不算进预测
   const predAfter = predict();
   ST.typ = ST.typ || {};
   S.log.forEach(x => { const q = TBY[x.id]; if (q) ST.typ[q.no] = (ST.typ[q.no] || []).concat(x.ok && !x.fz ? 1 : 0).slice(-10); });   // 模糊的算弱项
