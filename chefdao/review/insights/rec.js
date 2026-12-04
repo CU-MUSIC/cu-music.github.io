@@ -18,6 +18,10 @@
 .rc-day.off .rc-h b{color:var(--text-3)}
 .rc-bar{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin:8px 0 2px}.rc-bar i{height:6px;border-radius:2px;background:rgba(127,184,148,.55)}.rc-bar i.x{background:var(--fill-3)}
 .rc-ev{display:flex;gap:10px;font-size:15px;line-height:1.6;margin-top:6px}.rc-ev em{font-style:normal;color:var(--text-3);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:92px}
+.rc-ev{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:8px;transition:opacity .25s}.rc-ev:active{opacity:.6}
+.rc-ev.ig{opacity:.42}.rc-ev.ig span{text-decoration:line-through;text-decoration-thickness:1px}.rc-ev b.rc-tag{font-size:12px;font-weight:600;color:var(--text-3);border:.5px solid var(--hair);border-radius:6px;padding:0 6px;margin-left:6px;white-space:nowrap;text-decoration:none;display:inline-block}
+.rc-ign{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 12px}.rc-ign button{font-size:14px;padding:6px 11px;border-radius:99px;background:var(--fill-3);color:var(--text-2)}.rc-ign button i{font-style:normal;color:var(--text-3);margin-left:6px}
+.rc-sub{font-size:14px;color:var(--text-3);margin:14px 2px 4px}
 .rc-ev span{min-width:0;overflow-wrap:anywhere}.rc-ev small{color:var(--text-3);font-size:13px;margin-left:6px}
 .rc-fold{border-top:.5px solid var(--hair);border-bottom:.5px solid var(--hair);margin-top:24px}.rc-fold>summary{list-style:none;cursor:pointer;padding:13px 2px;font-size:16px;font-weight:600;display:flex;justify-content:space-between}
 .rc-fold>summary::-webkit-details-marker{display:none}.rc-fold>summary span{font-size:13px;font-weight:400;color:var(--text-3)}
@@ -68,10 +72,13 @@
       const [ft, ok] = freeText(null, dIso, wd), b = RD.busy[dIso];
       const bar = wd === 0 ? '' : `<div class="rc-bar">${Array.from({ length: close - open }, (_, k) => `<i class="${dIso === today || b === 'all' || (b && b.includes(open + k)) ? 'x' : ''}"></i>`).join('')}</div>`;
       html += `<div class="rc-day${dIso === today ? ' today' : ''}${wd === 0 ? ' off' : ''}" style="animation-delay:${Math.min(i, 10) * 18}ms"><div class="rc-h"><b>${dIso.slice(5).replace('-', '/')}<i>周${WD[wd]}${dIso === today ? ' · 今天' : ''}</i></b><span class="rc-free${ok ? '' : ' no'}">${dIso === today && wd !== 0 ? '今天不接新预约' : ft}</span></div>${bar}`
-        + evs.map(x => `<div class="rc-ev"><em>${x.ad ? '全天' : hm(x.s) + '–' + hm(x.e)}</em><span>${G.esc(x.t || '（无标题）')}${cals.length > 1 ? '<small>' + G.esc(calName[x.c] || '') + '</small>' : ''}</span></div>`).join('') + '</div>';
+        + evs.map(x => `<div class="rc-ev${x.ig ? ' ig' : ''}" data-rct="${G.esc(x.t || '')}" data-rcig="${x.ig ? 1 : ''}"><em>${x.ad ? '全天' : hm(x.s) + '–' + hm(x.e)}</em><span>${G.esc(x.t || '（无标题）')}${cals.length > 1 ? '<small>' + G.esc(calName[x.c] || '') + '</small>' : ''}${x.ig ? '<b class="rc-tag">不挡</b>' : ''}</span></div>`).join('') + '</div>';
     }
     html += `<details class="rc-fold" id="rcFold"${!cals.length || ls.get('insights:rcfold') === '1' ? ' open' : ''}><summary>连接的日历<span>${cals.length ? cals.length + ' 个' : '还没有'}</span></summary>
       ${cals.map(c => `<div class="rc-cal"><span>${G.esc(c.name)}${(RD.errs || []).some(e => e.id === c.id) ? '<small>没读到</small>' : ''}</span><button data-rcdel="${c.id}">删除</button></div>`).join('')}
+      <div class="rc-sub">不挡时间的日程 · 标题含这些字的不算（点日程也能加）</div>
+      <div class="rc-ign">${(RD.ign || []).map(t => `<button data-rcun="${G.esc(t)}">${G.esc(t)}<i>✕</i></button>`).join('')}<button id="rcIgnAdd">＋ 加一个</button></div>
+      <div class="rc-sub">连接新日历</div>
       <div class="rc-add"><input id="rcName" placeholder="名字，比如：课程" maxlength="30"><input id="rcUrl" placeholder="粘贴公开日历链接（webcal://…）" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="rcAdd"${busyBtn ? ' disabled' : ''}>${busyBtn ? '连接中…' : '＋ 连接这个日历'}</button></div>
       <div class="rc-how"><b>拿链接（Mac 日历）</b>：左栏右键要连的日历 → 共享日历… → 勾「公开日历」→ 复制下面的链接。<br><b>iPhone</b>：日历 App → 底部「日历」→ 点日历右边的 ⓘ → 打开「公开日历」→ 共享链接… → 拷贝。<br>连进来的日历里每个日程都会让那几个小时在价格页灰掉，全天日程整天灰掉。不想挡时间的日历（生日、提醒）别连。</div></details>`;
     return html;
@@ -82,6 +89,15 @@
     const fr = q('#rcFresh'); if (fr) fr.onclick = () => load(true);
     const fd = q('#rcFold'); if (fd) fd.ontoggle = () => ls.set('insights:rcfold', fd.open ? '1' : '0');
     G.root.querySelectorAll('[data-rcdel]').forEach(b => b.onclick = () => { if (confirm('不再读这个日历？（Apple 日历里的日程不受影响）')) load(true, { del: +b.dataset.rcdel }); });
+    // 点一条日程：挡 / 不挡。不挡 = 加一个忽略词（默认整段标题，可以改短，比如只留「Uin」）
+    const ign = t => { t = (t || '').trim(); if (t) load(true, { ign: t }); };
+    G.root.querySelectorAll('[data-rct]').forEach(el => el.onclick = () => {
+      const t = el.dataset.rct;
+      if (el.dataset.rcig) { const hit = (RD.ign || []).filter(w => t.toLowerCase().includes(w.toLowerCase())); if (hit.length && confirm('恢复挡时间？会去掉忽略词：' + hit.join('、'))) hit.forEach(w => load(true, { unign: w })); return; }
+      ign(prompt('标题含这几个字的日程不挡时间（可以改短，比如只留 Uin）：', t));
+    });
+    G.root.querySelectorAll('[data-rcun]').forEach(b => b.onclick = () => { if (confirm('去掉「' + b.dataset.rcun + '」？含这几个字的日程会重新挡时间')) load(true, { unign: b.dataset.rcun }); });
+    const ia = q('#rcIgnAdd'); if (ia) ia.onclick = () => ign(prompt('标题含这几个字的日程不挡时间：', ''));
     const ad = q('#rcAdd'); if (ad) ad.onclick = () => {
       const url = q('#rcUrl').value.trim(), name = q('#rcName').value.trim();
       if (!url) return G.toast('先粘贴日历链接', 2000);
