@@ -87,8 +87,8 @@
       <div class="pl-cap" style="grid-template-columns:repeat(3,minmax(0,1fr))">${Object.keys(KN).map(k => `<label>${KN[k]}<input inputmode="decimal" data-hrs="${k}" value="${c.hrs[k]}"></label>`).join('')}</div>
       <div class="pl-bt"><button id="plSave">保存设置</button></div>
       <div class="rc-sub">要排的歌（点「暂停」就不排）</div>
-      ${projs.map(pp => { const [ps, pt] = pp.split('\u0001'), off = c.skip.includes('p:' + ps); return `<div class="pl-s${off ? ' off' : ''}"><span><b>${G.esc(pt)}</b><small>整个项目</small></span><button data-plskip="p:${G.esc(ps)}" data-on="${off ? '' : 1}">${off ? '恢复' : '暂停'}</button></div>`; }).join('')}
-      ${songs.map(x => `<div class="pl-s${x.off ? ' off' : ''}"><span>${G.esc(short(x.title))}<small>${x.steps.map(k => KN[k]).join(' + ')}</small></span><button data-plskip="${G.esc(x.slug)}" data-on="${c.skip.includes(x.slug) ? '' : 1}">${c.skip.includes(x.slug) ? '恢复' : '暂停'}</button></div>`).join('')}
+      ${projs.map(pp => { const [ps, pt] = pp.split('\u0001'), off = c.skip.includes('p:' + ps), one = c.skip.includes('o:' + ps); return `<div class="pl-s${off ? ' off' : ''}"><span><b>${G.esc(pt)}</b><small>${one ? '一首一首推进' : '整个项目'}</small></span><span style="display:flex;gap:6px"><button data-plskip="o:${G.esc(ps)}" data-on="${one ? '' : 1}">${one ? '一起排' : '一首一首'}</button><button data-plskip="p:${G.esc(ps)}" data-on="${off ? '' : 1}">${off ? '恢复' : '暂停'}</button></span></div>`; }).join('')}
+      ${songs.map(x => `<div class="pl-s${x.off ? ' off' : ''}"><span>${G.esc(short(x.title))}<small>${x.wait ? '排队中' : x.steps.map(k => KN[k]).join(' + ')}</small></span><button data-plskip="${G.esc(x.slug)}" data-on="${c.skip.includes(x.slug) ? '' : 1}">${c.skip.includes(x.slug) ? '恢复' : '暂停'}</button></div>`).join('')}
     </div></details>`;
     return h;
   }
