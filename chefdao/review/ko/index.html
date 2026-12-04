@@ -1009,6 +1009,9 @@ function capLift() {   // 初级 1–2 级题最近正确率 ≥ 80%（至少 30
   setTimeout(() => toast('初级题正确率 ' + Math.round(h.filter(Boolean).length / h.length * 100) + '%，解锁中级（TOPIK II 3 级）'), 600);
 }
 function mkLink() {   // 晚上补进词库的生词：现在认得出原形了，就放进刷词（今天考）
+  for (const [t, v] of Object.entries(ST.mk || {})) if (v.b && v.b !== wBase(t) && !(v.ph && v.b === v.ph)) {   // 12-04 修错的旧记录（늦잠을 → 늦다）：重算，按句子补词组
+    const ws = (v.ctx || '').split(/[^가-힣]+/), ph = mkPhrase(t, ws[ws.indexOf(t) + 1]); v.b = ph && WBY[ph] ? ph : wBase(t) || ''; if (ph) v.ph = ph; if (!v.b) v.n = wBare(t);
+  }
   let n = 0; for (const [t, v] of Object.entries(ST.mk || {})) if (!v.b) { const b = wBase(t); if (b) { v.b = b; ST.w = ST.w || {}; if (!ST.w[b] || ST.w[b].b > 0) ST.w[b] = { b: 0, due: Date.now(), rt: 0 }; n++; } }
   if (n) { save(); toast('你标的生词有 ' + n + ' 个补好了释义，已加进刷词'); }
 }
@@ -1234,8 +1237,17 @@ function wBase(t) {
   for (const j of JOSA) if (t.length > j.length && t.endsWith(j) && WBY[t.slice(0, -j.length)]) return t.slice(0, -j.length);
   if (!CJREV) { CJREV = {}; for (const [k, f] of Object.entries(window.KO_CONJ || {})) Object.values(f).forEach(v => { CJREV[v.split(' ')[0]] = k; }); }
   if (CJREV[t] && WBY[CJREV[t]]) return CJREV[t];
-  for (let i = t.length - 1; i >= 1; i--) { const v = t.slice(0, i) + '다'; if (WBY[v]) return v; }
+  // 去掉词尾猜动词原形：剩下的部分必须像词尾（고/어/는/었…）。12-04 修：以前 늦잠을 会被截成 늦다（「잠을」不是词尾）
+  for (let i = t.length - 1; i >= Math.max(1, t.length - 3); i--) { const v = t.slice(0, i) + '다'; if (WBY[v] && VEND.test(t.slice(i))) return v; }
   return null;
+}
+const VEND = /^(고|아|어|여|았|었|였|는|은|을|ㄴ|게|지|면|서|요|니|습|네|죠|던|기|며|러|려|자|세|시|겠|라|다|해|했|한|할|합|음|군|잖|든|더|나|냐)/;
+function wBare(t) { if (WBY[t]) return t; for (const j of JOSA) if (t.length > j.length && t.endsWith(j)) return t.slice(0, -j.length); return t; }   // 去掉助词（认不出的名词也存干净的形式）
+function mkPhrase(t, nx) {   // 名词 + 을/를/이/가 + 动词：连起来记成词组（늦잠을 자요 → 늦잠 자다 = 睡懒觉）
+  if (!nx || !/(을|를|이|가)$/.test(t)) return '';
+  const v = wBase(nx); if (!v || !v.endsWith('다')) return '';
+  const n = wBare(t), j = t.slice(n.length);
+  return WBY[`${n}${j} ${v}`] ? `${n}${j} ${v}` : `${n} ${v}`;
 }
 function mkWrap(root) {   // 把题目里的韩语词包成可点的 span（选项在答完之后才能点，免得误选）
   const sel = '.psg, .q.ko, .tr p, .hintc, .tz, .ca, .gqs' + (checked ? ', .ch .tx' : '');
@@ -1251,14 +1263,15 @@ document.addEventListener('click', e => {
   const w = e.target.closest('.mw'); if (!w || !S) return;
   if (w.closest('.ch') && !checked) return;   // 没答之前点选项 = 选答案
   e.stopPropagation(); e.preventDefault();
-  const t = w.textContent, b = wBase(t); ST.mk = ST.mk || {}; S.mk = S.mk || {};
+  const t = w.textContent, all = [...document.querySelectorAll('.mw')], nw = all[all.indexOf(w) + 1], ph = mkPhrase(t, nw && nw.parentNode === w.parentNode ? nw.textContent : '');
+  const b = ph && WBY[ph] ? ph : wBase(t); ST.mk = ST.mk || {}; S.mk = S.mk || {};
   if (ST.mk[t]) { delete ST.mk[t]; delete S.mk[t]; document.querySelectorAll('.mw').forEach(x => { if (x.textContent === t) x.classList.remove('mk'); }); save(); return toast('取消生词：' + t); }
   const ctx = ((w.closest('p, .psg, .q, .tx, .hintc, .ca') || w).textContent || '').slice(0, 80);
-  ST.mk[t] = { b: b || '', d: today(), q: (S.items[S.i] || {}).id || '', ctx }; S.mk[t] = 1;
+  ST.mk[t] = { b: b || '', d: today(), q: (S.items[S.i] || {}).id || '', ctx, ...(ph ? { ph } : {}), ...(b ? {} : { n: wBare(t) }) }; S.mk[t] = 1;
   if (b) { ST.w = ST.w || {}; ST.w[b] = { b: 0, due: Date.now(), rt: 0 }; }
   document.querySelectorAll('.mw').forEach(x => { if (x.textContent === t) x.classList.add('mk'); });
   save(); hap('tap');
-  toast(b ? `${b} = ${WBY[b].z} · 已加进刷词` : `${t} · 已记下，今晚补释义`);
+  toast(b ? `${b} = ${WBY[b].z} · 已加进刷词` : `${ph || wBare(t)} · 已记下，今晚补释义`);
 }, true);
 const ava = () => `<div class="ava">${AVAS[(S.i * 7 + S.total) % AVAS.length]}</div>`;
 function bubble(k, newOnes) {
