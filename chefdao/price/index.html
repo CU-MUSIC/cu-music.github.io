@@ -5133,31 +5133,45 @@ function qbIsOwner() {
 qbIsOwner(); // 页面一加载就记下，免得后面的代码改掉地址里的 #me
 function qbOwnHtml() {
 	if (!qbIsOwner() || !qbState.rec || !qbRecWhenText(I18N.zh.quote, qbState.rec)) return "";
-	return '<div class="qb-own"><div class="qb-own-h">刀大厨视角 · 收到录音款后发给客户</div>'
-		+ '<button class="qb-reset qb-own-copy" onclick="qbCopyBooked()">复制「录音已预约」</button></div>';
+	return '<div class="qb-own"><div class="qb-own-h">刀大厨视角 · 发给客户的确认单</div>'
+		+ '<button class="qb-reset" onclick="qbCopyBooked(false, this)">复制「档期预留 · 定金待付」</button>'
+		+ '<button class="qb-reset" onclick="qbCopyBooked(true, this)">复制「录音已预约 · 定金已收」</button></div>';
 }
-function qbBookedText() {
+// paid = true：已收定金，档期确定；false：先留档期，定金到账后确认。
+// 排版跟混音报价单一致：品牌 ｜ 标题、━ 分隔、▍小节、全角空格缩进——微信比例字体也不乱。
+function qbBookedText(paid) {
 	var q = I18N.zh.quote, c = qbCompute(q), rs = qbState.rec;
 	var dep = c.recOnly ? c.deposit : c.recDeposit, recTotal = c.recOnly ? c.total : c.rec, bal = Math.max(0, recTotal - dep);
-	var L = [];
-	L.push("【　　】您好，录音已预约 ✓"); // 称呼留空，发微信前自己填
+	var H = "━━━━━━━━━━━━", L = [];
+	L.push("刀大厨 ChefDao ｜ " + (paid ? "录音预约确认" : "录音档期预留"));
+	L.push(H);
+	L.push("【　　】您好");
+	L.push(paid ? "录音已预约 ✓" : "以下时段已预留，定金到账后正式确认。");
 	L.push("");
-	L.push("时间：" + qbRecWhenText(q, rs) + "（首尔时间）");
-	L.push("项目：" + c.recOpt.name + " · " + c.recH + " 小时");
-	L.push("费用：录音 " + qbFmt(q, recTotal) + "，定金 " + qbFmt(q, dep) + " 已收" + (bal > 0 ? "，尾款 " + qbFmt(q, bal) + " 录完结清" : ""));
+	L.push("▍时间");
+	L.push("　" + qbRecWhenText(q, rs) + "（首尔时间）");
 	L.push("");
-	L.push("注意事项");
-	L.push("1. 从进棚准备开始计时，录音与文件整理完成离开为止");
-	L.push("2. 迟到仍按预约时间开始计时");
-	L.push("3. 超时按半小时计，不足半小时按半小时算");
-	L.push("4. 提前 48 小时以上可免费改期 1 次；取消按提前时间退定金：72 小时以上全退，48–72 小时退 70%，24–48 小时退 30%，24 小时内不退");
+	L.push("▍项目");
+	L.push("　" + c.recOpt.name + " · " + c.recH + " 小时");
 	L.push("");
+	L.push("▍费用");
+	L.push("　合计　" + qbFmt(q, recTotal));
+	L.push("　定金　" + qbFmt(q, dep) + "　" + (paid ? "已收" : "待付 · 微信或支付宝"));
+	if (bal > 0) L.push("　尾款　" + qbFmt(q, bal) + "　录完结清");
+	L.push(H);
+	L.push("▍注意事项");
+	L.push("　1. 计时：从进棚准备开始，到录音与文件整理完成离开为止");
+	L.push("　2. 迟到：仍按预约时间开始计时");
+	L.push("　3. 超时：按半小时计，不足半小时按半小时算");
+	L.push("　4. 改期：提前 48 小时以上可免费改 1 次");
+	L.push("　5. 取消：提前 72 小时以上退全部定金；48–72 小时退 70%；24–48 小时退 30%；24 小时内不退");
+	L.push(H);
 	L.push("刀大厨 ChefDao · 期待见面");
 	return L.join("\n");
 }
-function qbCopyBooked() {
-	var txt = qbBookedText(), btn = document.querySelector(".qb-own-copy");
-	var flash = function (t) { if (!btn) return; btn.textContent = t; setTimeout(function () { btn.textContent = "复制「录音已预约」"; }, 2200); };
+function qbCopyBooked(paid, btn) {
+	var txt = qbBookedText(paid), label = btn ? btn.textContent : "";
+	var flash = function (t) { if (!btn) return; btn.textContent = t; setTimeout(function () { btn.textContent = label; }, 2200); };
 	qbWriteClipboard(txt).then(function () { flash("已复制 ✓"); }).catch(function () { window.prompt("复制下面的文字", txt); });
 }
 function qbCopy() {
