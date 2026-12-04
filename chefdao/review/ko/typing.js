@@ -197,4 +197,45 @@ function tyDone() {
 window.tyQuit = () => { if (T) clearTimeout(T.idt); if (T && T.k0 && T.i) { mAdd(Math.round((actNow() - T.a0) / 1000)); save(); } T = null; show('home'); renderHome(); };
 window.tySkip = () => { pDay().tySkip = 1; save(); T = null; show('home'); renderHome(); toast('今天先跳过打字'); };
 window.tyKb = kbHtml;
+
+// 刷词「打出来」的电脑版：按物理键位一个字母一个字母打（不用切输入法）。
+// 先凭记忆打；按错一下就亮出这一下该按的字母和键位，卡 4 秒也亮；「不会」= 整个词亮出来照着打。
+let GD = null;
+window.tyGuide = (box, k, done) => {
+  const toks = Array.from(k).map(ch => ({ ch, ...strokes(ch) })), flat = [];
+  toks.forEach((t, ti) => { if (t.ch === ' ') return; t.seq.forEach((j, si) => { if (J2K[j]) flat.push({ j, ti, si }); }); });
+  GD = { box, toks, flat, m: 0, wbad: 0, reveal: false, hint: false, idk: false, done };
+  box.innerHTML = `<div class="tyg"><div class="tyline ko" data-g="line"></div><div class="tyh" data-g="h"></div>${kbHtml()}</div>`;
+  gdRender();
+};
+window.tyGuideIdk = () => { if (!GD || GD.over) return; GD.idk = GD.reveal = GD.hint = true; gdRender(); };
+window.tyGuideOff = () => { if (GD) clearTimeout(GD.idt); GD = null; };
+function gdRender() {
+  const g = GD, nx = g.flat[g.m], q = s => g.box.querySelector(`[data-g="${s}"]`);
+  q('line').innerHTML = g.toks.map((t, ti) => {
+    if (t.ch === ' ') return ' ';
+    const done = nx ? ti < nx.ti : true, cur = nx && ti === nx.ti;
+    if (cur) { const p = partial(t.parts, nx.si); return `<span class="tyc cur">${p ? `<em>${esc(p)}</em>` : ''}<u>${g.reveal ? esc(t.ch) : '□'}</u></span>`; }
+    return `<span class="tyc${done ? ' ok' : ''}">${done || g.reveal ? esc(t.ch) : '□'}</span>`;
+  }).join('');
+  const k = nx && J2K[nx.j], f = k && FING[k.c.replace('Key', '')];
+  q('h').innerHTML = !nx ? '' : g.hint && k ? `下一下 <b>${esc(nx.j)}</b>${k.sh ? ' · 按住 Shift' : ''}${f ? ' · ' + f : ''}` : '凭记忆打，不用切输入法 · 按错或卡 4 秒会提示';
+  g.box.querySelectorAll('.tyk').forEach(e => e.classList.remove('nx'));
+  if (nx && g.hint && k) { const e = g.box.querySelector(`.tyk[data-c="${k.c}"]`); e && e.classList.add('nx'); if (k.sh) { const s = g.box.querySelector('.tyk.sh'); s && s.classList.add('nx'); } }
+  clearTimeout(g.idt); if (nx && !g.hint && !g.over) g.idt = setTimeout(() => { if (GD === g && !g.over) { g.hint = true; gdRender(); } }, 4000);
+}
+document.addEventListener('keydown', e => {
+  if (!GD || GD.over || !document.body.contains(GD.box)) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || /^(Shift|Caps|Tab|Escape|Backspace|Meta|Alt|Control|Enter|Space)/.test(e.code)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const g = GD, nx = g.flat[g.m]; if (!nx) return;
+  const k = J2K[nx.j], hasSh = !!(KEYS[e.code] && KEYS[e.code][1]);
+  const good = k && e.code === k.c && (k.sh ? e.shiftKey : !(e.shiftKey && hasSh));
+  const fl = (cls) => { const el = g.box.querySelector(`.tyk[data-c="${e.code}"]`); if (el) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); } };
+  if (!good) { g.wbad++; g.hint = true; fl('bad'); return gdRender(); }
+  g.m++; fl('hit'); g.hint = g.idk;
+  if (g.m < g.flat.length) return gdRender();
+  g.over = true; gdRender(); clearTimeout(g.idt);
+  g.done({ ok: !g.idk && g.wbad <= 1, wbad: g.wbad, idk: g.idk });
+}, true);
 })();

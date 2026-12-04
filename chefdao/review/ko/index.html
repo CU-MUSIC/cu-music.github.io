@@ -342,6 +342,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   #wd .wdfb{height:132px}
 }
 .wdnew.cj{color:#fff;background:#7c4dff}.wdnew.ear{color:#fff;background:#ff9500}.wdnew.sp{color:#fff;background:#34c759}.wdk.ear{font-size:56px}.wdquiet{position:absolute;top:10px;right:12px;font-size:13px;font-weight:700;color:var(--mut,#888);background:none;border:1.5px solid var(--line,#ddd);border-radius:10px;padding:3px 10px;font-family:inherit;animation:fadeUp .25s ease-out}
+.spg{grid-column:1/-1;text-align:center;animation:fadeUp .25s ease-out}.spg .tyline{margin-bottom:2px}.spg .tykb{margin-top:12px}
 .spf{display:flex;gap:8px;grid-column:1/-1;animation:fadeUp .25s ease-out}.spf input{flex:1;min-width:0;font-size:24px;padding:12px 14px;border:2px solid var(--line,#ddd);border-radius:14px;font-family:inherit;background:var(--card,#fff);color:inherit}.spf input:focus{outline:none;border-color:#007aff}.spf input.good{border-color:#34c759;background:rgba(52,199,89,.08)}.spf input.bad{border-color:#ff3b30;background:rgba(255,59,48,.06)}.spf input.copy{border-color:#ff9500;background:rgba(255,149,0,.06)}.spf input.shake{animation:spShake .3s}@keyframes spShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.spf .btn{width:auto;padding:0 20px;margin:0}.wdans u{color:#ff3b30;text-decoration-thickness:3px}.wdk.sent{font-size:24px;line-height:1.6;font-weight:600;padding:0 6px}.wdk.sent b{color:#7c4dff;font-weight:900;border-bottom:3px solid #c9b6ff}.wdans.okc{color:var(--gt)}
 .wdnew.ch{color:#fff;background:linear-gradient(90deg,#ff9600,#ff4b4b)}
 .wbar{position:relative;height:12px;border-radius:99px;background:var(--bd);overflow:hidden;margin:8px 0 6px}.wbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;transition:width 1s cubic-bezier(.2,.8,.2,1)}.wbar .kn{background:#84d8ff}.wbar .ms{background:var(--b)}
@@ -1522,7 +1523,7 @@ function wdOpts(word) {
 }
 function wdDayTxt() { const n = ST.wDay && ST.wDay.d === today() ? ST.wDay.n : 0; return `<small>${n < WGOAL ? '第 1 步 ' + n + ' / ' + WGOAL : '今天共 ' + n + ' 个'}</small>`; }
 function wdStart() { W = { a0: actNow(), knB: wordStats().known, slow: [], xp: 0, dayB: ST.day === today() ? ST.dayXp : 0, lvB: lvInfo(ST.xp).lv, n: 0, ok: 0, combo: 0, best: 0, hist: [], again: [], newM: 0, log: [], t0: Date.now() }; ST.w = ST.w || {}; show('wd'); wdShow(); }
-function wdShow() { if (!W) return; if (W.endNow) { W.endNow = 0; return wdEnd(); }
+function wdShow() { if (!W) return; if (window.tyGuideOff) tyGuideOff(); if (W.endNow) { W.endNow = 0; return wdEnd(); }
   clearTimeout(W.nt); stopAudio(); $('wdCh').classList.remove('mt'); $('wd').classList.remove('sp');
   // 连对每满 5 个，下一张是「挑战词」：挑最高级别的新词，而且反过来考（看中文选韩语），对了 +3 XP，错了不断连对
   const chal = W.combo > 0 && W.combo % 5 === 0 && W.lastCh !== W.n;
@@ -1589,11 +1590,35 @@ function spShow() {
   $('wdCard').innerHTML = `<div class="wdk zh">${esc(word.z)}</div><button class="spk" id="wdSpk">${ICON_SPK}</button><span class="wdnew sp">⌨️ 打出来 · ${k.length} 个字</span><div class="wdfb" id="wdFb"></div>`;
   $('wdCard').classList.remove('in'); void $('wdCard').offsetWidth; $('wdCard').classList.add('in');
   clearTimeout(W.rt); W.cur.hid = false; $('wdCh').classList.remove('hid');
+  // 电脑（有实体键盘）：按键位一下一下打，打错当场提示；手机还是输入框
+  if (window.tyGuide && matchMedia('(pointer:fine)').matches) {
+    $('wdCh').innerHTML = '<div id="spG" class="spg"></div>';
+    tyGuide($('spG'), k, r => spGuided(r));
+    $('wdIdk').textContent = '不会，看着打'; $('wdIdk').onclick = () => { tyGuideIdk(); $('wdIdk').textContent = '跳过'; $('wdIdk').onclick = () => { if (!W.cur.done) spGuided({ ok: false, idk: true }); wdShow(); }; };
+    say(k, 1); $('wdSpk').onclick = () => say(k, 1);
+    return;
+  }
   $('wdCh').innerHTML = `<form class="spf" id="spF"><input id="spIn" lang="ko" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="用韩语打出来"><button class="btn blue">确定</button></form>`;
   $('spF').onsubmit = e => { e.preventDefault(); if (!$('spIn').value.trim()) return; spAnswer(false); };
   $('wdIdk').textContent = '不会'; $('wdIdk').onclick = () => spAnswer(true);
   say(k, 1); $('wdSpk').onclick = () => say(k, 1);
   setTimeout(() => { $('spIn') && $('spIn').focus(); setTimeout(() => scrollTo(0, 0), 350); }, 50);
+}
+function spGuided(res) {
+  if (!W || W.cur.done) return; W.cur.done = true; tyGuideOff();
+  const k = W.cur.k, word = WBY[k], ok = res.ok, r = ST.w[k] || { b: 2 }, rt = Math.round(performance.now() - W.cur.t0);
+  W.n++; W.log.push({ id: 'W:' + k, t: 'sp', k, ok: ok ? 1 : 0, a: (res.idk ? '不会' : ok ? '打对' : `按错 ${res.wbad} 下`) + ' · ' + (rt / 1000).toFixed(1) + 's' });
+  ST.sp = ST.sp || {};
+  if (ok) { W.ok++; W.combo++; W.best = Math.max(W.best, W.combo); sfx(true, W.combo % 5 === 0 ? 'combo' : 0); wdXp(2); ST.sp[k] = Math.max(0, (ST.sp[k] || 0) - 1);
+    $('wdFb').insertAdjacentHTML('beforeend', `<div class="wdrt fast">拼对了 +2 · ${(rt / 1000).toFixed(1)} 秒</div>`); }
+  else { ST.sp[k] = (ST.sp[k] || 0) + 1; ST.w[k] = { ...r, b: Math.max(1, r.b - 1), due: Date.now() + WGAP[0] }; W.again.push({ k, at: W.n }); W.combo = 0; sfx(false); say(k, 1);
+    $('wdFb').insertAdjacentHTML('beforeend', `<div class="wdans"><span class="ko">${esc(k)}</span> = ${esc(word.z)}</div><div class="wdvs">${res.idk ? '看着打完了，过几张再考' : `按错 ${res.wbad} 下，过几张再考`}</div>`); }
+  $('wdIdk').textContent = '继续'; $('wdIdk').onclick = wdShow;
+  W.nt = setTimeout(wdShow, ok ? 1200 : 2200);
+  const t = today(); ST.wDay = ST.wDay && ST.wDay.d === t ? ST.wDay : { d: t, n: 0 }; ST.wDay.n++;
+  $('wdc').innerHTML = `<b>${W.n}</b> 个 · 对 ${W.ok}${wdDayTxt()}`; $('wdCombo').textContent = W.combo >= 3 ? '连对 ' + W.combo : ''; $('wdCombo').classList.toggle('on', W.combo >= 3);
+  if (ST.wDay.n === WGOAL) W.endNow = 1;
+  if (W.n % 5 === 0) dayMark(); save(); if (W.n % 5 === 0) push();
 }
 function spAnswer(idk) {
   if (W.cur.done) return wdShow(); W.cur.done = true;
