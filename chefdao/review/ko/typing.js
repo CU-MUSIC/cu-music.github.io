@@ -219,7 +219,7 @@ function gdRender() {
     return `<span class="tyc${done ? ' ok' : ''}">${done || g.reveal ? esc(t.ch) : '□'}</span>`;
   }).join('');
   const k = nx && J2K[nx.j], f = k && FING[k.c.replace('Key', '')];
-  q('h').innerHTML = !nx ? '' : g.hint && k ? `下一下 <b>${esc(nx.j)}</b>${k.sh ? ' · 按住 Shift' : ''}${f ? ' · ' + f : ''}` : '凭记忆打，不用切输入法 · 按错或卡 4 秒会提示';
+  q('h').innerHTML = !nx ? '' : g.hint && k ? `下一下 <b>${esc(nx.j)}</b>${k.sh ? ' · 按住 Shift' : ''}${f ? ' · ' + f : ''}` : '凭记忆打，不用切输入法 · 按错或卡 4 秒会提示 · 回车 = 不会 · 空格 = 再听';
   g.box.querySelectorAll('.tyk').forEach(e => e.classList.remove('nx'));
   if (nx && g.hint && k) { const e = g.box.querySelector(`.tyk[data-c="${k.c}"]`); e && e.classList.add('nx'); if (k.sh) { const s = g.box.querySelector('.tyk.sh'); s && s.classList.add('nx'); } }
   clearTimeout(g.idt); if (nx && !g.hint && !g.over) g.idt = setTimeout(() => { if (GD === g && !g.over) { g.hint = true; gdRender(); } }, 4000);

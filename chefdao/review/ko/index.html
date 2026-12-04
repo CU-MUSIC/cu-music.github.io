@@ -342,6 +342,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   #wd .wdfb{height:132px}
 }
 .wdnew.cj{color:#fff;background:#7c4dff}.wdnew.ear{color:#fff;background:#ff9500}.wdnew.sp{color:#fff;background:#34c759}.wdk.ear{font-size:56px}.wdquiet{position:absolute;top:10px;right:12px;font-size:13px;font-weight:700;color:var(--mut,#888);background:none;border:1.5px solid var(--line,#ddd);border-radius:10px;padding:3px 10px;font-family:inherit;animation:fadeUp .25s ease-out}
+.wo .kk{display:none}@media (pointer:fine){.wo .kk{display:inline-block;font-style:normal;font-size:12px;font-weight:800;color:var(--tx3);border:1.5px solid var(--bd);border-radius:6px;min-width:20px;line-height:18px;margin-right:8px;vertical-align:2px}.wo.gone .kk{opacity:0}}
 .spg{grid-column:1/-1;text-align:center;animation:fadeUp .25s ease-out}.spg .tyline{margin-bottom:2px}.spg .tykb{margin-top:12px}
 .spf{display:flex;gap:8px;grid-column:1/-1;animation:fadeUp .25s ease-out}.spf input{flex:1;min-width:0;font-size:24px;padding:12px 14px;border:2px solid var(--line,#ddd);border-radius:14px;font-family:inherit;background:var(--card,#fff);color:inherit}.spf input:focus{outline:none;border-color:#007aff}.spf input.good{border-color:#34c759;background:rgba(52,199,89,.08)}.spf input.bad{border-color:#ff3b30;background:rgba(255,59,48,.06)}.spf input.copy{border-color:#ff9500;background:rgba(255,149,0,.06)}.spf input.shake{animation:spShake .3s}@keyframes spShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.spf .btn{width:auto;padding:0 20px;margin:0}.wdans u{color:#ff3b30;text-decoration-thickness:3px}.wdk.sent{font-size:24px;line-height:1.6;font-weight:600;padding:0 6px}.wdk.sent b{color:#7c4dff;font-weight:900;border-bottom:3px solid #c9b6ff}.wdans.okc{color:var(--gt)}
 .wdnew.ch{color:#fff;background:linear-gradient(90deg,#ff9600,#ff4b4b)}
@@ -1464,6 +1465,8 @@ document.addEventListener('keydown', e => {
   const x = S.items[S.i];
   if (e.key === 'Enter') { e.preventDefault(); $('go').click(); }
   else if (/^[1-9]$/.test(e.key) && !checked) { const b = document.querySelector(`.ch[data-i="${+e.key - 1}"]`); if (b) b.click(); }
+  else if (e.key === '0' && !checked && $('idk').offsetParent) { e.preventDefault(); $('idk').click(); }
+  else if (e.key === 'Escape') $('quit').click();
   else if (e.key === 'Backspace' && x && x._back) x._back();
   else if (e.key === ' ' && !checked) { e.preventDefault(); const b = document.querySelector('[data-say]'); if (b) b.click(); else if ($('pl')) $('pl').click(); }
 });
@@ -1699,7 +1702,7 @@ function mtShow() {
   $('wdCard').innerHTML = `<div class="mtq">选择配对</div><span class="wdnew ${ear ? 'ear' : 'cj'}">5 对 · 中文 ↔ ${ear ? '听读音' : '韩语'}</span>`;
   $('wdCard').classList.remove('in'); void $('wdCard').offsetWidth; $('wdCard').classList.add('in');
   clearTimeout(W.rt); $('wdCh').classList.remove('hid'); $('wdCh').classList.add('mt');
-  $('wdCh').innerHTML = L.map((k, i) => `<button class="wo" data-s="z" data-k="${esc(k)}" style="animation-delay:${i * 50}ms">${esc(zh1(k))}</button><button class="wo ko${ear ? ' mtear' : ''}" data-s="k" data-k="${esc(R[i])}" style="animation-delay:${i * 50 + 25}ms">${ear ? ICON_SPK : esc(R[i])}</button>`).join('');
+  $('wdCh').innerHTML = L.map((k, i) => `<button class="wo" data-s="z" data-k="${esc(k)}" style="animation-delay:${i * 50}ms"><i class="kk">${i + 1}</i>${esc(zh1(k))}</button><button class="wo ko${ear ? ' mtear' : ''}" data-s="k" data-k="${esc(R[i])}" style="animation-delay:${i * 50 + 25}ms"><i class="kk">${(i + 6) % 10}</i><span class="mtt">${ear ? ICON_SPK : esc(R[i])}</span></button>`).join('');
   $('wdIdk').textContent = '跳过'; $('wdIdk').onclick = () => mtEnd(true);
   document.querySelectorAll('#wdCh .wo').forEach(b => b.onclick = () => mtTap(b));
 }
@@ -1710,7 +1713,7 @@ function mtTap(b) {
   if (!s || s.dataset.s === b.dataset.s) { if (s) s.classList.remove('sel'); if (s === b) { c.sel = null; return; } b.classList.add('sel'); c.sel = b; hap('tap'); return; }
   c.sel = null; s.classList.remove('sel');
   if (s.dataset.k === b.dataset.k) {
-    if (c.ear) [s, b].forEach(x => { if (x.dataset.s === 'k') x.textContent = x.dataset.k; });   // 听音配对：配对了才露出韩文
+    if (c.ear) [s, b].forEach(x => { if (x.dataset.s === 'k') x.querySelector('.mtt').textContent = x.dataset.k; });   // 听音配对：配对了才露出韩文
     s.dataset.ok = b.dataset.ok = 1;   // 马上锁住，变灰动画的 0.35 秒里再点不会重复算
     [s, b].forEach(x => { x.classList.add('good'); setTimeout(() => { x.classList.remove('good'); x.classList.add('gone'); }, 350); });
     hap('tap'); if (--c.left === 0) setTimeout(() => mtEnd(false), 500);
@@ -1819,6 +1822,15 @@ function wdEnd() {
 $('wdQuit').onclick = wdEnd;
 document.addEventListener('keydown', e => {   // 刷词快捷键：1–4 选，回车 / 0 = 不会或继续，空格 = 再听一遍，Esc = 结束
   if (!W || !$('wd').classList.contains('on') || e.metaKey || e.ctrlKey) return;
+  if (W.cur.mt) {   // 配对：左边 1–5，右边 6–0；回车不跳过（跳过用鼠标点，免得误按）
+    if (/^[0-9]$/.test(e.key) && !W.cur.done) { e.preventDefault(); const n = +e.key, side = n >= 1 && n <= 5 ? 'z' : 'k', i = side === 'z' ? n - 1 : (n + 4) % 10; const b = document.querySelectorAll(`#wdCh .wo[data-s="${side}"]`)[i]; if (b) b.click(); }
+    else if (e.key === 'Escape') wdEnd();
+    return;
+  }
+  if (W.cur.sp && !W.cur.done && $('spG')) {   // 电脑版打出来：回车 = 不会 / 跳过，空格 = 再听
+    if (e.key === 'Enter') { e.preventDefault(); $('wdIdk').click(); } else if (e.key === ' ') { e.preventDefault(); say(W.cur.k, 1); } else if (e.key === 'Escape') wdEnd();
+    return;
+  }
   if (W.cur.sp && (!W.cur.done || W.cur.copy)) return;   // 打字卡：键盘留给输入框
   if (W.cur.sp && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return wdShow(); }
   if (/^[1-4]$/.test(e.key) && W.cur.hid) { e.preventDefault(); wdReveal(); }
@@ -1930,6 +1942,23 @@ if (!ST.regFix) { ST.topikReg = 0; ST.regFix = 1; try { localStorage.setItem('ko
 if (ST.predV !== 2) { ST.predV = 2; ST.pred = []; }   // 11-26 预测分换成保守版，旧的曲线作废
 predMark(); try { localStorage.setItem('ko:st', JSON.stringify(ST)); } catch (e) {}
 renderHome(); pull().then(() => { if (pending.length) push(); });
+window.addEventListener('keydown', e => { e._sc = (document.querySelector('.screen.on') || {}).id; }, true);
+// 全键盘：首页 回车 = 开始下一步、数字 = 选第几步；完成页 回车 = 绿色按钮、Esc = 回首页（各页自己的快捷键先处理）
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if ($('sheet').classList.contains('on')) return;
+  const sc = document.querySelector('.screen.on'); if (!sc || sc.id !== e._sc) return;   // 这一下已经被别的页处理、换了屏，就不再接着处理
+  const vis = el => el && el.offsetParent !== null, click = el => { if (vis(el)) { e.preventDefault(); el.click(); return true; } };
+  if (sc.id === 'home') {
+    if (e.key === 'Enter') return click($('rsGo')) || click($('planGo')) || click($('goEndless'));
+    if (/^[1-9]$/.test(e.key)) { const i = +e.key - 1; return click(sc.querySelector(`.pst[data-i="${i}"]`)) || click(sc.querySelectorAll('.scn button')[i]); }
+    return;
+  }
+  if (sc.id === 'done' || (sc.id === 'ty' && $('tyNx'))) {
+    if (e.key === 'Enter') return click([...sc.querySelectorAll('.btn.green')].find(vis));
+    if (e.key === 'Escape') return click($('back')) || click($('tyQuit'));
+  }
+});
 if (/[?&]go=daily/.test(location.search)) { history.replaceState(null, '', location.pathname); (planNext() || { go: () => start('study', buildStudy()) }).go(); }   // 推送点进来直接开始第一题
 </script>
 </body>
