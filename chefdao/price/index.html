@@ -564,6 +564,12 @@
 		.qb-rc-d.off { color: rgba(var(--ink), 0.22); }
 		.qb-rc-d.sun:not(.sel) .qb-rc-n { color: rgba(var(--ink), 0.42); box-shadow: inset 0 0 0 1px rgba(var(--ink), 0.14); }
 		.qb-bd-line.deliver > span:first-child { flex-shrink: 0; white-space: nowrap; margin-right: 12px; }
+		.qb-pay { margin: 4px 0 14px; padding: 16px; border-radius: 14px; border: 0.5px solid var(--border-hover); background: rgba(var(--ink), 0.03); text-align: center; }
+		.qb-pay-h { font-size: 16px; font-weight: 650; margin-bottom: 12px; }
+		.qb-pay-h b { color: var(--green-soft); font-weight: 700; margin-left: 4px; }
+		.qb-pay img { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; border-radius: 10px; }
+		.qb-pay-s { margin-top: 10px; font-size: 13px; line-height: 1.7; color: var(--text-secondary); text-align: left; }
+		.qb-pay-save { display: inline-block; margin-top: 8px; padding: 8px 14px; font-size: 13px; color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
 		.qb-rc-sunnote { margin-top: 6px; font-size: 13px; line-height: 1.6; color: var(--amber-t); }
 		.qb-own { margin-top: 18px; padding: 14px; border-radius: 12px; border: 0.5px dashed var(--border-hover); }
 		.qb-own-h { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--text-secondary); margin-bottom: 10px; }
@@ -579,7 +585,9 @@
 		@media (hover: hover) { .qb-rc-t:not(.on):hover { background: rgba(var(--ink), 0.11); color: var(--text-primary); } }
 		.qb-rc-t.on { background: var(--green-soft); color: var(--bg, #0d1410); animation: qbRcPop 0.34s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
 		.qb-rc-t.on:not([style]) { animation: none; }
-		.qb-rc-t.busy { background: transparent; box-shadow: inset 0 0 0 1px rgba(var(--ink), 0.08); color: rgba(var(--ink), 0.2); cursor: default; pointer-events: none; }
+		.qb-rc-t.busy { background: transparent; box-shadow: inset 0 0 0 1px rgba(var(--ink), 0.08); color: rgba(var(--ink), 0.2); }
+		.qb-rc-t.busy:disabled { cursor: default; pointer-events: none; }
+		.qb-rc-t.busy:not(:disabled) { color: var(--amber-t); cursor: pointer; }
 		.qb-rc-t.busy .qb-rc-h { text-decoration: line-through; text-decoration-thickness: 1px; }
 		.qb-rc-t.on.half { background: rgba(var(--ink), 0.06); color: var(--text-primary); }
 		.qb-rc-t.on.half::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 50%; background: var(--green-soft); }
@@ -3824,7 +3832,7 @@ function qbRecDayOk(iso) {
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return false;
 	var d = new Date(iso + "T00:00:00"), t = new Date(); t.setHours(0, 0, 0, 0);
 	var diff = Math.round((d - t) / 86400000);
-	if (!(diff >= 1 && diff <= REC_WEEKS * 7 + 6) || REC_BUSY[iso] === "all") return false;
+	if (!(diff >= 1 && diff <= REC_WEEKS * 7 + 6) || (REC_BUSY[iso] === "all" && !qbIsOwner())) return false;
 	return qbRecNear(iso, qbState.rec ? qbState.rec.h : 2, REC_OPEN) != null; // 这天剩下的空档连一段都放不下也算不可约
 }
 // 不可约的小时：Worker /recbusy 从刀大厨的 Apple 日历算出来（首尔时间，只有小时，没有日程内容）
@@ -3844,6 +3852,7 @@ function qbRecHourBusy(iso, t) { var b = REC_BUSY[iso]; return b === "all" || !!
 function qbRecSlotOk(t, h, iso) {
 	if (!(typeof t === "number" && t >= REC_OPEN && t + h <= REC_CLOSE && t % 1 === 0)) return false;
 	iso = iso || (qbState.rec && qbState.rec.d);
+	if (qbIsOwner()) return true; // 刀大厨自己排：日历上有日程也能约（划线照样显示，提醒有冲突）
 	for (var k = t; k < t + h; k++) if (qbRecHourBusy(iso, k)) return false;
 	return true;
 }
@@ -3907,7 +3916,7 @@ function qbRecWhenHtml(q, rs) {
 			var k = t - (rs.t == null ? -99 : rs.t), on = k >= 0 && k < lit, busy = !on && qbRecHourBusy(rs.d, t);
 			var bc = "qb-rc-t" + (on ? " on" : "") + (busy ? " busy" : "") + (on && k === 0 ? " first" : "") + (on && half && k === lit - 1 ? " half" : "");
 			var st = on && qbRecAnim === "when" ? ' style="animation-delay:' + (k * 70) + 'ms"' : "";
-			html += '<button type="button" class="' + bc + '"' + st + (busy ? ' disabled' : ' onclick="qbRecTime(' + t + ')"') + '><span class="qb-rc-h">' + t + '</span><span class="qb-rc-mm">:00</span></button>';
+			html += '<button type="button" class="' + bc + '"' + st + (busy && !qbIsOwner() ? ' disabled' : ' onclick="qbRecTime(' + t + ')"') + '><span class="qb-rc-h">' + t + '</span><span class="qb-rc-mm">:00</span></button>';
 		}
 		html += '</div>';
 	}
@@ -4712,6 +4721,7 @@ function renderQuoteBuilder() {
 			+ (c.balance > 0 ? '<div class="qb-split-row"><span>' + q.recBalLabel + '</span><span class="qb-split-val">' + qbFmt(q, c.balance) + '</span></div>' : '')
 			+ qbWhy(q.depositWhy, q.recDepNote.replace("{d}", qbFmt(q, c.deposit)))
 			+ '</div></div>'
+			+ qbPayHtml(c)
 			+ '<button class="qb-cta" onclick="qbOrderOpen()">' + qbOrderT().btn + '</button>'
 			+ '<button class="qb-reset qb-copy" onclick="qbCopy()">' + q.cta + '</button>'
 			+ '<button class="qb-reset" onclick="qbReset()">' + q.reset + '</button>'
@@ -4808,6 +4818,7 @@ function renderQuoteBuilder() {
 				+ (qbHasMember() ? '<span class="qb-fast-tag">' + q.fastTag + '</span>' : '')
 				+ '</span><span class="qb-bd-val">' + delivStr + '</span></div>'
 				+ splitHtml + aaHtml + fineHtml + (qbState.taste ? '<div class="qb-taste-note">' + qbTasteText('note', q) + '</div>' : '') + '</div>'
+			+ qbPayHtml(c)
 			+ '<button class="qb-cta" onclick="qbOrderOpen()">' + qbOrderT().btn + '</button>'
 			+ (c.count > 1 ? '<button class="qb-share" onclick="qbShareLink()">' + q.share + '</button>' : '')
 			+ '<button class="qb-reset qb-copy" onclick="qbCopy()">' + q.cta + '</button>'
@@ -5093,23 +5104,37 @@ function qbQuoteText() {
 // ── 刀大厨视角：收到录音款后，一键复制「录音已预约」发给客户 ──────────
 // 只在打开过 Insights 看板的设备上出现（同域 localStorage 里有 insights:key），客户看不到。
 // 地址加 #me 也能临时打开（换设备时用）。
+// ── 扫码付定金：报价单最后放微信 / 支付宝收款码（和审听页尾款同一张图）──
+// 码收的是人民币，只在币种为人民币时出现；韩元 / 美元的价格表是另一套数，换算会算错钱。
+// 客户付完点「确认下单」，订单进 Insights，刀大厨核对到账后再确认。
+var QB_PAY_IMG = "../review/pay.jpg?v=20261115a";
+var QB_PAY_T = {
+	zh: { h: "扫码付定金", sub: "微信或支付宝扫码；手机上长按图片保存后扫一扫。付款后点「确认下单」，核对到账后确认档期。", save: "保存收款码" },
+	en: { h: "Scan to pay the deposit", sub: "WeChat Pay or Alipay. On a phone, long-press to save the image, then scan it. After paying, tap the button below; the booking is confirmed once payment is checked.", save: "Save QR code" },
+	ko: { h: "QR로 계약금 결제", sub: "위챗페이 또는 알리페이. 휴대폰에서는 이미지를 길게 눌러 저장한 뒤 스캔하세요. 결제 후 아래 버튼을 누르면 입금 확인 후 일정이 확정됩니다.", save: "QR 저장" }
+};
+function qbPayHtml(c) {
+	if (currentCur !== "zh" || !c || !(c.deposit > 0)) return "";
+	var t = QB_PAY_T[currentLang] || QB_PAY_T.zh, q = I18N[currentLang].quote;
+	return '<div class="qb-pay"><div class="qb-pay-h">' + t.h + ' <b>' + qbFmt(q, c.deposit) + '</b></div>'
+		+ '<img src="' + QB_PAY_IMG + '" alt="WeChat Pay / Alipay" loading="lazy" width="1000" height="718">'
+		+ '<div class="qb-pay-s">' + t.sub + '</div>'
+		+ '<a class="qb-pay-save" href="' + QB_PAY_IMG + '" download="刀大厨收款码.jpg">' + t.save + '</a></div>';
+}
 function qbIsOwner() {
 	if (/(^|[#&])me\b/.test(location.hash || "")) return true;
 	try { return !!localStorage.getItem("insights:key"); } catch (e) { return false; }
 }
-var qbOwnName = "";
 function qbOwnHtml() {
 	if (!qbIsOwner() || !qbState.rec || !qbRecWhenText(I18N.zh.quote, qbState.rec)) return "";
 	return '<div class="qb-own"><div class="qb-own-h">刀大厨视角 · 收到录音款后发给客户</div>'
-		+ '<input id="qb-own-name" type="text" placeholder="客户称呼，例如 A&amp;C" value="' + qbOwnName.replace(/"/g, "&quot;") + '" oninput="qbOwnName=this.value">'
 		+ '<button class="qb-reset qb-own-copy" onclick="qbCopyBooked()">复制「录音已预约」</button></div>';
 }
 function qbBookedText() {
 	var q = I18N.zh.quote, c = qbCompute(q), rs = qbState.rec;
 	var dep = c.recOnly ? c.deposit : c.recDeposit, recTotal = c.recOnly ? c.total : c.rec, bal = Math.max(0, recTotal - dep);
-	var name = (qbOwnName || "").trim();
 	var L = [];
-	L.push((name ? "【" + name + "】" : "") + "您好，录音已预约 ✓");
+	L.push("【　　】您好，录音已预约 ✓"); // 称呼留空，发微信前自己填
 	L.push("");
 	L.push("时间：" + qbRecWhenText(q, rs) + "（首尔时间）");
 	L.push("项目：" + c.recOpt.name + " · " + c.recH + " 小时");
