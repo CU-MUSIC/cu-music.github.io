@@ -30,6 +30,17 @@
 .rc-add{display:grid;gap:8px;padding:12px 0 14px}.rc-add input{width:100%;font:inherit;font-size:16px;background:var(--fill);border:0;border-radius:10px;padding:11px 12px;color:var(--text);outline:none}
 .rc-add button{font-size:16px;font-weight:650;padding:12px;border-radius:12px;background:var(--pearl);color:var(--ink)}
 .rc-how{font-size:14px;line-height:1.75;color:var(--text-3);padding:0 2px 14px}.rc-how b{color:var(--text-2);font-weight:600}
+.pl{background:var(--fill);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.pl-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.pl-h b{font-size:17px}.pl-h span{font-size:13px;color:var(--text-3)}
+.pl-d{font-size:13px;color:var(--text-3);margin:12px 0 4px}
+.pl-b{display:flex;gap:10px;font-size:15px;line-height:1.6;padding:3px 0}.pl-b em{font-style:normal;color:var(--text-3);font-variant-numeric:tabular-nums;min-width:92px;white-space:nowrap}
+.pl-b i{font-style:normal;font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px;margin-right:6px;background:rgba(127,184,148,.16);color:#7fb894}.pl-b i.rev{background:rgba(233,161,154,.14);color:var(--red)}
+.pl-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pl-bt button{font-size:14px;padding:7px 12px;border-radius:99px;background:var(--fill-3);color:var(--text-2)}
+.pl-x{padding:2px 0 8px}.pl-s{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px;border-top:.5px solid var(--hair);font-size:15px}
+.pl-s small{color:var(--text-3);font-size:13px;margin-left:6px}.pl-s button{font-size:13px;padding:5px 10px;border-radius:99px;background:var(--fill-3);color:var(--text-2);white-space:nowrap}.pl-s.off{opacity:.45}
+.pl-cap{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:6px 0 4px}.pl-cap label{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;color:var(--text-3)}
+.pl-cap input,.pl-win input{width:64px;font:inherit;font-size:16px;text-align:center;background:var(--fill-3);border:0;border-radius:9px;padding:7px 2px;color:var(--text);outline:none}
+.pl-win{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--text-3);padding:8px 0}
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -40,6 +51,47 @@
   const hm = ms => { const d = new Date(ms + SEOUL); return d.getUTCHours() + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
   const hdr = () => ({ Authorization: 'Bearer ' + G.KEY, 'Content-Type': 'application/json' });
 
+  let PD = null, ploading = false, pasked = false;
+  try { PD = JSON.parse(ls.get('insights:plan') || 'null'); } catch (e) { PD = null; }
+  async function pload(body) {
+    if (ploading) return; ploading = true; pasked = true;
+    try {
+      const j = await (await fetch(G.API + '/plan', body ? { method: 'POST', headers: hdr(), body: JSON.stringify(body) } : { headers: hdr() })).json();
+      if (j.ok) { PD = j; ls.set('insights:plan', JSON.stringify(j)); }
+    } catch (e) {}
+    ploading = false; if (G.tab === 'rec' && !G.typing()) G.render();
+  }
+  const KN = { edit: '编辑', mix: '混音', rev: '改稿' }, WDN = ['日', '一', '二', '三', '四', '五', '六'];
+  const short = t => String(t || '').replace(/^\d+\.\s*/, '');
+  function planHtml() {
+    if (!PD) return `<div class="pl"><div class="pl-h"><b>混音经纪人</b><span>${ploading ? '正在排…' : '没读到排期'}</span></div></div>`;
+    const by = {}; for (const b of PD.blocks) { const d = iso(b.s); (by[d] = by[d] || []).push(b); }
+    const days = Object.keys(by).sort().slice(0, 7), today = iso(Date.now());
+    const hrsLeft = PD.blocks.reduce((a, b) => a + (b.e - b.s) / 36e5, 0);
+    const last = PD.blocks.length ? iso(PD.blocks[PD.blocks.length - 1].e - 1) : '';
+    let h = `<div class="pl"><div class="pl-h"><b>混音经纪人</b><span>剩 ${Math.round(hrsLeft * 10) / 10} 小时活${last ? ' · 排到 ' + last.slice(5).replace('-', '/') : ''}${PD.unplaced.length ? ' · <b style="color:var(--red)">' + PD.unplaced.length + ' 段排不下</b>' : ''}</span></div>`;
+    if (!days.length) h += '<div class="pl-d">没有要排的活</div>';
+    for (const d of days) {
+      const wd = new Date(Date.parse(d + 'T00:00:00Z')).getUTCDay();
+      h += `<div class="pl-d">${d === today ? '今天' : d.slice(5).replace('-', '/') + ' 周' + WDN[wd]}</div>` + by[d].map(b => `<div class="pl-b"><em>${hm(b.s)}–${hm(b.e)}</em><span><i class="${b.kind}">${KN[b.kind]}${b.kind === 'rev' && b.r ? ' ' + b.r : ''}</i>${G.esc(short(b.title))}</span></div>`).join('');
+    }
+    h += `<div class="pl-bt"><button id="plSub">订阅到 Apple 日历</button><button id="plCopy">复制订阅链接</button></div></div>`;
+    // 排什么 / 怎么排
+    const songs = PD.list || [], c = PD.conf;
+    const projs = [...new Set(songs.filter(x => x.pslug).map(x => x.pslug + '\u0001' + x.proj))];
+    h += `<details class="rc-fold" id="plFold"${ls.get('insights:plfold') === '1' ? ' open' : ''}><summary>经纪人怎么排<span>每天上限、暂停某首</span></summary><div class="pl-x">
+      <div class="rc-sub">每天最多几小时活（课和录音之外）</div>
+      <div class="pl-cap">${[1, 2, 3, 4, 5, 6, 0].map(w => `<label>周${WDN[w]}<input inputmode="decimal" data-cap="${w}" value="${c.cap[w]}"></label>`).join('')}</div>
+      <div class="pl-win"><span>只排在</span><input inputmode="numeric" id="plW0" value="${c.win[0]}"><span>点到</span><input inputmode="numeric" id="plW1" value="${c.win[1]}"></div>
+      <div class="rc-sub">每类活算几小时</div>
+      <div class="pl-cap" style="grid-template-columns:repeat(3,minmax(0,1fr))">${Object.keys(KN).map(k => `<label>${KN[k]}<input inputmode="decimal" data-hrs="${k}" value="${c.hrs[k]}"></label>`).join('')}</div>
+      <div class="pl-bt"><button id="plSave">保存设置</button></div>
+      <div class="rc-sub">要排的歌（点「暂停」就不排）</div>
+      ${projs.map(pp => { const [ps, pt] = pp.split('\u0001'), off = c.skip.includes('p:' + ps); return `<div class="pl-s${off ? ' off' : ''}"><span><b>${G.esc(pt)}</b><small>整个项目</small></span><button data-plskip="p:${G.esc(ps)}" data-on="${off ? '' : 1}">${off ? '恢复' : '暂停'}</button></div>`; }).join('')}
+      ${songs.map(x => `<div class="pl-s${x.off ? ' off' : ''}"><span>${G.esc(short(x.title))}<small>${x.steps.map(k => KN[k]).join(' + ')}</small></span><button data-plskip="${G.esc(x.slug)}" data-on="${c.skip.includes(x.slug) ? '' : 1}">${c.skip.includes(x.slug) ? '恢复' : '暂停'}</button></div>`).join('')}
+    </div></details>`;
+    return h;
+  }
   async function load(fresh, body) {
     if (loading) return; loading = true; asked = true; if (!G.typing()) G.render();
     try {
@@ -62,7 +114,8 @@
     if (!RD) return `<div class="msg">${loading ? '正在读取日历…' : '没读到' + (err ? '（' + G.esc(err) + '）' : '') + ' <button class="wk-more" id="rcRetry">重试</button>'}</div>`;
     const open = RD.open || 10, close = RD.close || 22, cals = RD.cals || [], calName = Object.fromEntries(cals.map(c => [c.id, c.name]));
     const today = iso(Date.now()), t0 = Date.parse(today + 'T00:00:00Z');
-    let html = `<div class="rc-top"><span>首尔时间 · ${loading ? '刷新中…' : '读取于 ' + hm(RD.at || Date.now())}${cals.length ? '' : ' · 还没连日历'}</span><button id="rcFresh"${loading ? ' disabled' : ''}>刷新</button></div>`;
+    if (!pasked) pload();
+    let html = planHtml() + `<div class="rc-top"><span>首尔时间 · ${loading ? '刷新中…' : '读取于 ' + hm(RD.at || Date.now())}${cals.length ? '' : ' · 还没连日历'}</span><button id="rcFresh"${loading ? ' disabled' : ''}>刷新</button></div>`;
     if (err) html += `<div class="rc-err">${G.esc(err)}</div>`;
     for (const e of RD.errs || []) html += `<div class="rc-err">「${G.esc(calName[e.id] || '日历')}」没读到（${G.esc(e.err)}），这个日历里的时间价格页暂时不会灰掉</div>`;
     for (let i = 0; i < 28; i++) {
@@ -86,7 +139,16 @@
   window.bindRec = () => {
     const q = s => G.root.querySelector(s);
     const rt = q('#rcRetry'); if (rt) rt.onclick = () => { err = ''; load(true); };
-    const fr = q('#rcFresh'); if (fr) fr.onclick = () => load(true);
+    const fr = q('#rcFresh'); if (fr) fr.onclick = () => { load(true); pload(); };
+    const pf = q('#plFold'); if (pf) pf.ontoggle = () => ls.set('insights:plfold', pf.open ? '1' : '0');
+    const ps = q('#plSub'); if (ps) ps.onclick = () => { location.href = PD.ics; };
+    const pc = q('#plCopy'); if (pc) pc.onclick = async () => { try { await navigator.clipboard.writeText(PD.ics); G.toast('已复制，粘到 日历 → 文件 → 新建日历订阅', 3000); } catch (e) { G.toast(PD.ics, 6000); } };
+    G.root.querySelectorAll('[data-plskip]').forEach(b => b.onclick = () => pload({ skip: b.dataset.plskip, on: !!b.dataset.on }));
+    const sv = q('#plSave'); if (sv) sv.onclick = () => {
+      const cap = [0, 0, 0, 0, 0, 0, 0]; G.root.querySelectorAll('[data-cap]').forEach(i => cap[+i.dataset.cap] = +i.value || 0);
+      const hrs = {}; G.root.querySelectorAll('[data-hrs]').forEach(i => hrs[i.dataset.hrs] = +i.value || 1);
+      pload({ conf: { cap, hrs, win: [+q('#plW0').value, +q('#plW1').value] } }).then(() => G.toast('已重排', 1500));
+    };
     const fd = q('#rcFold'); if (fd) fd.ontoggle = () => ls.set('insights:rcfold', fd.open ? '1' : '0');
     G.root.querySelectorAll('[data-rcdel]').forEach(b => b.onclick = () => { if (confirm('不再读这个日历？（Apple 日历里的日程不受影响）')) load(true, { del: +b.dataset.rcdel }); });
     // 点一条日程：挡 / 不挡。不挡 = 加一个忽略词（默认整段标题，可以改短，比如只留「Uin」）
