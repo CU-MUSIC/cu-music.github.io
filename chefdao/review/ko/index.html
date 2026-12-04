@@ -460,7 +460,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 const _t = Math.floor(Date.now() / 6e5);
 // 一打开就先去拿云端进度，和题库并行下载
 try { const k = (/[#&]k=([\w-]+)/.exec(location.hash) || [])[1] || localStorage.getItem('insights:key'); if (k) window._pre = fetch('https://stats.cumusic.work/ko?days=30', { headers: { Authorization: 'Bearer ' + k }, cache: 'no-store' }); } catch (e) {}
-document.write('<script src="data.js?t=' + _t + '"><\/script><script src="topik.js?t=' + _t + '"><\/script><script src="a/index.js?t=' + _t + '"><\/script><script src="words.js?t=' + _t + '"><\/script><script src="words-origin.js?t=' + _t + '"><\/script><script src="conj.js?t=' + _t + '"><\/script><script src="grammar.js?t=' + _t + '"><\/script><script src="freq.js?t=' + _t + '"><\/script><script src="ex.js?t=' + _t + '"><\/script><script src="ask.js?t=' + _t + '"><\/script><script src="exd.js?t=' + _t + '"><\/script><script src="typing.js?t=' + _t + '"><\/script>');
+document.write('<script src="data.js?t=' + _t + '"><\/script><script src="topik.js?t=' + _t + '"><\/script><script src="a/index.js?t=' + _t + '"><\/script><script src="words.js?t=' + _t + '"><\/script><script src="words-origin.js?t=' + _t + '"><\/script><script src="conj.js?t=' + _t + '"><\/script><script src="grammar.js?t=' + _t + '"><\/script><script src="freq.js?t=' + _t + '"><\/script><script src="ex.js?t=' + _t + '"><\/script><script src="ask.js?t=' + _t + '"><\/script><script src="exd.js?t=' + _t + '"><\/script><script src="typing.js?t=' + _t + '"><\/script><script src="mp.js?t=' + _t + '"><\/script>');
 </script>
 <script>
 const { LESSONS, INTRO, SENT, DAILY } = window.KO;
@@ -1677,47 +1677,46 @@ const MPG = [[0, 15, 1], [3, 16, 4], [7, 17, 8], [12, 14, 13], [9, 10]];   // �
 const MPN = { 0: 'ㄱ', 15: 'ㅋ', 1: 'ㄲ', 3: 'ㄷ', 16: 'ㅌ', 4: 'ㄸ', 7: 'ㅂ', 17: 'ㅍ', 8: 'ㅃ', 12: 'ㅈ', 14: 'ㅊ', 13: 'ㅉ', 9: 'ㅅ', 10: 'ㅆ' };
 const MPK = { 0: '平音', 3: '平音', 7: '平音', 12: '平音', 9: '平音', 15: '送气音', 16: '送气音', 17: '送气音', 14: '送气音', 1: '紧音', 4: '紧音', 8: '紧音', 13: '紧音', 10: '紧音' };
 const MPT = { 平音: '平音：轻轻发，带一点气', 送气音: '送气音：嘴前冲出一股强气，手放嘴前能感到', 紧音: '紧音：喉咙绷紧，几乎没气，音更硬更高' };
-function mpVar(k) {   // → { i: 换的是第几个字, opts: [正确, 变体…] } 或 null
-  const cs = [...k]; let best = null;
-  cs.forEach((ch, i) => {
-    const c = ch.charCodeAt(0) - 0xAC00; if (c < 0 || c > 11171) return;
-    if (i > 0) { const p = cs[i - 1].charCodeAt(0) - 0xAC00; if (p < 0 || p > 11171 || p % 28) return; }
-    const L = Math.floor(c / 588), g = MPG.find(x => x.includes(L)); if (!g) return;
-    if (i === cs.length - 1 && i > 0 && ch === '다') return;   // 动词词尾 -다 不考
-    const score = (L === 7 || L === 3 || L === 17 || L === 16 ? 2 : 1) + (MPK[L] !== '平音' ? 1.5 : 0) + Math.random();   // ㅂㅍ ㄷㅌ 错得最多；词里本来就是送气 / 紧音的字更值得考
-    if (!best || score > best.s) best = { s: score, i, L, g, base: c - L * 588 };
-  });
-  if (!best) return null;
-  const opts = best.g.map(L => cs.map((ch, j) => j === best.i ? String.fromCharCode(0xAC00 + L * 588 + best.base) : ch).join(''));
-  return { i: best.i, L: best.L, opts };
-}
-function mpPool() { const w = ST.w || {}, rec = W.hist.slice(-4); return WL.filter(x => w[x.k] && w[x.k].b >= 1 && !rec.includes(x.k) && /^[가-힣]{1,5}$/.test(x.k) && clip(x.k)); }
+// 12-04 重做（用户：老考同一个词，记住了选项，耳朵还是分不出）：
+// 播放的是三种写法里随机一种（不一定是真词，背不出来，只能靠听），男女声随机；按最弱的辅音组挑词，2 天内听过的词不再出；
+// 答错自动对比播放「正确的 → 你选的 → 正确的」，答完按 1–3 可以分别听每个写法
+const MPGRP = { 7: 'ㅂ ㅍ ㅃ', 3: 'ㄷ ㅌ ㄸ', 0: 'ㄱ ㅋ ㄲ', 12: 'ㅈ ㅊ ㅉ', 9: 'ㅅ ㅆ' };
+const mpL = (f, i) => Math.floor(([...f][i].charCodeAt(0) - 0xAC00) / 588);
+const mpG0 = L => +Object.keys(MPGRP).find(g => MPG.find(x => x.includes(+g)).includes(L));
+function mpPool() { const M = window.KO_MP || [], seen = ST.mpSeen || {}, now = Date.now(); return M.filter(([k, , fs]) => !(seen[k] > now - 2 * DAY) && !W.hist.slice(-6).includes(k) && fs.every(f => clip(f, 'F') && clip(f, 'M'))); }
 function mpShow() {
-  const sp = ST.sp || {}, pool = shuffle(mpPool()).map(x => ({ x, v: mpVar(x.k) })).filter(o => o.v);
-  if (!pool.length) return wdShow();
-  pool.sort((a, b) => (sp[b.x.k] || 0) - (sp[a.x.k] || 0));   // 拼错过的词优先
-  const { x, v } = pool[0], k = x.k, opts = shuffle(v.opts);
-  W.cur = { mp: true, k, v, done: false, t0: performance.now() }; W.hist.push(k);
+  const pool = mpPool(); if (!pool.length) return wdShow();
+  const acc = g => { const h = (ST.mpg || {})[g] || []; return h.length >= 4 ? h.filter(Boolean).length / h.length : .5; };
+  const by = {}; pool.forEach(x => { const g = mpG0(mpL(x[2][0], x[1])); (by[g] = by[g] || []).push(x); });
+  const gs = Object.keys(by), wts = gs.map(g => 1.2 - acc(g)), sum = wts.reduce((a, b) => a + b, 0);
+  let r = Math.random() * sum, g = gs[0]; for (let i = 0; i < gs.length; i++) { r -= wts[i]; if (r <= 0) { g = gs[i]; break; } }   // 越弱的组越常出，但每组都会出
+  const [k, idx, forms] = shuffle(by[g])[0], tgt = forms[Math.random() * forms.length | 0], v = Math.random() < .5 ? 'F' : 'M', opts = shuffle(forms);
+  W.cur = { mp: true, k, idx, forms, tgt, v, g: +g, done: false, t0: performance.now() }; W.hist.push(k);
   $('wdc').innerHTML = `<b>${W.n}</b> 个 · 对 ${W.ok}${wdDayTxt()}`;
-  $('wdCard').innerHTML = `<div class="wdk ear">👂</div><button class="spk" id="wdSpk">${ICON_SPK}</button><span class="wdnew ear">听辨 · 平音 / 送气 / 紧音</span><div class="wdfb" id="wdFb"></div>`;
+  $('wdCard').innerHTML = `<div class="wdk ear">👂</div><button class="spk" id="wdSpk">${ICON_SPK}</button><span class="wdnew ear">听辨 · ${MPGRP[g]}</span><div class="wdfb" id="wdFb"></div>`;
   $('wdCard').classList.remove('in'); void $('wdCard').offsetWidth; $('wdCard').classList.add('in');
   clearTimeout(W.rt); W.cur.hid = false; $('wdCh').classList.remove('hid');
-  $('wdCh').innerHTML = opts.map((o, i) => `<button class="wo ko" data-k="${esc(o)}"><span class="wn">${i + 1}</span>${[...o].map((c, j) => j === v.i ? `<b class="mpx">${esc(c)}</b>` : esc(c)).join('')}</button>`).join('');
+  $('wdCh').innerHTML = opts.map((o, i) => `<button class="wo ko" data-k="${esc(o)}"><span class="wn">${i + 1}</span>${[...o].map((c, j) => j === idx ? `<b class="mpx">${esc(c)}</b>` : esc(c)).join('')}</button>`).join('');
   $('wdIdk').textContent = '听不出来'; $('wdIdk').onclick = () => mpAnswer(null);
-  say(k, 0.9); $('wdSpk').onclick = () => say(k, 0.9);
+  const play = () => mpPlay([tgt]); play(); $('wdSpk').onclick = play;
   document.querySelectorAll('#wdCh .wo').forEach(b => b.onclick = () => mpAnswer(b));
 }
+function mpPlay(fs) { const v = W.cur.v; playClips(fs.map(f => ({ src: clip(f, v), text: f, rate: 1, v }))); }
 function mpAnswer(b) {
-  const c = W.cur; if (!c || !c.mp) return; if (c.done) return wdShow(); c.done = true;
-  const k = c.k, ok = !!b && b.dataset.k === k, rt = Math.round(performance.now() - c.t0), pick = b ? b.dataset.k : '';
-  document.querySelectorAll('#wdCh .wo').forEach(x => { x.classList.toggle('good', x.dataset.k === k); if (x === b && !ok) x.classList.add('bad'); if (x.dataset.k !== k && x !== b) x.classList.add('dim'); });
-  const pL = pick ? Math.floor(([...pick][c.v.i].charCodeAt(0) - 0xAC00) / 588) : null;
-  ST.mp = ST.mp || {}; const g0 = MPN[MPG.find(x => x.includes(c.v.L))[0]]; ST.mp[g0] = (ST.mp[g0] || []).concat(ok ? 1 : 0).slice(-20);
-  W.n++; W.log.push({ id: 'P:' + k, t: 'mp', k, ok: ok ? 1 : 0, a: (pick || '听不出来') + ' · ' + (rt / 1000).toFixed(1) + 's' });
-  const kind = MPK[c.v.L], wrongKind = pL != null && !ok ? MPK[pL] : '';
-  $('wdFb').insertAdjacentHTML('beforeend', `<div class="wdans ${ok ? 'okc' : ''}"><span class="ko">${esc(k)}</span> = ${esc(WBY[k].z)}</div><div class="wdvs">这里是 <b>${MPN[c.v.L]}</b>（${MPT[kind]}）${wrongKind ? `<br>你选的 ${MPN[pL]} 是${wrongKind}` : ''}</div>`);
-  if (ok) { W.ok++; W.combo++; W.best = Math.max(W.best, W.combo); sfx(true, W.combo % 5 === 0 ? 'combo' : 0); wdXp(2); W.nt = setTimeout(wdShow, 900); }
-  else { W.combo = 0; sfx(false); ST.sp = ST.sp || {}; ST.sp[k] = (ST.sp[k] || 0) + 1; setTimeout(() => say(k, 0.75), 500); }   // 听错：慢速再放一遍，「打出来」也会优先考这个词
+  const c = W.cur; if (!c || !c.mp) return;
+  if (c.done) { if (b) return mpPlay([b.dataset.k]); return wdShow(); }   // 答完：点 / 按 1–3 听那个写法，回车下一张
+  c.done = true;
+  const ok = !!b && b.dataset.k === c.tgt, pick = b ? b.dataset.k : '', rt = Math.round(performance.now() - c.t0);
+  document.querySelectorAll('#wdCh .wo').forEach(x => { x.classList.toggle('good', x.dataset.k === c.tgt); if (x === b && !ok) x.classList.add('bad'); });
+  ST.mpg = ST.mpg || {}; ST.mpg[c.g] = (ST.mpg[c.g] || []).concat(ok ? 1 : 0).slice(-20);
+  ST.mpSeen = ST.mpSeen || {}; ST.mpSeen[c.k] = Date.now();
+  const hL = mpL(c.tgt, c.idx), pL = pick ? mpL(pick, c.idx) : null;
+  if (!ok && pick) { ST.mpc = ST.mpc || {}; const key = MPN[hL] + '>' + MPN[pL]; ST.mpc[key] = (ST.mpc[key] || 0) + 1; }   // 混淆记录：听到 ㅍ 选成 ㅂ
+  W.n++; W.log.push({ id: 'P:' + c.tgt, t: 'mp', k: c.tgt, ok: ok ? 1 : 0, a: (pick || '听不出来') + ' · ' + c.v + ' · ' + (rt / 1000).toFixed(1) + 's' });
+  const mean = f => WBY[f] ? `<span class="ko">${esc(f)}</span> = ${esc(WBY[f].z)}` : `<span class="ko">${esc(f)}</span>（不是常用词，只练耳朵）`;
+  $('wdFb').insertAdjacentHTML('beforeend', `<div class="wdans ${ok ? 'okc' : ''}">听到的是 ${mean(c.tgt)}</div><div class="wdvs">${MPN[hL]}：${MPT[MPK[hL]]}${pL != null && !ok ? `<br>你选的 ${MPN[pL]} 是${MPK[pL]}` : ''}<br><small>按 1–3 听每个写法 · 回车下一张</small></div>`);
+  if (ok) { W.ok++; W.combo++; W.best = Math.max(W.best, W.combo); sfx(true, W.combo % 5 === 0 ? 'combo' : 0); wdXp(2); W.nt = setTimeout(wdShow, 1100); }
+  else { W.combo = 0; sfx(false); setTimeout(() => { if (W && W.cur === c) mpPlay(pick ? [c.tgt, pick, c.tgt] : [c.tgt, c.tgt]); }, 350); }   // 听错：对比着放，不自动下一张
   $('wdIdk').textContent = '继续'; $('wdIdk').onclick = wdShow;
   const t = today(); ST.wDay = ST.wDay && ST.wDay.d === t ? ST.wDay : { d: t, n: 0 }; ST.wDay.n++;
   $('wdc').innerHTML = `<b>${W.n}</b> 个 · 对 ${W.ok}${wdDayTxt()}`; $('wdCombo').textContent = W.combo >= 3 ? '连对 ' + W.combo : ''; $('wdCombo').classList.toggle('on', W.combo >= 3);
@@ -1913,6 +1912,7 @@ $('wdQuit').onclick = wdEnd;
 document.addEventListener('keydown', e => {   // 刷词快捷键：1–4 选，回车 / 0 = 不会或继续，空格 = 再听一遍，Esc = 结束
   if (!W || !$('wd').classList.contains('on') || e.metaKey || e.ctrlKey) return;
   if (W.cur.mp && /^[fF]$/.test(e.key)) return;   // 听辨卡没有「蒙的」
+  if (W.cur.mp && e.key === ' ' && !W.cur.done) { e.preventDefault(); return $('wdSpk').click(); }   // 听辨：空格重听那个写法（不是真词本身）
   if (W.cur.mt) {   // 配对：两边都用 1–5，先左（韩语 / 读音）后右（中文）；回车不跳过（跳过用鼠标点，免得误按）
     if (/^[1-5]$/.test(e.key) && !W.cur.done) { e.preventDefault(); const b = document.querySelectorAll(`#wdCh .wo[data-s="${$('wdCh').dataset.side || 'k'}"]`)[+e.key - 1]; if (b && !b.dataset.ok) b.click(); }
     else if (e.key === 'Backspace' && W.cur.sel) { e.preventDefault(); W.cur.sel.click(); }   // 退格：取消已选的
