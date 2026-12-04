@@ -5121,10 +5121,16 @@ function qbPayHtml(c) {
 		+ '<div class="qb-pay-s">' + t.sub + '</div>'
 		+ '<a class="qb-pay-save" href="' + QB_PAY_IMG + '" download="刀大厨收款码.jpg">' + t.save + '</a></div>';
 }
+// 手机桌面的 Insights、Safari、微信内置浏览器各存各的，所以 #me 打开一次就在这个浏览器记住；#notme 取消。
 function qbIsOwner() {
-	if (/(^|[#&])me\b/.test(location.hash || "")) return true;
-	try { return !!localStorage.getItem("insights:key"); } catch (e) { return false; }
+	var h = location.hash || "";
+	try {
+		if (/(^|[#&])notme\b/.test(h)) { localStorage.removeItem("cd_owner"); return false; }
+		if (/(^|[#&])me\b/.test(h)) { localStorage.setItem("cd_owner", "1"); return true; }
+		return localStorage.getItem("cd_owner") === "1" || !!localStorage.getItem("insights:key");
+	} catch (e) { return /(^|[#&])me\b/.test(h); }
 }
+qbIsOwner(); // 页面一加载就记下，免得后面的代码改掉地址里的 #me
 function qbOwnHtml() {
 	if (!qbIsOwner() || !qbState.rec || !qbRecWhenText(I18N.zh.quote, qbState.rec)) return "";
 	return '<div class="qb-own"><div class="qb-own-h">刀大厨视角 · 收到录音款后发给客户</div>'
