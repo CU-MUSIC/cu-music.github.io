@@ -1755,12 +1755,12 @@ function mtShow() {
   const ear = !((ST.quiet || 0) > Date.now()) && (W.mtN = (W.mtN || 0) + 1) % 2 === 0;   // 每隔一轮是「听音配对」：右边不给韩文，点一下听，配对了才显示字
   W.cur = { mt: true, ear, ks, left: 5, miss: {}, sel: null, done: false, t0: performance.now() };
   $('wdc').innerHTML = `<b>${W.n}</b> 个 · 对 ${W.ok}${wdDayTxt()}`;
-  $('wdCard').innerHTML = `<div class="mtq">选择配对</div><span class="wdnew ${ear ? 'ear' : 'cj'}">5 对 · 中文 ↔ ${ear ? '听读音' : '韩语'}</span>`;
+  $('wdCard').innerHTML = `<div class="mtq">选择配对</div><span class="wdnew ${ear ? 'ear' : 'cj'}">5 对 · ${ear ? '听读音' : '韩语'} ↔ 中文</span>`;
   $('wdCard').classList.remove('in'); void $('wdCard').offsetWidth; $('wdCard').classList.add('in');
   clearTimeout(W.rt); $('wdCh').classList.remove('hid'); $('wdCh').classList.add('mt');
-  $('wdCh').innerHTML = L.map((k, i) => `<button class="wo" data-s="z" data-k="${esc(k)}" style="animation-delay:${i * 50}ms"><i class="kk">${i + 1}</i>${esc(zh1(k))}</button><button class="wo ko${ear ? ' mtear' : ''}" data-s="k" data-k="${esc(R[i])}" style="animation-delay:${i * 50 + 25}ms"><i class="kk">${i + 1}</i><span class="mtt">${ear ? ICON_SPK : esc(R[i])}</span></button>`).join('');
+  $('wdCh').innerHTML = L.map((k, i) => `<button class="wo ko${ear ? ' mtear' : ''}" data-s="k" data-k="${esc(R[i])}" style="animation-delay:${i * 50 + 25}ms"><i class="kk">${i + 1}</i><span class="mtt">${ear ? ICON_SPK : esc(R[i])}</span></button><button class="wo" data-s="z" data-k="${esc(k)}" style="animation-delay:${i * 50}ms"><i class="kk">${i + 1}</i>${esc(zh1(k))}</button>`).join('');   // 韩语 / 读音放左边（先选），中文放右边
   $('wdIdk').textContent = '跳过'; $('wdIdk').onclick = () => mtEnd(true);
-  $('wdCh').dataset.side = 'k';   // 键盘数字先选右边（先听），选中一边后数字自动换到另一边
+  $('wdCh').dataset.side = 'k';   // 键盘数字先选左边的韩语 / 读音，选中一边后数字自动换到另一边
   document.querySelectorAll('#wdCh .wo').forEach(b => b.onclick = () => { mtTap(b); const s = W.cur.sel; $('wdCh').dataset.side = s ? (s.dataset.s === 'k' ? 'z' : 'k') : 'k'; });
 }
 function mtTap(b) {
@@ -1880,7 +1880,7 @@ $('wdQuit').onclick = wdEnd;
 document.addEventListener('keydown', e => {   // 刷词快捷键：1–4 选，回车 / 0 = 不会或继续，空格 = 再听一遍，Esc = 结束
   if (!W || !$('wd').classList.contains('on') || e.metaKey || e.ctrlKey) return;
   if (W.cur.mp && /^[fF]$/.test(e.key)) return;   // 听辨卡没有「蒙的」
-  if (W.cur.mt) {   // 配对：两边都用 1–5，先右后左；回车不跳过（跳过用鼠标点，免得误按）
+  if (W.cur.mt) {   // 配对：两边都用 1–5，先左（韩语 / 读音）后右（中文）；回车不跳过（跳过用鼠标点，免得误按）
     if (/^[1-5]$/.test(e.key) && !W.cur.done) { e.preventDefault(); const b = document.querySelectorAll(`#wdCh .wo[data-s="${$('wdCh').dataset.side || 'k'}"]`)[+e.key - 1]; if (b && !b.dataset.ok) b.click(); }
     else if (e.key === 'Backspace' && W.cur.sel) { e.preventDefault(); W.cur.sel.click(); }   // 退格：取消已选的
     else if (e.key === 'Escape') wdEnd();
