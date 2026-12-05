@@ -4339,7 +4339,7 @@ function renderQuoteBuilder() {
 			recNote += (recNote ? "<br>" : "") + q.recDepNote.replace("{d}", qbFmt(q, Math.round(rOpt.rate * 2))) + (qbState.mode === "rec" ? "" : "<br>" + q.recPackNote);
 		}
 		if (recChip) recBody += '<div class="qb-chipline' + (rc && rc.memBeatsPerk ? ' dim' : '') + '">' + (rc && rc.memBeatsPerk ? '' : '\u2713 ') + recChip + '</div>';
-		html += qbRow("rec", idx.rec, q.recLabel, recBody, recNote, q.hints.rec.replace("{off}", qbFmt(q, q.recPerk))).replace(/^(<div[^>]*>)/, "$1" + qbTopSetsHtml(q));
+		html += qbRow("rec", idx.rec, q.recLabel, recBody, recNote, q.hints.rec.replace("{off}", qbFmt(q, q.recPerk))).replace(/^(<div[^>]*>)/, "$1" + (qbState.mode === "rec" ? "" : qbTopSetsHtml(q))); // 只录音不摆混音套餐卡，场地选项直接露出来
 	}
 
 	// 混音类型
