@@ -914,6 +914,8 @@
 				opacity: 0; transform: translateY(16px); pointer-events: none;
 				transition: opacity 0.32s var(--ease), transform 0.32s var(--ease); }
 			body.qb-bar-on .qb-prog { opacity: 1; transform: none; pointer-events: auto; }
+			/* 到了报价单这一步，价格已经大字摆在眼前；底部条再浮着只会压住「确认下单」 */
+			body.qb-bar-on.qb-at-sum .qb-prog { opacity: 0; transform: translateY(16px); pointer-events: none; }
 			/* 同一时间只留一个主行动：在报价器里就是价格条，离开了才把「联系我们」还回来 */
 			.floating-cta { transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); }
 			body.qb-bar-on .floating-cta { opacity: 0; transform: translate(-50%, 16px); pointer-events: none; }
@@ -4935,6 +4937,7 @@ function qbApplyFocus(mount, q) {
 	for (var i = 0; i < nodes.length; i++) if (nodes[i] !== cur) nodes[i].style.display = "none";
 	var tune = document.getElementById("qb-tune"); if (tune) tune.style.display = "none";
 	var showDelivery = qbFocus === "lane" || qbFocus === "summary";
+	document.body.classList.toggle("qb-at-sum", qbFocus === "summary");
 	var hide = mount.querySelectorAll(".qb-sched, .qb-cap");
 	for (var h = 0; h < hide.length; h++) hide[h].style.display = showDelivery ? "" : "none";
 
