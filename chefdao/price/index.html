@@ -4565,7 +4565,7 @@ function renderQuoteBuilder() {
 		html += qbRow("edit", idx.edit, q.editLabel, editBody, "", q.hints.edit, editWhy);
 	}
 
-	// 和声 / 叠唱密度：靠后选（人数、音编之后，交付之前）。按感觉分档，不数轨道，让和声多的人自己认领更高档
+	// 和声 / 叠唱密度：靠后选（人数、音编之后，交付之前）。按已录制的和声轨数分档（≤2 / 3–8 / 9–12 / 12+，超出升档），定义见 harmonies 与 harmonyGuide
 	if (shown >= idx.harmony) {
 		var harmBtns = "";
 		for (var hh = 0; hh < q.harmonies.length; hh++) {
