@@ -493,7 +493,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261205.0630';
+const BUILD = '261206.1630';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1704,6 +1704,9 @@ function openProject(slug) {
     ${HOOK[slug] ? `<div class="sect">主打盲听<span id="hvSum"></span></div>
     <div class="row hprow"><button type="button" class="ghost" id="hvCopy">复制盲听链接和密码</button><button type="button" class="ghost" id="hvRe">刷新</button></div>
     <div class="inl hvl" id="hvList"></div>` : ''}
+    <div class="sect">一起听<span id="rmSum"></span></div>
+    <div class="row hprow"><button type="button" class="ghost" id="rmNew">＋ 开房间（选无损文件）</button><input type="file" id="rmFile" accept=".wav,.flac,.aif,.aiff,.m4a,.mp3,audio/*" hidden></div>
+    <div class="inl" id="rmList"></div>
     <div class="sect">客户评分<span id="rtSum">查询中…</span></div>
     <div class="inl" id="rtList"></div>
     <div class="sect">收件<span id="inSum"></span></div>
@@ -1945,6 +1948,41 @@ function openProject(slug) {
   $p('inCopy').onclick = () => inCopy(0);
   $p('inNew').onclick = () => { if (confirm('换一条新链接？旧链接会失效')) inCopy(1); };
   inLoad();
+  // 一起听：房主（带看板钥匙的设备）控制播放，房间里所有人按同一时间点播放同一个无损文件；留言和打分存在房间里，7 天后自动删音频
+  const RMD = [['melody', '旋律'], ['lyrics', '歌词'], ['vocal', '演唱'], ['fit', '伴奏匹配'], ['arrange', '编曲'], ['spread', '传播性']];
+  const rmUrl = c => 'https://cumusic.work/chefdao/review/room/#' + c;
+  const rmFmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  const rmAvg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const rmLoad = async () => { try { const j = await api('/room/list?proj=' + slug); if (!$p('rmList')) return;
+    $p('rmSum').textContent = j.rooms.length ? j.rooms.length + ' 个房间' : '';
+    $p('rmList').innerHTML = j.rooms.map(r => { const res = r.res || { cms: [], scs: {} }, scs = Object.values(res.scs || {}), cms = [...(res.cms || [])].sort((a, b) => a.t - b.t);
+      const per = s => rmAvg(RMD.map(([k]) => s.dims[k]).filter(v => v != null)), all = rmAvg(scs.map(per).filter(v => v != null));
+      const left = Math.max(0, Math.ceil((r.until - Date.now()) / 864e5));
+      return `<div style="flex-direction:column;align-items:stretch"><div class="row" style="justify-content:space-between;gap:8px"><span class="n">${esc(r.title)}<em>${new Date(r.ts).toLocaleDateString('zh-CN')} · ${Math.round(r.size / 1048576)} MB · ${left} 天后删音频 · 留言 ${cms.length} · 打分 ${scs.length}${all != null ? ' · 均分 ' + (Math.round(all * 10) / 10) : ''}</em></span>
+        <span class="row" style="gap:6px;flex-wrap:nowrap"><button type="button" class="ghost" data-rmc="${esc(r.code)}" data-rmt="${esc(r.title)}">复制链接</button><a href="${rmUrl(r.code)}" target="_blank" rel="noopener">进入</a><button type="button" class="ghost danger" data-rmx="${esc(r.code)}">关闭</button></span></div>
+        ${cms.length || scs.length ? `<details style="margin-top:6px"><summary class="dim">留言和打分</summary>${cms.map(c => `<div class="dim" style="padding:3px 0"><b style="color:#d9bf8c">${rmFmt(c.t)}</b> ${esc(c.name)}：${esc(c.text)}</div>`).join('')}
+          ${scs.map(s => `<div class="dim" style="padding:3px 0">${esc(s.name)}：${RMD.map(([k, l]) => l + ' ' + (s.dims[k] ?? '–')).join(' · ')}${s.note ? '　' + esc(s.note) : ''}</div>`).join('')}</details>` : ''}</div>`; }).join('');
+    $p('rmList').querySelectorAll('[data-rmc]').forEach(b => { b.onclick = () => { const t = '一起听《' + b.dataset.rmt + '》（建议用电脑、戴耳机）：\n' + rmUrl(b.dataset.rmc);
+      const done = () => { b.textContent = '已复制'; setTimeout(() => { b.textContent = '复制链接'; }, 1600); }; navigator.clipboard ? navigator.clipboard.writeText(t).then(done, done) : done(); }; });
+    $p('rmList').querySelectorAll('[data-rmx]').forEach(b => { b.onclick = async () => { if (!confirm('关闭这个房间？音频会删掉，房间里的人会被请出；留言和打分保留。')) return;
+      try { await lib('/room/close', { c: b.dataset.rmx }); msg('房间已关闭'); rmLoad(); } catch (e) { msg('没关成，检查网络再试', true); } }; });
+  } catch (e) { if ($p('rmSum')) $p('rmSum').textContent = '查询失败'; } };
+  $p('rmNew').onclick = () => $p('rmFile').click();
+  $p('rmFile').onchange = async () => { const f = $p('rmFile').files[0]; $p('rmFile').value = ''; if (!f) return;
+    const ext = (f.name.split('.').pop() || '').toLowerCase(), title = (p.title ? p.title + ' · ' : '') + f.name.replace(/\.[^.]+$/, '').replace(/\s*@ChefDao.*$/i, '');
+    const nb = $p('rmNew'), say = t => { if ($p('rmSum')) $p('rmSum').textContent = t; };
+    nb.disabled = true;
+    try {
+      const j = await lib('/room/new', { proj: slug, title, ext, size: f.size }).catch(e => { throw new Error({ big: '文件超过 600MB', full: '云端空间不够了', field: '只支持 wav / flac / aiff / m4a / mp3' }[e.message] || '建房失败'); });
+      const parts = [], n = Math.ceil(f.size / j.part);
+      for (let i = 0; i < n; i++) { say('上传中 ' + Math.round(i / n * 100) + '%');
+        const r = await fetch(API + '/room/part?c=' + j.code + '&n=' + (i + 1), { method: 'POST', headers: { Authorization: 'Bearer ' + KEY }, body: f.slice(i * j.part, (i + 1) * j.part) });
+        const pj = await r.json().catch(() => ({})); if (!pj.ok) throw new Error('上传中断，再试一次'); parts.push({ partNumber: i + 1, etag: pj.etag }); }
+      await lib('/room/done', { c: j.code, parts });
+      msg('房间开好了，链接已在下面'); await rmLoad();
+    } catch (e) { msg(e.message || '没开成', true); say(''); }
+    nb.disabled = false; };
+  rmLoad();
   // 客户评分：客户在审听页领到最终文件后打的分（和价格页客户评分同一套题，问卷页「混音评分」里也能看到）
   (async () => { try { const j = await api('/survey/list'), RQ = ['q31', 'q32', 'q33', 'q34', 'q35'];
     const rs = j.surveys.filter(r => r.proj === slug).map(r => { let a = {}; try { a = JSON.parse(r.a) || {}; } catch (e) {} return { ...r, a }; });
