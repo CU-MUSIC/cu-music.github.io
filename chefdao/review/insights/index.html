@@ -493,7 +493,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261206.1630';
+const BUILD = '261206.1700';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1705,7 +1705,7 @@ function openProject(slug) {
     <div class="row hprow"><button type="button" class="ghost" id="hvCopy">复制盲听链接和密码</button><button type="button" class="ghost" id="hvRe">刷新</button></div>
     <div class="inl hvl" id="hvList"></div>` : ''}
     <div class="sect">一起听<span id="rmSum"></span></div>
-    <div class="row hprow"><button type="button" class="ghost" id="rmNew">＋ 开房间（选无损文件）</button><input type="file" id="rmFile" accept=".wav,.flac,.aif,.aiff,.m4a,.mp3,audio/*" hidden></div>
+    <div class="row hprow"><button type="button" class="ghost" id="rmNew">＋ 开房间（选 m4a / wav / flac）</button><input type="file" id="rmFile" accept=".wav,.flac,.aif,.aiff,.m4a,.mp3,audio/*" hidden></div>
     <div class="inl" id="rmList"></div>
     <div class="sect">客户评分<span id="rtSum">查询中…</span></div>
     <div class="inl" id="rtList"></div>

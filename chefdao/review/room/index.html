@@ -127,6 +127,7 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { 
 const DIMS = [['melody', '旋律'], ['lyrics', '歌词'], ['vocal', '演唱'], ['fit', '伴奏匹配'], ['arrange', '编曲'], ['spread', '传播性']];
 const code = location.hash.slice(1).replace(/[^a-z0-9]/g, '');
 const ADM = store.get('insights:key') || '';
+addEventListener('hashchange', () => location.reload());   // 同一个标签页里换了房间链接：整页重新进
 
 let info = null, ctx = null, buf = null, src = null, srcStart = 0, srcOff = 0, ws = null, wsTries = 0, closed = false;
 let pb = { playing: false, position: 0, at: 0 }, offset = 0, rtt = 0, isHost = false, myName = '';
@@ -137,7 +138,7 @@ if (!code) fail('链接不完整', '请核对链接是否完整。');
 else fetch(API + '/room/info?c=' + code, { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (!j.ok) return fail('房间不存在或已关闭', '请联系发送方获取新链接。');
   info = j; $('#title').textContent = j.title; document.title = j.title + ' · 一起听';
-  $('#sub').textContent = (ADM ? '房主' : '一起听') + ' · 无损音频 ' + (j.size / 1048576).toFixed(0) + ' MB';
+  $('#sub').textContent = (ADM ? '房主' : '一起听') + ' · ' + (['wav', 'flac', 'aif', 'aiff'].includes(j.ext) ? '无损音频 ' : '') + Math.max(1, Math.round(j.size / 1048576)) + ' MB';
   $('#name').value = store.get('room:name') || (ADM ? '刀大厨' : '');
   $('#join').hidden = false;
 }).catch(() => fail('网络连接异常', '请检查网络后刷新页面。'));
