@@ -1218,7 +1218,7 @@ function qbNoticeDayBefore(iso) {
 	d.setDate(d.getDate() - 1);
 	return qbFmtISO(d);
 }
-// 「丰富」「铺满」「基础编辑」孤零零列出来看不懂属于哪一类，补上类别前缀。
+// 「标准」「铺满」「基础编辑」孤零零列出来看不懂属于哪一类，补上类别前缀。
 // 步骤标题带着「· 每位主唱单独选」这类后缀，公告里不需要，截到分隔符为止。
 function qbNoticeCat(label) { return String(label || "").split(/\s*[·|\/]\s*/)[0].trim(); }
 function qbNoticeRows(q) {
@@ -1568,17 +1568,17 @@ var I18N = {
 				preset: { t: "三份套餐分别包含什么？", d: "逐项对照三档的人声制作、音频编辑与和声。" },
 				prod: { t: "人声制作怎么选？", d: "执行向与创意向各自包含的工作。" },
 				edit: { t: "音频编辑怎么选？", d: "按常规录音稳定度对应。" },
-				harmony: { t: "和声档位范围", d: "适量到铺满的区别，以及和声编写与录制的范围。" },
+				harmony: { t: "和声档位范围", d: "极简到铺满的区别，以及和声编写与录制的范围。" },
 				lane: { t: "交付日期是怎么算出来的？", d: "标准队列、加急费与会员提速的规则。" }
 			},
 			// 客户问得最多的一句：你到底做不做和声。写死在帮助卡最上面。
-			harmonyScope: "<strong>本档为「处理」，不含「创作」。</strong>已录制的和声 / 叠唱轨，进行平衡、音色与空间处理；和声编排与录制不在范围内。<br><br>需要编写或录制和声：选择 <strong>录音</strong>（棚内录制，含监制指导），或 <strong>创意向人声制作</strong>（基于主唱轨，叠唱位置与方式由制作方决定）。",
+			harmonyScope: "<strong>本档为「处理」，不含「创作」。</strong>已录制的和声 / 叠唱轨，进行平衡、音色与空间处理；和声编排与录制不在范围内。<br><br>需要编写或录制和声：选择 <strong>录音</strong>（棚内录制，含监制指导），或 <strong>创意向人声制作</strong>（基于主唱轨，叠唱位置与方式由制作方决定）。<br><br>工作量超出所选档位（轨数更多，或需要手动修整），按实际情况升到下一档。",
 			harmonyGuideTitle: "各档适用情形",
 			harmonyGuide: [
-				{ t: "主副歌各叠一层，常规铺陈", i: 0 },
-				{ t: "多段 double，和声层次明显", i: 1 },
-				{ t: "大量叠唱 + 效果和声", i: 2 },
-				{ t: "几乎每句都有，人声当乐器铺", i: 3 }
+				{ t: "只有 hook 叠两轨（DUP1 / DUP2），软件对齐即可", i: 0 },
+				{ t: "3–8 条，主副歌常规叠唱，含手动修整", i: 1 },
+				{ t: "9–12 条，大量叠唱 + 效果和声", i: 2 },
+				{ t: "超过 12 条，几乎每句都有，人声当乐器铺", i: 3 }
 			],
 			presetGuideTitle: "三档分别包含什么？",
 			presetCols: ["套餐", "人声制作", "音频编辑", "和声"],
@@ -1592,10 +1592,10 @@ var I18N = {
 			],
 			harmonyLabel: "和声 / 叠唱",
 			harmonies: [
-				{ name: "适量", price: 0, desc: "主副歌基本叠唱，常规铺陈。" },
-				{ name: "丰富", price: 200, desc: "流行常见的和声层次，多段 double 与叠唱。" },
-				{ name: "密集", price: 400, desc: "大量叠唱与效果和声，层层堆叠。" },
-				{ name: "铺满", price: 600, desc: "和声墙：几乎每句都有，人声当乐器铺。" }
+				{ name: "极简", price: 0, desc: "仅 hook 叠唱（DUP1 / DUP2，不超过 2 条），软件自动对齐，不含手动修整。" },
+				{ name: "标准", price: 200, desc: "3–8 条和声轨，主副歌常规叠唱与多段 double，含必要的手动修整。" },
+				{ name: "密集", price: 400, desc: "9–12 条和声轨，大量叠唱与效果和声，层层堆叠。" },
+				{ name: "铺满", price: 600, desc: "超过 12 条和声轨，和声墙：几乎每句都有，人声当乐器铺。" }
 			],
 			prodLabel: "人声制作", allLabel: "全部设为",
 			prodNote: "<strong>执行向：</strong>升降调、stutter、反转、电话音 / 失真、加宽、ad-lib 摆位、double 对齐、特定词效果。<br><strong>创意向：</strong>包含以上全部，是否添加及添加位置由制作方判断。",
@@ -2173,16 +2173,16 @@ var I18N = {
 				preset: { t: "What is in each package?", d: "Compare vocal production, editing and harmony tier side by side." },
 				prod: { t: "Is vocal production needed?", d: "What Execution and Creative each include." },
 				edit: { t: "How far to correct?", d: "Matched to how steady the takes usually are." },
-				harmony: { t: "What each tier covers", d: "Light vs Wall, and the limits of harmony writing and tracking." },
+				harmony: { t: "What each tier covers", d: "Minimal vs Wall, and the limits of harmony writing and tracking." },
 				lane: { t: "How is the date calculated?", d: "The standard queue, rush fees, and the member speed-up." }
 			},
-			harmonyScope: "<strong>This tier covers treatment, not creation.</strong> Harmony/stack tracks already recorded are balanced, shaped and placed; writing and tracking harmonies are outside the scope.<br><br>For writing and recording, choose <strong>Recording</strong> (in-studio session with direction) or <strong>Creative vocal production</strong> (stacking decisions are made from the lead takes).",
+			harmonyScope: "<strong>This tier covers treatment, not creation.</strong> Harmony/stack tracks already recorded are balanced, shaped and placed; writing and tracking harmonies are outside the scope.<br><br>For writing and recording, choose <strong>Recording</strong> (in-studio session with direction) or <strong>Creative vocal production</strong> (stacking decisions are made from the lead takes).<br><br>If the work goes beyond your tier (more tracks, or manual editing is needed), it moves up to the next tier.",
 			harmonyGuideTitle: "Which tier is mine?",
 			harmonyGuide: [
-				{ t: "One stack layer on hook and verse, standard", i: 0 },
-				{ t: "Several doubles, clearly layered harmonies", i: 1 },
-				{ t: "Heavy stacking plus FX harmonies", i: 2 },
-				{ t: "On nearly every line, vocals used as texture", i: 3 }
+				{ t: "Hook stacks only (DUP1 / DUP2), software-aligned", i: 0 },
+				{ t: "3–8 tracks, usual stacks, manual cleanup included", i: 1 },
+				{ t: "9–12 tracks, heavy stacking plus FX harmonies", i: 2 },
+				{ t: "Over 12 tracks, on nearly every line, vocals as texture", i: 3 }
 			],
 			presetGuideTitle: "What is in each tier?",
 			presetCols: ["Package", "Vocal production", "Audio editing", "Harmony"],
@@ -2196,10 +2196,10 @@ var I18N = {
 			],
 			harmonyLabel: "Harmony / stacking",
 			harmonies: [
-				{ name: "Light", price: 0, desc: "Basic hook/verse stacks, standard layering." },
-				{ name: "Rich", price: 30, desc: "Common pop harmony layers, multiple doubles and stacks." },
-				{ name: "Dense", price: 60, desc: "Heavy stacking and FX harmonies, layer on layer." },
-				{ name: "Wall", price: 90, desc: "A wall of harmony — on nearly every line, vocals as texture." }
+				{ name: "Minimal", price: 0, desc: "Hook stacks only (DUP1 / DUP2, up to 2 tracks), aligned by software. No manual editing." },
+				{ name: "Standard", price: 30, desc: "3–8 harmony tracks, usual hook/verse stacks and multiple doubles, necessary manual cleanup included." },
+				{ name: "Dense", price: 60, desc: "9–12 harmony tracks, heavy stacking and FX harmonies, layer on layer." },
+				{ name: "Wall", price: 90, desc: "Over 12 harmony tracks — a wall of harmony on nearly every line, vocals as texture." }
 			],
 			prodLabel: "Vocal Production", allLabel: "Set all",
 			prodNote: "<strong>Execution covers:</strong> pitch shifts, stutter, reverse, telephone / distortion, widening, ad-lib placement, double alignment, word-level FX.<br><strong>Creative</strong> covers all of it; whether and where to apply is decided by the producer.",
@@ -2765,16 +2765,16 @@ var I18N = {
 				preset: { t: "각 패키지에 무엇이 들어 있나요?", d: "세 등급의 보컬 프로덕션·편집·화음을 나란히 비교합니다." },
 				prod: { t: "보컬 프로덕션이 필요한가요?", d: "실행형과 크리에이티브가 각각 무엇을 하는지 봅니다." },
 				edit: { t: "어디까지 보정해야 하나요?", d: "평소 녹음의 안정도에 맞춰 고르세요." },
-				harmony: { t: "이 등급은 정확히 무엇을 다루나요?", d: "적당과 가득의 기준, 그리고 화음 작성 여부." },
+				harmony: { t: "이 등급은 정확히 무엇을 다루나요?", d: "최소와 가득의 기준, 그리고 화음 작성 여부." },
 				lane: { t: "날짜는 어떻게 계산되나요?", d: "표준 대기열, 긴급 요금, 회원 단축 규칙." }
 			},
 			harmonyScope: "<strong>이 등급은 '처리'만 포함하며 '창작'은 포함하지 않습니다.</strong> 이미 녹음된 화음·겹보컬 트랙의 밸런스·음색·공간을 다듬으며, 화음 편곡 작성과 녹음은 범위에 포함되지 않습니다.<br><br>작성·녹음이 필요하면 <strong>레코딩</strong>(디렉션 포함 스튜디오 녹음) 또는 <strong>크리에이티브 보컬 프로덕션</strong>(리드 테이크 기반, 겹보컬 구성은 프로듀서가 결정)을 이용하세요.",
 			harmonyGuideTitle: "등급별 적용 기준",
 			harmonyGuide: [
-				{ t: "훅·벌스에 한 겹씩, 일반적인 구성", i: 0 },
-				{ t: "여러 구간 더블, 화음 레이어가 뚜렷", i: 1 },
-				{ t: "대량의 겹보컬 ＋ 효과 화음", i: 2 },
-				{ t: "거의 모든 라인에, 보컬을 텍스처처럼", i: 3 }
+				{ t: "훅 겹보컬 2트랙만(DUP1 / DUP2), 소프트웨어 정렬", i: 0 },
+				{ t: "3–8트랙, 일반적인 겹보컬, 수동 보정 포함", i: 1 },
+				{ t: "9–12트랙, 대량의 겹보컬 ＋ 효과 화음", i: 2 },
+				{ t: "12트랙 초과, 거의 모든 라인에, 보컬을 텍스처처럼", i: 3 }
 			],
 			presetGuideTitle: "각 등급에 무엇이 들어 있나요?",
 			presetCols: ["패키지", "보컬 프로덕션", "오디오 편집", "화음"],
@@ -2788,10 +2788,10 @@ var I18N = {
 			],
 			harmonyLabel: "화음 / 겹보컬",
 			harmonies: [
-				{ name: "적당", price: 0, desc: "훅·벌스 기본 겹보컬, 일반적인 레이어링." },
-				{ name: "풍부", price: 40000, desc: "팝에서 흔한 화음 레이어, 다수의 더블과 스택." },
-				{ name: "촘촘", price: 80000, desc: "대량의 겹보컬과 효과 화음, 레이어 위에 레이어." },
-				{ name: "가득", price: 120000, desc: "화음의 벽 — 거의 모든 라인에, 보컬을 텍스처처럼." }
+				{ name: "최소", price: 0, desc: "훅 겹보컬만(DUP1 / DUP2, 2트랙 이내), 소프트웨어 자동 정렬. 수동 보정은 포함되지 않습니다." },
+				{ name: "표준", price: 40000, desc: "화음 트랙 3–8개, 훅·벌스의 일반적인 겹보컬과 여러 구간 더블, 필요한 수동 보정 포함." },
+				{ name: "촘촘", price: 80000, desc: "화음 트랙 9–12개, 대량의 겹보컬과 효과 화음, 레이어 위에 레이어." },
+				{ name: "가득", price: 120000, desc: "화음 트랙 12개 초과, 화음의 벽 — 거의 모든 라인에, 보컬을 텍스처처럼." }
 			],
 			prodLabel: "보컬 프로덕션", allLabel: "전체 설정",
 			prodNote: "<strong>실행형 작업:</strong> 피치 조정, 스터터, 리버스, 텔레폰 / 디스토션, 와이드닝, 애드립 배치, 더블 정렬, 단어 단위 FX.<br><strong>크리에이티브</strong> = 위 전부 ＋ 적용 여부와 위치는 프로듀서가 결정.",
