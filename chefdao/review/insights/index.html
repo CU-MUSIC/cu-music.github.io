@@ -1705,7 +1705,7 @@ function openProject(slug) {
     <div class="row hprow"><button type="button" class="ghost" id="hvCopy">复制盲听链接和密码</button><button type="button" class="ghost" id="hvRe">刷新</button></div>
     <div class="inl hvl" id="hvList"></div>` : ''}
     <div class="sect">一起听<span id="rmSum"></span></div>
-    <div class="row hprow"><button type="button" class="ghost" id="rmNew">＋ 开房间（选 m4a / wav / flac）</button><input type="file" id="rmFile" accept=".wav,.flac,.aif,.aiff,.m4a,.mp3,audio/*" hidden></div>
+    <div class="row hprow"><button type="button" class="ghost" id="rmAlbum">＋ 开专辑试听房（整张，用现有曲目）</button><button type="button" class="ghost" id="rmNew">＋ 单曲房（选 m4a / wav / flac）</button><input type="file" id="rmFile" accept=".wav,.flac,.aif,.aiff,.m4a,.mp3,audio/*" hidden></div>
     <div class="inl" id="rmList"></div>
     <div class="sect">客户评分<span id="rtSum">查询中…</span></div>
     <div class="inl" id="rtList"></div>
@@ -1950,23 +1950,33 @@ function openProject(slug) {
   inLoad();
   // 一起听：房主（带看板钥匙的设备）控制播放，房间里所有人按同一时间点播放同一个无损文件；留言和打分存在房间里，7 天后自动删音频
   const RMD = [['melody', '旋律'], ['lyrics', '歌词'], ['vocal', '演唱'], ['fit', '伴奏匹配'], ['arrange', '编曲'], ['spread', '传播性']];
-  const rmUrl = c => 'https://cumusic.work/chefdao/review/room/#' + c;
+  const rmUrl = (c, al) => 'https://cumusic.work/chefdao/review/room/#' + c + (al && p.pass ? '~' + encodeURIComponent(p.pass) : '');   // 专辑房的链接带项目密码，进房不用再输
+  const rmTt = i => { const t = (p.tracks || [])[i || 0]; return String((i || 0) + 1).padStart(2, '0') + (t ? ' ' + t.title : ''); };
   const rmFmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
   const rmAvg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
   const rmLoad = async () => { try { const j = await api('/room/list?proj=' + slug); if (!$p('rmList')) return;
     $p('rmSum').textContent = j.rooms.length ? j.rooms.length + ' 个房间' : '';
     $p('rmList').innerHTML = j.rooms.map(r => { const res = r.res || { cms: [], scs: {} }, scs = Object.values(res.scs || {}), cms = [...(res.cms || [])].sort((a, b) => a.t - b.t);
       const per = s => rmAvg(RMD.map(([k]) => s.dims[k]).filter(v => v != null)), all = rmAvg(scs.map(per).filter(v => v != null));
-      const left = Math.max(0, Math.ceil((r.until - Date.now()) / 864e5));
-      return `<div style="flex-direction:column;align-items:stretch"><div class="row" style="justify-content:space-between;gap:8px"><span class="n">${esc(r.title)}<em>${new Date(r.ts).toLocaleDateString('zh-CN')} · ${Math.round(r.size / 1048576)} MB · ${left} 天后删音频 · 留言 ${cms.length} · 打分 ${scs.length}${all != null ? ' · 均分 ' + (Math.round(all * 10) / 10) : ''}</em></span>
-        <span class="row" style="gap:6px;flex-wrap:nowrap"><button type="button" class="ghost" data-rmc="${esc(r.code)}" data-rmt="${esc(r.title)}">复制链接</button><a href="${rmUrl(r.code)}" target="_blank" rel="noopener">进入</a><button type="button" class="ghost danger" data-rmx="${esc(r.code)}">关闭</button></span></div>
-        ${cms.length || scs.length ? `<details style="margin-top:6px"><summary class="dim">留言和打分</summary>${cms.map(c => `<div class="dim" style="padding:3px 0"><b style="color:#d9bf8c">${rmFmt(c.t)}</b> ${esc(c.name)}：${esc(c.text)}</div>`).join('')}
-          ${scs.map(s => `<div class="dim" style="padding:3px 0">${esc(s.name)}：${RMD.map(([k, l]) => l + ' ' + (s.dims[k] ?? '–')).join(' · ')}${s.note ? '　' + esc(s.note) : ''}</div>`).join('')}</details>` : ''}</div>`; }).join('');
-    $p('rmList').querySelectorAll('[data-rmc]').forEach(b => { b.onclick = () => { const t = '一起听《' + b.dataset.rmt + '》（建议用电脑、戴耳机）：\n' + rmUrl(b.dataset.rmc);
+      const left = Math.max(0, Math.ceil((r.until - Date.now()) / 864e5)), al = r.ext === 'album';
+      // 专辑房：留言和打分按曲目分组（ti = 第几首）
+      const tis = al ? [...new Set([...cms.map(c => c.ti || 0), ...scs.map(s => s.ti || 0)])].sort((a, b) => a - b) : [0];
+      const cmH = l => l.map(c => `<div class="dim" style="padding:3px 0"><b style="color:#d9bf8c">${rmFmt(c.t)}</b> ${esc(c.name)}：${esc(c.text)}</div>`).join('');
+      const scH = l => l.map(s => `<div class="dim" style="padding:3px 0">${esc(s.name)}：${RMD.map(([k, l]) => l + ' ' + (s.dims[k] ?? '–')).join(' · ')}${s.note ? '　' + esc(s.note) : ''}</div>`).join('');
+      const body = tis.map(ti => { const c = cms.filter(x => (x.ti || 0) === ti), s = scs.filter(x => (x.ti || 0) === ti), a = rmAvg(s.map(per).filter(v => v != null));
+        return (al ? `<div style="margin-top:8px;font-weight:600">${esc(rmTt(ti))}${a != null ? `<span class="dim"> · 均分 ${Math.round(a * 10) / 10}</span>` : ''}</div>` : '') + cmH(c) + scH(s); }).join('');
+      return `<div style="flex-direction:column;align-items:stretch"><div class="row" style="justify-content:space-between;gap:8px"><span class="n">${esc(r.title)}<em>${new Date(r.ts).toLocaleDateString('zh-CN')} · ${al ? '专辑房 · ' + left + ' 天后关闭' : Math.round(r.size / 1048576) + ' MB · ' + left + ' 天后删音频'} · 留言 ${cms.length} · 打分 ${scs.length}${all != null ? ' · 均分 ' + (Math.round(all * 10) / 10) : ''}</em></span>
+        <span class="row" style="gap:6px;flex-wrap:nowrap"><button type="button" class="ghost" data-rmc="${esc(r.code)}" data-rmt="${esc(r.title)}" data-rma="${al ? 1 : ''}">复制链接</button><a href="${rmUrl(r.code, al)}" target="_blank" rel="noopener">进入</a><button type="button" class="ghost danger" data-rmx="${esc(r.code)}" data-rma="${al ? 1 : ''}">关闭</button></span></div>
+        ${cms.length || scs.length ? `<details style="margin-top:6px"><summary class="dim">留言和打分</summary>${body}</details>` : ''}</div>`; }).join('');
+    $p('rmList').querySelectorAll('[data-rmc]').forEach(b => { b.onclick = () => { const al = !!b.dataset.rma, t = (al ? '专辑试听会《' : '一起听《') + b.dataset.rmt + '》（建议用电脑、戴耳机）：\n' + rmUrl(b.dataset.rmc, al);
       const done = () => { b.textContent = '已复制'; setTimeout(() => { b.textContent = '复制链接'; }, 1600); }; navigator.clipboard ? navigator.clipboard.writeText(t).then(done, done) : done(); }; });
-    $p('rmList').querySelectorAll('[data-rmx]').forEach(b => { b.onclick = async () => { if (!confirm('关闭这个房间？音频会删掉，房间里的人会被请出；留言和打分保留。')) return;
+    $p('rmList').querySelectorAll('[data-rmx]').forEach(b => { b.onclick = async () => { if (!confirm(b.dataset.rma ? '关闭这个专辑房？房间里的人会被请出；曲目本身不受影响，留言和打分保留。' : '关闭这个房间？音频会删掉，房间里的人会被请出；留言和打分保留。')) return;
       try { await lib('/room/close', { c: b.dataset.rmx }); msg('房间已关闭'); rmLoad(); } catch (e) { msg('没关成，检查网络再试', true); } }; });
   } catch (e) { if ($p('rmSum')) $p('rmSum').textContent = '查询失败'; } };
+  $p('rmAlbum').onclick = async () => { const b = $p('rmAlbum'); b.disabled = true;
+    try { const j = await lib('/room/album', { proj: slug, title: p.title }); msg('专辑房开好了（' + j.n + ' 首），在下面复制链接'); await rmLoad(); }
+    catch (e) { msg(e.message === 'empty' ? '这个项目还没有能播的曲目' : '没开成，检查网络再试', true); }
+    b.disabled = false; };
   $p('rmNew').onclick = () => $p('rmFile').click();
   $p('rmFile').onchange = async () => { const f = $p('rmFile').files[0]; $p('rmFile').value = ''; if (!f) return;
     const ext = (f.name.split('.').pop() || '').toLowerCase(), title = (p.title ? p.title + ' · ' : '') + f.name.replace(/\.[^.]+$/, '').replace(/\s*@ChefDao.*$/i, '');

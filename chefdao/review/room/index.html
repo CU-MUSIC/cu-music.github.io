@@ -18,8 +18,8 @@ h1{font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.02em;text-wra
 .sect{font-size:18px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .sect span{font-size:14px;font-weight:400;color:var(--text-3)}
 label{display:block;font-size:14px;color:var(--text-2);margin-bottom:6px}
-input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:11px 13px;border-radius:12px;border:1px solid var(--hair);background:rgba(0,0,0,.25);color:var(--text);outline:none;transition:border-color .2s}
-input[type=text]:focus,textarea:focus{border-color:var(--fill-3)}
+input[type=text],input[type=password],textarea{width:100%;font:inherit;font-size:16px;padding:11px 13px;border-radius:12px;border:1px solid var(--hair);background:rgba(0,0,0,.25);color:var(--text);outline:none;transition:border-color .2s}
+input[type=text]:focus,input[type=password]:focus,textarea:focus{border-color:var(--fill-3)}
 textarea{min-height:64px;resize:vertical;line-height:1.6}
 button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 18px;border-radius:99px;border:0;background:var(--fill-2);color:var(--text);cursor:pointer;transition:transform .15s var(--ios),background .2s,opacity .2s}
 button:active{transform:scale(.96)}
@@ -32,11 +32,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .prog{height:4px;background:var(--fill-2);border-radius:2px;overflow:hidden;margin:14px 0 6px}.prog i{display:block;height:100%;width:0;background:var(--pearl);transition:width .25s}
 .in{animation:in .45s var(--ios) both}@keyframes in{from{opacity:0;transform:translateY(8px)}}
 .hide{display:none!important}
+#nowT{font-size:20px;font-weight:700;line-height:1.35;margin-bottom:10px;text-wrap:balance}#nowT em{font-style:normal;font-weight:400;font-size:14px;color:var(--text-3);margin-left:8px}
 #clock{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
 .pill{display:inline-block;font-size:13px;padding:3px 11px;border-radius:99px;background:var(--fill-2);color:var(--text-2);transition:background .25s,color .25s}
 .pill.live{background:rgba(233,161,154,.16);color:var(--live)}
+.wbox{position:relative}
 #wave{width:100%;height:128px;display:block;margin-top:14px;cursor:pointer;touch-action:manipulation}
-.ppl{display:flex;flex-wrap:wrap;gap:6px}.ppl span{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--fill-2);color:var(--text-2);animation:in .35s var(--ios) both}.ppl span.h{color:var(--mark)}
+#wload{position:absolute;inset:14px 0 0;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0 10%;text-align:center;font-size:14px;color:var(--text-2)}
+#wload .prog{margin:0}
+.ppl{display:flex;flex-wrap:wrap;gap:6px}.ppl span{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--fill-2);color:var(--text-2);animation:in .35s var(--ios) both}.ppl span.h{color:var(--mark)}.ppl span.w{opacity:.55}
 .cm{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--hair);animation:in .35s var(--ios) both}.cm:first-child{border-top:0}
 .tchip{flex:none;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--mark);background:rgba(217,191,140,.12);border-radius:8px;padding:3px 8px;min-height:0;height:fit-content}
 .cm .b{flex:1}.cm b{font-size:14px;color:var(--text-2);font-weight:600}.cm p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
@@ -49,6 +53,15 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;b
 td.note{text-align:left;white-space:normal;color:var(--text-2)}
 .grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
 .grid2>.card{margin:0}
+.tl{display:flex;flex-direction:column}
+.tr{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;text-align:left;background:none;min-height:0;font-weight:400;font-size:16px;color:var(--text-2);width:100%}
+.tr:disabled{opacity:1;cursor:default}
+.tr .no{font-size:13px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.tr .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}.tr .tt em{font-style:normal;font-size:13px;color:var(--text-3);margin-left:6px}
+.tr .mt{font-size:13px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.tr.on{background:var(--fill-2)}.tr.on .no{color:var(--mark)}
+.tr.bad .tt{color:var(--text-3);text-decoration:line-through}
+@media(hover:hover){.tr:not(:disabled):hover{background:var(--fill)}}
 @media(max-width:720px){.grid2{grid-template-columns:minmax(0,1fr)}#clock{font-size:34px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -61,31 +74,44 @@ td.note{text-align:left;white-space:normal;color:var(--text-2)}
   <div class="card in" id="join" hidden>
     <label for="name">名字</label>
     <input type="text" id="name" maxlength="20" autocomplete="nickname" placeholder="房间里显示的名字">
+    <div id="pwBox" class="hide" style="margin-top:12px">
+      <label for="pw">项目密码</label>
+      <input type="password" id="pw" maxlength="40" inputmode="numeric" autocomplete="off" placeholder="向房主要">
+    </div>
     <p class="dim" style="margin:10px 0 14px">建议使用电脑并佩戴耳机。</p>
     <button class="go" id="joinBtn">进入</button>
-    <div class="prog hide" id="dlProg"><i></i></div>
-    <div class="dim" id="dlTxt"></div>
     <div class="err" id="joinErr"></div>
   </div>
 
   <div id="stage" class="hide">
     <div class="card in">
+      <div id="nowT" class="hide"></div>
       <div class="row" style="justify-content:space-between">
         <span id="clock">0:00</span>
         <span class="row" style="gap:8px"><span class="pill" id="state">已暂停</span><span class="dim" id="dur"></span></span>
       </div>
-      <canvas id="wave" aria-label="波形"></canvas>
+      <div class="wbox">
+        <canvas id="wave" aria-label="波形"></canvas>
+        <div id="wload" class="hide"><div id="wlTxt">下载中…</div><div class="prog"><i id="wlBar"></i></div></div>
+      </div>
       <div class="row hide" id="hostCtl" style="margin-top:14px">
         <button class="go" id="playBtn" style="min-width:92px">播放</button>
         <button id="back5">−5 秒</button>
         <button id="fwd5">+5 秒</button>
+        <button id="prevT" class="hide">上一首</button>
+        <button id="nextT" class="hide">下一首</button>
         <span class="dim">点波形跳转 · 空格播放 / 暂停</span>
       </div>
-      <p class="dim hide" id="guestTip" style="margin-top:12px">播放由房主控制。点波形可选中留言的时间点。</p>
+      <p class="dim hide" id="guestTip" style="margin-top:12px">播放和切歌由房主控制。点波形可选中留言的时间点。</p>
       <div class="row" style="justify-content:space-between;margin-top:12px">
         <div class="ppl" id="ppl"></div>
         <span class="dim" id="net"></span>
       </div>
+    </div>
+
+    <div class="card in hide" id="tlCard">
+      <div class="sect">曲目<span id="tlSum"></span></div>
+      <div class="tl" id="tl"></div>
     </div>
 
     <div class="grid2" style="margin-bottom:14px">
@@ -101,7 +127,7 @@ td.note{text-align:left;white-space:normal;color:var(--text-2)}
       </div>
 
       <div class="card in">
-        <div class="sect">打分<span>0–10</span></div>
+        <div class="sect">打分<span id="scFor">0–10</span></div>
         <div id="dims"></div>
         <label for="note" style="margin-top:10px">总评</label>
         <textarea id="note" maxlength="1000" placeholder="一句话总结"></textarea>
@@ -114,6 +140,11 @@ td.note{text-align:left;white-space:normal;color:var(--text-2)}
       <div class="scroll"><table id="scTable"></table></div>
       <p class="dim" id="scEmpty">暂无打分。</p>
     </div>
+
+    <div class="card in hide" id="alCard">
+      <div class="sect">整张专辑<span id="alN"></span></div>
+      <div class="scroll"><table id="alTable"></table></div>
+    </div>
   </div>
 </main>
 <script>
@@ -125,39 +156,108 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const fmt = t => { t = Math.max(0, t || 0); return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); };
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 const DIMS = [['melody', '旋律'], ['lyrics', '歌词'], ['vocal', '演唱'], ['fit', '伴奏匹配'], ['arrange', '编曲'], ['spread', '传播性']];
-const code = location.hash.slice(1).replace(/[^a-z0-9]/g, '');
+// 链接：room/#码  或  room/#码~项目密码（专辑房：看板复制的链接带密码，打开就能进）
+const [code, hashPw] = (() => { let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) {} const i = h.indexOf('~'); return [(i < 0 ? h : h.slice(0, i)).replace(/[^a-z0-9]/g, ''), i < 0 ? '' : h.slice(i + 1)]; })();
 const ADM = store.get('insights:key') || '';
 addEventListener('hashchange', () => location.reload());   // 同一个标签页里换了房间链接：整页重新进
 
-let info = null, ctx = null, buf = null, src = null, srcStart = 0, srcOff = 0, ws = null, wsTries = 0, closed = false;
-let pb = { playing: false, position: 0, at: 0 }, offset = 0, rtt = 0, isHost = false, myName = '';
+let info = null, AL = null, TR = [], ctx = null, src = null, srcStart = 0, srcOff = 0, ws = null, wsTries = 0, closed = false;
+let pb = { ti: 0, playing: false, position: 0, at: 0 }, cur = 0, offset = 0, rtt = 0, isHost = false, myName = '', who = [];
 let cms = [], scs = {}, cmT = 0, peaks = null;
+const BUF = {}, LOAD = {}, BAD = {};   // 第几首 → 解码好的音频 / 正在下载的任务 / 解不开的原因
+const buf = () => BUF[cur] || null;
 
 const fail = (t, d) => { $('#title').textContent = t; $('#sub').textContent = d || ''; $('#join').hidden = true; $('#stage').classList.add('hide'); };
 if (!code) fail('链接不完整', '请核对链接是否完整。');
 else fetch(API + '/room/info?c=' + code, { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (!j.ok) return fail('房间不存在或已关闭', '请联系发送方获取新链接。');
-  info = j; $('#title').textContent = j.title; document.title = j.title + ' · 一起听';
-  $('#sub').textContent = (ADM ? '房主' : '一起听') + ' · ' + (['wav', 'flac', 'aif', 'aiff'].includes(j.ext) ? '无损音频 ' : '') + Math.max(1, Math.round(j.size / 1048576)) + ' MB';
+  info = j; AL = j.album || null;
+  TR = AL ? AL.tracks : [{ title: j.title, audio: j.audio, size: j.size, plain: 1 }];
+  $('#title').textContent = j.title; document.title = j.title + ' · 一起听';
+  $('#sub').textContent = (ADM ? '房主' : '一起听') + ' · ' + (AL ? '专辑试听 · ' + TR.length + ' 首' : (['wav', 'flac', 'aif', 'aiff'].includes(j.ext) ? '无损音频 ' : '') + Math.max(1, Math.round(j.size / 1048576)) + ' MB');
   $('#name').value = store.get('room:name') || (ADM ? '刀大厨' : '');
+  if (AL && !AL.open) { $('#pwBox').classList.remove('hide'); $('#pw').value = hashPw || store.get('review:pj:' + AL.slug) || ''; }
   $('#join').hidden = false;
 }).catch(() => fail('网络连接异常', '请检查网络后刷新页面。'));
+
+// ───────── 解密（和审听页同一套：项目密码解出每首歌自己的密码） ─────────
+const OPEN = 'cu-open', ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function keyFor(pw, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw || OPEN), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: ub64(salt), iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+}
+const open = (key, u8) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: u8.subarray(0, 12) }, key, u8.subarray(12));
+let PW = '', PK = null;
+async function trackKey(t) {
+  if (t.open) return keyFor('', t.salt, t.iter);
+  try { const k = await keyFor(PW, t.salt, t.iter); await open(k, ub64(t.check)); return k; } catch (e) {}
+  if (!t.wrap || !PK) throw new Error('key');
+  const spw = new TextDecoder().decode(await open(PK, ub64(t.wrap))), k = await keyFor(spw, t.salt, t.iter);
+  await open(k, ub64(t.check)); return k;
+}
+
+// ───────── 下载一首：先走 Bunny（可缓存），8 秒没响应或出错退回 stats ─────────
+function fetchAudio(path) {
+  const go = (u, ms) => { const ac = new AbortController(), tm = ms && setTimeout(() => ac.abort(), ms);
+    return fetch(u, { signal: ac.signal }).then(r => { clearTimeout(tm); if (!r.ok) throw new Error(r.status); return r; }, e => { clearTimeout(tm); throw e; }); };
+  return go(CDN + path, 8000).catch(() => go(API + path, 0));
+}
+function load(i) {
+  if (BUF[i] || BAD[i]) return BUF[i] ? Promise.resolve(BUF[i]) : Promise.reject(new Error('key'));
+  if (!TR[i].audio) { BAD[i] = '还没有可播放的版本'; return Promise.reject(new Error('key')); }
+  if (LOAD[i]) return LOAD[i].p;
+  const L = LOAD[i] = { got: 0, total: 0 };
+  L.p = (async () => {
+    const t = TR[i], res = await fetchAudio(t.audio), total = Number(res.headers.get('Content-Length')) || t.size || 0, rd = res.body.getReader(), parts = []; let got = 0;
+    L.total = total;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; L.got = got; if (i === cur) showLoad(); }
+    let u8 = new Uint8Array(got); { let o = 0; for (const p of parts) { u8.set(p, o); o += p.length; } }
+    L.dec = 1; if (i === cur) showLoad();
+    if (!t.plain) u8 = new Uint8Array(await open(await trackKey(t), u8));
+    const b = await new Promise((ok, no) => { const p = ctx.decodeAudioData(u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength), ok, no); if (p && p.catch) p.catch(no); });
+    BUF[i] = b; return b;
+  })().catch(e => { BAD[i] = e && e.message === 'key' ? '密码解不开这首' : '加载失败'; throw e; }).finally(() => { delete LOAD[i]; });
+  return L.p;
+}
+// 只留当前和下一首的解码数据（一首几分钟的无损解码后上百 MB），其余的切到时再从缓存取
+function trim() { for (const k of Object.keys(BUF)) if (+k !== cur && +k !== cur + 1) delete BUF[k]; }
+async function ensure() {
+  const i = cur; showLoad(); renderTl();
+  try { await load(i); } catch (e) {
+    if (i === cur) { showLoad(); renderTl(); }
+    if (!(e && e.message === 'key')) setTimeout(() => { if (i === cur && !BUF[i]) { delete BAD[i]; ensure(); } }, 4000);   // 网络问题：4 秒后自己重试；密码解不开的就不重试了
+    return; }
+  if (i !== cur) return;
+  wsSend({ type: 'rdy', ti: i }); trim(); sizeWave(); showLoad(); renderTl(); apply();
+  if (TR[i + 1]) load(i + 1).then(() => renderTl(), () => renderTl());   // 顺手把下一首也下好
+}
+function showLoad() {
+  const t = TR[cur] || {}, b = buf(), L = LOAD[cur];
+  $('#wload').classList.toggle('hide', !!b);
+  $('#dur').textContent = '/ ' + fmt(b ? b.duration : t.dur);
+  if (b) return;
+  if (BAD[cur]) { $('#wlTxt').textContent = BAD[cur] + (isHost ? '，可切到下一首' : ''); $('#wlBar').style.width = '0'; return; }
+  const p = L && L.total ? L.got / L.total : 0;
+  $('#wlTxt').textContent = L && L.dec ? '解码中…' : '下载中 ' + (L && L.total ? (L.got / 1048576).toFixed(1) + ' / ' + (L.total / 1048576).toFixed(1) + ' MB' : '…');
+  $('#wlBar').style.width = Math.min(100, p * 100) + '%';
+}
 
 // ───────── 时钟与同步播放 ─────────
 const serverNow = () => Date.now() + offset;
 const lat = () => ctx ? (ctx.outputLatency || 0) + (ctx.baseLatency || 0) : 0;
 const ctxAt = ms => ctx.currentTime + (ms - serverNow()) / 1000 - lat();
 const expected = () => pb.playing ? pb.position + (serverNow() - pb.at) / 1000 : pb.position;
-const dur = () => buf ? buf.duration : 0;
+const dur = () => buf() ? buf().duration : (TR[cur] && TR[cur].dur) || 0;
 const localPos = () => src ? srcOff + (ctx.currentTime - srcStart) : null;
-window.__room = () => ({ heard: src ? localPos() - lat() : null, expected: expected(), host: isHost, n: cms.length });   // 调试读数
+window.__room = () => ({ heard: src ? localPos() - lat() : null, expected: expected(), host: isHost, n: cms.length, ti: cur, ready: Object.keys(BUF).map(Number) });   // 调试读数
 function stopSrc() { if (src) { src.onended = null; try { src.stop(); } catch (e) {} src.disconnect(); src = null; } }
 function apply() {
   stopSrc();
-  if (!buf || !pb.playing || ctx.state !== 'running') return;
+  const b = buf();
+  if (!b || !pb.playing || ctx.state !== 'running') return;
   const anchor = ctxAt(pb.at), start = Math.max(ctx.currentTime + .03, anchor), off = pb.position + (start - anchor);
-  if (off >= buf.duration || off < 0) return;
-  src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
+  if (off >= b.duration || off < 0) return;
+  src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination);
   src.start(start, off); srcStart = start; srcOff = off;
   src.onended = () => { src = null; };
 }
@@ -174,100 +274,126 @@ function onPong(m) {
   if (changed && pings.length >= 3) apply();
 }
 
-// ───────── 进房：下载完整文件 → 解码 → 连房间 ─────────
+// ───────── 进房：（专辑房先核对密码）→ 连房间 → 下载当前这首 ─────────
 $('#joinBtn').onclick = async () => {
   myName = $('#name').value.trim().slice(0, 20);
   if (!myName) { $('#joinErr').textContent = '请先填写名字'; $('#name').focus(); return; }
   store.set('room:name', myName); $('#joinErr').textContent = ''; $('#joinBtn').disabled = true;
   try { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' }); } catch (e) { ctx = new (window.AudioContext || window.webkitAudioContext)(); }
   ctx.resume();
-  try {
-    $('#dlProg').classList.remove('hide');
-    const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r; });
-    const res = await get(CDN + info.audio).catch(() => get(API + info.audio));
-    const total = Number(res.headers.get('Content-Length')) || info.size, reader = res.body.getReader(), parts = []; let got = 0;
-    for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length;
-      $('#dlProg i').style.width = Math.min(100, got / total * 100) + '%';
-      $('#dlTxt').textContent = '下载音频 ' + (got / 1048576).toFixed(1) + ' / ' + (total / 1048576).toFixed(1) + ' MB'; }
-    $('#dlTxt').textContent = '解码中…';
-    const all = new Uint8Array(got); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
-    buf = await new Promise((ok, no) => { const p = ctx.decodeAudioData(all.buffer, ok, no); if (p && p.catch) p.catch(no); });
-  } catch (e) {
-    $('#joinBtn').disabled = false; $('#joinErr').textContent = '音频加载失败，请刷新重试；仍不行可换用 Chrome 浏览器。'; return;
+  if (AL) {
+    PW = AL.open ? '' : $('#pw').value.trim();
+    if (!AL.open && !PW) { $('#joinBtn').disabled = false; $('#joinErr').textContent = '请填写项目密码'; $('#pw').focus(); return; }
+    try { PK = await keyFor(PW, AL.salt, TR[0].iter); await open(PK, ub64(AL.check)); }
+    catch (e) { $('#joinBtn').disabled = false; $('#joinErr').textContent = '密码不对'; $('#pw').select(); return; }
+    if (PW) store.set('review:pj:' + AL.slug, PW);
   }
   $('#join').hidden = true; $('#stage').classList.remove('hide');
-  $('#dur').textContent = '/ ' + fmt(buf.duration);
-  buildDims(); renderCms(); renderScs(); sizeWave(); connect(); requestAnimationFrame(tick);
+  $('#nowT').classList.toggle('hide', !AL); $('#tlCard').classList.toggle('hide', !AL); $('#alCard').classList.toggle('hide', !AL);
+  $('#prevT').classList.toggle('hide', !AL); $('#nextT').classList.toggle('hide', !AL);
+  if (AL) { buildDims(); renderTl(); renderAl(); } else setTrack(0);   // 专辑房等房主那边的「第几首」到了再下载，不白下第一首
+  connect(); requestAnimationFrame(tick);
 };
+
+// 换到第几首（收到房主的播放状态时调用）：画面、留言、打分都换成这首的
+function setTrack(i) {
+  const changed = i !== cur || !$('#dims').innerHTML; cur = i;
+  if (changed) { stopSrc(); peaks = null; cmT = 0; $('#cmTime').textContent = fmt(0); }
+  const t = TR[cur] || {};
+  if (AL) $('#nowT').innerHTML = String(cur + 1).padStart(2, '0') + '　' + esc(t.title || '') + (t.vname ? `<em>${esc(t.vname)}</em>` : '');
+  if (AL) $('#scFor').textContent = '第 ' + (cur + 1) + ' 首 · 0–10';
+  if (changed) { buildDims(); renderCms(); renderScs(); renderWho(); }
+  ensure();
+}
 
 function wsSend(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 function connect() {
   ws = new WebSocket(API.replace(/^http/, 'ws') + '/room/ws?c=' + code);
-  ws.onopen = () => { wsTries = 0; wsSend({ type: 'hello', name: myName, adm: ADM || undefined }); syncClock(); };
+  ws.onopen = () => { wsTries = 0; wsSend({ type: 'hello', name: myName, adm: ADM || undefined }); syncClock(); if (buf()) wsSend({ type: 'rdy', ti: cur }); };
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; }
     if (m.type === 'pong') onPong(m);
     else if (m.type === 'init') {
       isHost = m.you.host; pb = m.pb; cms = m.cms || []; scs = m.scs || {};
       $('#hostCtl').classList.toggle('hide', !isHost); $('#guestTip').classList.toggle('hide', isHost);
-      buildDims(); renderCms(); renderScs(); apply();
+      cur = -1; setTrack(Math.min(TR.length - 1, pb.ti || 0));   // 强制按新数据重画（重连时也走这里）
+      apply(); renderTl(); renderAl();
     }
-    else if (m.type === 'pb') { pb = m.pb; apply(); }
-    else if (m.type === 'who') $('#ppl').innerHTML = m.list.map(p => `<span class="${p.host ? 'h' : ''}">${esc(p.name)}${p.host ? ' · 房主' : ''}</span>`).join('');
-    else if (m.type === 'cm') { if (!cms.some(c => c.id === m.c.id)) { cms.push(m.c); renderCms(); } }
-    else if (m.type === 'uncm') { cms = cms.filter(c => c.id !== m.id); renderCms(); }
-    else if (m.type === 'sc') { scs[m.sc.name] = m.sc; renderScs(); }
+    else if (m.type === 'pb') { pb = m.pb; const i = Math.min(TR.length - 1, pb.ti || 0); if (i !== cur) setTrack(i); apply(); renderTl(); }
+    else if (m.type === 'who') { who = m.list; renderWho(); }
+    else if (m.type === 'cm') { if (!cms.some(c => c.id === m.c.id)) { cms.push(m.c); renderCms(); renderTl(); } }
+    else if (m.type === 'uncm') { cms = cms.filter(c => c.id !== m.id); renderCms(); renderTl(); }
+    else if (m.type === 'sc') { const ti = m.sc.ti || 0; scs[ti ? ti + '|' + m.sc.name : m.sc.name] = m.sc; renderScs(); renderAl(); }
     else if (m.type === 'closed') { closed = true; stopSrc(); fail('房间已关闭', '感谢参与。'); }
   };
   ws.onclose = () => { if (closed) return; $('#net').textContent = '连接中断，正在重连…'; setTimeout(connect, Math.min(8000, 800 * 2 ** wsTries++)); };
 }
 setInterval(() => { if (ws && ws.readyState === 1) syncClock(); }, 30000);
+function renderWho() {
+  $('#ppl').innerHTML = who.map(p => { const wait = AL && p.rdy !== cur;
+    return `<span class="${p.host ? 'h' : ''}${wait ? ' w' : ''}" title="${wait ? '这首还在加载' : '已就绪'}">${esc(p.name)}${p.host ? ' · 房主' : ''}${AL ? (wait ? ' · 加载中' : ' ✓') : ''}</span>`; }).join('');
+}
 
 // ───────── 房主控制 ─────────
 const live = () => pb.playing && expected() < dur();
-const control = (playing, position) => { position = Math.max(0, Math.min(dur(), position)); if (playing && position >= dur() - .05) position = 0; wsSend({ type: 'ctl', playing, position }); };
-const toggle = () => control(!live(), Math.min(expected(), dur()));
+const control = (playing, position, ti) => { ti = ti == null ? cur : ti; position = Math.max(0, Math.min(ti === cur ? dur() : 1e5, position)); if (playing && ti === cur && position >= dur() - .05) position = 0; wsSend({ type: 'ctl', playing, position, ti }); };
+const toggle = () => { if (!buf()) return; control(!live(), Math.min(expected(), dur())); };
+const jump = ti => { if (!isHost || ti < 0 || ti >= TR.length || ti === cur) return; control(false, 0, ti); };   // 切歌先停在开头：等大家都加载好（名字旁边打勾）再按播放
 $('#playBtn').onclick = toggle;
 $('#back5').onclick = () => control(live(), expected() - 5);
 $('#fwd5').onclick = () => control(live(), expected() + 5);
-document.addEventListener('keydown', e => { if (!isHost || !buf || e.code !== 'Space' || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return; e.preventDefault(); toggle(); });
+$('#prevT').onclick = () => jump(cur - 1);
+$('#nextT').onclick = () => jump(cur + 1);
+document.addEventListener('keydown', e => { if (!isHost || e.code !== 'Space' || /INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) return; e.preventDefault(); toggle(); });
+
+// ───────── 曲目列表（专辑房） ─────────
+function renderTl() {
+  if (!AL) return;
+  const n = i => cms.filter(c => (c.ti || 0) === i).length;
+  $('#tlSum').textContent = TR.length + ' 首' + (isHost ? ' · 点歌名切歌' : '');
+  $('#tl').innerHTML = TR.map((t, i) => { const st = BUF[i] ? '' : BAD[i] ? BAD[i] : LOAD[i] ? '下载中' : '', c = n(i);
+    return `<button class="tr${i === cur ? ' on' : ''}${BAD[i] ? ' bad' : ''}" data-ti="${i}"${isHost && i !== cur ? '' : ' disabled'}><span class="no">${String(i + 1).padStart(2, '0')}</span><span class="tt">${esc(t.title)}${t.vname ? `<em>${esc(t.vname)}</em>` : ''}</span><span class="mt">${[st, c ? c + ' 条留言' : '', t.dur ? fmt(t.dur) : ''].filter(Boolean).join(' · ')}</span></button>`; }).join('');
+}
+$('#tl').addEventListener('click', e => { const b = e.target.closest('[data-ti]'); if (b && !b.disabled) jump(Number(b.dataset.ti)); });
 
 // ───────── 波形 ─────────
 const cv = $('#wave'), g = cv.getContext('2d');
 function sizeWave() {
-  if (!buf) return;
+  const b = buf(); if (!b) { peaks = null; return; }
   const w = cv.clientWidth, dpr = devicePixelRatio || 1; cv.width = w * dpr; cv.height = 128 * dpr;
-  const n = Math.max(10, Math.floor(w / 3)), chs = [...Array(buf.numberOfChannels)].map((_, i) => buf.getChannelData(i)), step = Math.floor(chs[0].length / n);
+  const n = Math.max(10, Math.floor(w / 3)), chs = [...Array(b.numberOfChannels)].map((_, i) => b.getChannelData(i)), step = Math.floor(chs[0].length / n);
   peaks = new Float32Array(n);
   for (let i = 0; i < n; i++) { let m = 0; for (const d of chs) for (let j = i * step, e = j + step; j < e; j += 32) { const v = Math.abs(d[j]); if (v > m) m = v; } peaks[i] = m; }
   const top = Math.max(...peaks) || 1; for (let i = 0; i < n; i++) peaks[i] /= top;
 }
 new ResizeObserver(sizeWave).observe(cv);
+const myCms = () => cms.filter(c => (c.ti || 0) === cur);
 function draw() {
-  if (!peaks) return;
-  const dpr = devicePixelRatio || 1, W = cv.width, H = cv.height, D = dur();
-  const pos = src && pb.playing ? Math.max(0, localPos() - lat()) : Math.min(expected(), D), px = pos / D * W, mid = H / 2 + 8 * dpr;
+  const D = dur(), pos = src && pb.playing ? Math.max(0, localPos() - lat()) : Math.min(expected(), D);
+  $('#clock').textContent = fmt(pos);
+  const on = pb.playing && pos < D && !!buf();
+  $('#state').textContent = on ? '播放中' : !buf() && pb.playing ? '房主在播，加载中' : '已暂停'; $('#state').classList.toggle('live', on); $('#playBtn').textContent = on ? '暂停' : '播放';
+  $('#playBtn').disabled = !buf();
+  if (!peaks) { g.clearRect(0, 0, cv.width, cv.height); return; }
+  const dpr = devicePixelRatio || 1, W = cv.width, H = cv.height, px = pos / D * W, mid = H / 2 + 8 * dpr;
   g.clearRect(0, 0, W, H);
   for (let i = 0; i < peaks.length; i++) { const x = i * 3 * dpr, h = Math.max(2 * dpr, peaks[i] * (H - 34 * dpr));
     g.fillStyle = x < px ? '#ebe9e5' : 'rgba(236,234,230,.2)'; g.fillRect(x, mid - h / 2, 2 * dpr, h); }
-  g.fillStyle = '#d9bf8c'; for (const c of cms) { g.beginPath(); g.arc(c.t / D * W, 7 * dpr, 3.5 * dpr, 0, 7); g.fill(); }
+  g.fillStyle = '#d9bf8c'; for (const c of myCms()) { g.beginPath(); g.arc(c.t / D * W, 7 * dpr, 3.5 * dpr, 0, 7); g.fill(); }
   g.globalAlpha = .45; g.fillRect(cmT / D * W - dpr / 2, 16 * dpr, dpr, H); g.globalAlpha = 1;
   g.fillStyle = '#e8e6e2'; g.fillRect(px - dpr, 0, 2 * dpr, H);
-  $('#clock').textContent = fmt(pos);
-  const on = pb.playing && pos < D;
-  $('#state').textContent = on ? '播放中' : '已暂停'; $('#state').classList.toggle('live', on); $('#playBtn').textContent = on ? '暂停' : '播放';
 }
 function tick() { draw(); requestAnimationFrame(tick); }
-cv.addEventListener('click', e => { const t = e.offsetX / cv.clientWidth * dur(); setCm(t); if (isHost) control(live(), t); });
+cv.addEventListener('click', e => { if (!buf()) return; const t = e.offsetX / cv.clientWidth * dur(); setCm(t); if (isHost) control(live(), t); });
 
-// ───────── 留言 ─────────
+// ───────── 留言（按曲目分开） ─────────
 function setCm(t) { cmT = Math.max(0, Math.min(dur(), t)); $('#cmTime').textContent = fmt(cmT); }
 $('#cmNow').onclick = () => setCm(expected());
 $('#cmText').addEventListener('focus', () => { if (live()) setCm(expected()); });
-function sendCm() { const text = $('#cmText').value.trim(); if (!text || !ws || ws.readyState !== 1) return; wsSend({ type: 'cm', t: cmT, text }); $('#cmText').value = ''; }
+function sendCm() { const text = $('#cmText').value.trim(); if (!text || !ws || ws.readyState !== 1) return; wsSend({ type: 'cm', t: cmT, text, ti: cur }); $('#cmText').value = ''; }
 $('#cmSend').onclick = sendCm;
 $('#cmText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendCm(); } });
 function renderCms() {
-  const list = [...cms].sort((a, b) => a.t - b.t); $('#cmN').textContent = list.length ? list.length + ' 条' : '';
+  const list = myCms().sort((a, b) => a.t - b.t); $('#cmN').textContent = list.length ? list.length + ' 条' : '';
   $('#cmList').innerHTML = list.length ? list.map(c => `<div class="cm"><button class="tchip" data-t="${Number(c.t)}">${fmt(c.t)}</button><div class="b"><b>${esc(c.name)}</b><p>${esc(c.text)}</p></div>${c.name === myName || isHost ? `<button class="x" data-del="${esc(c.id)}" aria-label="删除">删除</button>` : ''}</div>`).join('') : '<p class="dim">暂无留言。</p>';
 }
 $('#cmList').addEventListener('click', e => {
@@ -275,27 +401,37 @@ $('#cmList').addEventListener('click', e => {
   const t = e.target.closest('[data-t]'); if (!t) return; const v = Number(t.dataset.t); setCm(v); if (isHost) control(live(), v);
 });
 
-// ───────── 打分 ─────────
+// ───────── 打分（按曲目分开） ─────────
+const scKey = (ti, name) => ti ? ti + '|' + name : name;
+const scOf = ti => Object.values(scs).filter(s => (s.ti || 0) === ti);
 function buildDims() {
-  const mine = scs[myName];
+  const mine = scs[scKey(cur, myName)];
   $('#dims').innerHTML = DIMS.map(([k, l]) => { const v = mine && mine.dims[k] != null ? mine.dims[k] : 5; return `<div class="dimr"><span>${l}</span><input type="range" min="0" max="10" step="0.5" value="${v}" data-k="${k}" aria-label="${l}"><output>${v}</output></div>`; }).join('');
-  $('#note').value = mine ? mine.note || '' : '';
+  $('#note').value = mine ? mine.note || '' : ''; $('#scOk').textContent = mine ? '已提交，可随时修改' : '';
 }
 $('#dims').addEventListener('input', e => { if (e.target.dataset.k) e.target.nextElementSibling.textContent = e.target.value; });
 $('#scBtn').onclick = () => {
   const dims = {}; document.querySelectorAll('#dims input').forEach(i => dims[i.dataset.k] = Number(i.value));
-  wsSend({ type: 'sc', dims, note: $('#note').value }); $('#scOk').textContent = '已提交，可随时修改';
+  wsSend({ type: 'sc', dims, note: $('#note').value, ti: cur }); $('#scOk').textContent = '已提交，可随时修改';
 };
 const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 const f1 = v => v == null ? '–' : String(Math.round(v * 10) / 10);
+const per = s => avg(DIMS.map(([k]) => s.dims[k]).filter(v => v != null));
 function renderScs() {
-  const list = Object.values(scs); $('#scEmpty').classList.toggle('hide', !!list.length); $('#scN').textContent = list.length ? list.length + ' 人' : '';
+  const list = scOf(cur); $('#scEmpty').classList.toggle('hide', !!list.length); $('#scN').textContent = (AL ? '第 ' + (cur + 1) + ' 首' : '') + (list.length ? (AL ? ' · ' : '') + list.length + ' 人' : '');
   if (!list.length) { $('#scTable').innerHTML = ''; return; }
-  const per = s => avg(DIMS.map(([k]) => s.dims[k]).filter(v => v != null));
   $('#scTable').innerHTML = `<thead><tr><th>名字</th>${DIMS.map(([, l]) => `<th>${l}</th>`).join('')}<th>平均</th></tr></thead>`
     + `<tbody>${list.map(s => `<tr><td>${esc(s.name)}</td>${DIMS.map(([k]) => `<td>${f1(s.dims[k])}</td>`).join('')}<td><b>${f1(per(s))}</b></td></tr>`).join('')}</tbody>`
     + `<tfoot><tr><td>平均</td>${DIMS.map(([k]) => `<td>${f1(avg(list.map(s => s.dims[k]).filter(v => v != null)))}</td>`).join('')}<td>${f1(avg(list.map(per).filter(v => v != null)))}</td></tr></tfoot>`
     + (list.some(s => s.note) ? `<tbody>${list.filter(s => s.note).map(s => `<tr><td class="note" colspan="${DIMS.length + 2}"><b>${esc(s.name)}</b>：${esc(s.note)}</td></tr>`).join('')}</tbody>` : '');
+}
+// 整张专辑：每首几个人打了分、平均几分
+function renderAl() {
+  if (!AL) return;
+  const rows = TR.map((t, i) => { const l = scOf(i); return { t, i, n: l.length, a: avg(l.map(per).filter(v => v != null)) }; }), done = rows.filter(r => r.n);
+  $('#alN').textContent = done.length ? '已打分 ' + done.length + ' / ' + TR.length + ' 首' : '';
+  $('#alTable').innerHTML = `<thead><tr><th>曲目</th><th>打分人数</th><th>平均</th></tr></thead><tbody>${rows.map(r => `<tr><td>${String(r.i + 1).padStart(2, '0')}　${esc(r.t.title)}</td><td>${r.n || '–'}</td><td><b>${f1(r.a)}</b></td></tr>`).join('')}</tbody>`
+    + (done.length ? `<tfoot><tr><td>整张平均</td><td></td><td>${f1(avg(done.map(r => r.a).filter(v => v != null)))}</td></tr></tfoot>` : '');
 }
 }
 </script>
