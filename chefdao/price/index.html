@@ -4957,6 +4957,8 @@ function qbApplyFocus(mount, q) {
 	for (var h = 0; h < hide.length; h++) hide[h].style.display = showDelivery ? "" : "none";
 
 	var n = seq.indexOf(qbFocus) + 1, m = seq.length;
+	// 题号沿用整页编号（套餐 03、优惠 09…），一题一屏时会和「第 5 步」打架，改成跟进度一致
+	var ix = cur.querySelector(".qb-step-idx"); if (ix) ix.textContent = (n < 10 ? "0" : "") + n;
 	var prog = document.createElement("div"); prog.className = "qbf-prog";
 	prog.innerHTML = '<div class="qbf-count">' + t.step.replace("{n}", n).replace("{m}", m) + '</div><div class="qbf-bar"><i style="width:' + Math.round(n / m * 100) + '%"></i></div>';
 	cur.parentNode.insertBefore(prog, cur);
