@@ -162,6 +162,8 @@ body.kb .kind{margin-top:12px}body.kb h1{font-size:20px}body.kb .ask{margin-top:
 .pysum div{padding:10px 12px;border-radius:10px;background:var(--fill)}.pysum b{display:block;font-size:20px}.pysum span{font-size:12px;color:var(--text-3)}
 .pygo{margin-top:10px;padding:9px 12px;border-radius:10px;background:var(--fill-2);font-size:14px;color:var(--text-2)}
 .pygo.on{background:#e8e6e2;color:#121213;font-weight:600}
+.dlrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}.dlrow span{font-size:14px;color:var(--text-2);transition:opacity .2s}
+.dlall{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:12px;background:#e8e6e2;color:#121213;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .2s,transform .15s}.dlall.off{background:var(--fill-2);color:var(--text-2);font-weight:500}.dlall:active{transform:scale(.97)}.dlall:disabled{opacity:.5}
 .pyt{margin-top:14px}.pyh{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
 .pyr{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:baseline;padding:6px 0;border-bottom:.5px solid var(--hair);font-size:13.5px;color:var(--text-2)}
 .pyr .n{color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pyr .n i{display:block;font-style:normal;font-size:11.5px;color:var(--text-3);margin-top:1px;overflow:hidden;text-overflow:ellipsis}
@@ -413,7 +415,7 @@ async function open(pw, key) {
     const ad = document.createElement('a'); ad.className = 'addtr'; ad.textContent = '＋ 加曲目 · 或直接把音频拖进来'; ad.href = '/chefdao/review/insights/#up=' + slug; ad.target = '_top';
     document.getElementById('list').appendChild(ad);
     dropAdd();
-    progPanel(); try { calMount(true); } catch (e) {} payPanel();
+    progPanel(); try { calMount(true); } catch (e) {} payPanel(); dlPanel();
     const sc = document.createElement('script'); sc.src = '../ownstats.js?v=20261119a';
     sc.onload = () => window.cuListenStats({ api: API, key: ls.get('insights:key'), slugs: P.tracks.map(t => t.slug), tracks: P.tracks.map(t => ({ slug: t.slug, artist: t.artist })), title: P.title, mount: el => document.getElementById('list').appendChild(el) });
     document.head.appendChild(sc); }
@@ -698,6 +700,26 @@ function progPanel() {
   el.querySelectorAll('input[data-e]').forEach(x => x.onchange = () => { const i = +x.dataset.e, sel = el.querySelector('select[data-i="' + i + '"]'); if (+sel.value < 0) return; save(i, +sel.value, el.querySelector('input[data-i="' + i + '"][type=date]').value); });
   el.querySelector('#pgAll').onchange = e => { const v = e.target.value; if (v === '') return;
     el.querySelectorAll('select[data-i]').forEach(x => { x.value = v; save(+x.dataset.i, +v, el.querySelector('input[data-i="' + x.dataset.i + '"]').value); }); e.target.value = ''; };
+}
+// 下载：只在你的设备显示。一键给整张所有曲目开放 / 关闭客户下载（和单曲页的「允许下载」是同一个开关）
+async function dlPanel() {
+  const key = ls.get('insights:key'), tr = P.tracks.filter(t => !t.locked); if (!tr.length) return;
+  const on = await Promise.all(tr.map(t => fetch(API + '/rs?s=' + t.slug + '&tok=' + tok, { cache: 'no-store', headers: { Authorization: 'Bearer ' + key } }).then(r => r.json()).then(j => !!(j.ok && j.song.dl && j.song.dl.on)).catch(() => false)));
+  const el = document.createElement('section'); el.className = 'pay';
+  el.innerHTML = '<div class="pyhd"><span>下载</span><i>仅你可见</i></div><div class="dlrow"><span id="dlN"></span><button type="button" class="dlall" id="dlAll"></button></div>';
+  document.getElementById('list').appendChild(el);
+  const b = el.querySelector('#dlAll'), n = el.querySelector('#dlN');
+  const ui = () => { const k = on.filter(Boolean).length, all = k === on.length;
+    n.style.opacity = 0; b.style.opacity = 0;
+    setTimeout(() => { n.textContent = '已开放下载 ' + k + ' / ' + on.length + ' 首'; b.textContent = all ? '全部关闭下载' : '全部开放下载'; b.classList.toggle('off', all); n.style.opacity = 1; b.style.opacity = 1; }, 160); };
+  ui();
+  b.onclick = async () => {
+    const v = on.every(Boolean) ? 0 : 1; b.disabled = true;
+    const res = await Promise.all(tr.map((t, i) => on[i] === !!v ? true : fetch(API + '/radm/meta', { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: t.slug, dl: { on: v } }) })
+      .then(r => r.json()).then(j => { if (j.ok) on[i] = !!v; return !!j.ok; }).catch(() => false)));
+    b.disabled = false; ui();
+    if (res.some(x => !x)) alert('有 ' + res.filter(x => !x).length + ' 首没改成，检查网络再点一次');
+  };
 }
 // 收款情况：只在你的设备（存了看板钥匙）显示。读每首歌的费用单，按人列出定金 / 尾款，定金收齐才开工
 async function payPanel() {
