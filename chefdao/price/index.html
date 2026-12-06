@@ -4250,7 +4250,22 @@ function qbEnforceFloor(q) {
 	}
 }
 // 一个步骤的外壳：编号 + 标题 + 内容；未作答时挂 .active 并显示引导语
-function qbToggleHelp(key) { qbState.help[key] = !qbState.help[key]; renderQuoteBuilder(); }
+function qbToggleHelp(key) {
+	// 展开有 qbPanelIn 动画；收起以前是重绘时直接删掉，瞬切。先把面板高度收拢、淡出，再重绘
+	var pan = qbState.help[key] && document.querySelector('[data-qstep="' + key + '"] .qb-qpanel');
+	if (pan && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		if (pan.dataset.closing) return;
+		pan.dataset.closing = "1";
+		pan.style.overflow = "hidden"; pan.style.animation = "none";
+		pan.style.height = pan.offsetHeight + "px";
+		pan.style.transition = "height .26s var(--ease), opacity .2s ease, margin .26s var(--ease), padding .26s var(--ease)";
+		void pan.offsetHeight;
+		pan.style.height = "0px"; pan.style.opacity = "0"; pan.style.paddingTop = "0px"; pan.style.paddingBottom = "0px"; pan.style.marginBottom = "0px"; pan.style.marginTop = "0px";
+		setTimeout(function () { qbState.help[key] = false; renderQuoteBuilder(); }, 270);
+		return;
+	}
+	qbState.help[key] = !qbState.help[key]; renderQuoteBuilder();
+}
 // 一行的固定骨架：编号+标题 → 一句副标 → 选项 → 所选档描述 → 帮助卡 → 帮助面板。
 // 每一行都长得一样，所以整页只有两种视觉重量：可点的选项，和比它轻一级的帮助。
 function qbRow(key, idx, label, body, note, hint, help) {
