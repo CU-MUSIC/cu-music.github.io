@@ -1203,7 +1203,11 @@ function initNav() {
       const worksEl = document.getElementById('works-section');
       const aboutEl = document.getElementById('about-section');
       if (tab === 'works') {
+        const wasHidden = worksEl.style.display === 'none';
         worksEl.style.display = 'block';
+        // 从 About 切回来时作品区淡入，不瞬切
+        if (wasHidden && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+          worksEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'cubic-bezier(0.16,1,0.3,1)' });
         aboutEl.classList.remove('fadein');
         setTimeout(() => { aboutEl.style.display = 'none'; }, 300);
       } else {
