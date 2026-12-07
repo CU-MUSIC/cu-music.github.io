@@ -219,6 +219,9 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 .fee .fr{display:grid;gap:8px;align-items:center}.fee .fi{grid-template-columns:minmax(0,1fr) 110px 36px}.fee .fp{grid-template-columns:140px 100px minmax(0,1fr) 36px}
 .fee .fr input{min-width:0;width:100%}.fee .fr button{height:36px;border-radius:10px;color:var(--text-3)}.fee .fr button:hover{color:inherit;background:var(--fill,rgba(255,255,255,.06))}
 .fee .fadd{align-self:flex-start}#feeSt{font-size:13px}
+.fpaste summary{cursor:pointer;font-size:14px;font-weight:600;padding:8px 0}.fpaste textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.7;color:inherit;background:var(--fill,rgba(255,255,255,.06));border:0;border-radius:10px;padding:10px}
+#fpOut{display:flex;flex-direction:column;gap:8px;margin-top:8px}#fpOut .fh{display:flex;justify-content:space-between;font-size:14px;font-weight:600}#fpOut .fh span{font-weight:400;font-size:13px;color:var(--text-3)}
+.fpaste .fpr{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:start;font-size:14px;color:var(--text,inherit);margin:0}.fpaste .fpr input{width:18px;height:18px;margin:2px 0 0}.fpaste .fpr i{display:block;font-style:normal;font-size:13px;color:var(--text-3)}.fpaste .fpr i.why,.fpw{color:#ff9f0a;font-size:13px}#fpGo{align-self:flex-start}#fpGo:disabled{opacity:.4}
 #feeSum b{color:var(--text-1,inherit);font-weight:600}#feeSum b.due{color:#e8c98a}#feeSum b.ok{color:#8fcf9f}
 @media (max-width:600px){.fee .fp{grid-template-columns:minmax(0,1fr) 96px 36px}.fee .fp input[type=text]{grid-column:1/3}}
 .fee .fw{grid-template-columns:minmax(0,1fr) 110px}.fee .fw3{grid-template-columns:110px 110px 1fr}.fee .fw3 label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--text-3)}
@@ -1681,6 +1684,53 @@ const fold = (el, open) => { if (!el) return; el.getAnimations().forEach(a => a.
   if (quiet || !el.classList.contains('open')) { el.classList.remove('open'); return; }
   const an = el.animate([full(), Z], { duration: 180, easing: 'ease-in', fill: 'forwards' }); an.onfinish = () => { if (!NOPEN) el.classList.remove('open'); an.cancel(); }; };
 const upShut = el => { if (!el.isConnected || el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => el.remove(), 180); };   // 弹层关闭：先淡出下沉再移除
+/* feepaste:start 单据生成器的文字版 → 项目收费。planPaste 只算不存，勾选后才写进去 */
+function parseSheet(text) {
+  const r = { kind: '', project: '', date: '', due: [], prior: [], ded: [], deposit: 0, warns: [] };
+  const num = s => +s.replace(/,/g, ''); let sec = 'due', sum = 0;
+  String(text || '').split(/\r?\n/).forEach(raw => {
+    const l = raw.replace(/^[\s　]+|[\s　]+$/g, ''); let m;
+    if (!l) return;
+    if (/ChefDao/.test(l) && /单/.test(l)) { r.kind = /报价/.test(l) ? 'quote' : 'settle'; return; }
+    if ((m = l.match(/^项目[：:]\s*(.+)$/))) { r.project = m[1]; return; }
+    if ((m = l.match(/^(\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})$/))) { r.date = m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0'); return; }
+    if ((m = l.match(/^定金[^¥]*¥\s*([\d,.]+)/))) { r.deposit = num(m[1]); return; }
+    if ((m = l.match(/^([−-])?¥\s*([\d,]+(?:\.\d+)?)[\s　]+(.+)$/))) {
+      const a = (m[1] ? -1 : 1) * num(m[2]), name = m[3].replace(/（原价[^）]*）\s*$/, '').trim().slice(0, 60); sum += a;
+      if (a >= 0) r[sec].push({ name, amt: a });
+      else if (/定金|订金|已付|已收|预付/.test(name)) r.ded.push({ name, amt: -a });
+      else {   // 抹零、优惠：并进同一块最后一项，不单独存负数
+        const x = r[sec][r[sec].length - 1];
+        if (x && x.amt + a >= 0) { x.amt = Math.round((x.amt + a) * 100) / 100; x.cut = (x.cut || 0) - a; } else r.warns.push('「' + name + '」没法并进别的项目，请手动处理');
+      }
+      return;
+    }
+    if ((m = l.match(/(?:合计|待支付|报价)[\s　]+([−-])?¥\s*([\d,]+(?:\.\d+)?)$/))) {
+      const t = (m[1] ? -1 : 1) * num(m[2]);
+      if (Math.abs(t - sum) > 0.01) r.warns.push('单子写的合计 ¥' + t + '，逐行加起来是 ¥' + sum + '，请核对');
+      sum = 0; return;
+    }
+    if (/^▍/.test(l)) { sec = /已收/.test(l) ? 'prior' : 'due'; sum = 0; }
+  });
+  return r;
+}
+function planPaste(F, r) {
+  const rows = [], warns = r.warns.slice(), hasDed = r.ded.length > 0, hasPrior = r.prior.length > 0;
+  const add = (k, x, on, why) => rows.push({ k, name: x.name, amt: x.amt, cut: x.cut || 0, on, why: why || '' });
+  r.due.forEach(x => add('item', x, true));
+  if (!(hasDed && hasPrior)) r.prior.forEach(x => add('item', x, true));
+  r.prior.forEach(x => add('pay', x, true));
+  if (!hasPrior) r.ded.forEach(x => add('pay', x, true));
+  else if (hasDed) warns.push('单子里同时有「定金抵扣」和「前期已收款」：只按前期已收款记已收，不重复记');
+  if (r.deposit) add('pay', { name: '定金', amt: r.deposit }, false, '报价单上的定金，真收到了再勾');
+  // 防重复：已经记过的默认不勾
+  const key = (n, a) => String(n || '').slice(0, 30) + '|' + (+a || 0);
+  const have = { item: F.items.map(x => ({ k: key(x[0], x[1]), a: +x[1] })), pay: F.pays.map(x => ({ k: key(x[2], x[1]), a: +x[1] })) };
+  rows.forEach(w => { const i = have[w.k].findIndex(h => !h.used && h.k === key(w.name, w.amt)); if (i >= 0) { have[w.k][i].used = true; w.on = false; w.why = '已记过'; } });
+  rows.forEach(w => { if (w.k !== 'pay' || w.why === '已记过') return; const h = have.pay.find(h => !h.used && h.a === w.amt); if (h) { h.used = true; w.on = false; w.why = '已有一笔同金额的收款，确认不是同一笔再勾'; } });
+  return { rows, warns };
+}
+/* feepaste:end */
 function openProject(slug) {
   const old = document.getElementById('pj'); if (old) old.remove();
   const p = LIB.projects.find(x => x.slug === slug); if (!p) return;
@@ -1701,6 +1751,9 @@ function openProject(slug) {
     <div class="row"><button type="button" class="ghost" id="pjUp">＋ 上传新曲目</button>${others.length ? `<select id="pjAdd"><option value="">＋ 加入已有的歌</option>${others.map(o => `<option value="${esc(o.slug)}">《${esc(o.title)}》${o.from ? ' · 来自 ' + esc(o.from) : ''}</option>`).join('')}</select>` : ''}</div>
     <div class="sect">整张收费<span id="feeSum"></span></div>
     <div class="fee" id="pjFee"></div>
+    <details class="fpaste" id="pjPaste"><summary>粘贴结算单，自动记账</summary>
+      <textarea id="fpT" rows="6" placeholder="把单据生成器里「复制文字」的内容粘贴到这里"></textarea>
+      <div id="fpOut"></div></details>
     ${HOOK[slug] ? `<div class="sect">主打盲听<span id="hvSum"></span></div>
     <div class="row hprow"><button type="button" class="ghost" id="hvCopy">复制盲听链接和密码</button><button type="button" class="ghost" id="hvRe">刷新</button></div>
     <div class="inl hvl" id="hvList"></div>` : ''}
@@ -1770,7 +1823,7 @@ function openProject(slug) {
       <details><summary>每首明细 · 总工时 ${hm(c.h)}</summary><div class="fwr fwh"><span>曲目</span><span>工时</span><span>超出</span></div>${c.R.map(r => `<div class="fwr"><span>${esc(r.n)}${r.cx ? ' <i>取消</i>' : r.done ? '' : ' <i class="ip">' + esc(r.st || '进行中') + '</i>'}</span><span>${r.h ? hm(r.h) : '—'}</span><span>${r.xh ? r.xh + 'h' : '—'}</span></div>`).join('')}</details>` : '这个专辑名在 Notion 里没有曲目')
       : F.snap ? `上次算的：${yen(F.snap[1])}（正在读 Notion…）` : '正在读 Notion…'; };
   const feeSave = () => { clearTimeout(feeT); if (F.nt && WK) F.snap = [Math.round(wkCalc().h * 100) / 100, wkAmt()]; feeSum(); feeT = setTimeout(async () => {
-    try { const j = await lib('/lib/fee', { slug, fee: F }); p.fee = j.fee; feeDirty = true; if (!el.isConnected) { render(); return; } const st = $p('feeSt'); if (st) { st.textContent = '已保存'; setTimeout(() => { if (st.isConnected) st.textContent = ''; }, 1500); } }
+    try { const add = f => [(f.items || []).reduce((s, x) => s + (+x[1] || 0), 0), (f.pays || []).reduce((s, x) => s + (+x[1] || 0), 0)].join(), sent = add(F); const j = await lib('/lib/fee', { slug, fee: F }); p.fee = j.fee; feeDirty = true; if (j.fee && add(j.fee) !== sent) msg('服务器存下的金额和页面不一致，请关掉弹窗重新打开核对', true); if (!el.isConnected) { render(); return; } const st = $p('feeSt'); if (st) { st.textContent = '已保存'; setTimeout(() => { if (st.isConnected) st.textContent = ''; }, 1500); } }
     catch (e) { msg('收费没存上，检查网络再试', true); } }, 500); };
   const feeDraw = () => {
     const albums = [...new Set((WK || []).map(r => r.al).filter(Boolean))];
@@ -1795,6 +1848,31 @@ function openProject(slug) {
     $p('feeAddP').onclick = () => { F.pays.push([today(), 0, '']); feeDraw(); const q = $p('pjFee').querySelectorAll('.fp input[type=number]'); q[q.length - 1].focus(); };
     feeSum(); };
   feeDraw();
+  // 粘贴结算单：放在 pjFee 外面，读完 Notion 重画时不会清掉已粘贴的字
+  let fpRows = [], fpDate = '';
+  const fpTotals = () => { const c = F.nt && WK ? wkCalc() : null, auto = c ? c.baseDone + c.xAmt : F.nt && F.snap ? F.snap[1] : 0;
+    const pick = k => fpRows.filter(w => w.on && w.k === k).reduce((s, w) => s + w.amt, 0);
+    const tot = auto + F.items.reduce((s, x) => s + (+x[1] || 0), 0) + pick('item'), got = F.pays.reduce((s, x) => s + (+x[1] || 0), 0) + pick('pay');
+    $p('fpSum').innerHTML = `导入后：应收 <b>${yen(tot)}</b> · 已收 <b>${yen(got)}</b> · ${tot >= got ? '待收' : '多收'} <b>${yen(Math.abs(tot - got))}</b>`;
+    $p('fpGo').disabled = !fpRows.some(w => w.on); };
+  const fpDraw = () => {
+    const text = $p('fpT').value; if (!text.trim()) { $p('fpOut').innerHTML = ''; return; }
+    const r = parseSheet(text), plan = planPaste(F, r); fpRows = plan.rows; fpDate = r.date || today();
+    if (!fpRows.length) { $p('fpOut').innerHTML = '<div class="fpw">没认出任何金额行。请粘贴单据生成器「复制文字」的完整内容</div>'; return; }
+    const warns = plan.warns;
+    if (r.project && !String(p.title).includes(r.project) && !r.project.includes(p.title)) warns.unshift(`单子上的项目是「${r.project}」，现在打开的是「${p.title}」，确认没开错`);
+    if (F.nt) warns.push('这个项目开了「按曲目算」，导入的收费会和工时金额相加，注意别重复');
+    const list = (k, title) => { const L = fpRows.map((w, i) => [w, i]).filter(x => x[0].k === k); return L.length ? `<div class="fh">${title}</div>` + L.map(([w, i]) =>
+      `<label class="fpr"><input type="checkbox" data-fpi="${i}"${w.on ? ' checked' : ''}><span>${esc(w.name)}${w.cut ? `<i>已减 ${yen(w.cut)}</i>` : ''}${w.why ? `<i class="why">${w.why}</i>` : ''}</span><b>${yen(w.amt)}</b></label>`).join('') : ''; };
+    $p('fpOut').innerHTML = warns.map(t => `<div class="fpw">${esc(t)}</div>`).join('') + list('item', '记为应收') + list('pay', `记为已收<span>日期 ${fpDate}，导入后可改</span>`) +
+      '<div id="fpSum"></div><button type="button" class="go" id="fpGo">导入勾选的</button>';
+    $p('fpOut').querySelectorAll('[data-fpi]').forEach(c => c.onchange = () => { fpRows[+c.dataset.fpi].on = c.checked; fpTotals(); });
+    $p('fpGo').onclick = () => {
+      const on = fpRows.filter(w => w.on); if (!on.length) return;
+      on.forEach(w => { if (w.k === 'item') F.items.push([w.name, w.amt]); else F.pays.push([fpDate, w.amt, w.name]); });
+      fpRows = []; $p('fpT').value = ''; $p('fpOut').innerHTML = `<div class="dim">已导入 ${on.length} 行，看上面的收费明细</div>`; feeDraw(); feeSave(); };
+    fpTotals(); };
+  $p('fpT').oninput = fpDraw;
   // 读 Notion 工时（服务端缓存 5 分钟）；算出来的和上次存的不一样就顺手存一下，Library 卡片用这个快照
   api('/work').then(j => { if (!j || !j.ok || !el.isConnected) return; WK = j.rows || []; feeDraw();
     if (F.nt && (!F.snap || F.snap[1] !== wkAmt())) feeSave(); }).catch(() => {});
