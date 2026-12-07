@@ -1334,7 +1334,12 @@ function initLang() {
   initMarquee();
   applyLang(pickLang());
   document.querySelectorAll('.ab-lang button').forEach(b => b.addEventListener('click', () => {
+    if (b.getAttribute('aria-pressed') === 'true') return;
     applyLang(b.dataset.lang);
+    // 换语言时文字淡入，不瞬切
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      document.querySelectorAll('#about-section [data-i18n]').forEach(el =>
+        el.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.16,1,0.3,1)' }));
     try { localStorage.setItem('chefdao_lang', b.dataset.lang); } catch (e) {}
   }));
   document.querySelectorAll('.ab-wechat').forEach(b => b.addEventListener('click', () => document.getElementById('float-contact').click()));
