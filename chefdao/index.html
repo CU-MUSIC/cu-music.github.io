@@ -620,7 +620,8 @@ body {
   .ab-lang { margin-bottom:44px; }
   .ab-lead { font-size:17px; }
   .ab-btn { flex:1 1 auto; }
-  body:has(#about-section.fadein) #float-contact { display:none; }   /* About 页按钮本身就是微信，不再叠一个悬浮按钮 */
+  body:has(#about-section.fadein) #float-contact { opacity:0; visibility:hidden; translate:0 12px; pointer-events:none;
+    transition:opacity 0.3s ease, translate 0.3s ease, visibility 0s linear 0.3s; }   /* About 页按钮本身就是微信，不再叠一个悬浮按钮 */
   .ab-stats { grid-template-columns:1fr; margin-top:88px; }
   .ab-stat, .ab-stat + .ab-stat { padding:22px 0; border-left:0; display:grid; grid-template-columns:136px 1fr; align-items:center; gap:0 16px; }
   .ab-stat + .ab-stat { border-top:1px solid rgba(255,255,255,0.08); }
@@ -671,11 +672,19 @@ body {
   position:fixed; bottom:28px; right:28px; z-index:999;
   background:rgba(20,20,20,0.85); backdrop-filter:blur(16px);
   border:1px solid rgba(255,255,255,0.1); border-radius:100px;
-  padding:12px 22px; cursor:pointer; display:none;
+  padding:12px 22px; cursor:pointer; display:flex;
   align-items:center; gap:10px; font-size:14px; font-weight:500;
-  transition:all 0.2s ease; user-select:none;
+  user-select:none;
+  /* 出现/收起：淡入上移，不用 display 瞬切（translate 和手机居中用的 transform 互不覆盖） */
+  opacity:0; visibility:hidden; translate:0 12px; pointer-events:none;
+  transition:opacity 0.5s var(--easing), translate 0.5s var(--easing), visibility 0s linear 0.5s,
+             background 0.2s ease, border-color 0.2s ease;
 }
-#float-contact.visible { display:flex; }
+#float-contact.visible {
+  opacity:1; visibility:visible; translate:0 0; pointer-events:auto;
+  transition:opacity 0.5s var(--easing), translate 0.5s var(--easing), visibility 0s,
+             background 0.2s ease, border-color 0.2s ease;
+}
 #float-contact:hover { background:rgba(40,40,40,0.95); border-color:rgba(255,255,255,0.2); }
 .wc-dot {
   width:7px; height:7px; border-radius:50%; background:#07c160; flex-shrink:0;
