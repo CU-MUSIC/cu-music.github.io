@@ -3564,8 +3564,11 @@ function lyrEdit() {
   const tx = $('#lyTx'), list = $('#lyL'), hint = t => { $('#lyHint').textContent = t; };
   tx.value = lines.map(x => x.x).join('\n');
   // 客户发来的歌词常夹着制作备注：全角括号（…）里的要求、「Hook 1(1min19s)」「1min45s」这种段落标记，贴进来就去掉，不让客户看到
-  const clean = v => v.split('\n').map(r => r.replace(/（[^）]*）/g, '').replace(/\(\s*\d+\s*min\s*\d*\s*s?\s*\)/gi, '').trim())
-    .filter(r => r && !/^(hook|verse|chorus|bridge|intro|outro|pre-?hook|副歌|主歌|桥段|前奏|尾奏)\s*\d*\s*[:：]?\s*$/i.test(r) && !/^\d+\s*min\s*\d*\s*s?$/i.test(r)).join('\n');
+  // 段落标签行（【v1】【pre】[Chorus 2]、单独的 v1 / post）和标签上面那行歌名不会唱出来，对齐前一起去掉
+  const SEC = /^(【[^】]*】|[\[(]?\s*(v|verse|pre|pre-?chorus|pre-?hook|post|post-?chorus|chorus|hook|bridge|intro|outro|rap|主歌|副歌|导歌|桥段|间奏|前奏|尾奏)\s*\d*\s*[\])]?\s*[:：]?)$/i;
+  const noSec = rows => rows.filter((r, i) => !SEC.test(r) && !(i === 0 && r === String(S.title || '').trim() && SEC.test(rows[1] || '')));
+  const clean = v => noSec(v.split('\n').map(r => r.replace(/（[^）]*）/g, '').replace(/\(\s*\d+\s*min\s*\d*\s*s?\s*\)/gi, '').trim())
+    .filter(r => r && !/^\d+\s*min\s*\d*\s*s?$/i.test(r))).join('\n');
   tx.addEventListener('paste', () => setTimeout(() => { const c = clean(tx.value); if (c !== tx.value) { tx.value = c; tx.oninput(); hint('已去掉括号里的制作备注和段落标记'); } }, 0));
   const parse = () => { const rows = tx.value.split('\n').map(s => s.trim()).filter(Boolean);
     lines = rows.map((x, i) => ({ x, t: lines[i] && lines[i].x === x ? lines[i].t : (lines[i] ? lines[i].t : null), ...(lines[i] && lines[i].x === x && lines[i].w ? { w: lines[i].w } : {}) })); draw(); };
@@ -3596,8 +3599,11 @@ function lyrEdit() {
   const AL = 'http://127.0.0.1:47821';
   fetch(AL + '/ping', { signal: AbortSignal.timeout(1500) }).then(r => r.json()).then(j => { if (j.ok && $('#lyAuto')) $('#lyAuto').hidden = false; }).catch(() => {});
   const auto = async f => {
-    if (!f) return; parse(); if (!lines.length) return hint('先把歌词粘贴进来，再选纯 vox');
-    const b = $('#lyAuto'); b.disabled = true; b.textContent = '对齐中…'; hint('正在听「' + f.name + '」，3 分钟的歌大约 30 秒');
+    if (!f) return; parse();
+    // 之前就贴好 / 存过的歌词里可能还留着标签行：对齐前再去一次
+    const keep = noSec(lines.map(x => x.x)); if (keep.length !== lines.length) { tx.value = keep.join('\n'); lines = []; parse(); }
+    if (!lines.length) return hint('先把歌词粘贴进来，再选纯 vox');
+    const b = $('#lyAuto'); b.disabled = true; b.textContent = '对齐中…'; hint('正在听「' + f.name + '」，3 分钟的歌大约 30 秒，中韩混唱约 1 分钟');
     try {
       const r = await fetch(AL + '/align?l=' + encodeURIComponent(lines.map(x => x.x).join('\n')), { method: 'POST', headers: { 'X-Ext': (f.name.split('.').pop() || 'wav').toLowerCase() }, body: f });
       const j = await r.json(); if (!j.ok) throw new Error(j.e || '没对齐成功');
