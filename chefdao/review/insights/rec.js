@@ -75,7 +75,7 @@
       const wd = new Date(Date.parse(d + 'T00:00:00Z')).getUTCDay();
       h += `<div class="pl-d">${d === today ? '今天' : d.slice(5).replace('-', '/') + ' 周' + WDN[wd]}</div>` + by[d].map(b => `<div class="pl-b"><em>${hm(b.s)}–${hm(b.e)}</em><span><i class="${b.kind}">${KN[b.kind]}${b.kind === 'rev' && b.r ? ' ' + b.r : ''}</i>${G.esc(short(b.title))}</span></div>`).join('');
     }
-    h += `<div class="pl-bt"><button id="plSub">订阅到 Apple 日历</button><button id="plCopy">复制订阅链接</button>${PD.done ? '<button id="plDone">订阅实际工时</button>' : ''}</div></div>`;
+    h += `<div class="pl-bt"><button id="plSub">订阅到 Apple 日历</button><button id="plCopy">复制订阅链接</button>${PD.done ? '<button id="plDone">订阅实际工时</button><button id="plTeam">订阅助理工时</button>' : ''}</div></div>`;
     // 排什么 / 怎么排
     const songs = PD.list || [], c = PD.conf;
     const projs = [...new Set(songs.filter(x => x.pslug).map(x => x.pslug + '\u0001' + x.proj))];
@@ -143,6 +143,7 @@
     const pf = q('#plFold'); if (pf) pf.ontoggle = () => ls.set('insights:plfold', pf.open ? '1' : '0');
     const ps = q('#plSub'); if (ps) ps.onclick = () => { location.href = PD.ics; };
     const pdn = q('#plDone'); if (pdn) pdn.onclick = () => { location.href = PD.done; };
+    const ptm = q('#plTeam'); if (ptm) ptm.onclick = () => { location.href = PD.done + '&who=team'; };
     const pc = q('#plCopy'); if (pc) pc.onclick = async () => { try { await navigator.clipboard.writeText(PD.ics); G.toast('已复制，粘到 日历 → 文件 → 新建日历订阅', 3000); } catch (e) { G.toast(PD.ics, 6000); } };
     G.root.querySelectorAll('[data-plskip]').forEach(b => b.onclick = () => pload({ skip: b.dataset.plskip, on: !!b.dataset.on }));
     const sv = q('#plSave'); if (sv) sv.onclick = () => {
