@@ -875,10 +875,10 @@ function render() {
   drawMissed();
   opened.forEach(id => { const d = root.querySelector('details[data-id="' + id + '"]'); if (d) d.open = true; });
   const pmb = root.querySelector('.pmbox'); if (pmb) pmb.ontoggle = () => { pmOpen = pmb.open; };
-  root.querySelectorAll('[data-t2]').forEach(b => b.onclick = () => { tab = b.dataset.t2; store.set('insights:tab', tab); if (groupOf(tab)) store.set('insights:g:' + groupOf(tab), tab); render(); scrollTo(0, 0); });
+  root.querySelectorAll('[data-t2]').forEach(b => b.onclick = () => { tab = b.dataset.t2; store.set('insights:tab', tab); if (groupOf(tab)) store.set('insights:g:' + groupOf(tab), tab); render(); scrollTo(0, 0); tabIn(); });
   document.getElementById('nfb').onclick = () => { NOPEN = !NOPEN; document.getElementById('nfb').classList.toggle('on', NOPEN); const nb = document.getElementById('nbar'); fold(nb, NOPEN); fold(document.getElementById('lout'), NOPEN); if (NOPEN) nb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   document.getElementById('loutb').onclick = logout;
-  document.getElementById('tabs').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.t) { const g = GROUPS[b.dataset.t]; tab = g ? (g.includes(store.get('insights:g:' + b.dataset.t)) ? store.get('insights:g:' + b.dataset.t) : b.dataset.t) : b.dataset.t; store.set('insights:tab', tab); render(); scrollTo(0, 0); } };
+  document.getElementById('tabs').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.t) { const g = GROUPS[b.dataset.t]; tab = g ? (g.includes(store.get('insights:g:' + b.dataset.t)) ? store.get('insights:g:' + b.dataset.t) : b.dataset.t) : b.dataset.t; store.set('insights:tab', tab); render(); scrollTo(0, 0); tabIn(); } };
   const sg = document.getElementById('seg');
   if (sg) sg.onclick = e => { const d = +e.target.dataset.d; if (d) { days = d; store.set('insights:days', d); render(); } };
   const c = document.getElementById('chips');
@@ -1683,6 +1683,9 @@ const fold = (el, open) => { if (!el) return; el.getAnimations().forEach(a => a.
   if (open) { el.classList.add('open'); if (!quiet) el.animate([Z, full()], { duration: 240, easing: 'cubic-bezier(.22,.8,.25,1)' }); return; }
   if (quiet || !el.classList.contains('open')) { el.classList.remove('open'); return; }
   const an = el.animate([full(), Z], { duration: 180, easing: 'ease-in', fill: 'forwards' }); an.onfinish = () => { if (!NOPEN) el.classList.remove('open'); an.cancel(); }; };
+// 换标签页：标签栏以下的内容淡入上移（子标签那一行不动），每分钟自动刷新不走这里
+const tabIn = () => { if (!root.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const n = document.getElementById('tabs');
+  for (let e = n && n.nextElementSibling; e; e = e.nextElementSibling) if (!e.querySelector('[data-t2]') && !e.matches('[data-t2]')) e.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.22,.8,.25,1)' }); };
 const upShut = el => { if (!el.isConnected || el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => el.remove(), 180); };   // 弹层关闭：先淡出下沉再移除
 /* feepaste:start 单据生成器的文字版 → 项目收费。planPaste 只算不存，勾选后才写进去 */
 function parseSheet(text) {
