@@ -860,7 +860,8 @@ body {
 </div>
 <div id="wechat-toast" data-i18n="toast">微信号已复制 · Cookdao</div>
 
-<script src="../albums.js"></script>
+<!-- albums.js 带分钟级版本号加载：改完作品上线后，访客 1 分钟内就看到新数据，不吃浏览器 10 分钟缓存 -->
+<script>document.write('<script src="../albums.js?v=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
 <script>
 const CURRENT_YEAR = '2026';
 
