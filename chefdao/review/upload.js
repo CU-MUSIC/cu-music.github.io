@@ -64,6 +64,18 @@ async function toM4A(au, onp, br) {
   mux.finalize(); onp(1);
   return new Uint8Array(target.buffer);
 }
+// 定时公开：北京时间晚上 18 点（首尔 19 点）后到早上 6 点前传版本，问一句要不要明早 9:00（北京）才让客户看到。
+// 一次传多个只问一次（10 分钟内沿用）；REF 和助理工作台不问
+let laterPick = null;
+function askLater(ver) {
+  if (/^REF/.test(ver || '') || /\/helper\//.test(location.pathname)) return 0;
+  const now = Date.now(), bjH = new Date(now + 8 * 36e5).getUTCHours();
+  if (bjH >= 6 && bjH < 18) return 0;
+  if (laterPick && now - laterPick.t < 6e5) return laterPick.at;
+  const d = new Date(now); d.setUTCHours(1, 0, 0, 0); if (d.getTime() <= now) d.setUTCDate(d.getUTCDate() + 1);   // 01:00 UTC = 北京 9:00 = 首尔 10:00
+  const at = confirm('现在是晚上。这一版要明早 9:00（北京时间）再让客户看到吗？\n\n确定 = 先传上去，明早 9:00 客户才看得到，进度也那时才变\n取消 = 传完客户马上能看到') ? d.getTime() : 0;
+  laterPick = { t: now, at }; return at;
+}
 async function cuUpload(o) {
   const step = o.step || (() => {}), bar = o.bar || (() => {});
   const api = async (path, opt = {}) => {
@@ -72,6 +84,7 @@ async function cuUpload(o) {
     if (!j.ok) throw new Error(j.e || ('HTTP ' + r.status));
     return j;
   };
+  const at = o.at !== undefined ? o.at : askLater(o.ver);
   const prep = await api('/radm/prep', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(o.slug ? { slug: o.slug } : { title: o.title, pass: o.pass }) });
   step('读取文件…'); bar(.05);
@@ -159,12 +172,12 @@ async function cuUpload(o) {
   const n = cuNameInfo(file.name), date = /^\d{4}-\d{2}-\d{2}$/.test(o.date || '') ? o.date : new Date().toLocaleDateString('sv-SE');
   const te = new TextEncoder();
   const res = await api('/radm/commit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-    slug: prep.slug, title: prep.title, pass: prep.pass, salt: prep.salt, project: o.project || undefined, note: o.note || undefined,   // note：助理提交时写的「这版改了什么」
+    slug: prep.slug, title: prep.title, pass: prep.pass, salt: prep.salt, project: o.project || undefined, note: o.note || undefined, at: at || undefined,   // note：助理提交时写的「这版改了什么」
     chk: prep.fresh ? b64e(await seal(te.encode('ok'))) : undefined,
     token: prep.push ? b64e(await seal(te.encode(prep.push))) : '', wkey: b64e(await seal(te.encode(prep.wk))),
     version: { ver, file: n.raw, date, duration: Math.round(au.duration * 100) / 100, peaks, audio: fname, mime, lufs } }) });
   bar(1);
-  return { slug: prep.slug, title: prep.title, pass: prep.pass, ver, url: res.url, next: prep.next };
+  return { slug: prep.slug, title: prep.title, pass: prep.pass, ver, url: res.url, next: prep.next, at: res.at || 0 };
 }
 window.cuUpload = cuUpload; window.cuNameInfo = cuNameInfo; window.cuStage = cuStage;
 window.cuEnc = { toM4A, aacOk, wavRate, loadLib };   // 参考库（reflib.js）复用同一套转码

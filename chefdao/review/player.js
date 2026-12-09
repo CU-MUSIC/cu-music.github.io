@@ -2,6 +2,11 @@
 (() => {
 const S = window.SONG;
 const $ = s => document.querySelector(s);
+// 定时公开的版本（只有你自己的设备看得到）：at 没到 = 客户还看不到
+const isLater = v => !!(v && v.at && v.at > Date.now());
+const atLab = t => { const d = new Date(t), td = new Date(); const tm = new Date(td.getFullYear(), td.getMonth(), td.getDate() + 1);
+  const hm = d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+  return (d.toDateString() === td.toDateString() ? '今天 ' : d.toDateString() === tm.toDateString() ? '明天 ' : (d.getMonth() + 1) + '月' + d.getDate() + '日 ') + hm; };
 const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 const esc = x => x.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -185,7 +190,7 @@ document.body.innerHTML = `
     V.forEach((v, i) => { const st = stageOf(v); if (!groups.length || groups[groups.length - 1].st !== st) groups.push({ st, items: [] }); groups[groups.length - 1].items.push(i); });
     // 到了后面的阶段，前面阶段的版本收成一颗药丸「编辑 · 6 版」，点开才展开；当前阶段永远是展开的
     const RK = { '': 0, demo: 1, edit: 2, mix: 3, master: 4 }, top = Math.max(...groups.map(g => RK[g.st]));
-    const row = (i, t) => `<button class="vrow press${V[i].hide ? ' hid' : ''}" data-i="${i}"><span class="vn">${esc(t)}</span><span class="hasdot"></span></button>`;
+    const row = (i, t) => `<button class="vrow press${V[i].hide || isLater(V[i]) ? ' hid' : ''}" data-i="${i}"><span class="vn">${esc(t)}</span><span class="hasdot"></span></button>`;
     // 并列备选（12A、12B）合成一颗「12 [A|B]」：同一轮的两个方案，切换时接着原位置播
     const rows = items => { const runs = []; items.forEach(i => { const m = /^(.*\d|Rough) ?([A-Z])$/.exec(vlab(V[i])), l = runs[runs.length - 1];
       if (m && l && l.b === m[1]) l.items.push(i); else runs.push({ b: m ? m[1] : null, items: [i] }); });
@@ -1559,7 +1564,7 @@ function buildList() {
   const el = $('#vlist'); if (!el) return;
   const groups = []; V.forEach((v, i) => { const st = stageOf(v); if (!groups.length || groups[groups.length - 1].st !== st) groups.push({ st, items: [] }); groups[groups.length - 1].items.push(i); });
   el.innerHTML = '<div class="vscroll">' + groups.map(g => (STAGE[g.st] ? `<div class="vlh">${STAGE[g.st]}</div>` : '')
-    + g.items.map(i => `<div class="vli press${V[i].hide ? ' hid' : ''}" role="button" tabindex="0" data-i="${i}"><span class="vlt"><b>${esc(vlab(V[i]))}</b><i>${esc(relTime(V[i].ts, V[i].date))} · ${fmt(V[i].duration)}${V[i].hide ? ' · 已隐藏' : ''}</i></span><canvas></canvas><button class="vcmp" aria-label="拿这一版和当前版本对比">对比</button><em class="vab"></em></div>`).join('')).join('') + '</div>';
+    + g.items.map(i => `<div class="vli press${V[i].hide || isLater(V[i]) ? ' hid' : ''}" role="button" tabindex="0" data-i="${i}"><span class="vlt"><b>${esc(vlab(V[i]))}</b><i>${esc(relTime(V[i].ts, V[i].date))} · ${fmt(V[i].duration)}${V[i].hide ? ' · 已隐藏' : ''}${isLater(V[i]) ? ' · ' + atLab(V[i].at) + ' 才公开' : ''}</i></span><canvas></canvas><button class="vcmp" aria-label="拿这一版和当前版本对比">对比</button><em class="vab"></em></div>`).join('')).join('') + '</div>';
   vlistBuilt = true; redrawList();
 }
 function redrawList() { document.querySelectorAll('#vlist .vli').forEach(b => drawPeaks(b.querySelector('canvas'), V[+b.dataset.i].peaks || [], +b.dataset.i === vi)); }
@@ -1956,6 +1961,12 @@ function ownerTools() {
     hd.title = v.hide ? '客户现在看不到这一版，点一下恢复' : '对客户隐藏这一版'; hd.innerHTML = eye;
     hd.onclick = async e => { e.stopPropagation(); try { busy(v.hide ? '正在恢复…' : '正在隐藏…'); await post('/radm/ver', { slug: S.slug, set: [{ ver: v.ver, hide: !v.hide }] }); softReload(); } catch (err) { busy('没保存上，检查网络再试'); } };
     row.insertBefore(hd, ed);
+    // 定时公开：没到点客户看不到；点闹钟 = 现在就公开（进度同时推到待审听）
+    if (isLater(v)) { const ck = document.createElement('span'); ck.className = 'vdel vhide on'; ck.setAttribute('role', 'button'); ck.textContent = '⏰';
+      ck.setAttribute('aria-label', '现在就公开 ' + v.ver); ck.title = '客户 ' + atLab(v.at) + ' 才看得到，点一下现在就公开';
+      ck.onclick = async e => { e.stopPropagation(); if (!confirm('现在就让客户看到这一版？（原定 ' + atLab(v.at) + '）')) return;
+        try { busy('正在公开…'); await post('/radm/ver', { slug: S.slug, set: [{ ver: v.ver, at: 0 }] }); softReload(); } catch (err) { busy('没保存上，检查网络再试'); } };
+      row.insertBefore(ck, hd); }
     // 定稿：设成 Final（显示名变 Final、客户页出定稿说明、专辑进度算一首），同时对客户隐藏其他版本，只留最初的混音 1 对比
     const fn = document.createElement('span');
     fn.className = 'vdel vfin' + (v.fin ? ' on' : ''); fn.setAttribute('role', 'button'); fn.textContent = '★'; fn.title = v.fin ? '已是 Final：点一下换对比版本或取消' : '设为 Final（定稿）';
@@ -2013,7 +2024,7 @@ function ownerTools() {
     const ed = document.createElement('button'); ed.className = 'press'; ed.textContent = '改类别'; ed.onclick = () => editVer(V[0]); own.appendChild(ed);
   }
   let loading = null;
-  const lib = () => loading || (loading = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../upload.js?v=20261126c'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
+  const lib = () => loading || (loading = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../upload.js?v=20261209b'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
   // 一次拖多个（如 _V13A_ + _V13B_）：按文件名排好，问一次，依次传，传完一起刷新
   async function upMany(list) {
     const fs = [...(list || [])].filter(f => /\.(m4a|mp3|wav|aiff?)$/i.test(f.name) || /^audio\//.test(f.type)).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
@@ -2048,7 +2059,7 @@ function ownerTools() {
       own.classList.add('busy');
       const r = await cuUpload({ api: live.api, key, file, slug: S.slug, ver, overwrite: !!existing, date: n.date, lossless: ll, step: t => busy(batch ? file.name.replace(/\.[^.]+$/, '') + '：' + t : t),
         bar: p => own.style.setProperty('--p', Math.round(p * 100) + '%') });
-      busy('《' + S.title + '》' + r.ver + ' 已上线');
+      busy('《' + S.title + '》' + r.ver + (r.at ? ' 已传好，客户 ' + atLab(r.at) + ' 才看得到' : ' 已上线'));
       if (batch) { own.classList.remove('busy'); if (!existing) V.push({ ver: r.ver, file: file.name }); return r; }   // 先记进列表，下一个文件才能认出 2A / 算出下一个 V 号
       if (settle) try { await post('/radm/meta', { slug: S.slug, prog: { ...S.prog, s: 8, at: { ...(S.prog.at || {}), 8: Date.now() } } }); busy('《' + S.title + '》' + r.ver + ' 已上线，进入交付结算'); } catch (e) { busy(r.ver + ' 已上线，但没转成交付结算，到进度那里手动改'); }
       setTimeout(() => softReload(r.ver), 300);
@@ -2494,7 +2505,7 @@ $('#refPick').onclick = () => { graph(); IS_OWNER ? rlpToggle(true) : $('#refFil
 const RMAX = 3, rslKey = 'review:rsl:' + S.slug;
 let RLIB = null, RLAT = 0, RLHAVE = new Set(), rlPre = null, rlibP = null, RSL = [], RSA = -1, rlpG = '', rlUpG = store.get('review:rlupg') || '', RLQ = [], rlBusy = false;
 const rlibLoad = () => rlibP || (rlibP = new Promise((ok, no) => { if (window.cuRefLib) return ok(); const sc = document.createElement('script'); sc.src = '../reflib.js?v=20261109p'; sc.onload = ok; sc.onerror = () => { rlibP = null; no(new Error('reflib')); }; document.head.appendChild(sc); }));
-const upLoad = () => window.cuEnc ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../upload.js?v=20261126c'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+const upLoad = () => window.cuEnc ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../upload.js?v=20261209b'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
 const rlName = x => (x.artist ? x.artist + ' - ' : '') + String(x.title).replace(/\s*\(\d+\.\d+-\d+\.\d+\)$/, '');
 const rlKey = () => store.get('insights:key');
 function rslSave() { store.set(rslKey, JSON.stringify(RSL.filter(x => x.lib).map(x => x.id))); }
