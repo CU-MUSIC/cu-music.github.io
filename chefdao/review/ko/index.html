@@ -1618,7 +1618,7 @@ function wdShow() { if (!W) return; if (window.tyGuideOff) tyGuideOff(); if (W.e
   if (!chal && W.n >= 8 && W.n % 10 === 8 && W.lastMt !== W.n && mtPool().length >= 5) { W.lastMt = W.n; return mtShow(); }   // 每 10 张插一轮「选择配对」：5 对，左中文右韩语
   if (!chal && W.n >= 2 && W.n % 4 === 2 && W.lastCj !== W.n && cjPool().length >= 4) { W.lastCj = W.n; return cjShow(); }
   if (!chal && W.mpQ && !((ST.quiet || 0) > Date.now())) { const e = W.mpQ; W.mpQ = null; return mpShow(e); }   // 「打出来」错在平音 / 送气音 / 紧音上 → 下一张听这个词的三种写法（不再固定插）
-  if (!chal && W.n >= 5 && W.n % 6 === 5 && W.lastSp !== W.n && spPool().length) { W.lastSp = W.n; return spShow(); }   // 每 6 张插一张「打出来」：看中文用键盘打韩语（机考写作要会拼）   // 每 4 张插一张「变形」：认出时态 / 句型
+  if (!chal && !pDay().tySkip && W.n >= 5 && W.n % 6 === 5 && W.lastSp !== W.n && spPool().length) { W.lastSp = W.n; return spShow(); }   // 每 6 张插一张「打出来」：看中文用键盘打韩语（机考写作要会拼）   // 每 4 张插一张「变形」：认出时态 / 句型
   const k = chal ? wdChallenge() : wdNext(), word = WBY[k], r = (ST.w || {})[k], rev = chal ? chLevel().rev : (r && r.b >= 1 && Math.random() < .35);   // 认识过的词偶尔反过来：看中文选韩语
   const ear = !chal && !rev && r && r.b >= 2 && !((ST.quiet || 0) > Date.now()) && Math.random() < .3;   // 点过「现在不方便听」15 分钟内不出   // 熟一点的词有时只放读音不给字：练听力反应
   W.cur = { k, rev, chal, ear, done: false, t0: performance.now() }; W.hist.push(k);
@@ -1675,7 +1675,8 @@ function spShow() {
   const word = W.hist.slice(-12).map(k => WBY[k]).find(x => x && pool.includes(x) && Math.random() < .5) || pool[0], k = word.k;
   W.cur = { sp: true, k, done: false, t0: performance.now() }; W.hist.push(k); $('wd').classList.add('sp');   // 打字卡：输入框紧贴卡片下面，弹出键盘也能看到题
   $('wdc').innerHTML = `<b>${W.n}</b> 个 · 对 ${W.ok}${wdDayTxt()}`;
-  $('wdCard').innerHTML = `<div class="wdk zh">${esc(word.z)}</div><button class="spk" id="wdSpk">${ICON_SPK}</button><span class="wdnew sp">⌨️ 打出来 · ${k.length} 个字</span><div class="wdfb" id="wdFb"></div>`;
+  $('wdCard').innerHTML = `<div class="wdk zh">${esc(word.z)}</div><button class="spk" id="wdSpk">${ICON_SPK}</button><span class="wdnew sp">⌨️ 打出来 · ${k.length} 个字</span><button class="wdquiet" id="wdNoTy">⌨️ 现在不方便打字</button><div class="wdfb" id="wdFb"></div>`;
+  $('wdNoTy').onclick = () => { if (window.tyGuideOff) tyGuideOff(); W.cur.done = true; pDay().tySkip = 1; save(); W.hist.pop(); toast('今天不再出打字题'); wdShow(); };   // 像「不方便听」：今天不出打出来卡，也算打字那步跳过；这张不计数直接换成普通词
   $('wdCard').classList.remove('in'); void $('wdCard').offsetWidth; $('wdCard').classList.add('in');
   clearTimeout(W.rt); W.cur.hid = false; $('wdCh').classList.remove('hid');
   // 电脑（有实体键盘）：按键位一下一下打，打错当场提示；手机还是输入框
