@@ -496,7 +496,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261209.2300';
+const BUILD = '261209.2345';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -598,9 +598,12 @@ async function setupPush() {
         + '<div class="nt">收哪些通知</div>' + PT.map(([k, n]) => '<label><input type="checkbox" data-t="' + k + '"' + ((prefs.types[k] === undefined ? k !== 'listen' : prefs.types[k]) ? ' checked' : '') + '>' + n + '</label>').join('')
         + '<div class="nt">按项目（评论 / 聆听 / 申请）</div>' + ((typeof LIB !== 'undefined' && LIB && LIB.projects ? LIB.projects : []).filter(p => !p.archived).map(p => { const pp = (prefs.proj || {})[p.slug] || {}; return '<div class="npj"><b>' + esc(p.title) + '</b>' + [['c', '评论'], ['l', '聆听'], ['a', '申请']].map(([g, n]) => '<label><input type="checkbox" data-p="' + p.slug + '" data-g="' + g + '"' + (pp[g] === 0 ? '' : ' checked') + '>' + n + '</label>').join('') + '</div>'; }).join('') || '<div class="nh">还没有项目</div>')
         + '<div class="nt">免打扰</div><label><input type="checkbox" id="nDnd"' + (prefs.dnd.on ? ' checked' : '') + '>开启</label><span class="ntm"><input type="time" id="nFrom" value="' + prefs.dnd.from + '"> 到 <input type="time" id="nTo" value="' + prefs.dnd.to + '"></span>'
-        + '<div class="nh">免打扰时段内的通知不会推送，不补发（微信推送不受影响）。时间按这台设备的时区算。</div></div>' : '') : '手机通知未开启 <button id="nOn">开启通知</button>';
+        + '<div class="nh">免打扰时段内的通知不会推送，不补发（微信推送不受影响）。时间按这台设备的时区算。</div>'
+        + '<div class="nt">客户反馈汇总</div><label><input type="checkbox" id="nDig"' + (prefs.dig && prefs.dig.on ? ' checked' : '') + '>开启</label><span class="ntm">每天 <input type="time" id="nDigAt" value="' + ((prefs.dig && prefs.dig.at) || '13:00') + '"> 推一次</span>'
+        + '<div class="nh">开启后，歌手评论和回复不再即时推送，每天到点合成一条推给你（没有新反馈就不推）。反馈照常记在首页「错过的通知」里。</div></div>' : '') : '手机通知未开启 <button id="nOn">开启通知</button>';
     const ns = document.getElementById('nSet'); if (ns) ns.onclick = () => { open = !open; window.__pushDraw(); };
-    if (open) { const save = () => { const p = { types: {}, dnd: { on: document.getElementById('nDnd').checked ? 1 : 0, from: document.getElementById('nFrom').value || '22:00', to: document.getElementById('nTo').value || '10:00' }, tz: -new Date().getTimezoneOffset(), mute: prefs.mute || 0 };
+    if (open) { const save = () => { const p = { types: {}, dnd: { on: document.getElementById('nDnd').checked ? 1 : 0, from: document.getElementById('nFrom').value || '22:00', to: document.getElementById('nTo').value || '10:00' }, tz: -new Date().getTimezoneOffset(), mute: prefs.mute || 0,
+          dig: { on: document.getElementById('nDig').checked ? 1 : 0, at: document.getElementById('nDigAt').value || '13:00' } };
         bar.querySelectorAll('[data-t]').forEach(c => { p.types[c.dataset.t] = c.checked ? 1 : 0; }); p.proj = {};
         bar.querySelectorAll('[data-p]').forEach(c => { const o = p.proj[c.dataset.p] || (p.proj[c.dataset.p] = { c: 1, l: 1, a: 1 }); o[c.dataset.g] = c.checked ? 1 : 0; }); prefs = p; sync(p); };
       bar.querySelectorAll('input').forEach(x => x.onchange = save); }
