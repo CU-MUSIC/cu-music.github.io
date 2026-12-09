@@ -1449,7 +1449,8 @@ async function renderOk() {
         } catch (e) { u.disabled = false; u.textContent = '撤回确认'; hud('没撤回成功，检查网络再试'); } }; }
     return; }
   const pg = S.prog, rn = pg && pg.s === 4 ? (pg.r || 0) + 1 : 0, hint = rn >= 4 ? '第 ' + rn + ' 轮 · 反馈时限 24 小时' : '';
-  const latest = cur === V[V.length - 1], fbOn = !!OKS['fb:' + cur.ver], showOk = !!OKS[cur.ver] || !!(S.prog && S.prog.okb && S.prog.s !== 7 && !fbOn);   // 「没有问题了」要你手动打开才对客户显示；修改中 / 已点反馈完毕时不显示（意见还没改完，不能同时“没问题”）
+  const latest = cur === V[V.length - 1], fbOn = !!OKS['fb:' + cur.ver], showOk = !!OKS[cur.ver] || !!(S.prog && S.prog.okb && S.prog.s !== 7 && !fbOn)
+    || !!(latest && DL.trust && S.final && !(S.prog && S.prog.s === 7) && !fbOn);   // 开了自助领取、也传了最终文件：最新版一定给客户确认按钮，不然领取栏写着「确认后付款领取」却没处点（出逃计划没设进度时卡住过）   // 「没有问题了」要你手动打开才对客户显示；修改中 / 已点反馈完毕时不显示（意见还没改完，不能同时“没问题”）
   const canFb = latest && S.prog && ([4, 7].includes(S.prog.s) || fbOn) &&   // 每位歌手各点各的：别人点过转成修改中，你这边照样能点
     (fbOn || notes.length || ovFull());
   const v = cur.ver, on = !!OKS[v], ai = !on && !notes.length && !ovFull() ? autoInfo(!!OKS['ext:' + v]) : null, auto = ai && ai.left <= 0;
