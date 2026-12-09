@@ -131,18 +131,22 @@
   // 每月收入 / 支出：按类别分
   const PAL = ['#7fb894', '#6f9fd8', '#d8b86f', '#b48ad8', '#d9776f', '#6fc8c0', '#d88fb4', '#a0a39a'];
   let PM = '';
+  // 资产实际变化（Worker 算：本月最后一条 − 上月最后一条，含基金涨跌）和「收入 − 支出」差多少；差 ¥100 以内算对上
+  const gapLine = net => { const dv = MD && MD.prog && MD.prog.delta && MD.prog.delta[PM]; if (dv == null) return '';
+    const g = net - dv; return `<div class="d">攒下 = 月底资产 − 上月底资产（含基金涨跌）<br>账单算的收入 − 支出 ${net >= 0 ? '+' : '−'}${yen(Math.abs(net))}${Math.abs(g) < 100 ? '，对上了' : `，差 ${yen(Math.abs(g))}${g > 0 ? '（有支出没记上）' : '（有收入没记上）'}`}</div>`; };
   function flowPies() {
     const mon = MD && MD.prog && MD.prog.mon; if (!mon) return '';
     const ms = Object.keys(mon).filter(m => Object.keys(mon[m]).length).sort().slice(-4); if (!ms.length) return '';
     if (!ms.includes(PM)) PM = ms[ms.length - 1];
     const m = mon[PM], lb = k => k.replace(/^收入·|^支出·/, '').replace(/支出$/, '');
     const inc = Object.keys(m).filter(k => k.startsWith('收入')).map((k, i) => ({ n: lb(k), v: m[k], c: PAL[i % 8] })).sort((x, y) => y.v - x.v);
-    const exp = Object.keys(m).filter(k => !k.startsWith('收入')).map(k => ({ n: lb(k), v: m[k] })).sort((x, y) => y.v - x.v).map((x, i) => ({ ...x, c: PAL[(i + 4) % 8] }));
+    const exp = Object.keys(m).filter(k => !k.startsWith('收入') && k !== '零散支出').map(k => ({ n: lb(k), v: m[k] })).sort((x, y) => y.v - x.v).map((x, i) => ({ ...x, c: PAL[(i + 4) % 8] }));
     const ti = inc.reduce((s, x) => s + x.v, 0), te = exp.reduce((s, x) => s + x.v, 0);
     const chips = ms.length > 1 ? `<div class="mn-rg" role="group" aria-label="月份">${ms.map(k => `<button type="button" data-pm="${k}" class="${k === PM ? 'on' : ''}" aria-pressed="${k === PM}">${+k.slice(5)} 月</button>`).join('')}</div>` : '';
-    return `<div class="mn-top mn-pc"><div class="k">${+PM.slice(5)} 月收支 · 结余 <b class="${ti - te >= 0 ? 'ok' : 'warn'}">${ti - te >= 0 ? '+' : '−'}${yen(Math.abs(ti - te))}</b></div>${chips}
+    const dv = MD.prog.delta && MD.prog.delta[PM], sv = dv != null ? dv : ti - te;   // 结余 = 资产实际变化（月底 − 上月底）；没有资产记录才退回收入 − 支出
+    return `<div class="mn-top mn-pc"><div class="k">${+PM.slice(5)} 月收支 · ${dv != null ? '攒下' : '结余'} <b class="${sv >= 0 ? 'ok' : 'warn'}">${sv >= 0 ? '+' : '−'}${yen(Math.abs(sv))}</b></div>${chips}
       <div class="mn-fl"><h4>收入 <b>${yen(ti)}</b></h4><div class="mn-pie">${donut(inc)}${legend(inc, ti)}</div></div><div class="mn-fl"><h4>支出 <b>${yen(te)}</b></h4><div class="mn-pie">${donut(exp)}${legend(exp, te)}</div></div>
-      <div class="d">零散 = 对不上账的小额花销</div></div>`;
+      ${gapLine(ti - te)}</div>`;
   }
   function progCard(p) {
     if (!p) return '';
