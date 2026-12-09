@@ -64,16 +64,16 @@ async function toM4A(au, onp, br) {
   mux.finalize(); onp(1);
   return new Uint8Array(target.buffer);
 }
-// 定时公开：北京时间晚上 18 点（首尔 19 点）后到早上 6 点前传版本，问一句要不要明早 9:00（北京）才让客户看到。
+// 定时公开：北京时间 18:00–24:00（首尔 19:00–次日 1:00）传版本，问一句要不要北京 0:00 才让客户看到（页面显示的仍是真实上传时间）。
 // 一次传多个只问一次（10 分钟内沿用）；REF 和助理工作台不问
 let laterPick = null;
 function askLater(ver) {
   if (/^REF/.test(ver || '') || /\/helper\//.test(location.pathname)) return 0;
   const now = Date.now(), bjH = new Date(now + 8 * 36e5).getUTCHours();
-  if (bjH >= 6 && bjH < 18) return 0;
+  if (bjH < 18) return 0;
   if (laterPick && now - laterPick.t < 6e5) return laterPick.at;
-  const d = new Date(now); d.setUTCHours(1, 0, 0, 0); if (d.getTime() <= now) d.setUTCDate(d.getUTCDate() + 1);   // 01:00 UTC = 北京 9:00 = 首尔 10:00
-  const at = confirm('现在是晚上。这一版要明早 9:00（北京时间）再让客户看到吗？\n\n确定 = 先传上去，明早 9:00 客户才看得到，进度也那时才变\n取消 = 传完客户马上能看到') ? d.getTime() : 0;
+  const d = new Date(now); d.setUTCHours(16, 0, 0, 0); if (d.getTime() <= now) d.setUTCDate(d.getUTCDate() + 1);   // 16:00 UTC = 北京 0:00 = 首尔 1:00
+  const at = confirm('现在是晚上。这一版要北京时间 0:00 再让客户看到吗？\n\n确定 = 先传上去，0:00 客户才看得到（页面上显示的还是现在的上传时间），进度也那时才变\n取消 = 传完客户马上能看到') ? d.getTime() : 0;
   laterPick = { t: now, at }; return at;
 }
 async function cuUpload(o) {
