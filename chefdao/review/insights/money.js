@@ -5,7 +5,7 @@
   const G = new Proxy({}, { get: (_, k) => window.__ins[k] });
   const css = `
 .mn-top{background:var(--fill);border-radius:18px;padding:16px 18px;margin-bottom:14px}.mn-top .k{font-size:14px;line-height:1.6;color:var(--text-2)}
-.mn-top .n{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.25}.mn-top .d{font-size:14px;line-height:1.7;margin-top:4px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.yr-st{grid-template-columns:repeat(2,minmax(0,1fr))!important}.yr-list{display:flex;flex-direction:column;margin:4px 0 14px}.yr-r,.yr-c{display:grid;grid-template-columns:4.6em minmax(0,1fr) 5.6em 5.8em;gap:10px;align-items:center;padding:7px 2px;border-top:.5px solid var(--hair);font-size:15px;font-variant-numeric:tabular-nums}.yr-c{grid-template-columns:7.5em minmax(0,1fr) 5.8em}.yr-r b{font-weight:600;white-space:nowrap}.yr-r b i{font-style:normal;font-size:11px;color:var(--text-3);margin-left:3px}.yr-r em,.yr-c em{font-style:normal;text-align:right;white-space:nowrap}.yr-c small{display:block;font-size:12px;line-height:1.4;color:var(--text-3)}.yr-bar{height:8px;border-radius:99px;background:var(--fill-3);overflow:hidden}.yr-bar i{display:block;height:100%;border-radius:99px;background:#7fb894}.yr-c .yr-bar i{background:#d8b86f}.mn-top .n{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.25}.mn-top .d{font-size:14px;line-height:1.7;margin-top:4px;color:var(--text-3);font-variant-numeric:tabular-nums}
 .mn-top .d b{color:var(--text-2);font-weight:500}.mn-top .d b.ok{color:#7fb894}.mn-top .d b.warn{color:var(--red)}
 .mn-top .n small{font-size:15px;font-weight:500;color:var(--text-3);letter-spacing:0}
 .mn-bar{position:relative;height:6px;border-radius:3px;background:var(--fill-3);margin:10px 0 8px}.mn-bar i{display:block;height:100%;border-radius:3px;background:#7fb894}
@@ -50,7 +50,7 @@
 .mn-lg i{width:10px;height:10px;border-radius:3px}.mn-lg span{color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mn-lg b{font-weight:600}.mn-lg small{display:inline-block;min-width:34px;text-align:right;color:var(--text-3);font-size:13px;font-weight:400;margin-left:6px}
 .mn-fl{margin-top:16px}.mn-fl+.mn-fl{padding-top:16px;border-top:.5px solid var(--hair)}.mn-fl .mn-pie{margin-top:8px}
 .mn-pc .k b{font-weight:600}.mn-pc .k b.ok{color:#7fb894}.mn-pc .k b.warn{color:var(--red)}.mn-pc .mn-rg{margin-top:8px}
-.mn-seg{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:6;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:3px;margin:4px 0 6px;border-radius:12px;background:var(--fill-3);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.mn-seg{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:6;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:3px;margin:4px 0 6px;border-radius:12px;background:var(--fill-3);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .mn-seg button{padding:8px 0;background:transparent;border-radius:9px;font-size:15px;color:var(--text-2);transition:background .2s,color .2s}.mn-seg button.on{background:var(--pearl);color:var(--ink);font-weight:600}
 #mnPane>.mn-last:first-child{margin:10px 2px 4px}
 .mn-fl h4{font-size:14px;font-weight:500;color:var(--text-2);margin:0}.mn-fl h4 b{margin-left:6px;font-size:20px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
@@ -172,6 +172,33 @@
       <div class="d">照近 30 天的速度，2/28 能到 ${yen(p.projected)}${p.projected >= p.goal ? '，够了' : '，还差 ' + yen(p.goal - p.projected)} · 1/15 计划 ${yen(p.decide[1])}</div>
       <div class="d">学费 ${yen(TUITION)} = 自己攒 ${yen(GOAL)} + 家里补 ${yen(TUITION - GOAL)}</div></div>`;
   }
+
+  // 全年账单整理：本机脚本把微信 / 支付宝 / Toss 全年账单分好类，写进 Worker；这里只读
+  let YR = null, yrLoading = false, yrErr = '';
+  try { YR = JSON.parse(ls.get('insights:moneyYear') || 'null'); } catch (e) { YR = null; }
+  async function loadYear() {
+    if (yrLoading) return; yrLoading = true;
+    try {
+      const j = await (await fetch(G.API + '/money/year', { headers: { Authorization: 'Bearer ' + G.KEY } })).json();
+      if (j.ok && j.data) { YR = j.data; yrErr = ''; ls.set('insights:moneyYear', JSON.stringify(YR)); } else yrErr = j.ok ? 'empty' : (j.err || 'err');
+    } catch (e) { yrErr = 'net'; }
+    yrLoading = false;
+    const w = G.root && G.root.querySelector('#mnPane'); if (PN === 'yr' && w && G.tab === 'money') { w.innerHTML = yearPane(); w.classList.remove('mn-ch'); void w.offsetWidth; w.classList.add('mn-ch'); }
+  }
+  const sgn = v => (v >= 0 ? '+' : '−') + yen(Math.abs(v));
+  function yearPane() {
+    if (!YR) { if (!yrLoading && !yrErr) loadYear(); return `<div class="msg">${yrErr === 'empty' ? '还没有上传全年整理' : yrErr ? '没读到（' + G.esc(yrErr) + '）' : '正在读取…'}</div>`; }
+    const T = YR.tot, M = YR.months || [], mx = Math.max(1, ...M.map(x => x.work));
+    const rows = M.map(x => `<div class="yr-r"><b>${G.esc(x.m.slice(2).replace('-', '.'))}${x.half ? '<i>半月</i>' : ''}</b><span class="yr-bar"><i style="width:${x.work / mx * 100}%"></i></span><em>${yen(x.work)}</em><em class="${x.bal >= 0 ? 'mn-up' : 'mn-dn'}">${sgn(x.bal)}</em></div>`).join('');
+    const cm = Math.max(1, ...(YR.cats || []).map(c => c[1]));
+    const cats = (YR.cats || []).map(([n, v, note]) => `<div class="yr-c"><span>${G.esc(n)}${note ? `<small>${G.esc(note)}</small>` : ''}</span><span class="yr-bar"><i style="width:${v / cm * 100}%"></i></span><em>${yen(v)}</em></div>`).join('');
+    return `<div class="mn-top"><div class="k">${G.esc(YR.range || '')} · 全年</div><div class="d">${G.esc(YR.verdict || '')}</div>
+      <div class="mn-st yr-st"><div><span>工作收入</span><b>${yen(T.work)}</b></div><div><span>家里给的</span><b>${yen(T.fam)}</b></div><div><span>日常支出</span><b>${yen(T.spend)}</b></div><div><span>学费</span><b>${yen(T.tuition)}</b></div></div>
+      <div class="d">只看自己挣的：工作收入 − 日常支出 = <b class="${T.self >= 0 ? 'ok' : 'warn'}" style="white-space:nowrap">${sgn(T.self)}</b>，<span style="white-space:nowrap">月均 ${sgn(T.self / 12)}</span></div></div>
+      <div class="mn-h">每月 · 工作收入 / 结余（工作 + 家里 − 全部支出）</div><div class="yr-list">${rows}</div>
+      <div class="mn-h">钱花在哪 · 学费以外</div><div class="yr-list">${cats}</div>
+      <div class="mn-last">${G.esc(YR.note || '')}${YR.asOf ? ' · 整理于 ' + G.esc(YR.asOf) : ''}</div>`;
+  }
   window.renderMoney = () => {
     if (!asked) load();
     if (!MD) {
@@ -192,6 +219,7 @@
     const panes = {
       sv: () => progCard(MD.prog) + (hist ? `<div class="mn-h">每天已存</div><div class="mn-hist">${hist}</div>` : ''),
       as: () => assetPie() + last + cmp,
+      yr: () => yearPane(),
       fl: () => `<div id="mnPm">${flowPies() || '<div class="msg">还没有收支记录</div>'}</div>`,
       rec: () => `${last}<div class="mn-h">余额 · 改变了的才改</div><div class="mn-list">${BAL.map(([k, lb]) => inp('bal', k, lb, val(k), base(k))).join('')}</div>
       <details class="mn-fold" id="mnFlow"${fl || ls.get('insights:mnflow') === '1' ? ' open' : ''}><summary>收支（选填）<span>${fl ? '填了 ' + fl + ' 项' : '上一条之后的'}</span></summary><div class="mn-list">${FLOW.map(([k, lb]) => inp('flow', k, lb, D.flow[k], null)).join('')}</div></details>
@@ -201,7 +229,7 @@
     PANE_HTML = k => panes[k]();
     return `<div class="mn-seg" role="tablist">${PANES.map(([k, lb]) => `<button type="button" role="tab" data-pn="${k}" class="${k === PN ? 'on' : ''}" aria-selected="${k === PN}">${lb}${k === 'rec' && chg + fl ? ' ·' + (chg + fl) : ''}</button>`).join('')}</div><div id="mnPane">${panes[PN]()}</div>`;
   };
-  const PANES = [['sv', '存钱'], ['as', '资产'], ['fl', '收支'], ['rec', '记一笔']];
+  const PANES = [['sv', '存钱'], ['as', '资产'], ['fl', '收支'], ['yr', '全年'], ['rec', '记一笔']];
   let PN = ls.get('insights:mnpane') || 'sv'; if (!PANES.some(p => p[0] === PN)) PN = 'sv';
   let PANE_HTML = () => '';
 
