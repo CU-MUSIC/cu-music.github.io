@@ -496,7 +496,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261210.0010';
+const BUILD = '261210.1643';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -714,7 +714,7 @@ function applyRaw(raw) {
   j.replyMap = new Map((j.replies || []).map(r => [rkey(r.slug, r.ver, r.t, r.m), r]));
   const fb = new Map((j.feedback || []).map(f => { try { f.comments = typeof f.comments === 'string' ? JSON.parse(f.comments || '[]') : f.comments || []; } catch (e) { f.comments = []; } return [f.sid + '|' + f.ver, f]; }));
   j.rows.forEach(x => { x.fb = fb.get(x.sid + '|' + x.ver) || null; });
-  if (j2 && j2.ok) pdata = j2;
+  if (j2 && j2.ok) pdata = fixCur(j2);
   GEO = new Map([...(j.geo || []), ...((pdata && pdata.geo) || [])].map(g => [g.sid, g]));
   data = j; if (!typing()) render();
 }
@@ -1033,6 +1033,8 @@ function renderListen() {
 // ── 价格页 ──────────────────────────────────────────────
 const SYM = { CNY: '¥', USD: '$', KRW: '₩' };
 const money = (v, cur) => (SYM[cur] || '') + Math.round(v).toLocaleString('en-US');
+// 12-10 前的浏览记录按界面语言记币种，中文界面付韩元的被记成 CNY；韩元报价最低 20,000，人民币到不了这个数
+const fixCur = j => { (j.events || []).forEach(x => { if (x.cur === 'CNY' && x.total >= 20000) x.cur = 'KRW'; }); return j; };
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 const contacted = x => x.copy > 0 || x.contact > 0 || x.ordered > 0;
 const SRCNAME = { threads: 'Threads', ig: 'Instagram', ins: 'Instagram', instagram: 'Instagram', xhs: '小红书', xiaohongshu: '小红书', dy: '抖音', douyin: '抖音',

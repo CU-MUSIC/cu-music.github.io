@@ -5903,8 +5903,9 @@ function qbStatSend() {
 	if (qbs.off || !qbs.dirty) return;
 	qbStatClock();
 	qbs.dirty = false;
+	// lang 传币种（和下单一致）：Worker 按 lang 定 ¥ / ₩ / $，传界面语言会把韩元记成人民币
 	var body = JSON.stringify({ page: "price", sid: qbs.sid, lid: qbs.lid, visit: qbs.visit, dur: Math.round(qbs.dur * 10) / 10,
-		lang: currentLang, cur: currentCur, device: qbs.device, ref: qbs.ref, utm: qbs.utm, picked: qbs.picked, quoted: qbs.quoted, steps: qbs.steps,
+		lang: currentCur, cur: currentCur, device: qbs.device, ref: qbs.ref, utm: qbs.utm, picked: qbs.picked, quoted: qbs.quoted, steps: qbs.steps,
 		plan: qbStatPlan(), picks: qbStatPicks(), total: qbStatTotal(),
 		copy: qbs.copy, contact: qbs.contact, share: qbs.share, form: qbs.form, ordered: qbs.ordered,
 		dw: qbTrace.dw, last: qbTrace.last, sc: qbTrace.sc });
