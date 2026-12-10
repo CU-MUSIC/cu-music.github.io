@@ -699,24 +699,48 @@ function fmtTag(i) {
   const raw = n * 8 / v.duration / 1000, std = [96, 128, 160, 192, 224, 256, 320].find(k => Math.abs(raw - k) / k < .08);
   return (/mp4|aac/.test(m) ? 'AAC' : 'MP3') + ' ' + Math.round(std || raw) + 'k';
 }
+// 下载加密音频：断流、20 秒没动静或内容不全就换线路重下（Bunny ↔ stats 轮流，最多 4 次）。挂梯子的客户常在半路断
+async function dlAudio(url, onp, stall = 20000) {
+  const H = 'https://stats.cumusic.work', CDN = 'https://cumusic-audio.b-cdn.net';
+  const p = url.startsWith(H + '/ra/') ? url.slice(H.length) : url.startsWith('/ra/') ? url : '';
+  const src = p ? [CDN + p, H + p] : [url];
+  let err;
+  for (let n = 0; n < 4; n++) {
+    const ac = new AbortController(); let t;
+    const kick = () => { clearTimeout(t); t = setTimeout(() => ac.abort(), stall); };
+    try {
+      kick();
+      const r = await fetch(src[n % src.length], { signal: ac.signal, cache: n > 1 ? 'reload' : 'default' });   // 带 signal：不再走 load.js 的包装，线路在这里自己换
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const total = +r.headers.get('Content-Length') || 0;
+      if (!r.body) return new Uint8Array(await r.arrayBuffer());
+      const rd = r.body.getReader(), parts = []; let got = 0;
+      for (;;) { kick(); const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (onp && total) onp(Math.min(got / total, 1), got, total); }
+      if (total && got < total) throw new Error('short ' + got + '/' + total);
+      const u8 = new Uint8Array(got); let o = 0; for (const c of parts) { u8.set(c, o); o += c.length; }
+      return u8;
+    } catch (e) { err = e; } finally { clearTimeout(t); }
+  }
+  throw err;
+}
 const READY = {};   // 已下载并解密好的版本：切过去不用等
 async function fetchVersion(i, onp) {
   if (!urls[i]) urls[i] = (async () => {
-    let u8 = await cacheGet(i);
+    let u8 = await cacheGet(i), fresh = false;
     if (u8) { cached.add(i); if (onp) onp(1, u8.length, u8.length); }
     else {
-    const r = await fetch(V[i].audio);
-    const total = +r.headers.get('Content-Length') || 0;
-    if (r.body && total && onp) {   // 边下边报进度
-      const rd = r.body.getReader(), parts = []; let got = 0;
-      for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onp(got / total, got, total); }
-      u8 = new Uint8Array(got); let o = 0; for (const c of parts) { u8.set(c, o); o += c.length; }
-    } else u8 = new Uint8Array(await r.arrayBuffer());
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    cachePut(i, u8); cached.add(i);
+    u8 = await dlAudio(V[i].audio, onp);
+    fresh = true;
     }
     SIZE[i] = u8.length - 28; if (i === vi) setTimeout(showMeta, 0);
-    const plain = await open(KEY, u8);
+    let plain;
+    try { plain = await open(KEY, u8); }
+    catch (e) {   // 本机缓存的那份坏了：删掉重下一次，否则刷新多少遍都失败
+      if (fresh) throw e;
+      try { await (await caches.open(AUDIO_CACHE)).delete(absUrl(i)); } catch (e2) {}
+      cached.delete(i); u8 = await dlAudio(V[i].audio, onp); fresh = true; plain = await open(KEY, u8);
+    }
+    if (fresh) { cachePut(i, u8); cached.add(i); }   // 解得开才存
     if (/wav/.test(V[i].mime || '')) try {   // WAV 头里读位深和采样率，Lossless 标志后面写「24-bit / 48 kHz」
       const b = plain instanceof ArrayBuffer ? new Uint8Array(plain) : plain, dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
       for (let o = 12; o + 24 <= b.length;) { const id = String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]), sz = dv.getUint32(o + 4, true);
@@ -2283,7 +2307,7 @@ const decodeBuf = buf => { const C = window.OfflineAudioContext || window.webkit
   return new Promise((ok, no) => { const p = tmp.decodeAudioData(buf, ok, no); if (p && p.catch) p.catch(no); }); };
 async function plainOf(i) {   // 某个版本解密后的音频字节（先读本地缓存，没有再下载）
   let u8 = await cacheGet(i);
-  if (!u8) { const r = await fetch(V[i].audio); u8 = new Uint8Array(await r.arrayBuffer()); if (r.ok) cachePut(i, u8); }
+  if (!u8) { u8 = await dlAudio(V[i].audio); cachePut(i, u8); }
   return open(KEY, u8);
 }
 async function measure(i) {
