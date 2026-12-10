@@ -272,6 +272,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #sy.on{opacity:1;transform:translate(-50%,0)}
 .lvc{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border:2px solid var(--bd);border-bottom-width:4px;border-radius:16px;padding:12px 14px;margin:0 0 12px;background:var(--card);animation:fadeUp .3s ease-out}
 .lvc .lv{flex:none;width:52px;height:52px;border-radius:14px;background:linear-gradient(150deg,#ffc800,#ff9600);color:#fff;display:grid;place-items:center;line-height:1;box-shadow:0 3px 0 #e08600}
+.cmt{display:flex;gap:14px;align-items:center;border:2px solid var(--bd);border-bottom-width:4px;border-radius:16px;padding:12px 14px;margin:0 0 12px;background:var(--card);color:var(--tx);text-decoration:none;animation:fadeUp .3s ease-out}.cmt:active{border-bottom-width:2px;transform:translateY(2px)}.cmt i{font-style:normal;flex:none;width:52px;height:52px;border-radius:14px;background:linear-gradient(150deg,#1cb0f6,#1899d6);display:grid;place-items:center;font-size:26px;box-shadow:0 3px 0 #1480b8}.cmt b{display:block}.cmt small{color:var(--tx2);font-size:14px}.cmt em{margin-left:auto;font-style:normal;color:var(--tx3);font-size:20px}
 .lvc .lv small{font-size:10px;font-weight:800;opacity:.9;display:block;text-align:center}.lvc .lv b{font-size:22px;font-weight:900}
 .lvc .m{flex:1;min-width:0}
 .lvc .r{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:800;color:var(--tx)}
@@ -1030,6 +1031,7 @@ function renderHome() {
   <div class="hrow">${KEY ? '<button class="syl" id="syl"></button>' : '<span></span>'}<button class="ver" id="ver"></button></div>
   ${askCard()}
   ${planCard()}
+  <a class="cmt" href="commute/"><i>🎧</i><span><b>通勤听力</b><small>1–2 级对话 · 韩 ×2 → 中 → 韩 · 锁屏连播</small></span><em>›</em></a>
   ${(() => { const L = lvInfo(ST.xp), full = dayXp >= ST.goal; return `<button class="lvc" id="lvc"><div class="lv"><div><small>LV</small><b>${L.lv}</b></div></div><div class="m">
     <div class="r"><span>今日 ${dayXp} / ${ST.goal} XP</span><em class="${full ? 'ok' : ''}">${full ? '达标 ✓' : '每日目标 ›'}</em></div>
     <div class="gbar${full ? ' full' : ''}"><i id="gFill" data-w="${Math.min(100, dayXp / ST.goal * 100)}"></i></div>
