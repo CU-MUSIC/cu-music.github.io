@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="单据">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex,nofollow">
+<title>ChefDao 单据生成器</title>
+<link rel="apple-touch-icon" href="https://cumusic.work/chefdao/assets/chefdao-logo-180.png">
+<style>
+/* iOS 系统风格：分组背景 + 白卡片 + 系统蓝，跟随系统深浅色 */
+:root{color-scheme:light dark;
+  --bg:#f2f2f7; --card:#fff; --field:#f2f2f7; --line:rgba(60,60,67,.18); --text:#000; --mute:rgba(60,60,67,.62);
+  --blue:#007aff; --red:#ff3b30; --fill:rgba(118,118,128,.12); --on:#fff; --bar:rgba(249,249,249,.86);
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#000; --card:#1c1c1e; --field:#2c2c2e; --line:rgba(84,84,88,.6); --text:#fff; --mute:rgba(235,235,245,.6);
+  --blue:#0a84ff; --red:#ff453a; --fill:rgba(118,118,128,.24); --on:#636366; --bar:rgba(22,22,23,.86);
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.7 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 48px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px;align-items:start}
+.wrap>div{min-width:0}
+h1{font-size:34px;line-height:1.25;font-weight:700;margin:8px 4px 12px}
+h2{font-size:20px;margin:0 0 10px;font-weight:600}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px}
+button,input,select,textarea{font:inherit;color:var(--text);line-height:1.3}
+button{background:var(--fill);border:0;border-radius:12px;padding:0 14px;min-height:44px;cursor:pointer;color:var(--blue);font-weight:500}
+button:active{opacity:.55}
+button.primary{background:var(--blue);color:#fff;font-weight:600}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;margin-bottom:8px}
+.seg button{flex:1;background:none;color:var(--text);min-height:36px;border-radius:8px}
+.seg button.on{background:var(--on);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.14)}
+input,textarea,select{-webkit-appearance:none;appearance:none;background:var(--field);border:0;border-radius:10px;padding:0 12px;min-height:44px;width:100%;min-width:0}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 15px) 20px,calc(100% - 10px) 20px;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px;text-overflow:ellipsis}
+input[type=date]{text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:-2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2>div{min-width:0}
+label{display:block;font-size:16px;color:var(--mute);margin:10px 4px 4px}
+.when{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px}
+.item{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.item [data-f=name]{grid-row:1;grid-column:1 / 3}
+.item [data-f=amt]{grid-row:2;grid-column:1}
+.item .note{grid-row:2;grid-column:2 / 4}
+.item .del{grid-row:1;grid-column:3;padding:0;background:none;color:var(--red);font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.chips button{padding:0 14px;border-radius:22px}
+.chips .g{width:100%;font-size:16px;color:var(--mute);margin-top:8px}
+.stitle{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.sum{font-weight:700;font-size:22px;margin-top:8px;padding-top:12px;border-top:1px solid var(--line);text-align:right}
+summary{cursor:pointer;color:var(--blue);font-weight:500;min-height:44px;display:flex;align-items:center}
+.chk{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:8px 4px;color:var(--text);min-height:44px}
+.chk input{-webkit-appearance:none;appearance:none;flex:0 0 51px;width:51px;height:31px;min-height:31px;padding:0;border-radius:16px;background:var(--fill);position:relative;order:2;cursor:pointer;transition:background .2s}
+.chk input::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.chk input:checked{background:#34c759}
+.chk input:checked::after{transform:translateX(20px)}
+pre{white-space:pre-wrap;word-break:break-all;background:var(--field);border-radius:10px;padding:14px;margin:0 0 12px;font:16px/1.8 -apple-system,"PingFang SC",sans-serif;user-select:text;-webkit-user-select:text}
+canvas{width:100%;border-radius:10px;display:block}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{flex:1;white-space:nowrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:rgba(0,0,0,.82);color:#fff;border-radius:22px;padding:8px 18px;white-space:nowrap;max-width:92vw;z-index:20}
+.toast:empty{display:none}
+.sticky{position:sticky;top:16px}
+.bar{display:none}
+@media(max-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr);padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+  .sticky{position:static}
+  .when{grid-template-columns:1fr 1fr auto}
+  .when input{grid-column:1 / -1}
+  .bar{display:flex;align-items:center;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:10;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid var(--line)}
+  .bar b{flex:1;font-size:24px;min-width:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div>
+  <h1>单据</h1>
+
+  <div class="card">
+    <div class="seg">
+      <button id="k-settle">费用结算单</button>
+      <button id="k-quote">报价单</button>
+    </div>
+    <div class="row2">
+      <div><label>项目名称</label><input id="project" placeholder="如：盼"></div>
+      <div><label>日期</label><input id="date"></div>
+    </div>
+    <label>预约时间（可不选）</label>
+    <div class="when">
+      <input type="date" id="sd" aria-label="预约日期">
+      <select id="st" aria-label="开始时间"></select>
+      <select id="en" aria-label="结束时间"></select>
+      <button id="slotClear">清除</button>
+    </div>
+  </div>
+
+  <div id="sections"></div>
+
+  <div class="card">
+    <h2>图片选项</h2>
+    <label class="chk"><input type="checkbox" id="qrOn"> 图片底部附微信 / 支付宝收款码</label>
+  </div>
+
+  <div class="card" id="quoteBox">
+    <h2>报价单专属</h2>
+    <label>说明行（显示在明细上方，可留空）</label>
+    <input id="subtitle" placeholder="如：立体声母带 · 编曲作品（无人声）">
+    <div class="row2">
+      <div><label>定金方式</label>
+        <select id="deposit">
+          <option value="tier">按价格页分档</option>
+          <option value="half">定金一半 / 尾款一半</option>
+          <option value="full">交付前全款</option>
+          <option value="none">不写定金</option>
+        </select></div>
+      <div><label>预计交付（可留空）</label><input id="delivery" placeholder="如：10月24–28日"></div>
+    </div>
+  </div>
+</div>
+
+<div>
+ <div class="sticky">
+  <div class="card">
+    <h2>文字版（微信直接粘贴）</h2>
+    <pre id="out"></pre>
+    <div class="actions">
+      <button class="primary" id="copyText">复制文字</button>
+      <button id="copyImg">复制图片</button>
+      <button id="saveImg">保存图片</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>图片版</h2>
+    <canvas id="cv"></canvas>
+  </div>
+ </div>
+</div>
+</div>
+
+<div class="bar"><b id="barSum"></b><button id="barCopy">复制文字</button><button class="primary" id="barShare">发图片</button></div>
+<div class="toast" id="toast"></div>
+
+<script src="pay.js"></script>
+<script>
+// ---------- 常用条目（价格取自 price 页，改这里即可） ----------
+var PRESETS = {
+  "录音（首尔）": [
+    ["棚内 1h", 300, "棚内录制 · 1小时"],
+    ["棚内 3H套餐", 800, "棚内录制 · 3H SESSION"],
+    ["外派 1h", 200, "外派录制 · 1小时"],
+    ["外派 3H套餐", 550, "外派录制 · 3H SESSION"],
+    ["监制 1h", 450, "监制录制 · 1小时"],
+    ["监制 3H套餐", 1200, "监制录制 · 3H SESSION"]
+  ],
+  "音频编辑（混音单内价）": [
+    ["节奏编辑", 80, "音频编辑 · 节奏编辑", "只做节奏对齐，不修音准；叠唱超过 2 条需选标准编辑以上"],
+    ["音准编辑", 120, "音频编辑 · 音准编辑", "只修音准，不含节奏对齐；叠唱超过 2 条需选标准编辑以上"],
+    ["标准编辑", 200, "音频编辑 · 标准编辑", "节奏对齐 + 音准修正，适合唱得稳的素材"],
+    ["深度编辑", 300, "音频编辑 · 深度编辑", "标准之上的大量精细修整，用于跑调多、破音、气声不稳的素材"]
+  ],
+  "单独编辑（不混音，约+20%）": [
+    ["单独·节奏", 100, "单独音频编辑 · 节奏编辑", "只做节奏对齐，不修音准；叠唱超过 2 条需选标准编辑以上"],
+    ["单独·音准", 150, "单独音频编辑 · 音准编辑", "只修音准，不含节奏对齐；叠唱超过 2 条需选标准编辑以上"],
+    ["单独·标准", 240, "单独音频编辑 · 标准编辑", "节奏对齐 + 音准修正，适合唱得稳的素材"],
+    ["单独·深度", 360, "单独音频编辑 · 深度编辑", "标准之上的大量精细修整，用于跑调多、破音、气声不稳的素材"]
+  ],
+  "和声": [
+    ["和声·极简", 0, "和声密度 · 极简", "仅 hook 叠唱（DUP1 / DUP2，不超过 2 条）· 软件自动对齐，不含手动修整；需要手动修整则升到标准"],
+    ["和声·标准", 200, "和声密度 · 标准", "3–8 条和声轨 · 主副歌常规叠唱与多段 double · 含必要的手动修整 · 仅处理已录制的轨道，不含编写与录制"],
+    ["和声·密集", 400, "和声密度 · 密集", "9–12 条和声轨 · 大量叠唱与效果和声 · 仅处理已录制的轨道，不含编写与录制"],
+    ["和声·铺满", 600, "和声密度 · 铺满", "超过 12 条和声轨 · 几乎每句都有 · 仅处理已录制的轨道，不含编写与录制"]
+  ],
+  "混音 / 母带 / 人声制作": [
+    ["基础混音", 200, "基础混音（含简易母带）"],
+    ["多1位主唱", 100, "增加主唱 ¥100 × 1位"],
+    ["单曲母带", 200, "单曲母带 · 立体声成品"],
+    ["人声·执行向", 100, "人声制作 · 执行向"],
+    ["人声·创意向", 200, "人声制作 · 创意向"]
+  ]
+};
+
+var KEY = "chefdao-quote-v1";
+function today(){var d=new Date();return d.getFullYear()+"."+String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getDate()).padStart(2,"0");}
+function fresh(kind){
+  var s = {kind:kind, project:"", date:today(), subtitle:"", deposit:"tier", delivery:""};
+  s.sections = kind==="settle"
+    ? [{title:"本次待支付", totalLabel:"本次待支付合计", items:[]},
+       {title:"前期已收款明细", totalLabel:"前期已收款合计", items:[]}]
+    : [{title:"", totalLabel:"预估报价", items:[]}];
+  return s;
+}
+var S;
+try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+if(!S || !S.sections) S = fresh("settle");
+if(S.qr===undefined) S.qr=true;
+S.date=today();   // 每次打开自动填今天，仍可手改
+S.sections.forEach(function(sec){sec.items=sec.items.filter(function(i){return i.name!=="刀门会员 · 8折";});});
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function $(id){return document.getElementById(id);}
+function isRec(i){return /录制|录音/.test(i.name||"");}
+function effAmt(sec,i){var a=Number(i.amt)||0; return (sec.member&&a>0&&!isRec(i))?Math.round(a*0.8):a;}   // 刀门8折，录音不参与
+function rawSum(sec){return sec.items.reduce(function(a,i){return a+effAmt(sec,i);},0);}
+function tailOf(sec){var r=rawSum(sec); return (sec.member&&r>0)?(r%10):0;}   // 总价抹零到整十，同价格页
+function sumOf(sec){return rawSum(sec)-tailOf(sec);}
+// 定金：同价格页——非录音部分 <¥500 收80%、¥500–1000 收70%、≥¥1000 收50%，取整到整百；录音先付2小时
+function depositOf(sec){
+  var t=sumOf(sec), rec=0, recDep=0;
+  sec.items.forEach(function(i){var a=Number(i.amt)||0; if(a>0&&isRec(i)){rec+=a;
+    var h=/(\d+)\s*小时/.exec(i.name||""), h3=/(\d+)\s*H\b/i.exec(i.name||""), hrs=h?+h[1]:(h3?+h3[1]:1);
+    recDep+=Math.min(a,a/hrs*2);}});
+  var rest=t-rec, pct=rest<500?0.8:rest<1000?0.7:0.5;
+  var de=rest>0?Math.min(rest,Math.max(100,Math.round(rest*pct/100)*100)):0;
+  return Math.min(t,de+Math.round(recDep/10)*10);
+}
+function yen(n){n=Number(n)||0;return (n<0?"−":"")+"¥"+Math.abs(n);}
+
+// ---------- 文档模型：文字与图片共用 ----------
+function buildLines(){
+  var L=[], quote=S.kind==="quote";
+  L.push({t:"title", text:"刀大厨 ChefDao ｜ "+(quote?"报价单":"费用结算单")});
+  if(S.project.trim()) L.push({t:"meta", text:"项目："+S.project.trim()});
+  L.push({t:"meta", text:S.date});
+  if((S.slot||"").trim()) L.push({t:"meta", text:"▍预约时间："+S.slot.trim()});
+  L.push({t:"sep"});
+  if(quote && S.subtitle.trim()){ L.push({t:"text", text:S.subtitle.trim()}); L.push({t:"gap"}); }
+  S.sections.forEach(function(sec){
+    if(!sec.items.length && !quote) return;
+    if(sec.title.trim()) L.push({t:"head", text:"▍"+sec.title.trim()});
+    sec.items.forEach(function(i){
+      if(!i.name && !i.amt) return;
+      var a0=Number(i.amt)||0, e0=effAmt(sec,i);
+      L.push({t:"item", amt:yen(e0), name:i.name||"", orig:(e0!==a0?yen(a0):null)});
+      if(i.note && i.note.trim()) L.push({t:"note", text:i.note.trim()});
+    });
+    if(sec.member && sec.items.length){
+      if(tailOf(sec)>0) L.push({t:"item", amt:yen(-tailOf(sec)), name:"抹零"});
+      L.push({t:"note", text:"已含刀门会员 8折（录音不参与折扣）"});
+    }
+    if(!quote){
+      L.push({t:"total", label:sec.totalLabel, amt:yen(sumOf(sec))});
+      L.push({t:"sep"});
+    }
+  });
+  if(quote){
+    var total = sumOf(S.sections[0]);
+    L.push({t:"sep"});
+    L.push({t:"total", label:"▍预估报价", amt:yen(total)});
+    if(S.deposit==="half"||S.deposit==="tier"){
+      var d=(S.deposit==="tier")?depositOf(S.sections[0]):Math.round(total/2);
+      L.push({t:"text", text:"定金（开工） "+yen(d)+" ／ 尾款（交付） "+yen(total-d)});
+    } else if(S.deposit==="full"){
+      L.push({t:"text", text:"交付前一次付清 "+yen(total)});
+    }
+    if(S.delivery.trim()) L.push({t:"text", text:"预计交付 "+S.delivery.trim()});
+    L.push({t:"sep"});
+  }
+  return L;
+}
+
+var SEP = "━━━━━━━━━━━━";
+function toText(L){
+  var out=[];
+  L.forEach(function(l){
+    if(l.t==="title"||l.t==="meta"||l.t==="head"||l.t==="text") out.push(l.text);
+    else if(l.t==="sep") out.push(SEP);
+    else if(l.t==="item") out.push(l.amt+"　"+l.name+(l.orig?"（原价 "+l.orig+"）":""));
+    else if(l.t==="note") out.push("　　　"+l.text);
+    else if(l.t==="total") out.push(l.label+"　"+l.amt);
+  });
+  // 报价单的“预估报价”行不重复分隔线
+  return out.join("\n").replace(new RegExp("("+SEP+"\\n)+"+SEP,"g"), SEP);
+}
+
+// ---------- 图片（样式同审听页「费用单」：黑底米白细字、发丝线、薄荷绿、中英双语） ----------
+var PAY=new Image(); PAY.onload=function(){refresh(false);}; PAY.src=PAY_SRC;
+function renderCanvas(){
+  var quote=S.kind==="quote";
+  var W=1080,P=80,R=W-P;
+  var F='Inter,-apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif', M='"IBM Plex Mono","SF Mono",Menlo,"PingFang SC",monospace';
+  var C={bg:"#0e0e0f",fg:"#eeede9",dim:"rgba(238,237,233,.6)",faint:"rgba(238,237,233,.4)",line:"rgba(238,237,233,.16)",mint:"#9cc9b2",ink:"#0e1a14"};
+  var cv=$("cv"), x=document.createElement("canvas").getContext("2d");
+  function font(s,w,fam){x.font=(w||300)+" "+s+"px "+(fam||F);}
+  function text(t,px,py,s,w,col,o){o=o||{};font(s,w,o.mono?M:F);x.fillStyle=col;if("letterSpacing" in x)x.letterSpacing=(o.ls||0)+"px";
+    x.textAlign=o.right?"right":"left";x.fillText(t,px,py);var tw=x.measureText(t).width;x.textAlign="left";if("letterSpacing" in x)x.letterSpacing="0px";return tw;}
+  function wrapT(t,s,w,max){font(s,w);var out=[],cur="";for(var ch of String(t)){if(x.measureText(cur+ch).width>max&&cur){out.push(cur);cur=ch;}else cur+=ch;}if(cur)out.push(cur);return out.length?out:[""];}
+  function money(n){n=Number(n)||0;return (n<0?"−":"")+"¥"+Math.abs(n).toLocaleString("en-US");}
+  var ops=[],y=P;
+  function add(h,f){var y0=y;if(f)ops.push(function(){f(y0);});y+=h;}
+  function rule(){add(1,function(y0){x.fillStyle=C.line;x.fillRect(P,y0,R-P,1);});}
+  function label(zh,en,right){add(70,function(y0){var w=text(zh,P,y0+48,24,400,C.dim);text(en,P+w+16,y0+48,19,400,C.faint,{mono:1,ls:3});if(right)text(right,R,y0+48,22,400,C.mint,{right:1});});}
+  function row(n,a,col,note,orig){
+    var ls=wrapT(n,30,300,R-P-(orig?400:220)); add(22);
+    ls.forEach(function(l,k){add(44,function(y0){text(l,P,y0+32,30,300,C.fg);
+      if(!k&&a){var w=text(a,R,y0+32,32,300,col||C.fg,{right:1});
+        if(orig){var ox=R-w-28,ow=text(orig,ox,y0+32,26,300,"rgba(238,237,233,.5)",{right:1});x.fillStyle="rgba(238,237,233,.5)";x.fillRect(ox-ow,y0+23,ow,2);}}});});
+    if(note&&note.trim()) wrapT(note.trim(),24,300,R-P).forEach(function(l){add(36,function(y0){text(l,P,y0+26,24,300,"rgba(238,237,233,.6)");});});
+    add(22); rule();
+  }
+  function pill(y0,t,px,hot){font(26,400);var w=x.measureText(t).width+48;x.beginPath();x.roundRect(px+.5,y0+.5,w,58,29);
+    if(hot){x.fillStyle=C.mint;x.fill();}else{x.strokeStyle=C.line;x.lineWidth=1;x.stroke();}
+    text(t,px+24,y0+39,26,hot?500:300,hot?C.ink:C.dim);return px+w+16;}
+  function saved(SEC){var n=SEC.items.reduce(function(a,i){return a+((Number(i.amt)||0)-effAmt(SEC,i));},0)+tailOf(SEC);
+    if(SEC.member&&n>0) add(48,function(y0){text("刀门会员已优惠 "+money(n),R,y0+34,26,400,C.mint,{right:1});});}
+  function total(zh,en,n){add(104,function(y0){var w=text(zh,P,y0+76,30,400,C.fg);text(en,P+w+16,y0+76,19,400,C.faint,{mono:1,ls:3});text(money(n),R,y0+84,92,200,C.fg,{right:1});});}
+  function sec(zh,en,SEC,colFn){
+    var its=SEC.items.filter(function(i){return i.name||i.amt;}); if(!its.length) return;
+    add(24); label(zh,en,SEC.member?"刀门会员 8折 · 录音除外":""); rule();
+    its.forEach(function(i){var a=Number(i.amt)||0,e=effAmt(SEC,i); row(i.name||"",(quote&&e>0?"+":"")+money(e),e<0?C.mint:(colFn?colFn(e):C.fg),i.note,e!==a?money(a):null);});
+    if(tailOf(SEC)>0) row("抹零",money(-tailOf(SEC)),C.mint);
+  }
+  var year=new Date().getFullYear(), now=S.date;
+  add(40,function(y0){x.fillStyle=C.mint;x.beginPath();x.arc(P+6,y0+17,6,0,7);x.fill();text("CHEFDAO AUDIO",P+26,y0+24,20,500,C.dim,{mono:1,ls:4});text((quote?"报价单":"费用单")+" · "+year,R,y0+24,20,400,C.dim,{mono:1,ls:3,right:1});});
+  add(56);
+  wrapT(S.project.trim()||(quote?"报价单":"费用单"),88,200,R-P).forEach(function(l){add(106,function(y0){text(l,P,y0+84,88,200,C.fg);});});
+  if(quote&&S.subtitle.trim()) add(52,function(y0){text(S.subtitle.trim(),P,y0+38,30,300,C.dim);});
+  if((S.slot||"").trim()) { add(28); add(150,function(y0){x.fillStyle=C.mint;x.beginPath();x.roundRect(P,y0,R-P,150,24);x.fill();
+    text("预约时间",P+36,y0+48,24,500,C.ink); var s=58, t=S.slot.trim(); font(s,500); while(x.measureText(t).width>R-P-72&&s>24){s-=2;font(s,500);}
+    text(t,P+36,y0+118,s,500,C.ink);}); add(8); }
+  add(48); rule();
+  var due=0, dueLabel="";
+  if(quote){
+    var t=sumOf(S.sections[0]);
+    sec("明细","DETAILS",S.sections[0]);
+    add(40); total("合计","TOTAL",t); saved(S.sections[0]);
+    if(S.delivery.trim()) wrapT("预计交付 "+S.delivery.trim(),28,300,R-P).forEach(function(l){add(44,function(y0){text(l,P,y0+32,28,300,C.dim);});});
+    if(S.deposit==="half"||S.deposit==="tier"){
+      var d=(S.deposit==="tier")?depositOf(S.sections[0]):Math.round(t/2); add(28);
+      add(62,function(y0){var nx=pill(y0,"定金 "+money(d)+" · 待付",P,true);pill(y0,"尾款 "+money(t-d)+" · 交付时付",nx,false);});
+      due=d; dueLabel="开工前请付定金";
+    } else if(S.deposit==="full"){ due=t; dueLabel="交付前请付全款"; }
+  } else {
+    var s0=S.sections[0], s1=S.sections[1], t0=sumOf(s0), t1=sumOf(s1);
+    sec(s0.title.trim()||"本次待支付","TO PAY",s0);
+    if(s0.items.length){add(24);total(s0.totalLabel.replace(/合计$/,"")||"本次待支付","DUE",t0);saved(s0);}
+    if(s1&&s1.items.length){add(24);sec(s1.title.trim()||"前期已收款","PAID",s1,function(){return C.dim;});
+      add(40);add(70,function(y0){var w=text(s1.totalLabel||"前期已收款合计",P,y0+48,26,400,C.dim);text(money(t1),R,y0+50,40,200,C.dim,{right:1});});}
+    due=t0; dueLabel="请扫码支付";
+  }
+  if(S.qr!==false && due>0){
+    add(40); rule();
+    if(dueLabel!=="请扫码支付"){ add(32);
+      add(56,function(y0){text(dueLabel,P,y0+40,32,400,C.mint);text(money(due),R,y0+44,48,300,C.mint,{right:1});}); }
+    if(PAY.complete&&PAY.naturalWidth){
+      var qw=680,qh=Math.round(qw*PAY.naturalHeight/PAY.naturalWidth),qx=(W-qw)/2;
+      add(32);
+      add(qh,function(y0){x.save();x.beginPath();x.roundRect(qx,y0,qw,qh,28);x.clip();x.drawImage(PAY,qx,y0,qw,qh);x.restore();});
+      add(60,function(y0){x.textAlign="center";font(24,300);x.fillStyle=C.dim;x.fillText("微信或支付宝扫码付款",W/2,y0+44);x.textAlign="left";});
+    }
+  }
+  add(72);
+  add(34,function(y0){text("cumusic.work/chefdao/price",P,y0+24,19,400,C.faint,{mono:1,ls:2});text(now,R,y0+24,19,400,C.faint,{mono:1,ls:2,right:1});});
+  y+=P-12;
+  var H=Math.max(y,1440);
+  cv.width=W; cv.height=H;
+  var ctx=cv.getContext("2d"); x=ctx;
+  ctx.fillStyle=C.bg; ctx.fillRect(0,0,W,H); ctx.textBaseline="alphabetic";
+  ops.forEach(function(f){f();});
+}
+
+// ---------- 编辑区 ----------
+function renderSections(){
+  var host=$("sections"); host.innerHTML="";
+  var quote=S.kind==="quote";
+  S.sections.forEach(function(sec,si){
+    var card=document.createElement("div"); card.className="card";
+    var h='<h2>'+(quote?"明细":(si===0?"本次待支付":"前期已收款"))+'</h2>';
+    if(!quote) h+='<div class="stitle"><input data-f="title" value="'+esc(sec.title)+'"><input data-f="totalLabel" value="'+esc(sec.totalLabel)+'"></div>';
+    card.innerHTML=h;
+    var mb=document.createElement("label"); mb.className="chk"; mb.innerHTML='<input type="checkbox"> 刀门会员 8折（自动划掉原价；录音不参与折扣）';
+    var cb=mb.querySelector("input"); cb.checked=!!sec.member; cb.onchange=function(){sec.member=cb.checked;refresh(true);}; card.appendChild(mb);
+    sec.items.forEach(function(it,ii){
+      var d=document.createElement("div"); d.className="item";
+      d.innerHTML='<input type="number" data-i="'+ii+'" data-f="amt" value="'+esc(it.amt)+'" placeholder="¥">'+
+        '<input data-i="'+ii+'" data-f="name" value="'+esc(it.name)+'" placeholder="项目名">'+
+        '<button class="del" data-del="'+ii+'">✕</button>'+
+        '<input class="note" data-i="'+ii+'" data-f="note" value="'+esc(it.note||"")+'" placeholder="备注（可留空）">';
+      card.appendChild(d);
+    });
+    var chips=document.createElement("div"); chips.className="chips";
+    Object.keys(PRESETS).forEach(function(g){
+      var gl=document.createElement("div"); gl.className="g"; gl.textContent=g; chips.appendChild(gl);
+      PRESETS[g].forEach(function(p){
+        var b=document.createElement("button"); b.textContent="＋"+p[0];
+        b.onclick=function(){sec.items.push({amt:p[1],name:p[2],note:p[3]||""});refresh(true);};
+        chips.appendChild(b);
+      });
+    });
+    var c=document.createElement("button"); c.textContent="＋自定义";
+    c.onclick=function(){sec.items.push({amt:"",name:"",note:""});refresh(true);};
+    chips.appendChild(c);
+    var dt=document.createElement("details"); dt.open=(sec.open!==undefined)?sec.open:(si===0);
+    dt.addEventListener("toggle",function(){sec.open=dt.open;});
+    var sm=document.createElement("summary"); sm.textContent="＋添加常用项目（点开选）"; dt.appendChild(sm); dt.appendChild(chips); card.insertBefore(dt, mb.nextSibling);
+    var s=document.createElement("div"); s.className="sum"; s.textContent="合计 "+yen(sumOf(sec)); card.appendChild(s);
+
+    card.addEventListener("input",function(e){
+      var f=e.target.dataset.f; if(!f) return;
+      if(e.target.dataset.i!==undefined) sec.items[+e.target.dataset.i][f]=e.target.value; else sec[f]=e.target.value;
+      s.textContent="合计 "+yen(sumOf(sec)); refresh(false);
+    });
+    card.addEventListener("click",function(e){
+      if(e.target.dataset.del!==undefined){sec.items.splice(+e.target.dataset.del,1);refresh(true);}
+    });
+    host.appendChild(card);
+  });
+}
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");}
+
+function refresh(rebuild){
+  $("k-settle").className=S.kind==="settle"?"on":"";
+  $("k-quote").className=S.kind==="quote"?"on":"";
+  $("quoteBox").style.display=S.kind==="quote"?"":"none";
+  if(rebuild) renderSections();
+  var L=buildLines();
+  $("out").textContent=toText(L);
+  renderCanvas();
+  $("barSum").textContent=yen(sumOf(S.sections[0]));
+  save();
+}
+
+function toast(m){$("toast").textContent=m;setTimeout(function(){$("toast").textContent="";},2200);}
+function setKind(k){ var keep={project:S.project,date:S.date,slot:S.slot||"",sd:S.sd,st:S.st,en:S.en,qr:S.qr}; S=fresh(k); S.project=keep.project; S.date=keep.date; S.slot=keep.slot; S.sd=keep.sd; S.st=keep.st; S.en=keep.en; S.qr=keep.qr; $("subtitle").value="";$("delivery").value="";$("deposit").value="tier"; refresh(true); }
+
+$("k-settle").onclick=function(){ if(S.kind!=="settle") setKind("settle"); };
+$("k-quote").onclick=function(){ if(S.kind!=="quote") setKind("quote"); };
+[["project"],["date"],["subtitle"],["delivery"],["deposit"]].forEach(function(a){
+  var el=$(a[0]); el.value=S[a[0]]||""; el.addEventListener("input",function(){S[a[0]]=el.value;refresh(false);});
+});
+$("deposit").value=S.deposit||"tier";
+// 预约时间：选日期 + 整点/半点下拉，拼成 S.slot
+function hm(n){return String(Math.floor(n/2)).padStart(2,"0")+":"+(n%2?"30":"00");}
+function fillTimes(){
+  function opts(el,from,to,first,val){el.innerHTML="";el.add(new Option(first,""));for(var n=from;n<=to;n++)el.add(new Option(hm(n),hm(n)));el.value=val||"";}
+  opts($("st"),16,47,"开始",S.st);   // 08:00–23:30
+  var a=$("st").selectedIndex>0?$("st").selectedIndex+16:16;
+  opts($("en"),a,48,"结束",S.en);     // 只列开始之后的，到 24:00
+  S.en=$("en").value;
+}
+function buildSlot(){
+  var d=(S.sd||"").split("-"), out=[];
+  if(d.length===3) out.push((+d[1])+"月"+(+d[2])+"日");
+  if(S.st) out.push(S.st+(S.en?"–"+S.en:""));
+  S.slot=out.join(" ");
+}
+["sd","st","en"].forEach(function(id){$(id).addEventListener("input",function(){
+  S[id]=$(id).value; if(id==="st") fillTimes(); buildSlot(); refresh(false);
+});});
+$("slotClear").onclick=function(){S.sd=S.st=S.en="";$("sd").value="";fillTimes();buildSlot();refresh(false);};
+$("sd").value=S.sd||""; fillTimes(); buildSlot();
+$("qrOn").checked=S.qr!==false;
+$("qrOn").addEventListener("change",function(){S.qr=$("qrOn").checked;refresh(false);});
+
+$("copyText").onclick=function(){
+  var t=$("out").textContent;
+  function fb(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("已复制文字");}
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){toast("已复制文字");},fb); else fb();
+};
+$("saveImg").onclick=function(){
+  var a=document.createElement("a");
+  a.download=(S.project.trim()||"单据")+"-"+S.date+".png"; a.href=$("cv").toDataURL("image/png"); a.click(); toast("已保存图片（下载文件夹）");
+};
+$("copyImg").onclick=function(){
+  $("cv").toBlob(function(b){
+    try{ navigator.clipboard.write([new ClipboardItem({"image/png":b})]).then(function(){toast("已复制图片，微信里直接粘贴");},function(){toast("复制失败，请用保存图片");}); }
+    catch(e){toast("此浏览器不支持复制图片，请用保存图片");}
+  });
+};
+
+// 手机底栏：iPhone 上弹系统分享面板（可发微信 / 存相册），不支持分享时改为下载
+$("barCopy").onclick=function(){$("copyText").click();};
+$("barShare").onclick=function(){
+  renderCanvas();
+  var bin=atob($("cv").toDataURL("image/png").split(",")[1]), u=new Uint8Array(bin.length);
+  for(var k=0;k<bin.length;k++) u[k]=bin.charCodeAt(k);
+  var f=new File([u],(S.project.trim()||"单据")+"-"+S.date+".png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})) navigator.share({files:[f]}).catch(function(e){if(e.name!=="AbortError") $("saveImg").click();});
+  else $("saveImg").click();
+};
+refresh(true);
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){refresh(false);});
+</script>
+</body>
+</html>
