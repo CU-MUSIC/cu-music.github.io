@@ -351,12 +351,8 @@ body {
   font-size:10px; font-weight:500; letter-spacing:2px; text-transform:uppercase;
   color:rgba(255,255,255,0.8); box-sizing:border-box;
 }
-/* 奖项：不做白底药丸（白色实心在 Apple 里是按钮，还和封面抢），改成一行一条的小字 */
-.award-badge {
-  flex-basis:100%; justify-content:flex-start; height:auto; padding:0; border:none; background:none;
-  font-size:12px; font-weight:500; letter-spacing:1.5px; color:rgba(255,255,255,0.72);
-}
-@media (min-width:769px){ .album-row.reverse .award-badge { justify-content:flex-end; } }
+/* 奖项：标题下一行灰字（2026-12 方案 A），不用药丸，不抢标题和封面 */
+.aw-line { margin-top:14px; font-size:15px; line-height:1.6; font-weight:500; color:var(--text-dim); }
 @keyframes shine { 100% { transform:translateX(100%); } }
 .highlight-wrapper { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px; }
 @media (min-width:769px){ .album-row.reverse .highlight-wrapper { justify-content:flex-end; } }
@@ -925,15 +921,12 @@ function buildRow(a, i, isFeatured) {
       ${coverSurface(a)}
     </div>
     <div class="album-info">
-      <div class="highlight-wrapper">
-        ${isFeatured ? '<div class="highlight-badge">Featured Work</div>' : ''}
-        ${awardList.map(t => `<div class="badge award-badge">✧ ${t}</div>`).join('')}
-      </div>
       <div class="meta-group">
         <div class="year">${a.year}</div>
         <div class="artist">${a.artist}</div>
       </div>
       <h2 class="title">${a.title}</h2>
+      ${awardList.length ? `<div class="aw-line">✧ ${awardList.join(' · ')}</div>` : ''}
     </div>
   </div>`;
 }
