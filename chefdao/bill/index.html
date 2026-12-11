@@ -57,7 +57,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:500;min-height:44px;display
 .chk{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:8px 4px;color:var(--text);min-height:44px}
 .chk input{-webkit-appearance:none;appearance:none;flex:0 0 51px;width:51px;height:31px;min-height:31px;padding:0;border-radius:16px;background:var(--fill);position:relative;order:2;cursor:pointer;transition:background .2s}
 .chk input::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
-.chk input:checked{background:#34c759}
+.chk input:checked{background:var(--blue)}
 .chk input:checked::after{transform:translateX(20px)}
 pre{white-space:pre-wrap;word-break:break-all;background:var(--field);border-radius:10px;padding:14px;margin:0 0 12px;font:16px/1.8 -apple-system,"PingFang SC",sans-serif;user-select:text;-webkit-user-select:text}
 canvas{width:100%;border-radius:10px;display:block}
@@ -293,11 +293,12 @@ function toText(L){
 
 // ---------- 图片（样式同审听页「费用单」：黑底米白细字、发丝线、薄荷绿、中英双语） ----------
 var PAY=new Image(); PAY.onload=function(){refresh(false);}; PAY.src=PAY_SRC;
+var LOGO=new Image(); LOGO.onload=function(){refresh(false);}; LOGO.src="../../pics/dao-wordmark-white.png";
 function renderCanvas(){
   var quote=S.kind==="quote";
   var W=1080,P=80,R=W-P;
   var F='Inter,-apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif', M='"IBM Plex Mono","SF Mono",Menlo,"PingFang SC",monospace';
-  var C={bg:"#0e0e0f",fg:"#eeede9",dim:"rgba(238,237,233,.6)",faint:"rgba(238,237,233,.4)",line:"rgba(238,237,233,.16)",mint:"#9cc9b2",ink:"#0e1a14"};
+  var C={bg:"#000",fg:"#f5f5f7",dim:"rgba(245,245,247,.6)",faint:"rgba(245,245,247,.4)",line:"rgba(245,245,247,.16)",acc:"#fff",ink:"#000",strike:"rgba(245,245,247,.5)"};
   var cv=$("cv"), x=document.createElement("canvas").getContext("2d");
   function font(s,w,fam){x.font=(w||300)+" "+s+"px "+(fam||F);}
   function text(t,px,py,s,w,col,o){o=o||{};font(s,w,o.mono?M:F);x.fillStyle=col;if("letterSpacing" in x)x.letterSpacing=(o.ls||0)+"px";
@@ -307,33 +308,33 @@ function renderCanvas(){
   var ops=[],y=P;
   function add(h,f){var y0=y;if(f)ops.push(function(){f(y0);});y+=h;}
   function rule(){add(1,function(y0){x.fillStyle=C.line;x.fillRect(P,y0,R-P,1);});}
-  function label(zh,en,right){add(70,function(y0){var w=text(zh,P,y0+48,24,400,C.dim);text(en,P+w+16,y0+48,19,400,C.faint,{mono:1,ls:3});if(right)text(right,R,y0+48,22,400,C.mint,{right:1});});}
+  function label(zh,en,right){add(70,function(y0){var w=text(zh,P,y0+48,24,400,C.dim);text(en,P+w+16,y0+48,19,400,C.faint,{mono:1,ls:3});if(right)text(right,R,y0+48,22,400,C.acc,{right:1});});}
   function row(n,a,col,note,orig){
     var ls=wrapT(n,30,300,R-P-(orig?400:220)); add(22);
     ls.forEach(function(l,k){add(44,function(y0){text(l,P,y0+32,30,300,C.fg);
       if(!k&&a){var w=text(a,R,y0+32,32,300,col||C.fg,{right:1});
-        if(orig){var ox=R-w-28,ow=text(orig,ox,y0+32,26,300,"rgba(238,237,233,.5)",{right:1});x.fillStyle="rgba(238,237,233,.5)";x.fillRect(ox-ow,y0+23,ow,2);}}});});
-    if(note&&note.trim()) wrapT(note.trim(),24,300,R-P).forEach(function(l){add(36,function(y0){text(l,P,y0+26,24,300,"rgba(238,237,233,.6)");});});
+        if(orig){var ox=R-w-28,ow=text(orig,ox,y0+32,26,300,C.strike,{right:1});x.fillStyle=C.strike;x.fillRect(ox-ow,y0+23,ow,2);}}});});
+    if(note&&note.trim()) wrapT(note.trim(),24,300,R-P).forEach(function(l){add(36,function(y0){text(l,P,y0+26,24,300,C.dim);});});
     add(22); rule();
   }
   function pill(y0,t,px,hot){font(32,500);var w=x.measureText(t).width+56;x.beginPath();x.roundRect(px+.5,y0+.5,w,70,35);
-    if(hot){x.fillStyle=C.mint;x.fill();}else{x.strokeStyle=C.line;x.lineWidth=1;x.stroke();}
+    if(hot){x.fillStyle=C.acc;x.fill();}else{x.strokeStyle=C.line;x.lineWidth=1;x.stroke();}
     text(t,px+28,y0+47,32,hot?600:400,hot?C.ink:C.fg);return px+w+18;}
   function saved(SEC){var n=SEC.items.reduce(function(a,i){return a+((Number(i.amt)||0)-effAmt(SEC,i));},0)+tailOf(SEC);
-    if(SEC.member&&n>0) add(48,function(y0){text("刀门会员已优惠 "+money(n),R,y0+34,26,400,C.mint,{right:1});});}
+    if(SEC.member&&n>0) add(48,function(y0){text("刀门会员已优惠 "+money(n),R,y0+34,26,400,C.acc,{right:1});});}
   function total(zh,en,n){add(104,function(y0){var w=text(zh,P,y0+76,30,400,C.fg);text(en,P+w+16,y0+76,19,400,C.faint,{mono:1,ls:3});text(money(n),R,y0+84,92,200,C.fg,{right:1});});}
   function sec(zh,en,SEC,colFn){
     var its=SEC.items.filter(function(i){return i.name||i.amt;}); if(!its.length) return;
     add(24); label(zh,en,SEC.member?"刀门会员 8折 · 录音除外":""); rule();
-    its.forEach(function(i){var a=Number(i.amt)||0,e=effAmt(SEC,i); row(i.name||"",(quote&&e>0?"+":"")+money(e),e<0?C.mint:(colFn?colFn(e):C.fg),i.note,e!==a?money(a):null);});
-    if(tailOf(SEC)>0) row("抹零",money(-tailOf(SEC)),C.mint);
+    its.forEach(function(i){var a=Number(i.amt)||0,e=effAmt(SEC,i); row(i.name||"",(quote&&e>0?"+":"")+money(e),e<0?C.acc:(colFn?colFn(e):C.fg),i.note,e!==a?money(a):null);});
+    if(tailOf(SEC)>0) row("抹零",money(-tailOf(SEC)),C.acc);
   }
   var year=new Date().getFullYear(), now=S.date;
-  add(40,function(y0){x.fillStyle=C.mint;x.beginPath();x.arc(P+6,y0+17,6,0,7);x.fill();text("CHEFDAO AUDIO",P+26,y0+24,20,500,C.dim,{mono:1,ls:4});text((quote?"报价单":"费用单")+" · "+year,R,y0+24,20,400,C.dim,{mono:1,ls:3,right:1});});
+  add(40,function(y0){if(LOGO.complete&&LOGO.naturalWidth){var lh=34;x.drawImage(LOGO,P,y0-4,lh*LOGO.naturalWidth/LOGO.naturalHeight,lh);}else text("DAO",P,y0+28,34,800,C.fg);text((quote?"报价单":"费用单")+" · "+year,R,y0+24,20,400,C.dim,{mono:1,ls:3,right:1});});
   add(56);
   wrapT(S.project.trim()||(quote?"报价单":"费用单"),88,200,R-P).forEach(function(l){add(106,function(y0){text(l,P,y0+84,88,200,C.fg);});});
   if(quote&&S.subtitle.trim()) add(52,function(y0){text(S.subtitle.trim(),P,y0+38,30,300,C.dim);});
-  if((S.slot||"").trim()) { add(28); add(150,function(y0){x.fillStyle=C.mint;x.beginPath();x.roundRect(P,y0,R-P,150,24);x.fill();
+  if((S.slot||"").trim()) { add(28); add(150,function(y0){x.fillStyle=C.acc;x.beginPath();x.roundRect(P,y0,R-P,150,24);x.fill();
     text(quote?"预约时间":"录音时间",P+36,y0+48,24,500,C.ink); var s=58, t=S.slot.trim(); font(s,500); while(x.measureText(t).width>R-P-72&&s>24){s-=2;font(s,500);}
     text(t,P+36,y0+118,s,500,C.ink);}); add(8); }
   add(48); rule();
@@ -359,7 +360,7 @@ function renderCanvas(){
   if(S.qr!==false && due>0){
     add(40); rule();
     if(dueLabel!=="请扫码支付"){ add(32);
-      add(56,function(y0){text(dueLabel,P,y0+40,32,400,C.mint);text(money(due),R,y0+44,48,300,C.mint,{right:1});}); }
+      add(56,function(y0){text(dueLabel,P,y0+40,32,400,C.acc);text(money(due),R,y0+44,48,300,C.acc,{right:1});}); }
     if(PAY.complete&&PAY.naturalWidth){
       var qw=680,qh=Math.round(qw*PAY.naturalHeight/PAY.naturalWidth),qx=(W-qw)/2;
       add(32);
