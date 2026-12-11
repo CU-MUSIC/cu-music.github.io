@@ -96,8 +96,8 @@
   --cols: 8;
   --brand:rgba(255,255,255,0.92);
   --brand-line:rgba(255,255,255,0.35);
-  --gold:#cbb47c;
-  --gold-dim:rgba(203,180,124,0.35);
+  --gold:#a1a1a6;   /* 2026-12 去金：Apple 式黑白灰，原 #cbb47c */
+  --gold-dim:rgba(161,161,166,0.35);
 }
 
 body {
@@ -352,12 +352,12 @@ body {
   color:rgba(255,255,255,0.8); box-sizing:border-box;
 }
 .award-badge {
-  border-color:#d4af37; color:#d4af37; background:rgba(212,175,55,0.05);
+  border-color:#f5f5f7; color:#1d1d1f; background:#f5f5f7; font-weight:600;
   position:relative; overflow:hidden;
 }
 .award-badge::after {
   content:''; position:absolute; inset:0;
-  background:linear-gradient(90deg,transparent,rgba(212,175,55,0.2),transparent);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.7),transparent);
   transform:translateX(-100%); animation:shine 3s infinite;
 }
 @keyframes shine { 100% { transform:translateX(100%); } }
@@ -502,7 +502,7 @@ body {
 .cert-num {
   display:block; font-size:clamp(44px,5.4vw,68px); font-weight:700; letter-spacing:-0.035em; line-height:1;
   font-variant-numeric:tabular-nums; margin:0 0 12px;
-  background:linear-gradient(135deg,#f5f5f7 35%,var(--gold)); -webkit-background-clip:text; background-clip:text; color:transparent;
+  background:linear-gradient(135deg,#f5f5f7 35%,#86868b); -webkit-background-clip:text; background-clip:text; color:transparent;
 }
 .ab-stat .k { font-size:15px; font-weight:600; margin:0 0 4px; }
 .ab-stat .c { font-size:13px; line-height:1.5; color:#86868b; margin:0; }
