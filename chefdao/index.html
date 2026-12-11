@@ -351,15 +351,12 @@ body {
   font-size:10px; font-weight:500; letter-spacing:2px; text-transform:uppercase;
   color:rgba(255,255,255,0.8); box-sizing:border-box;
 }
+/* 奖项：不做白底药丸（白色实心在 Apple 里是按钮，还和封面抢），改成一行一条的小字 */
 .award-badge {
-  border-color:#f5f5f7; color:#1d1d1f; background:#f5f5f7; font-weight:600;
-  position:relative; overflow:hidden;
+  flex-basis:100%; justify-content:flex-start; height:auto; padding:0; border:none; background:none;
+  font-size:12px; font-weight:500; letter-spacing:1.5px; color:rgba(255,255,255,0.72);
 }
-.award-badge::after {
-  content:''; position:absolute; inset:0;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.7),transparent);
-  transform:translateX(-100%); animation:shine 3s infinite;
-}
+@media (min-width:769px){ .album-row.reverse .award-badge { justify-content:flex-end; } }
 @keyframes shine { 100% { transform:translateX(100%); } }
 .highlight-wrapper { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px; }
 @media (min-width:769px){ .album-row.reverse .highlight-wrapper { justify-content:flex-end; } }
