@@ -12,8 +12,8 @@
 .wk-rec{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:-4px 0 10px}.wk-rec>div{background:var(--fill);border-radius:14px;padding:12px 14px;min-width:0}
 .wk-rec .lb{font-size:13px;color:var(--text-2)}.wk-rec .n{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}.wk-rec .d{font-size:12.5px;color:var(--text-3);margin-top:1px;font-variant-numeric:tabular-nums}
 .wk-wkb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px;padding:0 4px}.wk-wkb>div{display:flex;flex-direction:column;align-items:center;gap:4px}.wk-wkb .col{height:44px;width:100%;display:flex;align-items:flex-end}.wk-wkb .col i{display:block;width:100%;border-radius:4px;background:#3a7558;min-height:3px}.wk-wkb .col i.z{background:var(--fill-3)}.wk-wkb .col{flex-direction:column;justify-content:flex-end;gap:2px}.wk-wkb .col i.r{background:#c9a86c}.wk-wkb .col i.e{background:#6f8fbf}
-.wk-rec .sp{font-size:12.5px;margin-top:1px;font-variant-numeric:tabular-nums;color:var(--text-2)}.wk-rec .sp b{font-weight:500;color:#7fb894}.wk-rec .sp b.r{color:#c9a86c}.wk-rec .sp b.e{color:#8fa9d6}
-.wk-lg{display:flex;gap:12px;justify-content:flex-end;font-size:11.5px;color:var(--text-3);margin:-10px 4px 12px}.wk-lg i{display:inline-block;width:8px;height:8px;border-radius:2px;background:#3a7558;margin-right:4px;vertical-align:0}.wk-lg i.r{background:#c9a86c}.wk-lg i.e{background:#6f8fbf}
+.wk-rec .sp{display:flex;flex-direction:column;align-items:flex-start;margin:2px 0 1px}.wk-rec .sp button,.wk-lg button{background:none;padding:1px 0;font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums;color:#7fb894;cursor:pointer;line-height:1.5}.wk-rec .sp .r{color:#c9a86c}.wk-rec .sp .e{color:#8fa9d6}.wk-rec .sp .on,.wk-lg .on{text-decoration:underline;text-underline-offset:3px}.wk-rec .sp .dim,.wk-lg .dim{opacity:.35}
+.wk-lg{display:flex;gap:14px;align-items:center;justify-content:flex-end;font-size:11.5px;color:var(--text-3);margin:-10px 4px 12px}.wk-lg button{font-size:11.5px;color:var(--text-3);font-weight:400}.wk-lg i{display:inline-block;width:8px;height:8px;border-radius:2px;background:#3a7558;margin-right:4px;vertical-align:0}.wk-lg i.r{background:#c9a86c}.wk-lg i.e{background:#6f8fbf}
 .wk-wkb span{font-size:11.5px;color:var(--text-3)}.wk-wkb .t span{color:var(--text);font-weight:600}.wk-wkb em{font-style:normal;font-size:11px;color:var(--text-3);font-variant-numeric:tabular-nums;min-height:13px}
 .wk-rpt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:22px 2px 6px;font-size:13px;color:var(--text-3)}.wk-rpt button{font-size:13px;padding:6px 12px;border-radius:999px;background:var(--fill);color:var(--text-2)}
 .wk-bar{font-size:14px;color:var(--text-2);font-variant-numeric:tabular-nums;margin:-8px 0 16px;display:flex;gap:6px 14px;flex-wrap:wrap}.wk-bar b{color:var(--text);font-weight:600}.wk-bar .ld{color:var(--text-3)}
@@ -49,7 +49,7 @@
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-  let WK = null, loading = false, err = '', asked = false, day = '', allMe = false;
+  let WK = null, loading = false, err = '', asked = false, day = '', allMe = false, kf = '';   // kf：柱状图只看哪一项（r 录音 / e 编辑 / m 混音，空 = 全部）
   try { WK = JSON.parse(ls.get('insights:work') || 'null'); } catch (e) { WK = null; }
   const T0 = new Date(); let Y = T0.getFullYear(), M = T0.getMonth();
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -140,11 +140,14 @@
     const dow = (nowD.getDay() + 6) % 7, monD = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() - dow), mon = iso(monD), pmon = iso(new Date(monD.getFullYear(), monD.getMonth(), monD.getDate() - 7)), pend = iso(new Date(monD.getFullYear(), monD.getMonth(), monD.getDate() - 7 + dow));
     const dS = sumR(today, today), wS = sumR(mon, today), pS = sumR(pmon, pend), mS = sumR(today.slice(0, 8) + '01', today), mDays = new Set(); WK.rows.forEach(p => { for (const k in p.d) if (k.startsWith(today.slice(0, 7))) mDays.add(k); });
     const wd = []; for (let i = 0; i < 7; i++) { const k = iso(new Date(monD.getFullYear(), monD.getMonth(), monD.getDate() + i)); const x = sumR(k, k); wd.push({ k, h: x.h, r: x.r, e: x.e, m: x.m, t: k === today, f: k > today }); }
-    const hasR = WK.rows.some(p => p.dr), hasE = WK.rows.some(p => p.de), sp = x => hasR && x.h ? `<div class="sp">${[x.m > 0.01 ? `<b>混 ${hr(x.m)}</b>` : '', x.r > 0.01 ? `<b class="r">录 ${hr(x.r)}</b>` : '', x.e > 0.01 ? `<b class="e">编 ${hr(x.e)}</b>` : ''].filter(Boolean).join(' · ')}</div>` : '';   // 只列这段时间做过的，卡片放得下
+    const hasR = WK.rows.some(p => p.dr), hasE = WK.rows.some(p => p.de), KS = [['r', '录音'], ['e', '编辑'], ['m', '混音']].filter(k => k[0] !== 'e' || hasE);   // 顺序：录音 → 编辑 → 混音（跟做歌流程一样）
+    if (!hasR) kf = '';
+    const kc = k => k + (kf === k ? ' on' : kf ? ' dim' : '');
+    const sp = x => hasR && x.h ? `<div class="sp">${KS.filter(k => x[k[0]] > 0.01).map(k => `<button class="${kc(k[0])}" data-wk="${k[0]}">${k[1]} ${hr(x[k[0]])}</button>`).join('')}</div>` : '';   // 一行一项，只列做过的；点一项，下面柱状图只看这一项
     const bar = `<div class="wk-rec"><div><div class="lb">今天</div><div class="n">${hr(dS.h)}</div>${sp(dS)}<div class="d">${dS.n ? dS.n + ' 首' : '还没开工'}</div></div>
       <div><div class="lb">本周</div><div class="n">${hr(wS.h)}</div>${sp(wS)}<div class="d">${wS.n} 首${pS.h ? ' · 上周同期 ' + hr(pS.h) : ''}</div></div>
       <div><div class="lb">本月</div><div class="n">${hr(mS.h)}</div>${sp(mS)}<div class="d">${mDays.size} 天 · ${yen(now.inc)}</div></div></div>
-      <div class="wk-wkb">${wd.map((x, i) => `<div class="${x.t ? 't' : ''}"><em>${x.h ? (Math.round(x.h * 10) / 10) : ''}</em><div class="col">${x.h ? [['r', x.r], ['e', x.e], ['', x.m]].filter(y => y[1] > 0.01).map(y => `<i class="${y[0]}" style="height:${Math.max(4, Math.min(100, y[1] / 8 * 100))}%"></i>`).join('') : '<i class="z" style="height:3px"></i>'}</div><span>${'一二三四五六日'[i]}</span></div>`).join('')}</div>${hasR && wS.h ? '<div class="wk-lg"><span><i></i>混音</span><span><i class="r"></i>录音</span>' + (hasE ? '<span><i class="e"></i>编辑</span>' : '') + '</div>' : ''}${loading ? '<div class="wk-bar"><span class="ld">刷新中…</span></div>' : ''}`;
+      <div class="wk-wkb">${wd.map((x, i) => `<div class="${x.t ? 't' : ''}"><em>${(kf ? x[kf] : x.h) > 0.01 ? (Math.round((kf ? x[kf] : x.h) * 10) / 10) : ''}</em><div class="col">${(kf ? x[kf] : x.h) > 0.01 ? (kf ? [[kf === 'm' ? '' : kf, x[kf]]] : [['r', x.r], ['e', x.e], ['', x.m]]).filter(y => y[1] > 0.01).map(y => `<i class="${y[0]}" style="height:${Math.max(4, Math.min(100, y[1] / 8 * 100))}%"></i>`).join('') : '<i class="z" style="height:3px"></i>'}</div><span>${'一二三四五六日'[i]}</span></div>`).join('')}</div>${hasR && wS.h ? `<div class="wk-lg">${KS.map(k => `<button class="${kc(k[0])}" data-wk="${k[0]}"><i class="${k[0] === 'm' ? '' : k[0]}"></i>${k[1]}</button>`).join('')}${kf ? '<button data-wk="">看全部</button>' : ''}</div>` : ''}${loading ? '<div class="wk-bar"><span class="ld">刷新中…</span></div>' : ''}`;
     // ① 现在做这首 + 后面两首
     const top = me[0];
     const nowCard = top ? `<div class="wk-now"><div class="k">现在做这首</div><div class="t">${G.esc(top.name)}</div><div class="w${top.warn ? ' warn' : ''}">${G.esc(top.why)}</div><div class="s">${G.esc([top.artist, top.album].filter(Boolean).join(' · '))}</div>
@@ -188,6 +191,7 @@
     const q = s => G.root.querySelector(s), rt = q('#wkRetry'); if (rt) rt.onclick = () => { err = ''; load(true); G.render(); };
     G.root.querySelectorAll('.wk-fold').forEach(d => d.ontoggle = () => ls.set('insights:wf:' + d.dataset.wf, d.open ? '1' : '0'));
     G.root.querySelectorAll('[data-wm]').forEach(b => b.onclick = () => { const d = +b.dataset.wm; if (!d) { Y = T0.getFullYear(); M = T0.getMonth(); } else { const x = new Date(Y, M + d, 1); Y = x.getFullYear(); M = x.getMonth(); } day = ''; G.render(); });
+    G.root.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { const k = b.dataset.wk; kf = !k || kf === k ? '' : k; G.render(); });
     G.root.querySelectorAll('[data-wd]').forEach(b => b.onclick = () => { day = day === b.dataset.wd ? '' : b.dataset.wd; G.render(); });
     G.root.querySelectorAll('[data-wt]').forEach(c => c.onclick = () => { const k = c.dataset.wt, v = prompt(k === 'inc' ? '月收入目标（元）' : '月工时目标（小时）', target(k)); if (v == null) return; const n = parseFloat(v); if (n > 0) { ls.set('insights:w' + k, n); G.render(); } });
     G.root.querySelectorAll('[data-rp]').forEach(b => b.onclick = async () => { const k = b.dataset.rp, nm = b.textContent; b.textContent = '发送中…';
