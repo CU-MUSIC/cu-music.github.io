@@ -22,6 +22,7 @@
 .mn-st span{display:block;font-size:13px;margin-bottom:2px;color:var(--text-3)}.mn-st b{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}.mn-st b.ok{color:#7fb894}.mn-st b.warn{color:var(--red)}
 .mn-cmp .mn-h b{font-weight:600}.mn-cmp .mn-h b.ok{color:#7fb894}.mn-cmp .mn-h b.warn{color:var(--red)}
 .mn-mon .n.neg{color:var(--red)}.mn-mon .d b{font-weight:600}.mn-mon .d b.ok{color:#7fb894}.mn-mon .d b.warn{color:var(--red)}
+.mn-earn .n{font-size:34px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.mn-big{margin:0 0 14px}.mn-big .mn-bigd{font-size:14px;line-height:1.7;color:var(--text-3);margin:0 2px 10px}
 .mn-dv{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}.mn-dv.ok{color:#7fb894}.mn-dv.warn{color:var(--red)}
 .mn-cmp{background:var(--fill);border-radius:14px;padding:12px 14px;margin:12px 0 4px}.mn-mv{display:flex;justify-content:space-between;font-size:15px;padding:3px 0;font-variant-numeric:tabular-nums}
 .mn-mv span{color:var(--text-2)}.mn-mv b{font-weight:600}.mn-mv b.ok{color:#7fb894}.mn-mv b.warn{color:var(--red)}
@@ -148,6 +149,22 @@
       <div class="mn-fl"><h4>收入 <b>${yen(ti)}</b></h4><div class="mn-pie">${donut(inc)}${legend(inc, ti)}</div></div><div class="mn-fl"><h4>支出 <b>${yen(te)}</b></h4><div class="mn-pie">${donut(exp)}${legend(exp, te)}</div></div>
       ${gapLine(ti - te)}</div>`;
   }
+  // 一个月的收支拆成：工作收入 / 家里给的 / 日常支出 / 一次性支出（零散支出是公式推出来的，不算）
+  function splitMonth(ym) {
+    const m = MD && MD.prog && MD.prog.mon && MD.prog.mon[ym]; if (!m) return null;
+    const r = { work: 0, fam: 0, daily: 0, once: 0 };
+    Object.keys(m).forEach(k => { const v = Number(m[k]) || 0;
+      if (k === '收入·家里') r.fam += v; else if (k.startsWith('收入')) r.work += v;
+      else if (k === '一次性支出') r.once += v; else if (k !== '零散支出') r.daily += v; });
+    return r;
+  }
+  function earnCard(sp, mo) {
+    if (!sp) return '';
+    const self = sp.work - sp.daily, fam = self + sp.fam, sg = v => (v >= 0 ? '+' : '−') + yen(Math.abs(v));
+    return `<div class="mn-top mn-earn"><div class="k">${mo} 月 · 工作赚了</div><div class="n">${yen(sp.work)}</div>
+      <div class="mn-st"><div><span>日常花了</span><b>${yen(sp.daily)}</b></div><div><span>日常结余</span><b class="${self >= 0 ? 'ok' : 'warn'}">${sg(self)}</b></div><div><span>加家里给的</span><b class="${fam >= 0 ? 'ok' : 'warn'}">${sg(fam)}</b></div></div>
+      <div class="d">日常结余 = 工作赚的 − 日常支出，不含家里给的，也不含一次性大额</div></div>`;
+  }
   function progCard(p) {
     if (!p) return '';
     // Worker 还按 ¥43,000 算；这里统一换成新目标，只保留它的已存、近 30 天速度、预测
@@ -168,7 +185,10 @@
     const month = `<div class="mn-top mn-mon"><div class="k">${m0} 月已攒</div><div class="n ${mSaved >= 0 ? '' : 'neg'}">${mSaved >= 0 ? '' : '−'}${yen(Math.abs(mSaved))}<small> / 本月目标 ${yen(mTarget)}</small></div>
       <div class="mn-bar"><i style="width:${mPct}%"></i></div>
       <div class="d">${mGap > 0 ? `还差 <b class="warn">${yen(mGap)}</b> · 离月底 ${mLeft} 天${mLeft ? '，平均每天 ' + yen(mGap / mLeft) : ''}` : `<b class="ok">本月目标已达成，多攒了 ${yen(-mGap)}</b>`} · 从 ${base ? base.d.slice(5).replace('-', '/') : '月初'} 的 ${base ? yen(base.s) : '—'} 算起</div></div>`;
-    return month + `<div class="mn-top mn-prog"><div class="k">已存 · 截至 ${a ? stamp(a) : md}</div><div class="n">${yen(p.saved)}<small> / ${yen(p.goal)}</small></div>
+    // 2026-12-13：第一眼只看「工作赚了」和「日常结余」；一次性大额（机票、补交保险）和资产实际变化折叠在「大额另算」里
+    const sp = splitMonth(ym), big = sp ? `<details class="mn-fold mn-big" id="mnBig"${ls.get('insights:mnbig') === '1' ? ' open' : ''}><summary>大额另算<span>${sp.once ? '一次性 ' + yen(sp.once) : '本月没有'}</span></summary>
+      <div class="d mn-bigd">机票、补交保险这类一年几次的钱，不算进日常结余。下面是含这些大额、含基金涨跌的资产实际变化。</div>${month}</details>` : month;
+    return earnCard(sp, m0) + big + `<div class="mn-top mn-prog"><div class="k">已存 · 截至 ${a ? stamp(a) : md}</div><div class="n">${yen(p.saved)}<small> / ${yen(p.goal)}</small></div>
       ${dv != null ? `<div class="mn-dv ${dv >= 0 ? 'ok' : 'warn'}">比上一条（${stamp(b)}）${dv >= 0 ? '+' : '−'}¥${fmt(Math.abs(dv))}</div>` : ''}
       <div class="mn-bar"><i style="width:${pct}%"></i><em style="left:${pp}%" title="计划线"></em></div>
       <div class="d">按计划 ${md} 应到 ${yen(p.plan)} · <b class="${ahead >= 0 ? 'ok' : 'warn'}">${ahead >= 0 ? '领先 ' : '落后 '}${yen(Math.abs(ahead))}</b></div>${spark}
@@ -270,6 +290,7 @@
     });
     const nt = q('#mnNote'); if (nt) nt.oninput = () => { D.note = nt.value; saveDraft(); };
     const fd = q('#mnFlow'); if (fd) fd.ontoggle = () => ls.set('insights:mnflow', fd.open ? '1' : '0');
+    const bg = q('#mnBig'); if (bg) bg.ontoggle = () => ls.set('insights:mnbig', bg.open ? '1' : '0');
     const sv = q('#mnSave'); if (sv) sv.onclick = async () => {
       if (saving) return;
       // 没改的余额会照上一条一起写进去，所以必须先读到服务器上的最新一条，不能拿本机缓存当基准
