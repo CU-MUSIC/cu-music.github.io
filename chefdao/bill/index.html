@@ -113,7 +113,7 @@ canvas{width:100%;border-radius:10px;display:block}
     <div id="depBox"><label>定金方式</label>
       <select id="deposit"><option value="tier">按价格页分档</option><option value="half">一半 / 一半</option><option value="full">交付前全款</option><option value="none">不写定金</option></select>
       <label>预计交付</label><input id="delivery" placeholder="如：10月24–28日"></div>
-    <label>说明行 / 备注</label><input id="subtitle" placeholder="如：立体声母带 · 编曲作品">
+    <label>说明行 / 备注（结算单里用「；」分成多条）</label><input id="subtitle" placeholder="如：立体声母带 · 编曲作品">
     <label>单据日期（不填就是今天）</label><input id="docDate" placeholder="如：2026.12.10">
   </details>
   <div class="card" id="histCard"><h2>最近的单子</h2><div id="hist"></div></div>
@@ -288,7 +288,7 @@ function buildLines(){
   if(S.postLater){
     var pd=postDep(), pt=sumOf(S.sections[1]);
     if(S.sections[1].items.length){
-      if(S.subtitle.trim()) L.push({t:"text", text:"备注："+S.subtitle.trim()});
+      if(S.subtitle.trim()){ L.push({t:"text", text:"▍特别价说明"}); S.subtitle.split(/[；;]/).forEach(function(v){v=v.trim(); if(v) L.push({t:"text", text:"· "+v});}); }
       if(pd>0){ L.push({t:"text", text:"后期定金（现在付）"+yen(pd)}); L.push({t:"text", text:"后期尾款（交付时付）"+yen(pt-pd)}); }
       L.push({t:"sep"}); }
     L.push({t:"text", text:"总价 "+yen(allTotal())}); L.push({t:"text", text:"已付 "+yen(allPaid())});
@@ -338,7 +338,7 @@ function renderCanvas(){
   function font(s,w,fam){x.font=(w||300)+" "+s+"px "+(fam||F);}
   function text(t,px,py,s,w,col,o){o=o||{};font(s,w,o.mono?M:F);x.fillStyle=col;if("letterSpacing" in x)x.letterSpacing=(o.ls||0)+"px";
     x.textAlign=o.right?"right":"left";x.fillText(t,px,py);var tw=x.measureText(t).width;x.textAlign="left";if("letterSpacing" in x)x.letterSpacing="0px";return tw;}
-  function wrapT(t,s,w,max){font(s,w);var out=[],cur="";for(var ch of String(t)){if(x.measureText(cur+ch).width>max&&cur){out.push(cur);cur=ch;}else cur+=ch;}if(cur)out.push(cur);return out.length?out:[""];}
+  function wrapT(t,s,w,max){font(s,w);var out=[],cur="";(String(t).match(/[A-Za-z0-9¥₩$,.%+\-]+|[\s\S]/g)||[]).forEach(function(ch){if(x.measureText(cur+ch).width>max&&cur){out.push(cur);cur=ch.trim()?ch:"";}else cur+=ch;});if(cur)out.push(cur);return out.length?out:[""];}   // 数字、金额、英文单词不拆开
   var BOTH=O.cur==="both";
   function money(n){return fmt(n,BOTH?"cny":O.cur);}
   function kr(n){return BOTH?fmt1(n*200,"krw"):"";}
@@ -364,7 +364,9 @@ function renderCanvas(){
   function sub(lb,n,hot){var c=hot?C.fg:C.dim; add(70,function(y0){text(lb,P,y0+48,26,hot?500:400,c);text(money(n),R,y0+50,40,hot?300:200,c,{right:1});}); krLine(n,22);}
   function mini(lb,n){add(46,function(y0){text(lb,P,y0+32,24,400,C.faint);text(money(n),R,y0+32,24,300,C.faint,{right:1});});}
   // 醒目说明框：描边圆角 + 白字，用于「特别价，不代表正常收费」这类必须看到的话
-  function noteBox(t){var ls=wrapT(t,28,400,R-P-72), h=36+44+ls.length*44+24; add(24);
+  function noteBox(t){var ps=t.split(/[；;]/).map(function(v){return v.trim();}).filter(Boolean), ls=[];
+    ps.forEach(function(v){wrapT((ps.length>1?"· ":"")+v,28,400,R-P-72-(ps.length>1?28:0)).forEach(function(l,k){ls.push((k&&ps.length>1?"　":"")+l);});});
+    var h=36+44+ls.length*44+24; add(24);
     add(h,function(y0){x.strokeStyle=C.fg;x.lineWidth=2;x.beginPath();x.roundRect(P+1,y0+1,R-P-2,h-2,20);x.stroke();
       text("特别价说明",P+36,y0+36+26,24,600,C.fg);
       ls.forEach(function(l,k){text(l,P+36,y0+36+44+k*44+30,28,400,C.fg);});}); add(8);}
