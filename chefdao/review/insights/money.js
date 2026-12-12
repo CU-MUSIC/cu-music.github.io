@@ -140,14 +140,15 @@
     const ms = Object.keys(mon).filter(m => Object.keys(mon[m]).length).sort().slice(-4); if (!ms.length) return '';
     if (!ms.includes(PM)) PM = ms[ms.length - 1];
     const m = mon[PM], lb = k => k.replace(/^收入·|^支出·/, '').replace(/支出$/, '');
-    const inc = Object.keys(m).filter(k => k.startsWith('收入')).map((k, i) => ({ n: lb(k), v: m[k], c: PAL[i % 8] })).sort((x, y) => y.v - x.v);
+    const fm = Number(m['收入·家里']) || 0;   // 家里给的不算收入，单独一行写在下面
+    const inc = Object.keys(m).filter(k => k.startsWith('收入') && k !== '收入·家里').map((k, i) => ({ n: lb(k), v: m[k], c: PAL[i % 8] })).sort((x, y) => y.v - x.v);
     const exp = Object.keys(m).filter(k => !k.startsWith('收入') && k !== '零散支出').map(k => ({ n: lb(k), v: m[k] })).sort((x, y) => y.v - x.v).map((x, i) => ({ ...x, c: PAL[(i + 4) % 8] }));
     const ti = inc.reduce((s, x) => s + x.v, 0), te = exp.reduce((s, x) => s + x.v, 0);
     const chips = ms.length > 1 ? `<div class="mn-rg" role="group" aria-label="月份">${ms.map(k => `<button type="button" data-pm="${k}" class="${k === PM ? 'on' : ''}" aria-pressed="${k === PM}">${+k.slice(5)} 月</button>`).join('')}</div>` : '';
-    const dv = MD.prog.delta && MD.prog.delta[PM], sv = dv != null ? dv : ti - te;   // 结余 = 资产实际变化（月底 − 上月底）；没有资产记录才退回收入 − 支出
+    const dv = MD.prog.delta && MD.prog.delta[PM], sv = dv != null ? dv : ti + fm - te;   // 结余 = 资产实际变化（月底 − 上月底）；没有资产记录才退回收入 − 支出
     return `<div class="mn-top mn-pc"><div class="k">${+PM.slice(5)} 月收支 · ${dv != null ? '攒下' : '结余'} <b class="${sv >= 0 ? 'ok' : 'warn'}">${sv >= 0 ? '+' : '−'}${yen(Math.abs(sv))}</b></div>${chips}
       <div class="mn-fl"><h4>收入 <b>${yen(ti)}</b></h4><div class="mn-pie">${donut(inc)}${legend(inc, ti)}</div></div><div class="mn-fl"><h4>支出 <b>${yen(te)}</b></h4><div class="mn-pie">${donut(exp)}${legend(exp, te)}</div></div>
-      ${gapLine(ti - te)}</div>`;
+      ${fm ? `<div class="d">另有家里给的 ${yen(fm)}，不算进收入；${dv != null ? '攒下' : '结余'}里含它</div>` : ''}${gapLine(ti + fm - te)}</div>`;
   }
   // 一个月的收支拆成：工作收入 / 家里给的 / 日常支出 / 一次性支出（零散支出是公式推出来的，不算）
   function splitMonth(ym) {
