@@ -148,9 +148,9 @@
     if (!hasR) kf = '';
     const kc = k => k + (kf === k ? ' on' : kf ? ' dim' : '');
     const sp = x => hasR && x.h ? `<div class="sp">${KS.filter(k => x[k[0]] > 0.01).map(k => `<button class="${kc(k[0])}" data-wk="${k[0]}">${k[1]} ${half(x[k[0]])}</button>`).join('')}</div>` : '';   // 一行一项，只列做过的；点一项，下面柱状图只看这一项
-    const bar = `<div class="wk-rec"><div><div class="lb">今天</div><div class="n">${hr(dS.h)}</div>${sp(dS)}<div class="d">${dS.n ? dS.n + ' 首' : '还没开工'}</div></div>
-      <div><div class="lb">本周</div><div class="n">${hr(wS.h)}</div>${sp(wS)}<div class="d">${wS.n} 首${pS.h ? ' · 上周同期 ' + hr(pS.h) : ''}</div></div>
-      <div><div class="lb">本月</div><div class="n">${hr(mS.h)}</div>${sp(mS)}<div class="d">${mDays.size} 天 · ${yen(now.inc)}</div></div></div>
+    const bar = `<div class="wk-rec"><div><div class="lb">今天</div><div class="n">${hr(dS.h)}</div><div class="d">${dS.n ? dS.n + ' 首' : '还没开工'}</div></div>
+      <div><div class="lb">本周</div><div class="n">${hr(wS.h)}</div><div class="d">${wS.n} 首${pS.h ? ' · 上周同期 ' + hr(pS.h) : ''}</div></div>
+      <div><div class="lb">本月</div><div class="n">${hr(mS.h)}</div><div class="d">${mDays.size} 天 · ${yen(now.inc)}</div></div></div>
       <div class="wk-wkb">${wd.map((x, i) => `<div class="${x.t ? 't' : ''}"><em>${(kf ? x[kf] : x.h) > 0.01 ? half(kf ? x[kf] : x.h) : ''}</em><div class="col">${(kf ? x[kf] : x.h) > 0.01 ? (kf ? [[kf === 'm' ? '' : kf, x[kf]]] : [['r', x.r], ['e', x.e], ['', x.m]]).filter(y => y[1] > 0.01).map(y => `<i class="${y[0]}" style="height:${Math.max(4, Math.min(100, y[1] / FULL * 100))}%"></i>`).join('') : '<i class="z" style="height:3px"></i>'}</div><span>${'一二三四五六日'[i]}</span></div>`).join('')}</div>${hasR && wS.h ? `<div class="wk-lg">${KS.map(k => `<button class="${kc(k[0])}" data-wk="${k[0]}"><i class="${k[0] === 'm' ? '' : k[0]}"></i>${k[1]}</button>`).join('')}${kf ? '<button data-wk="">看全部</button>' : ''}</div>` : ''}${loading ? '<div class="wk-bar"><span class="ld">刷新中…</span></div>' : ''}`;
     // ① 现在做这首 + 后面两首
     const top = me[0];
