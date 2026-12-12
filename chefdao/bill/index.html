@@ -288,12 +288,12 @@ function buildLines(){
   if(S.postLater){
     var pd=postDep(), pt=sumOf(S.sections[1]);
     if(S.sections[1].items.length){
-      if(S.subtitle.trim()){ L.push({t:"text", text:"▍特别价说明"}); S.subtitle.split(/[；;]/).forEach(function(v){v=v.trim(); if(v) L.push({t:"text", text:"· "+v});}); }
-      if(pd>0){ L.push({t:"text", text:"后期定金（现在付）"+yen(pd)}); L.push({t:"text", text:"后期尾款（交付时付）"+yen(pt-pd)}); }
+      if(Number(O.postList)>pt) L.push({t:"note", text:"后期正常价 "+yen(Number(O.postList))+"，本次 "+yen(pt)});
+      if(S.subtitle.trim()) S.subtitle.split(/[；;]/).forEach(function(v){v=v.trim(); if(v) L.push({t:"note", text:v});});
       L.push({t:"sep"}); }
-    L.push({t:"text", text:"总价 "+yen(allTotal())}); L.push({t:"text", text:"已付 "+yen(allPaid())});
     L.push({t:"total", label:"▍本次待支付", amt:fmtB(dueNow())});
     L.push({t:"note", text:"= 录音尾款 "+yen(Math.max(0,sumOf(S.sections[0])))+" + 后期定金 "+yen(pd)});
+    if(pt-pd>0) L.push({t:"note", text:"后期尾款 "+yen(pt-pd)+" 交付时付"});
   }
   if(quote){
     var total = sumOf(S.sections[0]);
@@ -361,21 +361,22 @@ function renderCanvas(){
     text(t,px+28,y0+47,32,hot?600:400,hot?C.ink:C.fg);return px+w+18;}
   function pills(a,b){ add(76,function(y0){var nx=pill(y0,a[0]+" "+money(a[1])+" · "+a[2],P,true);pill(y0,b[0]+" "+money(b[1])+" · "+b[2],nx,false);}); }
   // 小计：hot=这次要付（白字），否则灰字
-  function sub(lb,n,hot){var c=hot?C.fg:C.dim; add(70,function(y0){text(lb,P,y0+48,26,hot?500:400,c);text(money(n),R,y0+50,40,hot?300:200,c,{right:1});}); krLine(n,22);}
+  function sub(lb,n,dim,orig){add(70,function(y0){text(lb,P,y0+48,26,400,C.dim);var w=text(money(n),R,y0+50,40,200,dim?C.dim:C.fg,{right:1});
+      if(orig){var ox=R-w-24,ow=text(money(orig),ox,y0+48,28,300,C.strike,{right:1});x.fillStyle=C.strike;x.fillRect(ox-ow,y0+38,ow,2);}});}
   function mini(lb,n){add(46,function(y0){text(lb,P,y0+32,24,400,C.faint);text(money(n),R,y0+32,24,300,C.faint,{right:1});});}
   // 醒目说明框：描边圆角 + 白字，用于「特别价，不代表正常收费」这类必须看到的话
   function noteBox(t){var ps=t.split(/[；;]/).map(function(v){return v.trim();}).filter(Boolean), ls=[];
     ps.forEach(function(v){wrapT((ps.length>1?"· ":"")+v,28,400,R-P-72-(ps.length>1?28:0)).forEach(function(l,k){ls.push((k&&ps.length>1?"　":"")+l);});});
-    var h=36+44+ls.length*44+24; add(24);
+    var h=36+ls.length*44+24; add(24);
     add(h,function(y0){x.strokeStyle=C.fg;x.lineWidth=2;x.beginPath();x.roundRect(P+1,y0+1,R-P-2,h-2,20);x.stroke();
-      text("特别价说明",P+36,y0+36+26,24,600,C.fg);
-      ls.forEach(function(l,k){text(l,P+36,y0+36+44+k*44+30,28,400,C.fg);});}); add(8);}
+      ls.forEach(function(l,k){text(l,P+36,y0+36+k*44+30,28,400,C.fg);});}); add(8);}
   function saved(SEC){var n=SEC.items.reduce(function(a,i){return a+((Number(i.amt)||0)-effAmt(SEC,i));},0)+tailOf(SEC);
     if(SEC.member&&n>0) add(48,function(y0){text("刀门会员已优惠 "+money(n),R,y0+34,26,400,C.acc,{right:1});});}
   function total(zh,en,n){add(104,function(y0){var w=text(zh,P,y0+76,30,400,C.fg);text(en,P+w+16,y0+76,19,400,C.faint,{mono:1,ls:3});text(money(n),R,y0+84,92,200,C.fg,{right:1});}); krLine(n,30,1);}
-  function sec(zh,en,SEC,colFn){
+  function head(t,right){add(40); add(60,function(y0){text(t,P,y0+42,34,600,C.fg);if(right)text(right,R,y0+42,22,400,C.dim,{right:1});}); rule();}
+  function sec(zh,en,SEC,colFn,big){
     var its=SEC.items.filter(function(i){return i.name||i.amt;}); if(!its.length) return;
-    add(24); label(zh,en,hasDisc(SEC)?"刀门会员 8折 · 录音除外":""); rule();
+    if(big) head(zh,hasDisc(SEC)?"刀门会员 8折 · 录音除外":""); else { add(24); label(zh,en,hasDisc(SEC)?"刀门会员 8折 · 录音除外":""); rule(); }
     its.forEach(function(i){var a=Number(i.amt)||0,e=effAmt(SEC,i); row(i.name||"",(quote&&e>0?"+":"")+money(e),e<0?C.acc:(colFn?colFn(e):C.fg),i.note,e!==a?money(a):null,e);});
     if(tailOf(SEC)>0) row("抹零",money(-tailOf(SEC)),C.acc,null,null,-tailOf(SEC));
   }
@@ -401,16 +402,15 @@ function renderCanvas(){
     } else if(S.deposit==="full"){ due=t; dueLabel="交付前请付全款"; }
   } else if(S.postLater){
     var r0=S.sections[0], p1=S.sections[1], d2=S.sections[2], tr=sumOf(r0), tp=sumOf(p1), dp=postDep();
-    var depLb=O.deposit==="half"?"后期定金 50%":O.deposit==="full"?"后期全款":"后期定金";
-    if(r0.items.length){ sec("录音","RECORDING",r0); add(16); sub(tr<0?"录音多收":"录音尾款 · 本次付",tr,tr>0); }
-    if(d2.items.length){ add(24); sec("前期已付","PAID",d2,function(){return C.dim;}); add(16); sub("已付",sumOf(d2)); }
-    if(p1.items.length){ add(24); sec("后期（待做）","POST",p1); add(16); sub("后期合计",tp); saved(p1);
-      if(dp>0){ sub(depLb+" · 本次付",dp,true); if(tp-dp>0) sub("后期尾款 · 交付时付",tp-dp); }
+    var depLb=O.deposit==="half"?"后期定金 50%":O.deposit==="full"?"后期全款":"后期定金", list=Number(O.postList)||0;
+    if(r0.items.length){ sec("录音","",r0,null,1); add(8); sub(tr<0?"录音多收":"录音尾款",tr); }
+    if(d2.items.length){ sec("前期已付","",d2,function(){return C.dim;},1); if(d2.items.length>1){ add(8); sub("已付合计",sumOf(d2),1); } }
+    if(p1.items.length){ sec("后期（待做）","",p1,null,1); add(8); sub("后期合计",tp,0,list>tp?list:0); saved(p1);
       if(S.subtitle.trim()) noteBox(S.subtitle.trim()); }
-    add(40); rule(); add(8); total("本次待支付","DUE",dueNow());
-    var parts=[]; if(tr>0) parts.push("录音尾款 "+money(tr)); if(dp>0) parts.push(depLb.replace(" 50%","")+" "+money(dp));
+    add(48); rule(); add(8); total("本次待支付","DUE",dueNow());
+    var parts=[]; if(tr>0) parts.push("录音尾款 "+money(tr)); if(dp>0) parts.push(depLb+" "+money(dp));
     if(parts.length>1) add(44,function(y0){text("= "+parts.join(" + "),R,y0+30,24,300,C.dim,{right:1});});
-    add(28); mini("总价",allTotal()); mini("已付",allPaid()); if(tp-dp>0) mini("交付时再付",tp-dp);
+    if(tp-dp>0) add(40,function(y0){text("后期尾款 "+money(tp-dp)+" 交付时付",R,y0+28,24,300,C.faint,{right:1});});
     due=dueNow(); dueLabel="请扫码支付";
   } else {
     var s0=S.sections[0], s1=S.sections[1], t0=sumOf(s0), t1=s1?sumOf(s1):0;
@@ -476,7 +476,7 @@ function renderForm(){
     h+='</div></details>';
   });
   h+='<button data-act="addc" class="gap">＋自己填一项</button></div>';
-  if(O.kind==="settle") h+='<div class="card"><h2>已收定金</h2><input id="paid" type="number" inputmode="decimal" value="'+esc(O.paid)+'">'+(O.postLater?'<input id="paidNote" class="gap" placeholder="已收说明，如：3 小时" value="'+esc(O.paidNote||"")+'">':'')+'<label class="chk gap">后期还没做（这次收录音尾款 + 后期定金）<input type="checkbox" data-act="postLater"'+(O.postLater?' checked':'')+'></label>'+(O.postLater?'<p class="hint">已收定金算在录音里；后期定金按「更多 → 定金方式」算；自填项点「已付」归到前期已付</p>':'')+'</div>';
+  if(O.kind==="settle") h+='<div class="card"><h2>已收定金</h2><input id="paid" type="number" inputmode="decimal" value="'+esc(O.paid)+'">'+(O.postLater?'<input id="paidNote" class="gap" placeholder="已收说明，如：3 小时" value="'+esc(O.paidNote||"")+'"><input id="postList" class="gap" type="number" inputmode="decimal" placeholder="后期正常价（可不填，填了会划线显示）" value="'+esc(O.postList||"")+'">':'')+'<label class="chk gap">后期还没做（这次收录音尾款 + 后期定金）<input type="checkbox" data-act="postLater"'+(O.postLater?' checked':'')+'></label>'+(O.postLater?'<p class="hint">已收定金算在录音里；后期定金按「更多 → 定金方式」算；自填项点「已付」归到前期已付</p>':'')+'</div>';
   $("form").innerHTML=h;
 }
 function renderHist(){
@@ -534,6 +534,7 @@ $("form").addEventListener("input",function(e){
   if(t.dataset.c){O.custom[+t.dataset.i][t.dataset.c]=t.value;refresh();}
   else if(t.id==="paid"){O.paid=t.value;refresh();}
   else if(t.id==="paidNote"){O.paidNote=t.value;refresh();}
+  else if(t.id==="postList"){O.postList=t.value;refresh();}
 });
 $("more").addEventListener("input",function(e){
   var t=e.target; if(!t.id) return;
