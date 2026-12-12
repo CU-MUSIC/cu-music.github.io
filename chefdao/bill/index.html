@@ -361,7 +361,9 @@ function renderCanvas(){
   function pills(a,b){ if(BOTH){ add(76,function(y0){pill(y0,a[0]+" "+money(a[1])+" · "+kr(a[1])+" · "+a[2],P,true);}); add(14);
       add(76,function(y0){pill(y0,b[0]+" "+money(b[1])+" · "+kr(b[1])+" · "+b[2],P,false);}); }
     else add(76,function(y0){var nx=pill(y0,a[0]+" "+money(a[1])+" · "+a[2],P,true);pill(y0,b[0]+" "+money(b[1])+" · "+b[2],nx,false);}); }
-  function sub(lb,n,col){add(70,function(y0){text(lb,P,y0+48,26,400,C.dim);text(money(n),R,y0+50,40,200,col||C.fg,{right:1});}); krLine(n,22);}
+  // 小计：hot=这次要付（白字），否则灰字
+  function sub(lb,n,hot){var c=hot?C.fg:C.dim; add(70,function(y0){text(lb,P,y0+48,26,hot?500:400,c);text(money(n),R,y0+50,40,hot?300:200,c,{right:1});}); krLine(n,22);}
+  function mini(lb,n){add(46,function(y0){text(lb,P,y0+32,24,400,C.faint);text(money(n)+(BOTH?"　"+kr(n):""),R,y0+32,24,300,C.faint,{right:1});});}
   function saved(SEC){var n=SEC.items.reduce(function(a,i){return a+((Number(i.amt)||0)-effAmt(SEC,i));},0)+tailOf(SEC);
     if(SEC.member&&n>0) add(48,function(y0){text("刀门会员已优惠 "+money(n)+(BOTH?" · "+kr(n):""),R,y0+34,26,400,C.acc,{right:1});});}
   function total(zh,en,n){add(104,function(y0){var w=text(zh,P,y0+76,30,400,C.fg);text(en,P+w+16,y0+76,19,400,C.faint,{mono:1,ls:3});text(money(n),R,y0+84,92,200,C.fg,{right:1});}); krLine(n,30);}
@@ -393,14 +395,16 @@ function renderCanvas(){
     } else if(S.deposit==="full"){ due=t; dueLabel="交付前请付全款"; }
   } else if(S.postLater){
     var r0=S.sections[0], p1=S.sections[1], d2=S.sections[2], tr=sumOf(r0), tp=sumOf(p1), dp=postDep();
-    if(r0.items.length){ sec("录音","RECORDING",r0); add(16); sub(tr<0?"录音多收":"录音尾款",tr); }
-    if(d2.items.length){ add(24); sec("前期已付","PAID",d2,function(){return C.dim;}); add(16); sub("已付",sumOf(d2),C.dim); }
+    var depLb=O.deposit==="half"?"后期定金 50%":O.deposit==="full"?"后期全款":"后期定金";
+    if(r0.items.length){ sec("录音","RECORDING",r0); add(16); sub(tr<0?"录音多收":"录音尾款 · 本次付",tr,tr>0); }
+    if(d2.items.length){ add(24); sec("前期已付","PAID",d2,function(){return C.dim;}); add(16); sub("已付",sumOf(d2)); }
     if(p1.items.length){ add(24); sec("后期（待做）","POST",p1); add(16); sub("后期合计",tp); saved(p1);
-      if(S.subtitle.trim()){ add(12); wrapT("备注："+S.subtitle.trim(),24,300,R-P).forEach(function(l){add(36,function(y0){text(l,P,y0+26,24,300,C.dim);});}); }
-      if(dp>0){ add(28); pills(["后期定金",dp,"现在付"],["后期尾款",tp-dp,"交付时付"]); } }
-    add(40); rule(); add(16); sub("总价",allTotal()); sub("已付",allPaid());
-    if(tp-dp>0) sub("交付时再付",tp-dp);
-    add(24); total("本次待支付","DUE",dueNow());
+      if(dp>0){ sub(depLb+" · 本次付",dp,true); if(tp-dp>0) sub("后期尾款 · 交付时付",tp-dp); }
+      if(S.subtitle.trim()){ add(12); wrapT("备注："+S.subtitle.trim(),24,300,R-P).forEach(function(l){add(36,function(y0){text(l,P,y0+26,24,300,C.dim);});}); } }
+    add(40); rule(); add(8); total("本次待支付","DUE",dueNow());
+    var parts=[]; if(tr>0) parts.push("录音尾款 "+money(tr)); if(dp>0) parts.push(depLb.replace(" 50%","")+" "+money(dp));
+    if(parts.length>1) add(44,function(y0){text("= "+parts.join(" + "),R,y0+30,24,300,C.dim,{right:1});});
+    add(28); mini("总价",allTotal()); mini("已付",allPaid()); if(tp-dp>0) mini("交付时再付",tp-dp);
     due=dueNow(); dueLabel="请扫码支付";
   } else {
     var s0=S.sections[0], s1=S.sections[1], t0=sumOf(s0), t1=s1?sumOf(s1):0;
