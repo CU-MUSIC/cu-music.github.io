@@ -254,7 +254,8 @@ function K(){return O.cur==="krw"?200:1;}
 function sym(c){return (c||O.cur)==="krw"?"₩":"¥";}
 function fmt1(n,c){n=Math.round(Number(n)||0);return (n<0?"−":"")+sym(c)+Math.abs(n).toLocaleString("en-US");}
 // 「¥₩」模式：按人民币算，每个金额后面带韩元（固定汇率 ¥1 = ₩200）
-function fmt(n,c){c=c||O.cur; return c==="both"?fmt1(n,"cny")+"（"+fmt1(n*200,"krw")+"）":fmt1(n,c);}
+function fmt(n,c){c=c||O.cur; return fmt1(n,c==="both"?"cny":c);}
+function fmtB(n,c){c=c||O.cur; return c==="both"?fmt1(n,"cny")+"（"+fmt1(n*200,"krw")+"）":fmt1(n,c);}   // 最终金额用：双币时带韩元
 function yen(n){return fmt(n);}
 
 // ---------- 文档模型：文字与图片共用 ----------
@@ -280,7 +281,7 @@ function buildLines(){
       L.push({t:"note", text:"已含刀门会员 8折（录音不参与折扣）"});
     }
     if(!quote){
-      L.push({t:"total", label:sec.totalLabel, amt:yen(sumOf(sec))});
+      L.push({t:"total", label:sec.totalLabel, amt:(S.postLater?yen:fmtB)(sumOf(sec))});
       L.push({t:"sep"});
     }
   });
@@ -291,13 +292,13 @@ function buildLines(){
       if(pd>0){ L.push({t:"text", text:"后期定金（现在付）"+yen(pd)}); L.push({t:"text", text:"后期尾款（交付时付）"+yen(pt-pd)}); }
       L.push({t:"sep"}); }
     L.push({t:"text", text:"总价 "+yen(allTotal())}); L.push({t:"text", text:"已付 "+yen(allPaid())});
-    L.push({t:"total", label:"▍本次待支付", amt:yen(dueNow())});
+    L.push({t:"total", label:"▍本次待支付", amt:fmtB(dueNow())});
     L.push({t:"note", text:"= 录音尾款 "+yen(Math.max(0,sumOf(S.sections[0])))+" + 后期定金 "+yen(pd)});
   }
   if(quote){
     var total = sumOf(S.sections[0]);
     L.push({t:"sep"});
-    L.push({t:"total", label:"▍预估报价", amt:yen(total)});
+    L.push({t:"total", label:"▍预估报价", amt:fmtB(total)});
     if(S.deposit==="half"||S.deposit==="tier"){
       var d=(S.deposit==="tier")?depositOf(S.sections[0]):Math.round(total/2);
       L.push({t:"text", text:"① 定金（现在付）　"+yen(d)});
@@ -341,7 +342,7 @@ function renderCanvas(){
   var BOTH=O.cur==="both";
   function money(n){return fmt(n,BOTH?"cny":O.cur);}
   function kr(n){return BOTH?fmt1(n*200,"krw"):"";}
-  function krLine(n,s){if(BOTH) add(s+12,function(y0){text(kr(n),R,y0+s,s,300,C.dim,{right:1});});}
+  function krLine(n,s,fin){if(BOTH&&fin) add(s+12,function(y0){text(kr(n),R,y0+s,s,300,C.dim,{right:1});});}
   var ops=[],y=P;
   function add(h,f){var y0=y;if(f)ops.push(function(){f(y0);});y+=h;}
   function rule(){add(1,function(y0){x.fillStyle=C.line;x.fillRect(P,y0,R-P,1);});}
@@ -358,15 +359,18 @@ function renderCanvas(){
   function pill(y0,t,px,hot){font(32,500);var w=x.measureText(t).width+56;x.beginPath();x.roundRect(px+.5,y0+.5,w,70,35);
     if(hot){x.fillStyle=C.acc;x.fill();}else{x.strokeStyle=C.line;x.lineWidth=1;x.stroke();}
     text(t,px+28,y0+47,32,hot?600:400,hot?C.ink:C.fg);return px+w+18;}
-  function pills(a,b){ if(BOTH){ add(76,function(y0){pill(y0,a[0]+" "+money(a[1])+" · "+kr(a[1])+" · "+a[2],P,true);}); add(14);
-      add(76,function(y0){pill(y0,b[0]+" "+money(b[1])+" · "+kr(b[1])+" · "+b[2],P,false);}); }
-    else add(76,function(y0){var nx=pill(y0,a[0]+" "+money(a[1])+" · "+a[2],P,true);pill(y0,b[0]+" "+money(b[1])+" · "+b[2],nx,false);}); }
+  function pills(a,b){ add(76,function(y0){var nx=pill(y0,a[0]+" "+money(a[1])+" · "+a[2],P,true);pill(y0,b[0]+" "+money(b[1])+" · "+b[2],nx,false);}); }
   // 小计：hot=这次要付（白字），否则灰字
   function sub(lb,n,hot){var c=hot?C.fg:C.dim; add(70,function(y0){text(lb,P,y0+48,26,hot?500:400,c);text(money(n),R,y0+50,40,hot?300:200,c,{right:1});}); krLine(n,22);}
-  function mini(lb,n){add(46,function(y0){text(lb,P,y0+32,24,400,C.faint);text(money(n)+(BOTH?"　"+kr(n):""),R,y0+32,24,300,C.faint,{right:1});});}
+  function mini(lb,n){add(46,function(y0){text(lb,P,y0+32,24,400,C.faint);text(money(n),R,y0+32,24,300,C.faint,{right:1});});}
+  // 醒目说明框：描边圆角 + 白字，用于「特别价，不代表正常收费」这类必须看到的话
+  function noteBox(t){var ls=wrapT(t,28,400,R-P-72), h=36+44+ls.length*44+24; add(24);
+    add(h,function(y0){x.strokeStyle=C.fg;x.lineWidth=2;x.beginPath();x.roundRect(P+1,y0+1,R-P-2,h-2,20);x.stroke();
+      text("特别价说明",P+36,y0+36+26,24,600,C.fg);
+      ls.forEach(function(l,k){text(l,P+36,y0+36+44+k*44+30,28,400,C.fg);});}); add(8);}
   function saved(SEC){var n=SEC.items.reduce(function(a,i){return a+((Number(i.amt)||0)-effAmt(SEC,i));},0)+tailOf(SEC);
-    if(SEC.member&&n>0) add(48,function(y0){text("刀门会员已优惠 "+money(n)+(BOTH?" · "+kr(n):""),R,y0+34,26,400,C.acc,{right:1});});}
-  function total(zh,en,n){add(104,function(y0){var w=text(zh,P,y0+76,30,400,C.fg);text(en,P+w+16,y0+76,19,400,C.faint,{mono:1,ls:3});text(money(n),R,y0+84,92,200,C.fg,{right:1});}); krLine(n,30);}
+    if(SEC.member&&n>0) add(48,function(y0){text("刀门会员已优惠 "+money(n),R,y0+34,26,400,C.acc,{right:1});});}
+  function total(zh,en,n){add(104,function(y0){var w=text(zh,P,y0+76,30,400,C.fg);text(en,P+w+16,y0+76,19,400,C.faint,{mono:1,ls:3});text(money(n),R,y0+84,92,200,C.fg,{right:1});}); krLine(n,30,1);}
   function sec(zh,en,SEC,colFn){
     var its=SEC.items.filter(function(i){return i.name||i.amt;}); if(!its.length) return;
     add(24); label(zh,en,hasDisc(SEC)?"刀门会员 8折 · 录音除外":""); rule();
@@ -400,7 +404,7 @@ function renderCanvas(){
     if(d2.items.length){ add(24); sec("前期已付","PAID",d2,function(){return C.dim;}); add(16); sub("已付",sumOf(d2)); }
     if(p1.items.length){ add(24); sec("后期（待做）","POST",p1); add(16); sub("后期合计",tp); saved(p1);
       if(dp>0){ sub(depLb+" · 本次付",dp,true); if(tp-dp>0) sub("后期尾款 · 交付时付",tp-dp); }
-      if(S.subtitle.trim()){ add(12); wrapT("备注："+S.subtitle.trim(),24,300,R-P).forEach(function(l){add(36,function(y0){text(l,P,y0+26,24,300,C.dim);});}); } }
+      if(S.subtitle.trim()) noteBox(S.subtitle.trim()); }
     add(40); rule(); add(8); total("本次待支付","DUE",dueNow());
     var parts=[]; if(tr>0) parts.push("录音尾款 "+money(tr)); if(dp>0) parts.push(depLb.replace(" 50%","")+" "+money(dp));
     if(parts.length>1) add(44,function(y0){text("= "+parts.join(" + "),R,y0+30,24,300,C.dim,{right:1});});
@@ -417,7 +421,7 @@ function renderCanvas(){
   if(S.qr!==false && due>0){
     add(40); rule();
     if(dueLabel!=="请扫码支付"){ add(32);
-      add(56,function(y0){text(dueLabel,P,y0+40,32,400,C.acc);text(money(due),R,y0+44,48,300,C.acc,{right:1});}); krLine(due,24); }
+      add(56,function(y0){text(dueLabel,P,y0+40,32,400,C.acc);text(money(due),R,y0+44,48,300,C.acc,{right:1});}); krLine(due,24,1); }
     if(PAY.complete&&PAY.naturalWidth){
       var qw=680,qh=Math.round(qw*PAY.naturalHeight/PAY.naturalWidth),qx=(W-qw)/2;
       add(32);
@@ -491,7 +495,7 @@ function refresh(){
   var t=sumOf(S.sections[0]), sub=O.kind==="settle"?"本次应付":"合计";
   if(S.postLater){var pd=postDep(); sub="录音尾款 "+yen(Math.max(0,t))+" · 后期定金 "+yen(pd); t=dueNow();}
   if(O.kind==="quote"&&t>0&&(O.deposit==="tier"||O.deposit==="half")){var dd=quoteDeposit(); sub="定金 "+yen(dd)+" · 尾款 "+yen(t-dd);}
-  $("barSum").innerHTML=yen(t)+'<small>'+sub+'</small>';
+  $("barSum").innerHTML=fmtB(t)+'<small>'+sub+'</small>';
   save(); renderHist();
 }
 function redraw(){derive(); renderForm(); fillMore(); refresh();}
