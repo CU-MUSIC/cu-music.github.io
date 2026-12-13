@@ -3880,6 +3880,19 @@ function qbRecDay(iso) {
 	if (!qbState.rec || !qbRecDayOk(iso)) return;
 	if (qbState.rec.d !== iso) { qbState.rec.d = iso; qbState.rec.t = null; qbRecAnim = "slots"; }
 	renderQuoteBuilder(); qbRecAnim = "";
+	qbRecReveal(".qb-rc-sum");
+}
+// 手机上点完日期，时段格长在日历下面、被底部价格条挡住；点完时段，「继续」也在屏幕外。
+// 新出现的东西不在视野里就往上滚一点，刚好露出来（不把日历顶出屏幕）
+function qbRecReveal(sel) {
+	setTimeout(function () {
+		var el = document.querySelector(sel); if (!el || !el.offsetParent) return;
+		var r = el.getBoundingClientRect(), h = window.innerHeight || 800, bh = 0;
+		var bar = document.querySelector(".qb-prog");
+		if (bar && document.body.classList.contains("qb-bar-on")) bh = Math.max(0, h - bar.getBoundingClientRect().top);
+		var dy = Math.min(r.bottom - (h - bh - 16), r.top - 80);
+		if (dy > 2) qbSmoothTo((window.pageYOffset || document.documentElement.scrollTop) + dy);
+	}, 40);
 }
 function qbRecTime(t) {
 	if (!qbState.rec || !qbState.rec.d) return;
@@ -3891,6 +3904,7 @@ function qbRecTime(t) {
 	t = c;
 	qbState.rec.t = t; qbRecAnim = "when";
 	renderQuoteBuilder(); qbRecAnim = "";
+	qbRecReveal(document.querySelector(".qbf-nav .qb-cta") ? ".qbf-nav .qb-cta" : ".qb-rc-sum");
 }
 function qbRecWhenHtml(q, rs) {
 	qbRecBusyLoad();
