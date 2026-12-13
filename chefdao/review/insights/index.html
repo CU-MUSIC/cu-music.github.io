@@ -355,6 +355,7 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 .subseg{display:flex;width:max-content;margin:-8px 0 20px}.subseg button{padding:5px 16px}
 /* 电脑宽屏：左侧导航，所有页面一次看全，数字键 1–9 直达 */
 .side{display:none}
+.lout .use{width:100%;display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:13px;color:var(--text-2)}.lout .use>b{width:100%;font-weight:600;color:var(--text)}.lout .use span b{color:var(--text);font-weight:600}
 @media (min-width:1080px){
   .side{display:block;position:fixed;top:calc(40px + env(safe-area-inset-top));left:max(12px,calc(50% - 340px - 196px));width:172px;max-height:calc(100vh - 60px);overflow:auto;z-index:30}
   .side .sg{font-size:12px;color:var(--text-3);letter-spacing:.06em;margin:16px 10px 4px}.side .sg:first-child{margin-top:0}
@@ -509,7 +510,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261213.1400';
+const BUILD = '261213.1430';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -554,6 +555,18 @@ const GROUPS = { work: ['work', 'rec'], lib: ['lib', 'listen', 'rlib'], home: ['
 // 左侧导航的分组（电脑宽屏）：顺序即数字键 1–9
 const SIDE = [['工作', ['work', 'rec']], ['', ['money']], ['项目', ['lib', 'listen', 'rlib']], ['', ['orders']], ['网站', ['home', 'price', 'beat', 'survey']]];
 const SIDEK = SIDE.flatMap(g => g[1]);
+// 使用记录（只存在这台设备）：每页打开次数 + 实际停留秒数（窗口在前台、2 分钟内有操作才算），铃铛里看
+const USE = (() => { try { const u = JSON.parse(store.get('insights:use')); if (u && u.t) return u; } catch (e) {} return { since: Date.now(), t: {}, n: {} }; })();
+const useSave = () => store.set('insights:use', JSON.stringify(USE));
+let useLast = '', useAct = Date.now();
+['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(e => addEventListener(e, () => { useAct = Date.now(); }, { passive: true }));
+setInterval(() => { if (KEY && tab && document.visibilityState === 'visible' && document.hasFocus() && Date.now() - useAct < 120000) { USE.t[tab] = (USE.t[tab] || 0) + 15; useSave(); } }, 15000);
+const useHtml = () => {
+  const L = Object.fromEntries(TABS), tot = Object.values(USE.t).reduce((a, b) => a + b, 0), d = Math.max(1, Math.ceil((Date.now() - USE.since) / 864e5));
+  if (tot < 300) return '<div class="use"><b>使用记录</b>这台设备刚开始记录每页的使用时间，用几天再回来看</div>';
+  const rows = Object.keys(USE.t).sort((a, b) => USE.t[b] - USE.t[a]).map(k => `<span>${L[k] || k} <b>${Math.round(USE.t[k] / tot * 100)}%</b> · ${USE.n[k] || 0} 次</span>`).join('');
+  return `<div class="use"><b>使用记录 · 这台设备 ${d} 天 · 共 ${Math.round(tot / 60)} 分钟</b>${rows}</div>`;
+};
 const groupOf = t => Object.keys(GROUPS).find(g => GROUPS[g].includes(t)) || '';   // 后三个在标签栏里合成一个「网站」，进去再用上面的小切换
 // 订单阶段（和客户进度页 cumusic.work/p/ 一致）：每单自己的 steps，选了音频编辑才有「音频编辑」
 const SNAME = { pay: '待付款', prep: '准备中', edit: '音频编辑', mix: '混音中', review: '待审听', done: '已交付' };
@@ -884,9 +897,10 @@ function render() {
   const opened = [...root.querySelectorAll('details[open][data-id]')].map(d => d.dataset.id);
   const nNew = pdata ? pdata.orders.filter(OFILTERS[0][2]).length : 0;
   const TTL = Object.fromEntries(TABS), GR = groupOf(tab);
+  if (KEY && tab !== useLast) { useLast = tab; USE.n[tab] = (USE.n[tab] || 0) + 1; useSave(); }
   const head = `<div class="top"><div class="ttl"><div class="eyebrow"><span class="ebw">Insights</span> <span class="bv" title="页面版本号">v${BUILD}</span></div><h1>${TTL[tab] || 'Insights'}</h1></div><a class="rfb kofb" href="../ko/" aria-label="韩语学习" title="韩语学习">한</a><button class="rfb nfb${NOPEN ? ' on' : ''}" id="nfb" aria-label="通知设置" title="通知设置"><svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i></i></button><button class="rfb ofb${OFF ? ' on' : ''}" id="ofb" aria-label="离线保存" title="${OFF ? '已离线保存在这台设备' : '离线保存：数据和封面存在这台设备，打开秒开'}"><svg viewBox="0 0 24 24"><path d="M12 4v10M7.5 9.5 12 14l4.5-4.5"/><path d="M5 17.5c0 1.4 1.1 2.5 2.5 2.5h9c1.4 0 2.5-1.1 2.5-2.5"/></svg></button><button class="rfb" id="rfb" aria-label="刷新" title="刷新"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></button>
     ${tab === 'orders' || tab === 'lib' || tab === 'rlib' || tab === 'work' || tab === 'rec' || tab === 'money' ? '' : `<div class="seg" id="seg">${[7, 30, 90].map(d => `<button data-d="${d}" class="${d === days ? 'on' : ''}">${d} 天</button>`).join('')}</div>`}</div>
-    <div class="nbar${NOPEN ? ' open' : ''}" id="nbar" hidden></div><div class="lout${NOPEN ? ' open' : ''}" id="lout"><button id="loutb">退出这台设备</button><span>清掉钥匙和本机缓存，下次要重新输钥匙</span></div><div class="missed" id="missed" hidden></div>
+    <div class="nbar${NOPEN ? ' open' : ''}" id="nbar" hidden></div><div class="lout${NOPEN ? ' open' : ''}" id="lout"><button id="loutb">退出这台设备</button><span>清掉钥匙和本机缓存，下次要重新输钥匙</span>${useHtml()}</div><div class="missed" id="missed" hidden></div>
     <nav class="tabs" id="tabs">${TABS.filter(([k]) => !groupOf(k) || GROUPS[k]).map(([k, t]) => `<button data-t="${k}" class="${GROUPS[k] ? (GR === k ? 'on' : '') : tab === k ? 'on' : ''}">${TICON[k] || ''}<span class="tl">${GNAME[k] || t}</span>${k === 'orders' && nNew ? '<span class="dot">' + nNew + '</span>' : ''}</button>`).join('')}</nav><nav class="side" id="side">${SIDE.map(([g, ks]) => (g ? `<div class="sg">${g}</div>` : '<div class="sg"></div>') + ks.map(k => { const i = SIDEK.indexOf(k); return `<button data-t2="${k}" class="${tab === k ? 'on' : ''}">${TTL[k] === '工作' ? '工作日历' : TTL[k]}${k === 'orders' && nNew ? '<span class="dot">' + nNew + '</span>' : ''}${i < 9 ? '<span class="k">' + (i + 1) + '</span>' : ''}</button>`; }).join('')).join('')}</nav>${GR ? `<div class="seg subseg">${GROUPS[GR].map(k => `<button data-t2="${k}" class="${tab === k ? 'on' : ''}">${TTL[k]}</button>`).join('')}</div>` : ''}`;
   root.innerHTML = head + (tab === 'money' ? renderMoney() : tab === 'rec' ? renderRec() : tab === 'work' ? renderWork() : tab === 'lib' ? renderLib() : tab === 'rlib' ? renderRlib() : tab === 'beat' ? renderBeat() : tab === 'survey' ? renderSurvey() : tab === 'price' ? renderPrice() : tab === 'home' ? renderHome() : tab === 'orders' ? renderOrders() : renderSongs() + '<button class="upbtn" id="upOpen">＋ 上传审听版本</button>' + renderListen());
   const uo = document.getElementById('upOpen'); if (uo) uo.onclick = openUpload;
