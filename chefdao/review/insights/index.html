@@ -353,6 +353,19 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 .tabs .dot{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--red);color:var(--ink);font-size:12px;font-weight:700;padding:0 5px;margin-left:5px;vertical-align:1px}
 .tabs .ti{display:none}
 .subseg{display:flex;width:max-content;margin:-8px 0 20px}.subseg button{padding:5px 16px}
+/* 电脑宽屏：左侧导航，所有页面一次看全，数字键 1–9 直达 */
+.side{display:none}
+@media (min-width:1080px){
+  .side{display:block;position:fixed;top:calc(40px + env(safe-area-inset-top));left:max(12px,calc(50% - 340px - 196px));width:172px;max-height:calc(100vh - 60px);overflow:auto;z-index:30}
+  .side .sg{font-size:12px;color:var(--text-3);letter-spacing:.06em;margin:16px 10px 4px}.side .sg:first-child{margin-top:0}
+  .side button{display:flex;align-items:center;width:100%;gap:8px;padding:7px 10px;border-radius:9px;font-size:15px;color:var(--text-2);text-align:left;transition:background .15s,color .15s}
+  .side button:hover{background:var(--fill);color:var(--text)}
+  .side button.on{background:var(--fill-3);color:var(--text);font-weight:600}
+  .side .k{margin-left:auto;font-size:11.5px;color:var(--text-3);font-weight:500;border:1px solid var(--hair);border-radius:5px;min-width:18px;text-align:center;line-height:16px}
+  .side .dot{min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--red);color:var(--ink);font-size:12px;font-weight:700;padding:0 5px;text-align:center}
+  .side .dot+.k{margin-left:6px}.side .dot{margin-left:auto}
+  #tabs,.subseg{display:none!important}
+}
 /* ── 像 App：铃铛收通知设置、大标题、手机底部标签栏 ── */
 .ttl{flex:1 1 0;min-width:0}.ttl h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ttl .eyebrow{white-space:nowrap;display:flex;align-items:baseline;min-width:0}.ttl .eyebrow .ebw{min-width:0;overflow:hidden;text-overflow:ellipsis}.ttl .bv{text-transform:none;margin-left:4px;flex:none}
 .top>.rfb{flex:none;margin:0 0 0 8px!important;align-self:center}
@@ -496,7 +509,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261213.0208';
+const BUILD = '261213.1400';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -538,6 +551,9 @@ const TICON = { money: TI('<rect x="3.5" y="6" width="17" height="13" rx="3"/><p
 const TABS = [['work', '工作'], ['rec', '录音档期'], ['money', '记账'], ['lib', 'Library'], ['listen', '审听'], ['rlib', '参考库'], ['orders', '订单'], ['home', '主页'], ['price', '价格页'], ['beat', '伴奏'], ['survey', '问卷']];
 // 底部只放 5 个：工作 · 记账 · 项目 · 订单 · 网站；项目和网站点进去再用上面的小切换（记住上次停在哪个）
 const GROUPS = { work: ['work', 'rec'], lib: ['lib', 'listen', 'rlib'], home: ['home', 'price', 'beat', 'survey'] }, GNAME = { work: '工作', lib: '项目', home: '网站' };
+// 左侧导航的分组（电脑宽屏）：顺序即数字键 1–9
+const SIDE = [['工作', ['work', 'rec']], ['', ['money']], ['项目', ['lib', 'listen', 'rlib']], ['', ['orders']], ['网站', ['home', 'price', 'beat', 'survey']]];
+const SIDEK = SIDE.flatMap(g => g[1]);
 const groupOf = t => Object.keys(GROUPS).find(g => GROUPS[g].includes(t)) || '';   // 后三个在标签栏里合成一个「网站」，进去再用上面的小切换
 // 订单阶段（和客户进度页 cumusic.work/p/ 一致）：每单自己的 steps，选了音频编辑才有「音频编辑」
 const SNAME = { pay: '待付款', prep: '准备中', edit: '音频编辑', mix: '混音中', review: '待审听', done: '已交付' };
@@ -871,7 +887,7 @@ function render() {
   const head = `<div class="top"><div class="ttl"><div class="eyebrow"><span class="ebw">Insights</span> <span class="bv" title="页面版本号">v${BUILD}</span></div><h1>${TTL[tab] || 'Insights'}</h1></div><a class="rfb kofb" href="../ko/" aria-label="韩语学习" title="韩语学习">한</a><button class="rfb nfb${NOPEN ? ' on' : ''}" id="nfb" aria-label="通知设置" title="通知设置"><svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i></i></button><button class="rfb ofb${OFF ? ' on' : ''}" id="ofb" aria-label="离线保存" title="${OFF ? '已离线保存在这台设备' : '离线保存：数据和封面存在这台设备，打开秒开'}"><svg viewBox="0 0 24 24"><path d="M12 4v10M7.5 9.5 12 14l4.5-4.5"/><path d="M5 17.5c0 1.4 1.1 2.5 2.5 2.5h9c1.4 0 2.5-1.1 2.5-2.5"/></svg></button><button class="rfb" id="rfb" aria-label="刷新" title="刷新"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></button>
     ${tab === 'orders' || tab === 'lib' || tab === 'rlib' || tab === 'work' || tab === 'rec' || tab === 'money' ? '' : `<div class="seg" id="seg">${[7, 30, 90].map(d => `<button data-d="${d}" class="${d === days ? 'on' : ''}">${d} 天</button>`).join('')}</div>`}</div>
     <div class="nbar${NOPEN ? ' open' : ''}" id="nbar" hidden></div><div class="lout${NOPEN ? ' open' : ''}" id="lout"><button id="loutb">退出这台设备</button><span>清掉钥匙和本机缓存，下次要重新输钥匙</span></div><div class="missed" id="missed" hidden></div>
-    <nav class="tabs" id="tabs">${TABS.filter(([k]) => !groupOf(k) || GROUPS[k]).map(([k, t]) => `<button data-t="${k}" class="${GROUPS[k] ? (GR === k ? 'on' : '') : tab === k ? 'on' : ''}">${TICON[k] || ''}<span class="tl">${GNAME[k] || t}</span>${k === 'orders' && nNew ? '<span class="dot">' + nNew + '</span>' : ''}</button>`).join('')}</nav>${GR ? `<div class="seg subseg">${GROUPS[GR].map(k => `<button data-t2="${k}" class="${tab === k ? 'on' : ''}">${TTL[k]}</button>`).join('')}</div>` : ''}`;
+    <nav class="tabs" id="tabs">${TABS.filter(([k]) => !groupOf(k) || GROUPS[k]).map(([k, t]) => `<button data-t="${k}" class="${GROUPS[k] ? (GR === k ? 'on' : '') : tab === k ? 'on' : ''}">${TICON[k] || ''}<span class="tl">${GNAME[k] || t}</span>${k === 'orders' && nNew ? '<span class="dot">' + nNew + '</span>' : ''}</button>`).join('')}</nav><nav class="side" id="side">${SIDE.map(([g, ks]) => (g ? `<div class="sg">${g}</div>` : '<div class="sg"></div>') + ks.map(k => { const i = SIDEK.indexOf(k); return `<button data-t2="${k}" class="${tab === k ? 'on' : ''}">${TTL[k] === '工作' ? '工作日历' : TTL[k]}${k === 'orders' && nNew ? '<span class="dot">' + nNew + '</span>' : ''}${i < 9 ? '<span class="k">' + (i + 1) + '</span>' : ''}</button>`; }).join('')).join('')}</nav>${GR ? `<div class="seg subseg">${GROUPS[GR].map(k => `<button data-t2="${k}" class="${tab === k ? 'on' : ''}">${TTL[k]}</button>`).join('')}</div>` : ''}`;
   root.innerHTML = head + (tab === 'money' ? renderMoney() : tab === 'rec' ? renderRec() : tab === 'work' ? renderWork() : tab === 'lib' ? renderLib() : tab === 'rlib' ? renderRlib() : tab === 'beat' ? renderBeat() : tab === 'survey' ? renderSurvey() : tab === 'price' ? renderPrice() : tab === 'home' ? renderHome() : tab === 'orders' ? renderOrders() : renderSongs() + '<button class="upbtn" id="upOpen">＋ 上传审听版本</button>' + renderListen());
   const uo = document.getElementById('upOpen'); if (uo) uo.onclick = openUpload;
   if (window.__pushDraw) window.__pushDraw();
@@ -1690,6 +1706,8 @@ const fold = (el, open) => { if (!el) return; el.getAnimations().forEach(a => a.
   const an = el.animate([full(), Z], { duration: 180, easing: 'ease-in', fill: 'forwards' }); an.onfinish = () => { if (!NOPEN) el.classList.remove('open'); an.cancel(); }; };
 // 换标签页：标签栏以下的内容淡入上移（子标签那一行不动），每分钟自动刷新不走这里
 const tabIn = () => { if (!root.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const n = document.getElementById('tabs');
+// 电脑上按数字键 1–9 直达左侧导航对应页面（正在打字、按着修饰键时不响应）
+addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || !/^[1-9]$/.test(e.key) || !KEY) return; const a = document.activeElement; if (a && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable)) return; if (!matchMedia('(min-width:1080px)').matches) return; const k = SIDEK[+e.key - 1]; if (!k || k === tab) return; tab = k; store.set('insights:tab', tab); if (groupOf(tab)) store.set('insights:g:' + groupOf(tab), tab); render(); scrollTo(0, 0); tabIn(); });
   for (let e = n && n.nextElementSibling; e; e = e.nextElementSibling) if (!e.querySelector('[data-t2]') && !e.matches('[data-t2]')) e.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.22,.8,.25,1)' }); };
 const upShut = el => { if (!el.isConnected || el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => el.remove(), 180); };   // 弹层关闭：先淡出下沉再移除
 /* feepaste:start 单据生成器的文字版 → 项目收费。planPaste 只算不存，勾选后才写进去 */
