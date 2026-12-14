@@ -1185,7 +1185,7 @@ function initNav() {
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  nav.querySelectorAll('.nav-link').forEach(link => {
+  nav.querySelectorAll('.nav-link[data-tab]').forEach(link => {
     link.addEventListener('click', () => {
       nav.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
       link.classList.add('active');
