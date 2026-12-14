@@ -517,7 +517,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261213.1600';
+const BUILD = '261214.1535';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1631,8 +1631,7 @@ function bindRlib() {
 // ── Library：项目卡片墙（单曲 / EP / 专辑），点开管理封面、名称、曲目、链接 ──
 let LIB = { projects: [], loose: [] };
 const KINDS = { single: '单曲', ep: 'EP', album: '专辑' };
-const CUSVG = '<svg viewBox="272 164 456 456" aria-hidden="true"><path d="M 592.06,203.25 A 210,210 0 1 1 407.94,203.25"/><path d="M 619.61,478.90 A 147.84,147.84 0 1 1 619.61,305.10"/></svg>';
-const coverOf = p => p.cover ? `<div class="lc" style="background-image:url(${esc(API + p.cover)})"></div>` : `<div class="lc">${CUSVG}</div>`;
+const coverOf = p => `<div class="lc" style="background-image:url(${esc(p.cover ? API + p.cover : '/chefdao/assets/dao-cover.png')})"></div>`;
 let showArch = false, showDlv = false, REQS = null;
 async function loadReqs() { try { const j = await api('/ap/list'); REQS = j.reqs || []; } catch (e) { REQS = REQS || []; } if (tab === 'lib') render(); }
 const reqWhen = t => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };

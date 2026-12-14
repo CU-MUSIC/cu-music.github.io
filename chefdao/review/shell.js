@@ -28,7 +28,7 @@ html.cu-bar #cuStage{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 html.cu-bar #cuBar{transform:none}
 html.cu-side-pin #cuBar{left:${W + 12}px}
 #cuBar button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;flex:none}
-#cuBar .cv{flex:none;width:44px;height:44px;border-radius:8px;background:#2a2a2e center/cover;display:grid;place-items:center;color:#5c5a58}
+#cuBar .cv{flex:none;width:44px;height:44px;border-radius:8px;background:#2a2a2e url(/chefdao/assets/dao-cover.png) center/cover;display:grid;place-items:center;color:#5c5a58}
 #cuBar .cv svg{width:22px;height:22px}
 #cuBar .tx{flex:0 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
 #cuBar .tx small{font-size:11px;color:#8a8886;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -66,9 +66,8 @@ html.cu-side-pin #cuBar{left:${W + 12}px}
 
   const stage = document.createElement('div'); stage.id = 'cuStage';
   const bar = document.createElement('div'); bar.id = 'cuBar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', '播放');
-  const MARK = '<svg viewBox="272 164 456 456" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round"><path d="M 592.06,203.25 A 210,210 0 1 1 407.94,203.25"/><path d="M 619.61,478.90 A 147.84,147.84 0 1 1 619.61,305.10"/></svg>';
   const ICON = { play: '<svg viewBox="0 0 16 16"><path d="M4.5 2.6v10.8c0 .6.7 1 1.2.7l8.3-5.4c.5-.3.5-1.1 0-1.4L5.7 1.9c-.5-.3-1.2.1-1.2.7z"/></svg>', pause: '<svg viewBox="0 0 16 16"><rect x="3.5" y="2.5" width="3.2" height="11" rx="1"/><rect x="9.3" y="2.5" width="3.2" height="11" rx="1"/></svg>' };
-  bar.innerHTML = `<button class="cv" aria-label="打开这首">${MARK}</button>
+  bar.innerHTML = `<button class="cv" aria-label="打开这首"></button>
     <button class="tx" aria-label="打开这首"><small></small><b></b></button>
     <div class="tr"><button class="sk" data-k="-5" aria-label="后退 5 秒"><svg viewBox="0 0 24 24"><path d="M5.2 8A8 8 0 1 1 4 12.6"/><path d="M4.6 3.8v4.6h4.6"/><text x="12.4" y="15.7" text-anchor="middle" font-size="8.6" font-weight="700" fill="currentColor" stroke="none">5</text></svg></button>
     <button class="pp" aria-label="播放">${ICON.play}</button>
@@ -167,7 +166,7 @@ html.cu-side-pin #cuBar{left:${W + 12}px}
       sig = s;
       $tt.textContent = S.title || '';
       $sm.textContent = [S.project && S.project.title !== S.title ? S.project.title : (S.artist || ''), p.ver()].filter(Boolean).join(' · ');
-      if (S.cover && apiBase) { $cv.style.backgroundImage = 'url(' + apiBase + S.cover + ')'; $cv.innerHTML = ''; } else { $cv.style.backgroundImage = ''; $cv.innerHTML = MARK; }
+      if (S.cover && apiBase) { $cv.style.backgroundImage = 'url(' + apiBase + S.cover + ')'; } else { $cv.style.backgroundImage = ''; }
       $pp.innerHTML = on ? ICON.pause : ICON.play; $pp.setAttribute('aria-label', on ? '暂停' : '播放'); $pp.disabled = !p.ready();
       $bk.hidden = $x.hidden = !bg;
     }

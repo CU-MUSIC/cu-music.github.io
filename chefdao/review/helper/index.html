@@ -168,8 +168,7 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
   const tok = ls.get('review:hp') || ''; ls.set('review:me', '1'); ls.set('review:assist', '1');
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-  const CU = '<svg viewBox="272 164 456 456" aria-hidden="true"><path d="M 592.06,203.25 A 210,210 0 1 1 407.94,203.25"/><path d="M 619.61,478.90 A 147.84,147.84 0 1 1 619.61,305.10"/></svg>';
-  const cov = (c, badge) => `<div class="lc"${c ? ` style="background-image:url(${esc(API + c)})"` : ''}>${c ? '' : CU}${badge ? `<i>${badge}</i>` : ''}</div>`;
+  const cov = (c, badge) => `<div class="lc" style="background-image:url(${esc(c ? API + c : '/chefdao/assets/dao-cover.png')})">${badge ? `<i>${badge}</i>` : ''}</div>`;
   const KIND = { single: '单曲', ep: 'EP', album: '专辑' };
   const STAGE = s => [['准备中', 'w'], ['准备中', 'w'], ['编辑中', ''], ['混音中', ''], ['等客户听', 'w'], ['已交付', 'w'], ['人声制作中', ''], ['修改中', ''], ['交付中', 'w']][s] || null;
   const SNAME = { demo: 'Demo', edit: '编辑', mix: '混音', master: '母带' };
