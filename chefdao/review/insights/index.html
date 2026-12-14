@@ -517,7 +517,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261214.1535';
+const BUILD = '261214.1610';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -989,6 +989,7 @@ function render() {
   root.querySelectorAll('[data-rq]').forEach(b => b.onclick = () => reqAct(b.dataset.id, b.dataset.rq));
   root.querySelectorAll('[data-rqo]').forEach(b => b.onclick = () => rqOnlyOpen(b));
   const rsm = document.getElementById('rsm'); if (rsm) rsm.ontoggle = () => { songsOpen = rsm.open; };
+  const rsa = document.getElementById('rsArch'); if (rsa) rsa.onclick = () => { showRsArch = !showRsArch; render(); };
   root.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => rsAction(b.closest('.rs').dataset.slug, b.dataset.rs, b));
   root.querySelectorAll('.cmr[data-go]').forEach(row => row.onclick = e => {
     if (e.target.closest('a,button')) return;
@@ -2256,19 +2257,24 @@ async function newProject() {
   try { const j = await lib('/lib/save', { title: t.trim(), kind: 'ep', ...(await sealPass(newPass())) }); await libReload(j.slug); } catch (e) { alert('没建成，检查网络再试'); }
 }
 // ── 审听页管理：所有在线审听链接，改歌名 / 歌手，复制链接 + 密码，打开，删除 ──
-let RSONGS = [], songsOpen = false;
+let RSONGS = [], songsOpen = false, showRsArch = false;
 // 版本显示名：内部 V 号 → 混音 2 / 编辑 1（和审听页同一套，worker 算好放在 vn 里）
 const vnm = (slug, ver) => { ver = String(ver || ''); const r = RSONGS.find(x => x.slug === slug), d = r && r.vn && r.vn.find(x => x.ver === ver); return d ? d.name : ver; };
 function renderSongs() {
   if (!RSONGS.length) return '';
   const now = data ? data.now : Date.now();
-  return `<details class="rsm" id="rsm"${songsOpen ? ' open' : ''}><summary>审听页 <span>${RSONGS.length} 首</span></summary>${RSONGS.map(x => `
+  // 归档：这首歌所在的项目都归档了就收进底部「已归档」；不在任何项目里的歌照常显示
+  const pin = new Map();
+  ((typeof LIB !== 'undefined' && LIB && LIB.projects) || []).forEach(p => (p.tracks || []).forEach(t => { if (t.slug) pin.set(t.slug, (pin.get(t.slug) ?? true) && !!p.archived); }));
+  const act = RSONGS.filter(x => !pin.get(x.slug)), arch = RSONGS.filter(x => pin.get(x.slug));
+  const row = x => `
     <div class="rs" data-slug="${esc(x.slug)}">
       <div class="rs-h"><b>《${esc(x.title)}》</b>${x.artist ? `<span>${esc(x.artist)}</span>` : '<span class="dim">未填歌手</span>'}</div>
       <div class="rs-m">${(x.vn || x.versions).map(v => esc(v.name || v.ver)).join(' ')} · ${x.people ? x.people + ' 位听众 · 最近 ' + when(x.heard, now) : '还没人听'}</div>
       <div class="rs-l">${esc(x.url.replace('https://', ''))} · ${(x.share ?? x.pass) ? `密码 <b>${esc(x.share ?? x.pass)}</b>` : '不设密码'}</div>
       <div class="rs-a"><button data-rs="copy">复制链接和密码</button><a href="${esc(x.url)}" target="_blank" rel="noopener">打开</a><button data-rs="artist">${x.artist ? '改歌手' : '填歌手'}</button><button data-rs="title">改歌名</button><button data-rs="drop" class="danger">删除</button></div>
-    </div>`).join('')}</details>`;
+    </div>`;
+  return `<details class="rsm" id="rsm"${songsOpen ? ' open' : ''}><summary>审听页 <span>${act.length} 首${arch.length ? ' · 归档 ' + arch.length : ''}</span></summary>${act.map(row).join('')}${arch.length ? `<button type="button" class="archbar" id="rsArch">已归档 ${arch.length} 首<span>${showRsArch ? '收起' : '展开'}</span></button>${showRsArch ? arch.map(row).join('') : ''}` : ''}</details>`;
 }
 async function rsAction(slug, act, btn) {
   const x = RSONGS.find(y => y.slug === slug); if (!x) return;
