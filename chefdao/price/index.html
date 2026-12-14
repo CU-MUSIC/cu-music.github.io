@@ -437,6 +437,7 @@
 		.qb-total { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; color: var(--pure); }
 		.qb-percap { display: flex; justify-content: space-between; align-items: baseline; margin-top: 7px; font-size: 12px; color: var(--green-soft); font-weight: 600; }
 		.qb-percap-v { font-variant-numeric: tabular-nums; }
+		.qb-krw { text-align: right; margin-top: 2px; font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
 		.qb-total .qb-from { font-size: 12px; font-weight: 500; color: var(--text-dim); margin-left: 4px; }
 		.qb-note { font-size: 12px; color: var(--text-dim); margin-top: 11px; line-height: 1.7; }
 		.book-cta { display: block; width: 100%; margin-top: 16px; background: var(--cta-bg); color: var(--cta-fg); border: none; border-radius: 10px; padding: 15px; font-size: 13.5px; font-weight: 600; letter-spacing: 0.04em; cursor: pointer; font-family: var(--font); transition: transform 0.2s var(--ease), opacity 0.2s; }
@@ -764,6 +765,8 @@
 		/* 半透明面上文字要稍重一点、字距略开，否则会被材质吃掉（vibrancy）*/
 		.qb-prog.live .qb-prog-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: 0.02em; text-transform: none; font-weight: 600; color: var(--text-secondary); }
 		.qb-prog-total { font-size: 15px; font-weight: 750; letter-spacing: -0.015em; color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+		.qb-prog-stack { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+		.qb-prog-krw { font-size: 10.5px; font-weight: 500; color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
 		.qb-prog-jump { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; flex-shrink: 0; padding: 0; border-radius: 50%; border: 0.5px solid var(--green-line); background-color: var(--green-fill); cursor: pointer; font-family: var(--font); font-size: 12px; line-height: 1; color: var(--green-soft); transition: background 0.2s, transform 0.18s var(--ease); }
 		.qb-prog-jump:hover { background-color: var(--green-fill-hi); }
 		.qb-prog-jump:active { transform: scale(0.9); }
@@ -3574,6 +3577,14 @@ function qbPricePaint(v) {
 	if (a) a.innerHTML = txt + qbPriceSt.sfx;
 	var b = document.querySelector(".qb-prog-total");
 	if (b) b.textContent = txt + (qbPriceSt.from ? "+" : "");
+	var k = document.querySelectorAll(".qb-krw, .qb-prog-krw");
+	for (var i = 0; i < k.length; i++) k[i].textContent = qbKrwText(Math.round(v), qbPriceSt.from);
+}
+// 在韩国的访客：主价格仍是人民币，总价下面小字给个韩元参考（按 ×200 估算，取整到千）
+function qbKrwText(n, from) { return "≈ ₩" + (Math.round(n * CUR_RATE.ko / 1000) * 1000).toLocaleString("en-US") + (from ? "+" : ""); }
+function qbKrwLine(n, from) {
+	if (!CUR_IN_KR || currentCur !== "zh" || !(n > 0)) return "";
+	return '<div class="qb-krw">' + qbKrwText(n, from) + '</div>';
 }
 function qbPriceFrame(ts) {
 	var st = qbPriceSt;
@@ -4745,7 +4756,7 @@ function renderQuoteBuilder() {
 			+ '<div class="qb-summary">'
 			+ '<div class="qb-bd-line"><span>' + q.recLine + ' · ' + c.recOpt.name + ' · ' + c.recH + q.recHrUnit + '</span><span class="qb-bd-val">' + qbFmt(q, c.rec) + '</span></div>'
 			+ (c.roundOff > 0 ? '<div class="qb-bd-line discount"><span>' + q.roundLine + '</span><span class="qb-bd-val">−' + qbFmt(q, c.roundOff) + '</span></div>' : '')
-			+ '<div class="qb-total-row"><span class="qb-total-label">' + q.totalLabel + '</span><span class="qb-total">' + qbFmt(q, c.total) + '</span></div>'
+			+ '<div class="qb-total-row"><span class="qb-total-label">' + q.totalLabel + '</span><span class="qb-total">' + qbFmt(q, c.total) + '</span></div>' + qbKrwLine(c.total)
 			+ '<div class="qb-bd-line deliver"><span>' + q.recOnlyWhen + '</span><span class="qb-bd-val">' + (qbRecWhenText(q, qbState.rec) ? qbRecWhenText(q, qbState.rec) + ' · ' + (qbRecSun(qbState.rec) ? q.recSunTag : q.recWhenOk) : q.recOnlyWhenV) + '</span></div>'
 			+ '<div class="qb-split">'
 			+ '<div class="qb-split-row deposit"><span>' + q.recDepLabel + '</span><span class="qb-split-val">' + qbFmt(q, c.deposit) + '</span></div>'
@@ -4843,7 +4854,7 @@ function renderQuoteBuilder() {
 			+ '</div>';
 		html += '<div class="qb-step" data-qstep="summary">'
 			+ '<div class="qb-summary">' + eq + lines
-			+ '<div class="qb-total-row"><span class="qb-total-label">' + q.totalLabel + '</span><span class="qb-total">' + qbFmt(q, c.total) + fromTag + '</span></div>'
+			+ '<div class="qb-total-row"><span class="qb-total-label">' + q.totalLabel + '</span><span class="qb-total">' + qbFmt(q, c.total) + fromTag + '</span></div>' + qbKrwLine(c.total, c.from)
 			+ (c.count > 1 ? '<div class="qb-percap"><span>' + q.perHeadTotal + '</span><span class="qb-percap-v">' + qbFmt(q, Math.round(c.total / c.count)) + (c.from ? '+' : '') + '</span></div>' : '')
 			+ '<div class="qb-bd-line deliver' + (qbHasMember() ? ' fast' : '') + '"><span>' + q.copyDeliver
 				+ (qbHasMember() ? '<span class="qb-fast-tag">' + q.fastTag + '</span>' : '')
@@ -4875,7 +4886,7 @@ function renderQuoteBuilder() {
 	var barVal = done ? qbFmt(q, c.total) + (c.from ? "+" : "") : "—";
 	var progHtml = '<div class="qb-prog live' + (done ? " done" : "") + '">'
 		+ '<span class="qb-prog-txt">' + barTxt + '</span>'
-		+ '<span class="qb-prog-total">' + barVal + '</span>'
+		+ (done && qbKrwLine(c.total) ? '<span class="qb-prog-stack"><span class="qb-prog-total">' + barVal + '</span><span class="qb-prog-krw">' + qbKrwText(c.total, c.from) + '</span></span>' : '<span class="qb-prog-total">' + barVal + '</span>')
 		+ '<button class="qb-prog-jump" onclick="qbFocusGo(\'summary\')" aria-label="' + q.totalLabel + '">↓</button></div>';
 	// 还没开始选时，把上次的报价亮出来——回访客户不用从头再点一遍
 	var lastHtml = "";
@@ -5688,6 +5699,7 @@ var CUR_SYM = { zh: "¥", en: "$", ko: "₩" };
 var CUR_RATE = { zh: 1, en: 0.15, ko: 200 };   // 只在对照表里查不到时兜底
 var CUR_TABLES = ["I18N", "QBT_TASTE", "QB_TASTE_FEE", "QB_SETS", "QBF_T", "QBO_T", "QBM", "QBM_T"];
 var currentCur = "zh", CUR_SRC = null, CUR_MAP = {};
+var CUR_IN_KR = (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Seoul"; } catch (e) { return false; } })();
 function curClone(v) {
 	if (Array.isArray(v)) return v.map(curClone);
 	if (v && typeof v === "object") { var o = {}; for (var k in v) o[k] = curClone(v[k]); return o; }
@@ -5775,9 +5787,7 @@ function curInit() {
 	var c = null;
 	try { c = localStorage.getItem("cd_cur"); } catch (e) {}
 	if (!(c in CUR_SYM)) {
-		var tz = "";
-		try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
-		c = tz === "Asia/Seoul" ? "ko" : currentLang;
+		c = currentLang; // 在韩国也默认人民币，韩元只在总价下小字参考
 	}
 	currentCur = c;
 	curApply();
