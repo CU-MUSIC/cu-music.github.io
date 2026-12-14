@@ -3727,7 +3727,6 @@ try {
     document.documentElement.appendChild(b);
   }
 } catch (e) {}
-})();
 
 /* ───────── 参考曲目：客户每首最多加 3 首（网易云分享链接 / 别的链接 / 直接写歌名）+ 想参考的地方；你的设备能看到、能删 ───────── */
 let REFS = Array.isArray(S.refs) ? S.refs.slice(0, 3) : [];
@@ -3787,3 +3786,4 @@ async function refDel(row) {
   row.style.height = row.offsetHeight + 'px'; row.getBoundingClientRect(); row.classList.add('rfout');   // 收起高度再重画
   setTimeout(() => { REFS = j.refs; refsUi(); }, 300);
 }
+})();   // 主程序到这里才结束：上面的参考曲目要用里面的变量，别在它后面另起代码
