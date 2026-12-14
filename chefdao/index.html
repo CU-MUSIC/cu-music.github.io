@@ -1187,6 +1187,9 @@ function initNav() {
 
   nav.querySelectorAll('.nav-link[data-tab]').forEach(link => {
     link.addEventListener('click', () => {
+      // 换页签回到顶部（内容本身淡入）；点当前页签平滑滚回顶部
+      const same = link.classList.contains('active');
+      window.scrollTo({ top: 0, behavior: same && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant' });
       nav.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
       link.classList.add('active');
       const tab = link.dataset.tab;
