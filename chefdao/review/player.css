@@ -214,6 +214,8 @@ svg{display:block}
 .row .m{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.55;padding-top:2px}
 .row.ow .m::before{content:"刀大厨";display:inline-block;margin-right:8px;padding:1px 8px;border-radius:99px;background:#2f6b4f;font-size:12px;font-weight:600;letter-spacing:.04em;color:#f1f0ea;vertical-align:1px}
 .row.ow .t{background:rgba(47,107,79,.38);color:#bfe3cf}
+.row.ot .who{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:99px;background:var(--fill-2);font-size:12px;font-weight:600;color:var(--text-2);vertical-align:1px}
+.row.ot.dn .m{opacity:.55}
 .row.ow .t:hover{background:rgba(47,107,79,.6)}
 .row .x{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--text-3);opacity:.7}
 .row .x svg{width:12px;height:12px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}

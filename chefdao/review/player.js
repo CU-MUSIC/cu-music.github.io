@@ -252,7 +252,7 @@ document.body.innerHTML = `
   <div class="sect">我的评论<span class="n" id="n">0</span></div>
   <div class="group" id="list"></div>
   <div class="empty" id="empty">还没有评论，播放时随时写下来</div>
-  <section id="cfb" hidden><div class="sect">客户评论<button class="cgrp press" id="cgrp" aria-pressed="false">按歌手</button><button class="cgrp press" id="cas">助理链接</button><button class="cgrp press" id="call" hidden>全部已读</button><button class="cgrp press" id="chd" hidden></button><span class="r" id="cfn"></span></div><div class="cfcat" id="cfcat" hidden></div><div class="group" id="cfl"></div></section>
+  <section id="cfb" hidden><div class="sect">客户评论<button class="cgrp press" id="cgrp" aria-pressed="false">按歌手</button><button class="cgrp press" id="cas">助理链接</button><button class="cgrp press" id="copen" aria-pressed="false" hidden>大家可见：关</button><button class="cgrp press" id="call" hidden>全部已读</button><button class="cgrp press" id="chd" hidden></button><span class="r" id="cfn"></span></div><div class="cfcat" id="cfcat" hidden></div><div class="group" id="cfl"></div></section>
 
   <div class="sect">整体感觉</div>
   <div class="ovt" id="ovtags"></div>
@@ -279,6 +279,7 @@ let PUSH = '', WK = '', notes = [], locked = null;
 let REPLIES = new Map();
 let MSGS = [];   // 评论下的对话 [{ ver, t, m, who: 'c'|'o', text, ts }]
 let ONOTES = [];   // 刀大厨自己的评论（歌手端显示，来自 /cr）
+let OTHERS = [], othersSeen = new Set();   // 开了「大家可见」的歌：其他人的评论（只读，来自 /cr）
 const IS_OWNER = !!store.get('insights:key');
 const DL = S.dl || { on: 0, wm: 1 };   // on 允许客户下载（下载的是原文件）；wm 客户播放时叠合唱水印防内录（见下面「播放水印」）
 if (!IS_OWNER) document.documentElement.classList.add('cli');
@@ -1235,6 +1236,7 @@ async function loadReplies() {
     if (!j.ok) return;
     REPLIES = new Map(j.replies.map(x => [rk(x.ver, x.t, x.m), x]));
     ONOTES = j.onotes || [];
+    OTHERS = j.others || [];
     MSGS = j.msgs || [];
     NOTICE = (j.notice && j.notice.text) || ''; drawNotice();
     verCheck(); newsCheck();
@@ -1390,7 +1392,24 @@ function render(newId) {
       list.insertBefore(row, at);
     });
   }
-  $('#n').textContent = notes.length; $('#empty').hidden = notes.length > 0 || ow.length > 0;
+  // 「大家可见」：别人的评论排在自己的后面，只读；自己这台设备写的不重复列
+  const own = new Set(notes.map(o => rk(cur.ver, o.t, o.m))), ovMine = ovFull().trim();
+  const ot = IS_OWNER ? [] : OTHERS.filter(o => o.ver === cur.ver && !(o.all ? o.m === ovMine : own.has(rk(o.ver, o.t, o.m))))
+    .sort((a, b) => (a.nt ? 1e9 : a.t) - (b.nt ? 1e9 : b.t));
+  if (ot.length) {
+    const hd = document.createElement('div'); hd.className = 'donesep'; hd.textContent = '其他人的评论'; list.appendChild(hd);
+    ot.forEach(o => {
+      const k = o.ver + '|' + o.t + '|' + o.who + '|' + o.m, r = REPLIES.get(rk(o.ver, o.t, o.all ? '整体：' + o.m.slice(0, 120) : o.m));
+      const row = document.createElement('div'); row.className = 'row ot' + (othersSeen.has(k) ? '' : ' new') + (r && r.done ? ' dn' : ''); othersSeen.add(k);
+      row.innerHTML = '<button class="t press"></button><div class="m"><span class="who"></span><span class="tx"></span></div>';
+      const t = row.querySelector('.t'); t.textContent = o.nt ? '整体' : fmt(o.t);
+      t.onclick = () => { if (o.nt) return; seek(o.t); if (a.paused && !$('#play').disabled) a.play(); };
+      row.querySelector('.who').textContent = o.who;
+      row.querySelector('.tx').textContent = o.m + (o.v ? '（附录屏）' : '') + (r && r.done ? ' · 已处理' : '');
+      list.appendChild(row);
+    });
+  }
+  $('#n').textContent = notes.length; $('#empty').hidden = notes.length > 0 || ow.length > 0 || ot.length > 0;
   drawOverall();
 }
 // 整体评论下面：你的回复 / 已读 / 对话（键 = 版本 + 时间 0 + 「整体：」前 120 字）
@@ -2117,6 +2136,24 @@ function ownerTools() {
   addEventListener('drop', e => { e.preventDefault(); depth = 0; document.body.classList.remove('dropping'); upMany(e.dataTransfer.files); });
 }
 let cfbRender = null;
+// 「大家可见」开关（只有你看得到）：开了以后，打开这首歌、输过密码的人能看到所有评论。这首还没人评论时也能先开
+async function openSwitch(API, key, n) {
+  const b = $('#copen'); if (!b) return;
+  try {
+    const j = await (await fetch(API + '/cr?s=' + S.slug, { headers: { Authorization: 'Bearer ' + key }, cache: 'no-store' })).json();
+    if (!j.ok) return;
+    let on = !!j.open;
+    const paint = () => { b.textContent = '大家可见：' + (on ? '开' : '关'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); };
+    paint(); b.hidden = false; $('#cfb').hidden = false; if (!n) $('#cfn').textContent = '还没有评论';
+    b.onclick = async ev => { ev.stopPropagation();
+      if (!on && !confirm('开了以后，打开这首歌、输过密码的人都能看到所有评论，以及对方自己填的名字。开吗？')) return;
+      b.disabled = true;
+      try { const r = await fetch(API + '/cr/open', { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: S.slug, on: on ? 0 : 1 }) });
+        if (!(await r.json()).ok) throw 0; on = !on; paint(); hud(on ? '已开，大家能看到评论了' : '已关，只有你能看到'); }
+      catch (e) { alert('没改成，检查网络再试'); }
+      b.disabled = false; };
+  } catch (e) {}
+}
 async function clientFb() {
   const at = new URLSearchParams(location.search).get('at');   // 看板链接 ?at=V1-24
   const m = at && /^(V\d{1,3})-(\d+(?:\.\d+)?)$/.exec(at);
@@ -2134,6 +2171,7 @@ async function clientFb() {
       cm.forEach(c => items.push({ ver: f.ver, t: c.nt ? null : c.t, mk: c.nt ? c.m : undefined, e: c.e, v: c.v, m: c.m, who, sent: f.sent, at: f.updated, del: !!c.del }));   // nt：不带时间点，显示「整体」
       if (f.overall) items.push({ ver: f.ver, t: null, m: '整体：' + f.overall, mk: '整体：' + String(f.overall).trim().slice(0, 120), who, sent: f.sent, at: f.updated });
     });
+    openSwitch(API, key, items.length);
     if (!items.length) return;
     // 同一条评论客户可能在两次打开里都同步过：按 版本+时间点+内容 去重
     // 同一条评论在多条记录里：以最近同步的那条为准（客户后来删了就是「已删除」）
