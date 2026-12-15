@@ -7,14 +7,14 @@ h1{font-size:24px;margin:8px 0 4px}p{color:#8e8e93;margin:0 0 16px}
 .go{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));border:0;border-radius:14px;background:#f5f5f7;color:#000;font:600 17px -apple-system,"PingFang SC";padding:16px}
 .go:disabled{opacity:.5}.tip{font-size:14px;margin-top:14px}
 </style></head><body>
-<h1>2026 年度组图</h1><p>9 张，不含歌名、艺人和收入。</p>
+<h1>2026 年度组图</h1><p>8 张，不含歌名、艺人和收入。</p>
 <div class="seg"><button class="on" data-r="34">3:4 朋友圈 · 小红书</button><button data-r="916">9:16 抖音</button></div>
 <div class="g" id="g"></div>
-<p class="tip" id="tip">点下面按钮，在弹出的菜单里选「存储 9 张图像」。<br>按钮没反应：长按每张图选「存储到照片」。</p>
+<p class="tip" id="tip">点下面按钮，在弹出的菜单里选「存储 8 张图像」。<br>按钮没反应：长按每张图选「存储到照片」。</p>
 <button class="go" id="go">全部存到相册</button>
 <script>
 let R = '34'; const cache = {};
-const urls = r => Array.from({ length: 9 }, (_, i) => `${r}-${i + 1}.png?v=1`);
+const urls = r => Array.from({ length: 8 }, (_, i) => `${r}-${i + 1}.png?v=2`);
 async function load(r) { if (cache[r]) return cache[r];
   cache[r] = Promise.all(urls(r).map(async (u, i) => new File([await (await fetch(u)).blob()], `CU-MUSIC-2026-${r === '34' ? '3x4' : '9x16'}-${i + 1}.png`, { type: 'image/png' }))); return cache[r]; }
 function show() { document.getElementById('g').innerHTML = urls(R).map(u => `<img src="${u}" alt="">`).join('');
