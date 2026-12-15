@@ -10,45 +10,45 @@
 @keyframes rpin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .rp main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 64px)}
 .rp button{-webkit-appearance:none;border:0;font:inherit;color:inherit;cursor:pointer}
-.rp .hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.rp .brand{display:flex;align-items:baseline;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.01em;color:#a1a1a6}
-.rp .dao{font-family:Archivo,${SANS};font-weight:900;font-stretch:125%;letter-spacing:-.02em;font-size:22px;color:#f5f5f7}
-.rp .x{background:#1c1c1e;border-radius:999px;padding:6px 16px;font-size:15px;font-weight:500}
-.rp .tabs{display:flex;gap:8px;overflow-x:auto;margin:18px -22px 0;padding:0 22px;scrollbar-width:none}.rp .tabs::-webkit-scrollbar{display:none}
-.rp .tabs button{flex:none;background:#1c1c1e;color:#a1a1a6;border-radius:999px;padding:7px 15px;font-size:15px;font-weight:500;transition:background .2s,color .2s}
-.rp .tabs .on{background:#f5f5f7;color:#000}
-.rp .fade{animation:rpup .6s cubic-bezier(.2,.8,.2,1) backwards}
+.rp .rp-hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rp .rp-brand{display:flex;align-items:baseline;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.01em;color:#a1a1a6}
+.rp .rp-dao{font-family:Archivo,${SANS};font-weight:900;font-stretch:125%;letter-spacing:-.02em;font-size:22px;color:#f5f5f7}
+.rp .rp-x{background:#1c1c1e;border-radius:999px;padding:6px 16px;font-size:15px;font-weight:500}
+.rp .rp-tabs{display:flex;gap:8px;overflow-x:auto;margin:18px -22px 0;padding:0 22px;scrollbar-width:none}.rp .rp-tabs::-webkit-scrollbar{display:none}
+.rp .rp-tabs button{flex:none;background:#1c1c1e;color:#a1a1a6;border-radius:999px;padding:7px 15px;font-size:15px;font-weight:500;transition:background .2s,color .2s}
+.rp .rp-tabs .on{background:#f5f5f7;color:#000}
+.rp .rp-fade{animation:rpup .6s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes rpup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.rp .hero{text-align:center;padding:56px 0 44px}
-.rp .eyebrow{font-size:17px;font-weight:600;color:#86868b}
+.rp .rp-hero{text-align:center;padding:56px 0 44px}
+.rp .rp-eyebrow{font-size:17px;font-weight:600;color:#86868b}
 .rp h1{font-size:34px;line-height:1.18;font-weight:700;letter-spacing:-.01em;margin:6px 0 0}
-.rp .num{font-size:120px;line-height:1;font-weight:600;letter-spacing:-.045em;margin:20px 0 10px}
-.rp .num small{font-size:28px;font-weight:600;letter-spacing:0;margin-left:6px}
-.rp .sub{font-size:17px;color:#a1a1a6;margin:0}
-.rp .grid{display:grid;grid-template-columns:1fr 1fr;border-top:1.5px solid #2c2c2e}
-.rp .grid>div{padding:20px 0 22px;border-bottom:1.5px solid #2c2c2e;min-width:0}
-.rp .grid>div:nth-child(odd){padding-right:14px}.rp .grid>div:nth-child(even){padding-left:18px;border-left:1.5px solid #2c2c2e}
-.rp .lb{font-size:14px;color:#86868b;font-weight:500}
-.rp .v{font-size:46px;line-height:1.1;font-weight:600;letter-spacing:-.035em;margin-top:4px}
-.rp .v small{font-size:17px;font-weight:600;letter-spacing:0;margin-left:4px}
-.rp .nt{font-size:13px;color:#86868b;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp .rp-num{font-size:120px;line-height:1;font-weight:600;letter-spacing:-.045em;margin:20px 0 10px}
+.rp .rp-num small{font-size:28px;font-weight:600;letter-spacing:0;margin-left:6px}
+.rp .rp-sub{font-size:17px;color:#a1a1a6;margin:0}
+.rp .rp-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1.5px solid #2c2c2e}
+.rp .rp-grid>div{padding:20px 0 22px;border-bottom:1.5px solid #2c2c2e;min-width:0}
+.rp .rp-grid>div:nth-child(odd){padding-right:14px}.rp .rp-grid>div:nth-child(even){padding-left:18px;border-left:1.5px solid #2c2c2e}
+.rp .rp-lb{font-size:14px;color:#86868b;font-weight:500}
+.rp .rp-v{font-size:46px;line-height:1.1;font-weight:600;letter-spacing:-.035em;margin-top:4px}
+.rp .rp-v small{font-size:17px;font-weight:600;letter-spacing:0;margin-left:4px}
+.rp .rp-nt{font-size:13px;color:#86868b;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rp h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:48px 0 14px}
-.rp .split{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:6px}
-.rp .split i{display:block;transform-origin:left;animation:rpgrow .9s cubic-bezier(.2,.8,.2,1) backwards}
+.rp .rp-split{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:6px}
+.rp .rp-split i{display:block;transform-origin:left;animation:rpgrow .9s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes rpgrow{from{transform:scaleX(0)}}
-.rp .row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:13px 0;border-bottom:1.5px solid #2c2c2e;font-size:17px}
-.rp .row span{color:#86868b;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rp .row b{font-weight:600;white-space:nowrap}
-.rp .row i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:10px;vertical-align:1px}
-.rp .bars{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;align-items:end;text-align:center;font-size:12px;color:#86868b}
-.rp .bars .c{height:140px;display:flex;flex-direction:column-reverse;transform-origin:bottom;animation:rpgrowy .8s cubic-bezier(.2,.8,.2,1) backwards}
+.rp .rp-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:13px 0;border-bottom:1.5px solid #2c2c2e;font-size:17px}
+.rp .rp-row span{color:#86868b;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp .rp-row b{font-weight:600;white-space:nowrap}
+.rp .rp-row i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:10px;vertical-align:1px}
+.rp .rp-bars{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;align-items:end;text-align:center;font-size:12px;color:#86868b}
+.rp .rp-bars .rp-c{height:140px;display:flex;flex-direction:column-reverse;transform-origin:bottom;animation:rpgrowy .8s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes rpgrowy{from{transform:scaleY(0)}}
-.rp .bars .c i{display:block;border-top:1px solid #000}.rp .bars .t{color:#f5f5f7;font-weight:600}
-.rp .heat{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.rp .heat::-webkit-scrollbar{display:none}
-.rp .heat i{border-radius:3px;background:#1c1c1e}
-.rp .share{display:block;width:100%;margin-top:44px;background:#f5f5f7;color:#000;font-weight:600;font-size:17px;padding:15px;border-radius:999px}
-.rp .shots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -22px 0;padding:0 22px;scrollbar-width:none}.rp .shots::-webkit-scrollbar{display:none}.rp .shots img{flex:none;width:78%;scroll-snap-align:center;border-radius:18px;border:1.5px solid #2c2c2e;animation:rpup .5s cubic-bezier(.2,.8,.2,1) backwards}.rp .shots img:nth-child(2){animation-delay:80ms}.rp .shots img:nth-child(3){animation-delay:160ms}.rp .shots img:nth-child(4){animation-delay:240ms}
-.rp .note{font-size:13px;color:#86868b;margin-top:18px;text-align:center}
+.rp .rp-bars .rp-c i{display:block;border-top:1px solid #000}.rp .rp-bars .rp-t{color:#f5f5f7;font-weight:600}
+.rp .rp-heat{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.rp .rp-heat::-webkit-scrollbar{display:none}
+.rp .rp-heat i{border-radius:3px;background:#1c1c1e}.rp .rp-heat.rp-mo{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(7,1fr);grid-auto-columns:auto;gap:6px}.rp .rp-heat.rp-mo i{aspect-ratio:1/1;border-radius:8px}
+.rp .rp-share{display:block;width:100%;margin-top:44px;background:#f5f5f7;color:#000;font-weight:600;font-size:17px;padding:15px;border-radius:999px}
+.rp .rp-shots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -22px 0;padding:0 22px;scrollbar-width:none}.rp .rp-shots::-webkit-scrollbar{display:none}.rp .rp-shots img{flex:none;width:78%;scroll-snap-align:center;border-radius:18px;border:1.5px solid #2c2c2e;animation:rpup .5s cubic-bezier(.2,.8,.2,1) backwards}.rp .rp-shots img:nth-child(2){animation-delay:80ms}.rp .rp-shots img:nth-child(3){animation-delay:160ms}.rp .rp-shots img:nth-child(4){animation-delay:240ms}
+.rp .rp-note{font-size:13px;color:#86868b;margin-top:18px;text-align:center}
 @media (prefers-reduced-motion:reduce){.rp,.rp *{animation:none!important;transition:none!important}}`;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const n1 = x => (Math.round(x * 10) / 10).toLocaleString('en-US'), yen = x => '¥' + Math.round(x).toLocaleString('en-US');
@@ -144,29 +144,29 @@
       const busy = months.slice().sort((a, b) => b.s.h - a.s.h)[0], maxDay = Object.entries(S.days).sort((a, b) => b[1].h - a[1].h)[0];
       const four = sel ? (maxDay ? ['最长的一天', maxDay[1].h, 1, '小时', (+maxDay[0].slice(5, 7)) + ' 月 ' + (+maxDay[0].slice(8)) + ' 日'] : null)
         : (busy && busy.s.h ? ['最忙的月份', busy.i, 0, '月', n1(busy.s.h) + ' 小时 · 交付 ' + busy.s.done + ' 首'] : null);
-      const tile = (l, v, d, u, nt) => `<div><div class="lb">${l}</div><div class="v"><b data-n="${v}" data-d="${d}">0</b><small>${u}</small></div>${nt ? `<div class="nt">${nt}</div>` : ''}</div>`;
+      const tile = (l, v, d, u, nt) => `<div><div class="rp-lb">${l}</div><div class="rp-v"><b data-n="${v}" data-d="${d}">0</b><small>${u}</small></div>${nt ? `<div class="rp-nt">${nt}</div>` : ''}</div>`;
       const pc = k => S.h ? Math.round(S.T[k] / S.h * 100) : 0;
       let heat = ''; const from = dayNo(sel ? ym(sel) + '01' : Y + '-01-01'), to = dayNo(sel ? isoNo(Date.UTC(Y, sel, 0) / 864e5) : Y + '-12-31');
       for (let i = 0; i < (new Date(from * 864e5).getUTCDay() + 6) % 7; i++) heat += '<i style="visibility:hidden"></i>';
       for (let d = from; d <= to; d++) { const k = isoNo(d), v = S.days[k]; heat += `<i title="${k}${v ? ' · ' + n1(v.h) + 'h' : ''}"${v ? ` style="background:rgba(245,245,247,${Math.min(1, .2 + v.h / 6 * .8).toFixed(2)})"` : ''}></i>`; }
-      el.innerHTML = `<main><div class="hd"><div class="brand"><span class="dao">DAO</span><span>${sel ? 'Monthly' : 'Year in Review'}</span></div><button class="x" data-x>完成</button></div>
-        <div class="tabs"><button data-m="0" class="${sel ? '' : 'on'}">${Y} 全年</button>${months.map(m => `<button data-m="${m.i}" class="${sel === m.i ? 'on' : ''}">${m.i} 月</button>`).join('')}</div>
-        <section class="hero fade"><div class="eyebrow">${sel ? Y + ' 年 ' + sel + ' 月' : Y}</div><h1>${sel ? '这个月，交付了' : '这一年，交付了'}</h1>
-          <div class="num"><b data-n="${S.done}">0</b><small>首</small></div><p class="sub">开工 ${S.nd} 天 · 工作 ${n1(S.h)} 小时</p></section>
-        <div class="grid fade" style="animation-delay:120ms">${tile('开工', S.nd, 0, '天', S.streak > 1 ? '最长连续 ' + S.streak + ' 天' : '')}${tile('工作', S.h, 1, '小时', S.nd ? '开工日平均 ' + n1(S.h / S.nd) + ' 小时' : '')}${tile('合作艺人', S.artists.length, 0, '位', esc(S.artists.slice(0, 2).map(a => a[0]).join('、')))}${four ? tile(...four) : '<div></div>'}</div>
-        <section class="fade" style="animation-delay:200ms"><h2>时间花在哪</h2><div class="split">${KS.map((k, i) => `<i style="background:${G3[k]};width:${S.h ? S.T[k] / S.h * 100 : 0}%;animation-delay:${300 + i * 80}ms"></i>`).join('')}</div>
-          ${KS.map(k => `<div class="row"><span><i style="background:${G3[k]}"></i>${NAME[k]}</span><b>${n1(S.T[k])} 小时 · ${pc(k)}%</b></div>`).join('')}</section>
-        ${sel ? '' : `<section class="fade" style="animation-delay:260ms"><h2>每个月</h2><div class="bars">${months.map((m, i) => `<div><div class="c" style="animation-delay:${350 + i * 40}ms">${KS.map(k => `<i style="background:${G3[k]};height:${m.s.T[k] / top * 100}%"></i>`).join('')}</div><div class="${m === busy ? 't' : ''}">${m.i}</div></div>`).join('')}</div></section>`}
-        <section class="fade" style="animation-delay:300ms"><h2>每一天</h2><div class="heat">${heat}</div></section>
-        <section><h2>收入</h2><div class="row"><span>收入</span><b>${yen(S.inc)}</b></div><div class="row"><span>混音时薪</span><b>${S.rate ? yen(S.rate) + ' / 小时' : '—'}</b></div></section>
-        <button class="share" data-share>生成朋友圈组图</button><div data-img></div>
-        <div class="note">分享图不含收入、艺人和歌名 · 工时只算有记录的部分${S.untimed ? '，有 ' + S.untimed + ' 首交付没有工时记录' : ''}${sel || (now.getMonth() === 11 && now.getDate() === 31) ? '' : ' · 数字截到今天'}</div></main>`;
-      const hm = el.querySelector('.heat'); if (!sel) hm.scrollLeft = Math.ceil((dayNo(now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0')) - from + 7) / 7) * 15 - hm.clientWidth;   // 全年横着放不下，停在今天这一周
+      el.innerHTML = `<main><div class="rp-hd"><div class="rp-brand"><span class="rp-dao">DAO</span><span>${sel ? 'Monthly' : 'Year in Review'}</span></div><button class="rp-x" data-x>完成</button></div>
+        <div class="rp-tabs"><button data-m="0" class="${sel ? '' : 'on'}">${Y} 全年</button>${months.map(m => `<button data-m="${m.i}" class="${sel === m.i ? 'on' : ''}">${m.i} 月</button>`).join('')}</div>
+        <section class="rp-hero rp-fade"><div class="rp-eyebrow">${sel ? Y + ' 年 ' + sel + ' 月' : Y}</div><h1>${sel ? '这个月，交付了' : '这一年，交付了'}</h1>
+          <div class="rp-num"><b data-n="${S.done}">0</b><small>首</small></div><p class="rp-sub">开工 ${S.nd} 天 · 工作 ${n1(S.h)} 小时</p></section>
+        <div class="rp-grid rp-fade" style="animation-delay:120ms">${tile('开工', S.nd, 0, '天', S.streak > 1 ? '最长连续 ' + S.streak + ' 天' : '')}${tile('工作', S.h, 1, '小时', S.nd ? '开工日平均 ' + n1(S.h / S.nd) + ' 小时' : '')}${tile('合作艺人', S.artists.length, 0, '位', esc(S.artists.slice(0, 2).map(a => a[0]).join('、')))}${four ? tile(...four) : '<div></div>'}</div>
+        <section class="rp-fade" style="animation-delay:200ms"><h2>时间花在哪</h2><div class="rp-split">${KS.map((k, i) => `<i style="background:${G3[k]};width:${S.h ? S.T[k] / S.h * 100 : 0}%;animation-delay:${300 + i * 80}ms"></i>`).join('')}</div>
+          ${KS.map(k => `<div class="rp-row"><span><i style="background:${G3[k]}"></i>${NAME[k]}</span><b>${n1(S.T[k])} 小时 · ${pc(k)}%</b></div>`).join('')}</section>
+        ${sel ? '' : `<section class="rp-fade" style="animation-delay:260ms"><h2>每个月</h2><div class="rp-bars">${months.map((m, i) => `<div><div class="rp-c" style="animation-delay:${350 + i * 40}ms">${KS.map(k => `<i style="background:${G3[k]};height:${m.s.T[k] / top * 100}%"></i>`).join('')}</div><div class="${m === busy ? 'rp-t' : ''}">${m.i}</div></div>`).join('')}</div></section>`}
+        <section class="rp-fade" style="animation-delay:300ms"><h2>每一天</h2><div class="rp-heat${sel ? ' rp-mo' : ''}">${heat}</div></section>
+        <section><h2>收入</h2><div class="rp-row"><span>收入</span><b>${yen(S.inc)}</b></div><div class="rp-row"><span>混音时薪</span><b>${S.rate ? yen(S.rate) + ' / 小时' : '—'}</b></div></section>
+        <button class="rp-share" data-share>生成朋友圈组图</button><div data-img></div>
+        <div class="rp-note">分享图不含收入、艺人和歌名 · 工时只算有记录的部分${S.untimed ? '，有 ' + S.untimed + ' 首交付没有工时记录' : ''}${sel || (now.getMonth() === 11 && now.getDate() === 31) ? '' : ' · 数字截到今天'}</div></main>`;
+      const hm = el.querySelector('.rp-heat'); if (!sel) hm.scrollLeft = Math.ceil((dayNo(now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0')) - from + 7) / 7) * 15 - hm.clientWidth;   // 全年横着放不下，停在今天这一周
       el.querySelector('[data-x]').onclick = close;
-      el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const left = el.querySelector('.tabs').scrollLeft; sel = +b.dataset.m; draw(); el.querySelector('.tabs').scrollLeft = left; el.scrollTop = 0; });
+      el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const left = el.querySelector('.rp-tabs').scrollLeft; sel = +b.dataset.m; draw(); el.querySelector('.rp-tabs').scrollLeft = left; el.scrollTop = 0; });
       el.querySelector('[data-share]').onclick = async e => { const b = e.currentTarget; b.textContent = '生成中…';
         const srcs = await shareImgs(S, { sel, Y, en: sel ? 'Monthly' : 'Year in Review', h1: sel ? Y + ' 年 ' + sel + ' 月，交付了' : Y + ' 年，交付了', busy: busy && busy.s.h ? busy : null, months });
-        b.textContent = '重新生成分享图'; const box = el.querySelector('[data-img]'); box.innerHTML = `<div class="shots">${srcs.map((u, i) => `<img alt="分享图 ${i + 1}" src="${u}">`).join('')}</div><div class="note">左右滑动 · 长按每张保存到相册 · 共 ${srcs.length} 张</div>`; box.scrollIntoView({ behavior: 'smooth' }); };
+        b.textContent = '重新生成分享图'; const box = el.querySelector('[data-img]'); box.innerHTML = `<div class="rp-shots">${srcs.map((u, i) => `<img alt="分享图 ${i + 1}" src="${u}">`).join('')}</div><div class="rp-note">左右滑动 · 长按每张保存到相册 · 共 ${srcs.length} 张</div>`; box.scrollIntoView({ behavior: 'smooth' }); };
       countUp(el);
     };
     draw();
