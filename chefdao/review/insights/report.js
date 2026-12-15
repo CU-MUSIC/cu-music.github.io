@@ -47,7 +47,7 @@
 .rp .heat{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.rp .heat::-webkit-scrollbar{display:none}
 .rp .heat i{border-radius:3px;background:#1c1c1e}
 .rp .share{display:block;width:100%;margin-top:44px;background:#f5f5f7;color:#000;font-weight:600;font-size:17px;padding:15px;border-radius:999px}
-.rp img{display:block;width:100%;border-radius:20px;margin-top:18px;border:1.5px solid #2c2c2e}
+.rp .shots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -22px 0;padding:0 22px;scrollbar-width:none}.rp .shots::-webkit-scrollbar{display:none}.rp .shots img{flex:none;width:78%;scroll-snap-align:center;border-radius:18px;border:1.5px solid #2c2c2e;animation:rpup .5s cubic-bezier(.2,.8,.2,1) backwards}.rp .shots img:nth-child(2){animation-delay:80ms}.rp .shots img:nth-child(3){animation-delay:160ms}.rp .shots img:nth-child(4){animation-delay:240ms}
 .rp .note{font-size:13px;color:#86868b;margin-top:18px;text-align:center}
 @media (prefers-reduced-motion:reduce){.rp,.rp *{animation:none!important;transition:none!important}}`;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -73,23 +73,52 @@
       songs: songs.sort((a, b) => b.h - a.h), artists: Object.entries(artists).sort((a, b) => b[1] - a[1]) };
   }
 
-  async function shareImg(S, o) {   // 1080×1440 黑卡，照海报规范；只放数量和时长，不放合作艺人
+  async function shareImgs(S, o) {   // 朋友圈组图，1080×1440 黑卡：只放数量和时长，不放收入、艺人、歌名
     try { await Promise.all(['600 40px Inter', '900 40px Archivo'].map(f => document.fonts.load(f))); } catch (e) {}
-    const W = 1080, H = 1440, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), F = (w, s, f) => { x.font = `${w} ${s}px ${f || SANS}`; };
-    x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
-    x.fillStyle = '#f5f5f7'; F(900, 46, 'Archivo,' + SANS); x.fillText('DAO', 90, 150); const bw = x.measureText('DAO').width;
-    x.fillStyle = '#a1a1a6'; F(600, 40); x.fillText(o.en, 90 + bw + 22, 150);
-    x.fillStyle = '#f5f5f7'; F(700, 86); x.fillText(o.h1, 90, 290);
-    F(600, 280); const ns = String(S.done); x.fillText(ns, 80, 560); const nw = x.measureText(ns).width; F(600, 64); x.fillText('首', 104 + nw, 560);
-    let y = 640;
-    [['开工', S.nd + ' 天'], ['工作时长', Math.round(S.h) + ' 小时'], S.streak > 1 ? ['最长连续开工', S.streak + ' 天'] : null, o.last].filter(Boolean).forEach(([l, v]) => {
-      x.fillStyle = '#2c2c2e'; x.fillRect(90, y, 900, 2); F(400, 36); x.fillStyle = '#86868b'; x.textAlign = 'left'; x.fillText(l, 90, y + 74);
-      F(600, 40); x.fillStyle = '#f5f5f7'; x.textAlign = 'right'; x.fillText(v, 990, y + 74); x.textAlign = 'left'; y += 112; });
-    x.fillStyle = '#2c2c2e'; x.fillRect(90, y, 900, 2);
-    y += 64; let at = 90; if (S.h) KS.forEach(k => { const w = 900 * S.T[k] / S.h; x.fillStyle = G3[k]; x.fillRect(at, y, Math.max(0, w - 4), 14); at += w; });
-    F(500, 30); at = 90; KS.forEach(k => { const t = NAME[k] + ' ' + (S.h ? Math.round(S.T[k] / S.h * 100) : 0) + '%'; x.fillStyle = G3[k]; x.beginPath(); x.arc(at + 9, y + 66, 9, 0, 7); x.fill(); x.fillStyle = '#a1a1a6'; x.fillText(t, at + 28, y + 77); at += 28 + x.measureText(t).width + 44; });
-    F(600, 26); x.fillStyle = '#86868b'; x.fillText('ChefDao · ENGINEER', 90, H - 80);
-    return c.toDataURL('image/png');
+    const W = 1080, H = 1440, out = [], N = o.sel ? 3 : 4, heatA = h => `rgba(245,245,247,${Math.min(1, .2 + h / 6 * .8).toFixed(2)})`;
+    const card = (i, title, sub, body) => {
+      const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), F = (w, s, f) => { x.font = `${w} ${s}px ${f || SANS}`; };
+      x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.textAlign = 'left';
+      x.fillStyle = '#f5f5f7'; F(900, 46, 'Archivo,' + SANS); x.fillText('DAO', 90, 150); const bw = x.measureText('DAO').width;
+      x.fillStyle = '#a1a1a6'; F(600, 40); x.fillText(o.en, 90 + bw + 22, 150);
+      x.fillStyle = '#f5f5f7'; F(700, 86); x.fillText(title, 90, 290);
+      if (sub) { x.fillStyle = '#a1a1a6'; F(400, 38); x.fillText(sub, 90, 360); }
+      body(x, F);
+      F(600, 28); x.fillStyle = '#86868b'; x.fillText('CU MUSIC', 90, H - 80); x.textAlign = 'right'; x.fillText(String(i).padStart(2, '0') + ' / ' + String(N).padStart(2, '0'), W - 90, H - 80);
+      out.push(c.toDataURL('image/png'));
+    };
+    const big = (x, F, v, u, y) => { x.fillStyle = '#f5f5f7'; F(600, 300); x.fillText(v, 80, y); const w = x.measureText(v).width; F(600, 64); x.fillText(u, 104 + w, y); };
+    // 1 封面：交付数
+    card(1, o.h1, '', (x, F) => { big(x, F, String(S.done), '首', 640);
+      let y = 760; [['开工', S.nd + ' 天'], ['工作时长', Math.round(S.h) + ' 小时'], S.streak > 1 ? ['最长连续开工', S.streak + ' 天'] : null].filter(Boolean).forEach(([l, v]) => {
+        x.fillStyle = '#2c2c2e'; x.fillRect(90, y, 900, 2); F(400, 36); x.fillStyle = '#86868b'; x.textAlign = 'left'; x.fillText(l, 90, y + 74);
+        F(600, 40); x.fillStyle = '#f5f5f7'; x.textAlign = 'right'; x.fillText(v, 990, y + 74); x.textAlign = 'left'; y += 112; });
+      x.fillStyle = '#2c2c2e'; x.fillRect(90, y, 900, 2); });
+    // 2 时间花在哪
+    card(2, '时间花在哪', S.nd ? '开工日平均 ' + n1(S.h / S.nd) + ' 小时' : '', (x, F) => { big(x, F, String(Math.round(S.h)), '小时', 700);
+      let y = 820; KS.forEach(k => { const p = S.h ? S.T[k] / S.h : 0;
+        F(600, 44); x.fillStyle = '#f5f5f7'; x.textAlign = 'left'; x.fillText(NAME[k], 90, y); x.textAlign = 'right'; F(500, 40); x.fillStyle = '#a1a1a6'; x.fillText(Math.round(S.T[k]) + ' 小时 · ' + Math.round(p * 100) + '%', 990, y); x.textAlign = 'left';
+        x.fillStyle = '#1c1c1e'; x.fillRect(90, y + 30, 900, 16); x.fillStyle = G3[k]; x.fillRect(90, y + 30, Math.max(p > 0 ? 16 : 0, 900 * p), 16); y += 150; }); });
+    // 3 每个月（全年才有）
+    if (!o.sel) card(3, o.busy ? '最忙的是 ' + o.busy.i + ' 月' : '每个月', o.busy ? o.busy.i + ' 月工作 ' + Math.round(o.busy.s.h) + ' 小时，交付 ' + o.busy.s.done + ' 首' : '', (x, F) => {
+      const gw = 16, cw = (900 - 11 * gw) / 12, top = Math.max(1, ...o.months.map(m => m.s.h)), base = 1150, hh = 640;
+      for (let i = 0; i < 12; i++) { const m = o.months[i], cx = 90 + i * (cw + gw); x.fillStyle = '#1c1c1e'; x.fillRect(cx, base - hh, cw, hh);
+        if (m) { let y = base; KS.forEach(k => { const h = m.s.T[k] / top * hh; if (h > 0) { x.fillStyle = G3[k]; x.fillRect(cx, y - h, cw, h); y -= h + (h > 4 ? 2 : 0); } }); }
+        F(m && o.busy && m.i === o.busy.i ? 700 : 500, 30); x.fillStyle = m && o.busy && m.i === o.busy.i ? '#f5f5f7' : '#86868b'; x.textAlign = 'center'; x.fillText(String(i + 1), cx + cw / 2, base + 56); }
+      x.textAlign = 'left'; });
+    // 4 每一天：全年 = 每月一行；单月 = 月历
+    card(N, '开工 ' + S.nd + ' 天', S.streak > 1 ? '最长连续 ' + S.streak + ' 天' : '', (x, F) => {
+      const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.fill(); };
+      const cell = (k, X, Y, z) => { const v = S.days[k]; x.fillStyle = v ? heatA(v.h) : '#1c1c1e'; rr(X, Y, z, z, z * .22); };
+      if (!o.sel) { const z = 22, g = 4.2, L = 180;
+        for (let m = 1; m <= 12; m++) { const Y = 470 + (m - 1) * 66, nd = new Date(o.Y, m, 0).getDate(); F(500, 30); x.fillStyle = '#86868b'; x.fillText(m + ' 月', 90, Y + 24);
+          for (let d = 1; d <= nd; d++) cell(o.Y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'), L + (d - 1) * (z + g), Y, z); } }
+      else { const z = 112, g = 16, first = new Date(o.Y, o.sel - 1, 1), lead = (first.getDay() + 6) % 7, nd = new Date(o.Y, o.sel, 0).getDate();
+        F(500, 30); x.fillStyle = '#86868b'; x.textAlign = 'center'; '一二三四五六日'.split('').forEach((w, i) => x.fillText(w, 90 + i * (z + g) + z / 2, 470));
+        for (let d = 1; d <= nd; d++) { const p = lead + d - 1, X = 90 + (p % 7) * (z + g), Y = 500 + Math.floor(p / 7) * (z + g), k = o.Y + '-' + String(o.sel).padStart(2, '0') + '-' + String(d).padStart(2, '0'), v = S.days[k];
+          cell(k, X, Y, z); F(600, 32); x.fillStyle = !v ? '#86868b' : .2 + v.h / 6 * .8 > .6 ? '#000' : '#f5f5f7'; x.fillText(String(d), X + z / 2, Y + z / 2 + 11); }
+        x.textAlign = 'left'; } });
+    return out;
   }
 
   const still = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -129,16 +158,15 @@
           ${KS.map(k => `<div class="row"><span><i style="background:${G3[k]}"></i>${NAME[k]}</span><b>${n1(S.T[k])} 小时 · ${pc(k)}%</b></div>`).join('')}</section>
         ${sel ? '' : `<section class="fade" style="animation-delay:260ms"><h2>每个月</h2><div class="bars">${months.map((m, i) => `<div><div class="c" style="animation-delay:${350 + i * 40}ms">${KS.map(k => `<i style="background:${G3[k]};height:${m.s.T[k] / top * 100}%"></i>`).join('')}</div><div class="${m === busy ? 't' : ''}">${m.i}</div></div>`).join('')}</div></section>`}
         <section class="fade" style="animation-delay:300ms"><h2>每一天</h2><div class="heat">${heat}</div></section>
-        ${S.songs.length ? `<section><h2>花时间最多的歌</h2>${S.songs.slice(0, 5).map(s => `<div class="row"><span style="color:#f5f5f7">${esc(s.n)}</span><b>${n1(s.h)} 小时</b></div>`).join('')}</section>` : ''}
         <section><h2>收入</h2><div class="row"><span>收入</span><b>${yen(S.inc)}</b></div><div class="row"><span>混音时薪</span><b>${S.rate ? yen(S.rate) + ' / 小时' : '—'}</b></div></section>
-        <button class="share" data-share>生成分享图</button><div data-img></div>
+        <button class="share" data-share>生成朋友圈组图</button><div data-img></div>
         <div class="note">分享图不含收入、艺人和歌名 · 工时只算有记录的部分${S.untimed ? '，有 ' + S.untimed + ' 首交付没有工时记录' : ''}${sel || (now.getMonth() === 11 && now.getDate() === 31) ? '' : ' · 数字截到今天'}</div></main>`;
       const hm = el.querySelector('.heat'); if (!sel) hm.scrollLeft = Math.ceil((dayNo(now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0')) - from + 7) / 7) * 15 - hm.clientWidth;   // 全年横着放不下，停在今天这一周
       el.querySelector('[data-x]').onclick = close;
       el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const left = el.querySelector('.tabs').scrollLeft; sel = +b.dataset.m; draw(); el.querySelector('.tabs').scrollLeft = left; el.scrollTop = 0; });
       el.querySelector('[data-share]').onclick = async e => { const b = e.currentTarget; b.textContent = '生成中…';
-        const src = await shareImg(S, { en: sel ? 'Monthly' : 'Year in Review', h1: sel ? Y + ' 年 ' + sel + ' 月，交付了' : Y + ' 年，交付了', last: four && !sel ? ['最忙的月份', busy.i + ' 月'] : null });
-        b.textContent = '生成分享图'; const box = el.querySelector('[data-img]'); box.innerHTML = `<img alt="分享图" src="${src}"><div class="note">长按图片保存到相册</div>`; box.scrollIntoView({ behavior: 'smooth' }); };
+        const srcs = await shareImgs(S, { sel, Y, en: sel ? 'Monthly' : 'Year in Review', h1: sel ? Y + ' 年 ' + sel + ' 月，交付了' : Y + ' 年，交付了', busy: busy && busy.s.h ? busy : null, months });
+        b.textContent = '重新生成分享图'; const box = el.querySelector('[data-img]'); box.innerHTML = `<div class="shots">${srcs.map((u, i) => `<img alt="分享图 ${i + 1}" src="${u}">`).join('')}</div><div class="note">左右滑动 · 长按每张保存到相册 · 共 ${srcs.length} 张</div>`; box.scrollIntoView({ behavior: 'smooth' }); };
       countUp(el);
     };
     draw();
