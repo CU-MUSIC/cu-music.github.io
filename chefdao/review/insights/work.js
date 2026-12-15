@@ -58,7 +58,7 @@
   const yen = x => '¥' + Math.round(x).toLocaleString('en-US'), hr = x => (Math.round(x * 10) / 10) + 'h';
   const dur = x => { const t = Math.round(x * 6) * 10; if (t <= 0) return x > 0 ? '10分' : ''; const h = Math.floor(t / 60), m = t % 60; return h ? h + '小时' + (m ? m + '分' : '') : m + '分'; };   // 细一点的地方用：2小时20分
   const FULL = 6;   // 周柱状图顶格 = 6 小时（平时一天 1–3 小时，最多 5 个多小时）
-  const RING = [['r', 2, 17.9], ['e', 2, 13.9], ['m', 2, 9.9]];   // 日历三圈：类别、转满一圈的小时数、半径（外→内：录音、编辑、混音）
+  const RING = [['m', 2, 17.9], ['e', 2, 13.9], ['r', 2, 9.9]];   // 日历三圈：类别、转满一圈的小时数、半径（外→内：混音、编辑、录音）
   // 像 Apple 健身圆环：从 12 点顺时针画；超过一圈接着转第二圈，圈头压一个影子
   const rings = v => '<svg viewBox="0 0 40 40">' + RING.map(([k, goal, R]) => {
     const p = (v[k] || 0) / goal, at = (t, cls, rad) => `<circle class="${cls}" cx="${(20 + R * Math.cos(t * 2 * Math.PI)).toFixed(2)}" cy="${(20 + R * Math.sin(t * 2 * Math.PI)).toFixed(2)}" r="${rad}"/>`;
@@ -190,13 +190,13 @@
     const dayBox = day ? `<div class="wk-day">${dRows.length ? dRows.map(p => { const h = p.d[day], r = Math.min(h, (p.dr && p.dr[day]) || 0), e = Math.min(h - r, (p.de && p.de[day]) || 0), m = h - r - e, parts = [['录音', r], ['编辑', e], ['混音', m]].filter(x => x[1] > 0.01); return `<div class="wk-row"><b>${G.esc(p.n)}</b><em>${dur(h)}</em>${parts.length > 1 || (hasR && parts.length) ? `<small>${parts.map(x => x[0] + ' ' + dur(x[1])).join(' · ')}</small>` : ''}</div>`; }).join('') : '<div class="msg">这一天没有工时记录</div>'}</div>` : '';
     const delivered = S.list.map(({ p, amt, tag }) => `<a class="wk-row" href="https://www.notion.so/${p.id}" target="_blank" rel="noopener"><b>${G.esc(p.n)}</b><em>${yen(amt)}</em><small>${G.esc([tag ? tag + '（全款 ' + yen(p.net) + '）' : '', p.ar.join('、'), p.mix ? hr(p.mix) + (p.net ? ' · ' + yen(p.net / p.mix) + '/h' : '') : '没有工时记录'].filter(Boolean).join(' · '))}</small></a>`).join('');
     const numBody = `<div class="wk-nav"><button data-wm="-1" aria-label="上个月">‹</button><b>${Y} 年 ${M + 1} 月</b><button data-wm="1" aria-label="下个月">›</button>${isNow ? '' : '<button class="now" data-wm="0">本月</button>'}</div>${cards}
-      <div class="wk-cal${anim}">${cal}</div>${hasR ? `<div class="wk-lg wk-clg">${KS.map(k => `<span><i class="${k[0] === 'm' ? '' : k[0]}"></i>${k[1]}</span>`).join('')}<span style="margin-left:auto">每圈 2 小时</span></div>` : ''}${dayBox}<div class="wk-h">${isNow ? '本月' : M + 1 + ' 月'}收入 · ${S.list.length} 首 · ${yen(S.inc)}</div>${delivered || '<div class="msg">这个月还没有收入</div>'}`;
+      <div class="wk-cal${anim}">${cal}</div>${hasR ? `<div class="wk-lg wk-clg">${KS.slice().reverse().map(k => `<span><i class="${k[0] === 'm' ? '' : k[0]}"></i>${k[1]}</span>`).join('')}<span style="margin-left:auto">每圈 2 小时</span></div>` : ''}${dayBox}<div class="wk-h">${isNow ? '本月' : M + 1 + ' 月'}收入 · ${S.list.length} 首 · ${yen(S.inc)}</div>${delivered || '<div class="msg">这个月还没有收入</div>'}`;
     // ④ 专辑进度
     const am = {}; WK.rows.forEach(p => { if (single(p) || nCancel(p)) return; const g = am[p.al] || (am[p.al] = { name: p.al, total: 0, done: 0, last: '' }); g.total++; if (nDone(p)) g.done++; const l = last(p); if (l > g.last) g.last = l; });
     const albums = Object.values(am).filter(g => g.done < g.total).sort((a, b) => (a.last || '9') < (b.last || '9') ? -1 : 1);
     const alBody = albums.map(g => { const a = ago(g.last), stall = a != null && a >= 14; return `<div class="wk-al"><div class="t"><b>${G.esc(g.name)}</b><span class="${stall ? 'warn' : ''}">${g.done}/${g.total} 首 · ${a == null ? '还没开工' : a === 0 ? '今天动过' : a + ' 天' + (stall ? '没动了' : '前')}</span></div><div class="bar"><i style="width:${pct(g.done, g.total)}%"></i></div></div>`; }).join('');
     const stalled = albums.filter(g => { const a = ago(g.last); return a != null && a >= 14; }).length;
-    const rpt = `<div class="wk-rpt">推送到手机：<button data-rp="day">日报</button><button data-rp="week">周报</button><button data-rp="month">月报</button><span>每天 10:00 · 周日 21:00 · 每月 1 号</span></div>`;
+    const rpt = `<button class="wk-more" id="wkYear">${T0.getFullYear()} 年度总结 · 月报</button><div class="wk-rpt">推送到手机：<button data-rp="day">日报</button><button data-rp="week">周报</button><button data-rp="month">月报</button><span>每天 10:00 · 周日 21:00 · 每月 1 号</span></div>`;
     return bar + nowCard + meList
       + (sh.length ? fold('shelf', '搁置的', sh.length + ' 首 · 逾期很久没动', 0, sh.map(rowHtml).join('')) : '')
       + fold('wait', '等别人', others.length + ' 首' + (nudges ? ' · ' + nudges + ' 首该催了' : ''), nudges, waitBody)
@@ -213,6 +213,7 @@
     G.root.querySelectorAll('[data-wt]').forEach(c => c.onclick = () => { const k = c.dataset.wt, v = prompt(k === 'inc' ? '月收入目标（元）' : '月工时目标（小时）', target(k)); if (v == null) return; const n = parseFloat(v); if (n > 0) { ls.set('insights:w' + k, n); G.render(); } });
     G.root.querySelectorAll('[data-rp]').forEach(b => b.onclick = async () => { const k = b.dataset.rp, nm = b.textContent; b.textContent = '发送中…';
       try { const j = await (await fetch(G.API + '/work/report?kind=' + k + '&send=1', { headers: { Authorization: 'Bearer ' + G.KEY } })).json(); b.textContent = nm; G.toast(j.ok ? (j.sent && j.sent.length ? nm + '已发到手机：' + j.title : nm + '已生成，但没有设备可推送') : '没发出去（' + (j.err || '') + '）', 3500); } catch (e) { b.textContent = nm; G.toast('没发出去，检查网络', 3000); } });
+    const yr = q('#wkYear'); if (yr) yr.onclick = () => window.openReport(WK.rows);
     const al = q('#wkAll'); if (al) al.onclick = () => { allMe = !allMe; G.render(); };
   };
 })();
