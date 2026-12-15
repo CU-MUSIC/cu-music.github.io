@@ -186,7 +186,7 @@
         ${S.late ? `<section><h2>深夜</h2><div class="rp-row"><span>最晚收工</span><b>${hhmm(S.late.m)} · ${md(S.late.k)}</b></div>${S.lateN ? `<div class="rp-row"><span>过了午夜还在做</span><b>${S.lateN} 天</b></div>` : ''}</section>` : ''}
         <section class="rp-fade" style="animation-delay:300ms"><h2>每一天</h2><div class="rp-heat${sel ? ' rp-mo' : ''}">${heat}</div></section>
         <section><h2>收入</h2><div class="rp-row"><span>收入</span><b>${yen(S.inc)}</b></div><div class="rp-row"><span>混音时薪</span><b>${S.rate ? yen(S.rate) + ' / 小时' : '—'}</b></div></section>
-        <div class="rp-pick"><button class="rp-share" data-share="34">3:4 组图<small>朋友圈 · 小红书</small></button><button class="rp-share" data-share="916">9:16 组图<small>抖音</small></button></div><div data-img></div>
+        <a class="rp-share" style="display:block;text-align:center;text-decoration:none;margin-top:44px" href="/chefdao/review/insights/y26/story/" target="_blank">▶ 播放 2026 年度故事</a><div class="rp-pick" style="margin-top:10px"><button class="rp-share" data-share="34">3:4 组图<small>朋友圈 · 小红书</small></button><button class="rp-share" data-share="916">9:16 组图<small>抖音</small></button></div><div data-img></div>
         <div class="rp-note">分享图不含收入、艺人和歌名 · 工时只算有记录的部分${S.untimed ? '，有 ' + S.untimed + ' 首交付没有工时记录' : ''}${sel || (now.getMonth() === 11 && now.getDate() === 31) ? '' : ' · 数字截到今天'}</div></main>`;
       const hm = el.querySelector('.rp-heat'); if (!sel) hm.scrollLeft = Math.ceil((dayNo(now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0')) - from + 7) / 7) * 15 - hm.clientWidth;   // 全年横着放不下，停在今天这一周
       el.querySelector('[data-x]').onclick = close;

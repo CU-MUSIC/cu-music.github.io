@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#121212">
+<title>DAO · 2026 Year in Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121212;--fg:#e8e8ea;--mu:#8e8e93;--ln:#2c2c2e;--g:#6fb592;--vh:100vh;--e:cubic-bezier(.2,.8,.2,1)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:Inter,-apple-system,"PingFang SC",sans-serif;font-feature-settings:"tnum";overflow:hidden}
+#s{height:var(--vh);overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}#s::-webkit-scrollbar{display:none}
+.pg{height:var(--vh);scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;display:flex;flex-direction:column;
+  padding:calc(28px + env(safe-area-inset-top)) 28px calc(34px + env(safe-area-inset-bottom))}
+.pg::before{content:"";position:absolute;width:140vw;height:140vw;left:-20vw;top:-30vw;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.06),transparent 60%);
+  opacity:0;transform:scale(.8);transition:1.6s var(--e);pointer-events:none}
+.pg.on::before{opacity:1;transform:none}.pg.gr::before{background:radial-gradient(circle,rgba(111,181,146,.14),transparent 60%)}
+.hd{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mu);font-weight:500}.dao{font:900 18px Archivo;font-stretch:125%;color:var(--fg);letter-spacing:.3px}
+.rg{margin-left:auto}
+.ft{margin-top:auto;display:flex;justify-content:space-between;font:600 11px Inter;letter-spacing:1px;color:#636366}
+h2{font:600 30px/1.3 "PingFang SC",Inter;margin-top:8vh;letter-spacing:.5px}
+.sub{font:15px/1.7 "PingFang SC";color:var(--mu);margin-top:6px}
+.big{font:700 min(30vw,150px)/1 Inter;letter-spacing:-.04em;margin:4vh 0 3vh}.big small{display:inline-block;white-space:nowrap;font:600 18px "PingFang SC";letter-spacing:0;margin-left:8px;color:var(--fg)}
+.rows{border-top:1px solid var(--ln)}.r{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--ln);font:15px "PingFang SC";color:#aeaeb2}.r b{color:var(--fg);font-weight:600;font-family:Inter,"PingFang SC"}
+.a{opacity:0;transform:translateY(26px);transition:opacity .9s var(--e),transform .9s var(--e);transition-delay:var(--d,0s)}
+.on .a{opacity:1;transform:none}
+.cap{font:12px "PingFang SC";color:var(--mu);margin-top:8px}
+/* 柱状图 */
+.bars{display:flex;align-items:flex-end;gap:5px;height:var(--h,28vh)}.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;align-items:center}
+.bars i{display:block;width:100%;border-radius:4px;background:#3a3a3c;transform:scaleY(0);transform-origin:bottom;transition:transform 1s var(--e);transition-delay:calc(var(--k)*45ms + .3s)}
+.bars i.hi{background:var(--fg)}.bars i.gn{background:var(--g)}.on .bars i{transform:none}
+.bars span{font:10px Inter;color:var(--mu);margin-top:6px;height:12px}.bars span.hi{color:var(--fg);font-weight:700}
+.hb{margin-top:16px}.hb .t{display:flex;justify-content:space-between;font:15px "PingFang SC";color:#aeaeb2;margin-bottom:8px}.hb .t b{color:var(--fg)}
+.hb .tr{height:8px;border-radius:4px;background:#242426;overflow:hidden}.hb .tr i{display:block;height:100%;border-radius:4px;width:var(--w);transform:scaleX(0);transform-origin:left;transition:transform 1.1s var(--e);transition-delay:var(--d,.4s)}
+.on .hb .tr i{transform:none}
+/* 封面 */
+.cover{justify-content:center;align-items:flex-start}
+.cover .yr{font:900 min(25vw,150px)/.9 Archivo;font-stretch:125%;letter-spacing:-.02em}
+.cover .t{font:600 22px "PingFang SC";margin-top:18px}
+.hint{position:absolute;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));text-align:center;font:13px "PingFang SC";color:var(--mu);animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.rings circle{fill:none;stroke-width:2.2;stroke-dasharray:110;stroke-dashoffset:110;transition:stroke-dashoffset 1.6s var(--e)}.on .rings circle{stroke-dashoffset:0}.rings circle+circle{transition-delay:.35s}
+/* 圆环百分比 */
+.ring{position:relative;width:min(56vw,240px);aspect-ratio:1;margin:4vh 0 3vh}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:14;stroke-linecap:round}.ring .bg{stroke:#242426}.ring .fg{stroke:var(--fg);stroke-dasharray:var(--c);stroke-dashoffset:var(--c);transition:stroke-dashoffset 1.8s var(--e) .3s}
+.on .ring .fg{stroke-dashoffset:var(--o)}.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 56px Inter;letter-spacing:-.03em}
+/* 点阵 */
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:9px;margin:4vh 0 3vh;max-width:330px}.dots i{aspect-ratio:1;border-radius:50%;background:#2c2c2e;transform:scale(0);transition:transform .5s var(--e);transition-delay:calc(var(--k)*22ms + .2s)}
+.dots i.n{background:var(--fg)}.on .dots i{transform:none}
+/* 热力格 */
+.heat{display:grid;grid-template-columns:28px repeat(31,1fr);gap:4px 3px;margin-top:6vh;align-items:center}.heat em{font:10px "PingFang SC";color:var(--mu);font-style:normal}
+.heat i{aspect-ratio:.42;border-radius:2px;background:#242426;opacity:0;transition:opacity .4s;transition-delay:calc(var(--k)*3ms + .2s)}.on .heat i{opacity:1}
+.heat i.l1{background:#48484a}.heat i.l2{background:#8e8e93}.heat i.l3{background:#d1d1d6}.heat i.l4{background:var(--fg)}
+/* 时钟 */
+.clock{width:min(46vw,190px);aspect-ratio:1;margin:3vh 0 2vh;position:relative}.clock svg{width:100%;height:100%}
+.clock .hh,.clock .mm{transform-origin:50px 50px;transition:transform 2.2s var(--e) .3s}.on .clock .hh{transform:rotate(165deg)}.on .clock .mm{transform:rotate(180deg)}
+/* 进度点 */
+#nav{position:fixed;right:5px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:5}#nav i{width:4px;height:4px;border-radius:2px;background:#48484a;transition:.4s var(--e)}#nav i.on{height:16px;background:var(--fg)}
+.end{justify-content:center}.end a{display:block;text-align:center;margin-top:14px;padding:15px;border-radius:14px;background:var(--fg);color:var(--bg);font:600 16px "PingFang SC";text-decoration:none}
+.end a.s{background:#2c2c2e;color:var(--fg)}
+.g{color:var(--g)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div id="s"></div><div id="nav"></div>
+<script>
+const D = {"heat": "11122111111112111010111100000000001111111002121002110110000011102101100100000121011103212231100111111021111100102211210112101110000021222123211311121101112203211122424332101221131123210233222121143341212422422232112200001200123211111111101213220111222003111111111111221210012111110123110111111012112312212211112322123211322112100211020000212122342210000000000000000", "mh": [25, 16, 27, 34, 37, 63, 91, 35, 37, 39, 55, 28], "lh": [78, 21, 61, 13, 12, 0, 5, 4, 14, 41, 21, 35, 24, 109, 76, 71, 108, 117, 96, 52, 104, 116, 135, 106], "wd": [73, 68, 56, 72, 76, 69, 75], "pos": [38, 52, 68, 62, 40, 18, 23, 6, 9, 3], "split": [355, 107, 26], "T": 488, "days": 277, "streak": 33, "songs": 114, "act": 61, "new": 49, "multi": 24, "top": 17, "cm": 319, "fx": 256, "ver": 180, "vs": 58, "topv": 11, "lhrs": 45, "who": 99, "ctry": 8, "peak": 22, "ends": 137, "mid": 58, "late": "05:30"};
+const ring = '<svg class="rings rg" width="46" height="28" viewBox="0 0 46 28"><circle cx="14" cy="14" r="12" stroke="#e8e8ea"/><circle cx="32" cy="14" r="12" stroke="#6fb592"/></svg>';
+const hd = (t, dm) => `<div class="hd"><span class="dao">DAO</span><span>${t || '2026 Year in Review'}</span>${dm ? ring : ''}</div>`;
+const ft = l => `<div class="ft a" style="--d:1.2s"><span>CU MUSIC</span><span>${l || ''}</span></div>`;
+const N = (n, dec) => `<span data-n="${n}" data-dec="${dec || 0}">0</span>`;
+const rows = (a, d0) => '<div class="rows">' + a.map((x, i) => `<div class="r a" style="--d:${(d0 || .7) + i * .12}s"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('') + '</div>';
+const bars = (v, lab, hi, h, cls) => { const m = Math.max(...v); return `<div class="bars" style="--h:${h || '28vh'}">` + v.map((x, i) => { const on = Array.isArray(hi) ? hi.includes(i) : i === hi;
+  return `<div><i class="${on ? (cls || 'hi') : ''}" style="height:${Math.max(2, x / m * 100)}%;--k:${i}"></i><span class="${on ? 'hi' : ''}">${lab[i] ?? ''}</span></div>`; }).join('') + '</div>'; };
+const hb = (a, mx, d0) => a.map((x, i) => `<div class="hb a" style="--d:${(d0 || .5) + i * .1}s"><div class="t"><b>${x[0]}</b><span>${x[1]}</span></div><div class="tr"><i style="--w:${x[2] / mx * 100}%;background:${x[3] || (i ? '#8e8e93' : 'var(--fg)')};--d:${(d0 || .5) + i * .1 + .2}s"></i></div></div>`).join('');
+const C = 2 * Math.PI * 70;
+const P = [];
+// 封面
+P.push(`<section class="pg cover">${hd()}<div style="margin:auto 0"><div class="yr a" style="--d:.15s">2026</div><div class="t a" style="--d:.45s">这一年，一起做过的歌</div><p class="sub a" style="--d:.65s">刀大厨 ChefDao · 录音 / 人声制作 / 混音</p></div><div class="hint">上滑开始 ↑</div></section>`);
+P.push(`<section class="pg">${hd()}<h2 class="a" style="--d:.1s">2026 年，做完了</h2><div class="big a" style="--d:.3s">${N(D.songs)}<small>首</small></div>${rows([['开工', D.days + ' 天'], ['工作时长', D.T + ' 小时'], ['合作艺人', D.act + ' 位']])}${ft()}</section>`);
+const pct = Math.round(84 / 114 * 100);
+P.push(`<section class="pg">${hd()}<h2 class="a" style="--d:.1s">大部分的歌<br>来自回头再找的人</h2><div class="ring a" style="--d:.2s;--c:${C};--o:${C * (1 - pct / 100)}"><svg viewBox="0 0 160 160"><circle class="bg" cx="80" cy="80" r="70"/><circle class="fg" cx="80" cy="80" r="70"/></svg><b>${N(pct)}%</b></div>
+  ${rows([['来自合作不止一次的艺人', '84 / 114 首'], ['往年的老朋友，今年又回来', '12 位'], ['合作最多的一位', D.top + ' 首']], .9)}${ft()}</section>`);
+P.push(`<section class="pg">${hd()}<h2 class="a" style="--d:.1s">改版有多快</h2><p class="sub a" style="--d:.2s">审听页 10 月 18 日上线以来</p><div class="big a" style="--d:.3s">${N(16)}<small>小时 · 两版之间的中位数</small></div>
+  ${hb([['24 小时内交出下一版', '57%', 57], ['其余', '43%', 43, '#3a3a3c']], 100, .6)}${rows([['一首歌从第一版到定稿', '中位数 4 天'], ['新版最常上传', '晚上 8 点']], 1)}${ft()}</section>`);
+P.push(`<section class="pg">${hd()}<h2 class="a" style="--d:.1s">客户提的意见</h2><p class="sub a" style="--d:.2s">每一条都钉在歌的某一秒上</p><div class="big a" style="--d:.3s">${N(D.cm)}<small>条</small></div>
+  ${hb([['标了已改', D.fx + ' 条 · ' + Math.round(D.fx / D.cm * 100) + '%', D.fx]], D.cm, .6)}${rows([['上传的版本', D.ver + ' 版 · ' + D.vs + ' 首歌'], ['平均每首', (D.ver / D.vs).toFixed(1) + ' 版'], ['2 版以内定稿', '62% 的歌']], .9)}${ft()}</section>`);
+P.push(`<section class="pg">${hd()}<h2 class="a" style="--d:.1s">今年新认识</h2><p class="sub a" style="--d:.2s">${D.act} 位合作艺人里，白点是第一次合作</p><div class="dots">${Array.from({ length: D.act }, (_, i) => `<i class="${i < D.new ? 'n' : ''}" style="--k:${i}"></i>`).join('')}</div>
+  <div class="big a" style="--d:1.2s;margin:0 0 2vh;font-size:min(20vw,96px)">${N(D.new)}<small>位新朋友</small></div>${ft()}</section>`);
+const bm = D.mh.indexOf(Math.max(...D.mh));
+P.push(`<section class="pg">${hd()}<h2 class="a" style="--d:.1s">最忙的是 ${bm + 1} 月</h2><p class="sub a" style="--d:.2s">${bm + 1} 月工作 ${D.mh[bm]} 小时</p><div style="margin-top:auto"></div>${bars(D.mh, D.mh.map((_, i) => i + 1), bm, '42vh')}<p class="cap a" style="--d:.9s">每月工时（小时）</p>${ft()}</section>`);
+let hm = '', k = 0; for (let m = 0; m < 12; m++) { hm += `<em>${m + 1}月</em>`; const nd = new Date(2026, m + 1, 0).getDate(); for (let d = 0; d < 31; d++) { if (d < nd) { hm += `<i class="l${D.heat[k]}" style="--k:${k}"></i>`; k++; } else hm += '<span></span>'; } }
+P.push(`<section class="pg">${hd()}<h2 class="a" style="--d:.1s">开工 ${N(D.days)} 天</h2><p class="sub a" style="--d:.2s">最长连续 ${D.streak} 天没停</p><div class="heat">${hm}</div>${ft()}</section>`);
+P.push(`<section class="pg">${hd()}<h2 class="a" style="--d:.1s">客户意见里<br>最常出现的词</h2><p class="sub a" style="--d:.2s">${D.cm} 条意见里，提到这个词的条数</p><div style="margin-top:3vh"></div>${hb([['人声', '44', 44], ['效果', '26', 26], ['伴奏', '25', 25], ['混响', '16', 16], ['和声', '16', 16], ['延迟', '12', 12]].map(x => [x[0], x[1] + ' 条', x[2]]), 44, .4)}${ft()}</section>`);
+P.push(`<section class="pg">${hd()}<h2 class="a" style="--d:.1s">过了午夜还在做</h2><p class="sub a" style="--d:.2s">最晚一次 ${D.late} 收工</p>
+  <div class="clock a" style="--d:.2s"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#2c2c2e" stroke-width="2"/>${Array.from({ length: 12 }, (_, i) => `<line x1="50" y1="8" x2="50" y2="${i % 3 ? 12 : 15}" stroke="#636366" stroke-width="2" transform="rotate(${i * 30} 50 50)"/>`).join('')}<line class="hh" x1="50" y1="50" x2="50" y2="26" stroke="#e8e8ea" stroke-width="4" stroke-linecap="round"/><line class="mm" x1="50" y1="50" x2="50" y2="14" stroke="#8e8e93" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="50" r="3" fill="#e8e8ea"/></svg></div>
+  <div class="big a" style="--d:.6s;margin:1vh 0 2vh">${N(D.mid)}<small>天</small></div>${bars(D.wd, ['一', '二', '三', '四', '五', '六', '日'], 6, '12vh')}<p class="cap a" style="--d:1s">一周七天的工时：周日也没停</p>${ft()}</section>`);
+P.push(`<section class="pg">${hd()}<h2 class="a" style="--d:.1s">时间花在哪</h2><p class="sub a" style="--d:.2s">开工日平均 ${(D.T / D.days).toFixed(1)} 小时</p><div class="big a" style="--d:.3s">${N(D.T)}<small>小时</small></div>
+  ${hb([['混音', D.split[0] + ' 小时', D.split[0]], ['编辑', D.split[1] + ' 小时', D.split[1]], ['录音', D.split[2] + ' 小时', D.split[2], '#636366']], D.T, .6)}${ft()}</section>`);
+P.push(`<section class="pg">${hd()}<h2 class="a" style="--d:.1s">客户怎么听</h2><p class="sub a" style="--d:.2s">${D.who} 位听众，来自 ${D.ctry} 个国家和地区</p><div class="big a" style="--d:.3s">${N(D.lhrs)}<small>小时 · 在审听页</small></div>
+  ${bars(D.lh, D.lh.map((_, i) => i % 3 ? '' : i), D.peak, '18vh')}<p class="cap a" style="--d:1s">几点在听：最多是晚上 ${D.peak} 点</p>${rows([['完整听完', D.ends + ' 遍']], 1.1)}${ft()}</section>`);
+P.push(`<section class="pg">${hd()}<h2 class="a" style="--d:.1s">意见集中在<br>1:00–2:00</h2><p class="sub a" style="--d:.2s">多半是第一段副歌</p><div class="big a" style="--d:.3s">${N(41)}<small>% 的意见在这一分钟</small></div><div style="margin-top:auto"></div>
+  ${bars(D.pos, ['0:00', '', '1:00', '', '2:00', '', '3:00', '', '4:00', ''], [2, 3], '22vh')}<p class="cap a" style="--d:.9s">每 30 秒收到的意见条数</p>${ft()}</section>`);
+// 刀门
+P.push(`<section class="pg gr">${hd('刀门 · 2026', 1)}<h2 class="a" style="--d:.1s">刀门会员，每首省下</h2><p class="sub a" style="--d:.2s">混音与制作人费终身 8 折</p><div class="big a" style="--d:.3s"><span class="g">¥</span>${N(138)}<small>/ 首</small></div>
+  ${rows([['入会费', '¥99'], ['回本', '第一首就回本'], ['今年会员单', '约 100 首']])}${ft('刀门')}</section>`);
+P.push(`<section class="pg gr">${hd('刀门 · 2026', 1)}<h2 class="a" style="--d:.1s">加速通道</h2><p class="sub a" style="--d:.2s">会员单排在前面，交付更快</p><div class="big a" style="--d:.3s">3–4<small>个工作日</small></div>
+  ${hb([['刀门会员', '6–9 个工作日', 9, 'var(--g)'], ['标准', '10–12 个工作日', 12, '#8e8e93']], 12, .6)}${ft('刀门')}</section>`);
+P.push(`<section class="pg gr">${hd('刀门 · 2026', 1)}<h2 class="a" style="--d:.1s">主厨之选</h2><p class="sub a" style="--d:.2s">会员投 demo，按时间点逐段写反馈</p><div class="big a" style="--d:.3s">${N(31)}<small>首 demo</small></div>
+  ${rows([['投稿的会员', '20 位'], ['收到反馈', '25 首 · 81%']])}${ft('刀门')}</section>`);
+P.push(`<section class="pg end">${hd()}<div style="margin:auto 0"><h2 class="a" style="--d:.1s;font-size:34px">谢谢一起做歌的<br>每一位</h2><p class="sub a" style="--d:.3s">2027 见。</p>
+  <a class="a" style="--d:.6s" href="../">存图片到相册</a><a class="a s" style="--d:.7s" href="#" onclick="document.getElementById('s').scrollTo({top:0,behavior:'smooth'});return false">从头再看一遍</a></div>${ft()}</section>`);
+const s = document.getElementById('s'); s.innerHTML = P.join('');
+const pgs = [...s.children], nav = document.getElementById('nav'); nav.innerHTML = pgs.map(() => '<i></i>').join('');
+const setVh = () => document.documentElement.style.setProperty('--vh', innerHeight + 'px'); setVh(); addEventListener('resize', setVh);
+const count = el => { const to = +el.dataset.n, dec = +el.dataset.dec, t0 = performance.now(), dur = 1400;
+  const f = t => { const p = Math.min(1, (t - t0) / dur), v = to * (1 - Math.pow(1 - p, 3)); el.textContent = dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en'); if (p < 1 && el.closest('.on')) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+const io = new IntersectionObserver(es => es.forEach(e => { const p = e.target, i = pgs.indexOf(p);
+  if (e.isIntersecting) { p.classList.add('on'); nav.children[i].classList.add('on'); p.querySelectorAll('[data-n]').forEach(el => setTimeout(() => count(el), 300)); }
+  else { p.classList.remove('on'); nav.children[i].classList.remove('on'); p.querySelectorAll('[data-n]').forEach(el => el.textContent = '0'); } }), { root: s, threshold: .55 });
+pgs.forEach(p => io.observe(p));
+</script></body></html>
