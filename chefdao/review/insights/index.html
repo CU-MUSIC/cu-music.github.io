@@ -172,6 +172,7 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 /* 顶部三个分区：审听 / 价格页 / 订单 */
 .lbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:-6px 0 22px;font-size:14px;color:var(--text-3)}
 .lbar .lfilt{margin:0;padding:0;overflow:visible;flex-wrap:wrap}.lbar .lr{display:flex;align-items:center;gap:8px;margin-left:auto}.lbar .lsort,.lbar .lvt{margin:0}
+.lcard .lpri{font-style:normal;font-size:12px;color:var(--text-3)}.lcard .lpri.p0{color:#e8c98a}.lgrid.list .lcard .lpri{grid-column:2}
 .lfold{display:flex;gap:18px;margin:4px 0 22px;font-size:14px}.lfold button{color:var(--text-3);padding:4px 0}.lfold button.on,.lfold button:hover{color:var(--text)}.lfold i{font-style:normal;margin-left:8px;font-size:12.5px;opacity:.7}
 .lfold2{margin:0 0 6px;border-top:.5px solid var(--hair)}.lfold2 summary{display:flex;justify-content:space-between;padding:14px 2px;font-size:14px;color:var(--text-3);cursor:pointer;list-style:none}.lfold2 summary::-webkit-details-marker{display:none}.lfold2 summary span{color:var(--text-3)}.lfold2[open] summary{color:var(--text)}.lfold2 .lloose{margin-bottom:14px}
 .lbar .go{background:var(--pearl);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600}
@@ -521,7 +522,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261216.0010';
+const BUILD = '261216.0040';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1671,10 +1672,15 @@ function rqOnlyOpen(btn) {
 async function reqAct(id, status) { try { await lib('/ap/decide', { id: +id, status }); REQS = null; render(); } catch (e) { alert('没成功，检查网络再试'); } }
 const pAct = p => Math.max(p.updated || 0, ...p.tracks.map(t => t.updTs || 0));
 const zh = (a, b) => String(a || '').localeCompare(String(b || ''), 'zh-Hans-CN', { numeric: true, sensitivity: 'base' });
-// 优先级：还有款没收齐的排最前（欠得多的更前），其余按最近更新；已收齐的排后面
-const feeOwe = p => { const f = p.fee; if (!f) return 0; const t = (f.nt && f.snap ? +f.snap[1] || 0 : 0) + (f.items || []).reduce((s, x) => s + (+x[1] || 0), 0), g = (f.pays || []).reduce((s, x) => s + (+x[1] || 0), 0); return Math.max(0, t - g); };
+// 优先级 = Notion 项目管理库的「优先级」（高/中/低/未设），按歌名对上；一个项目取它几首歌里最高的
+let NPRI = null;
+const pnorm = x => String(x || '').toLowerCase().replace(/^\s*\d{1,2}[\s._\-、]+/, '').replace(/[\s\-_.,，。·、:：'’"“”!！?？()（）\[\]【】]/g, '');
+async function loadNPri() { NPRI = NPRI || {}; try { const j = await (await fetch(API + '/work', { headers: { Authorization: 'Bearer ' + KEY } })).json();
+  if (j.ok) { const m = {}; (j.rows || []).forEach(r => { if (/取消/.test(r.st || '')) return; const k = pnorm(r.n), v = /高/.test(r.pr) ? 0 : /中/.test(r.pr) ? 1 : /低/.test(r.pr) ? 2 : 3; if (k && (m[k] === undefined || v < m[k])) m[k] = v; }); NPRI = m; } } catch (e) {} if (tab === 'lib') render(); }
+const priOf = p => { const m = NPRI || {}; let v = 3, hit = false; (p.tracks || []).forEach(t => { const x = m[pnorm(t.title)]; if (x !== undefined) { hit = true; v = Math.min(v, x); } }); return hit ? v : 3; };
+const PRIN = ['高', '中', '低'];
 const LSORT = {
-  pri: { n: '优先级（待收款在前）', f: ps => ps.slice().sort((a, b) => (feeOwe(b) > 0) - (feeOwe(a) > 0) || feeOwe(b) - feeOwe(a) || pAct(b) - pAct(a)) },
+  pri: { n: '优先级', f: ps => { if (NPRI === null) loadNPri(); return ps.slice().sort((a, b) => priOf(a) - priOf(b) || pAct(b) - pAct(a)); } },
   upd: { n: '最近更新', f: ps => ps.slice().sort((a, b) => pAct(b) - pAct(a)) },
   title: { n: '项目名称', f: ps => ps.slice().sort((a, b) => zh(a.title, b.title)) },
   artist: { n: '歌手', f: ps => ps.slice().sort((a, b) => zh(a.artist || '\uffff', b.artist || '\uffff') || zh(a.title, b.title)) },
@@ -1697,7 +1703,7 @@ function renderLib() {
   const filt = `<div class="chips lfilt" id="lfilt"><button data-fk="" class="${fk ? '' : 'on'}">全部</button>${Object.entries(KINDS).map(([k, n]) => `<button data-fk="${k}" class="${fk === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   const artSel = AL.length > 1 ? `<label class="lsort"><select id="lart" aria-label="按歌手筛选"><option value="">所有歌手</option>${AL.map(a => `<option value="${esc(a)}"${a === fa ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select></label>` : '';
   const card = (p, a) => `<button class="lcard${a ? ' arch' : ''}${p.deliv && !a ? ' dlv' : ''}" data-p="${esc(p.slug)}">${coverOf(p)}
-    <b>${esc(p.title)}</b><span>${esc(p.artist || '未填歌手')} · ${KINDS[p.kind] || 'EP'}${p.tracks.length > 1 ? ' · ' + p.tracks.length + ' 首' : ''}</span>${p.deliv && !a ? `<em class="adue">${dleft(p) ? dleft(p) + ' 天后归档' : '今天归档'}</em>` : ''}${feeTag(p)}</button>`;
+    <b>${esc(p.title)}</b><span>${esc(p.artist || '未填歌手')} · ${KINDS[p.kind] || 'EP'}${p.tracks.length > 1 ? ' · ' + p.tracks.length + ' 首' : ''}</span>${p.deliv && !a ? `<em class="adue">${dleft(p) ? dleft(p) + ' 天后归档' : '今天归档'}</em>` : ''}${feeTag(p)}${NPRI && priOf(p) < 3 ? `<em class="lpri p${priOf(p)}">优先级 ${PRIN[priOf(p)]}</em>` : ''}</button>`;
   return `<div class="lbar">${filt}<span class="lr">${artSel}<label class="lsort"><select id="lsort" aria-label="排序">${Object.entries(LSORT).map(([k, o]) => `<option value="${k}"${k === ls ? ' selected' : ''}>${o.n}</option>`).join('')}</select></label><span class="lvt" id="lvt" role="group" aria-label="视图"><button data-lv="grid" class="${lv === 'grid' ? 'on' : ''}" aria-label="网格" title="网格"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button data-lv="list" class="${lv === 'list' ? 'on' : ''}" aria-label="单列" title="单列"><svg viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button></span><button class="go" id="lNew">＋ 新项目</button></span></div>
   <div class="lgrid ${lv}">${act.map(p => card(p, false)).join('') || (fk || fa ? '<div class="dim" style="padding:18px 0">没有符合的项目</div>' : '')}</div>
   ${dlv.length || arch.length ? `<div class="lfold">${dlv.length ? `<button id="lDlv" class="${showDlv ? 'on' : ''}">已交付 ${dlv.length}<i>${dleft(dlv[0]) ? dleft(dlv[0]) + ' 天后归档' : '今天归档'}</i></button>` : ''}${arch.length ? `<button id="lArch" class="${showArch ? 'on' : ''}">已归档 ${arch.length}</button>` : ''}</div>` : ''}
