@@ -518,7 +518,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261215.2000';
+const BUILD = '261215.2030';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -738,7 +738,7 @@ document.addEventListener('click', e => {
   const sig = async () => { try { const m = /const BUILD = '([^']+)'/.exec(await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text()); return m ? m[1] : null; } catch (e) { return null; } };
   const base = BUILD; void fnv; setTimeout(() => check(), 2500);
   const check = async () => { if (document.visibilityState !== 'visible' || base === null || document.getElementById('newver')) return; const s = await sig();
-    if (s !== null && s !== base) { const b = document.createElement('button'); b.id = 'newver'; b.textContent = '有新版本，点这里刷新'; b.style.cssText = 'position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99;padding:10px 18px;border-radius:99px;background:#ebe9e5;color:#121213;font:600 14px -apple-system,"PingFang SC",sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)'; b.onclick = bust; document.body.appendChild(b); } };
+    if (s !== null && s !== base) { const b = document.createElement('button'); b.id = 'newver'; b.textContent = '有新版本，点这里刷新'; b.style.cssText = 'position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1001;padding:10px 18px;border-radius:99px;background:#ebe9e5;color:#121213;font:600 14px -apple-system,"PingFang SC",sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)'; b.onclick = bust; document.body.appendChild(b); } };
   setInterval(check, 3 * 60 * 1000); document.addEventListener('visibilitychange', check); }
 // 错过的通知：免打扰 / 静音时没推到手机的，按时间列在最上面；点一条去对应页面，「知道了」全部清掉
 let MISSED = [];
