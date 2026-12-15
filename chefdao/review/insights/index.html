@@ -170,7 +170,10 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 .login p{color:var(--text-3);font-size:14px}
 
 /* 顶部三个分区：审听 / 价格页 / 订单 */
-.lbar{display:flex;justify-content:space-between;align-items:center;margin:-6px 0 16px;font-size:14px;color:var(--text-3)}
+.lbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:-6px 0 22px;font-size:14px;color:var(--text-3)}
+.lbar .lfilt{margin:0;padding:0;overflow:visible;flex-wrap:wrap}.lbar .lr{display:flex;align-items:center;gap:8px;margin-left:auto}.lbar .lsort,.lbar .lvt{margin:0}
+.lfold{display:flex;gap:18px;margin:4px 0 22px;font-size:14px}.lfold button{color:var(--text-3);padding:4px 0}.lfold button.on,.lfold button:hover{color:var(--text)}.lfold i{font-style:normal;margin-left:8px;font-size:12.5px;opacity:.7}
+.lfold2{margin:0 0 6px;border-top:.5px solid var(--hair)}.lfold2 summary{display:flex;justify-content:space-between;padding:14px 2px;font-size:14px;color:var(--text-3);cursor:pointer;list-style:none}.lfold2 summary::-webkit-details-marker{display:none}.lfold2 summary span{color:var(--text-3)}.lfold2[open] summary{color:var(--text)}.lfold2 .lloose{margin-bottom:14px}
 .lbar .go{background:var(--pearl);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 14px;margin-bottom:26px}
 .lcard{display:flex;flex-direction:column;gap:3px;text-align:left;min-width:0}
@@ -199,7 +202,7 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 .rqof{display:flex;gap:8px;margin-top:4px}.rqof button{padding:6px 14px;border-radius:99px;font-size:13px;font-weight:600;background:var(--pearl);color:var(--ink)}.rqof .cl{background:none;color:var(--text-3)}
 .rqold summary{padding:8px 4px;font-size:13px;color:var(--text-3);cursor:pointer}
 .lsort{margin-left:auto;margin-right:8px}
-.lfilt{margin-top:-4px;align-items:center}.lfilt button{font-size:14px;padding:5px 13px}.lfilt .lart{margin:0 0 0 auto;flex-shrink:0}.lfilt .lart select{max-width:150px}
+.lfilt{align-items:center}.lfilt button{font-size:14px;padding:5px 13px}.lfilt .lart{margin:0 0 0 auto;flex-shrink:0}.lfilt .lart select{max-width:150px}
 .lsort select{appearance:none;-webkit-appearance:none;height:32px;padding:0 28px 0 12px;border-radius:9px;border:0;background:var(--fill-2,rgba(255,255,255,.06)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 6.5 8 10l3.5-3.5' fill='none' stroke='%23999' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 8px center/14px;color:var(--text-2,inherit);font:inherit;font-size:13px;cursor:pointer}
 .lvt{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--fill-2,rgba(255,255,255,.06));margin-right:10px}
 .lvt button{width:32px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--text-3)}
@@ -518,7 +521,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261215.2330';
+const BUILD = '261215.2358';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1646,6 +1649,7 @@ function renderReqs() {
   const row = r => `<div class="rqr"><div class="rqi"><b>${esc(r.name)}</b><span>${esc(r.title || '项目')} · ${esc(r.device || '设备')}${r.city || r.country ? ' · ' + esc(r.city || r.country) : ''} · ${reqWhen(r.created)}</span></div>
     <div class="rqa">${r.status === 'pending' || r.status === 'approved' ? rqOnlyBtn(r) : ''}${r.status === 'pending' ? `<button data-rq="approved" data-id="${r.id}">批准</button><button data-rq="denied" data-id="${r.id}" class="dz">拒绝</button>`
       : `<em>${ST[r.status] || r.status}</em>${r.status === 'approved' ? `<button data-rq="revoked" data-id="${r.id}" class="dz">撤销</button>` : `<button data-rq="approved" data-id="${r.id}">改为批准</button>`}`}</div></div>`;
+  if (!pend.length) return `<details class="lfold2"><summary>审听申请 · 已处理 <span>${rest.length}</span></summary><div class="rqbox">${rest.map(row).join('')}</div></details>`;
   return `<div class="sect">审听申请<span>${pend.length ? '待批准 ' + pend.length : '无待批准'}</span></div><div class="rqbox">${pend.map(row).join('')}${rest.length ? `<details class="rqold"><summary>已处理 ${rest.length}</summary>${rest.map(row).join('')}</details>` : ''}</div>`;
 }
 // 只开放项目里的某几首：其他曲目在对方的项目页上打码、点不开，单曲链接也打不开
@@ -1687,15 +1691,17 @@ function renderLib() {
   const dlv = LIB.projects.filter(p => !p.archived && p.deliv && pass(p)).sort((a, b) => a.adue - b.adue);
   const dleft = p => Math.max(0, Math.ceil((p.adue - Date.now()) / 864e5));
   const act = LSORT[ls].f(LIB.projects.filter(p => !p.archived && !p.deliv && pass(p))), arch = LSORT[ls].f(LIB.projects.filter(p => p.archived && pass(p)));
-  const filt = `<div class="chips lfilt" id="lfilt"><button data-fk="" class="${fk ? '' : 'on'}">全部</button>${Object.entries(KINDS).map(([k, n]) => `<button data-fk="${k}" class="${fk === k ? 'on' : ''}">${n}</button>`).join('')}${AL.length > 1 ? `<label class="lsort lart"><select id="lart" aria-label="按歌手筛选"><option value="">所有歌手</option>${AL.map(a => `<option value="${esc(a)}"${a === fa ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select></label>` : ''}</div>`;
+  const filt = `<div class="chips lfilt" id="lfilt"><button data-fk="" class="${fk ? '' : 'on'}">全部</button>${Object.entries(KINDS).map(([k, n]) => `<button data-fk="${k}" class="${fk === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  const artSel = AL.length > 1 ? `<label class="lsort"><select id="lart" aria-label="按歌手筛选"><option value="">所有歌手</option>${AL.map(a => `<option value="${esc(a)}"${a === fa ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select></label>` : '';
   const card = (p, a) => `<button class="lcard${a ? ' arch' : ''}${p.deliv && !a ? ' dlv' : ''}" data-p="${esc(p.slug)}">${coverOf(p)}
     <b>${esc(p.title)}</b><span>${esc(p.artist || '未填歌手')} · ${KINDS[p.kind] || 'EP'}${p.tracks.length > 1 ? ' · ' + p.tracks.length + ' 首' : ''}</span>${p.deliv && !a ? `<em class="adue">${dleft(p) ? dleft(p) + ' 天后归档' : '今天归档'}</em>` : ''}${feeTag(p)}</button>`;
-  return `<div class="lbar"><span>${act.length} 个项目${fk || fa ? ' · 已筛选' : ''}</span><label class="lsort"><select id="lsort" aria-label="排序">${Object.entries(LSORT).map(([k, o]) => `<option value="${k}"${k === ls ? ' selected' : ''}>${o.n}</option>`).join('')}</select></label><span class="lvt" id="lvt" role="group" aria-label="视图"><button data-lv="grid" class="${lv === 'grid' ? 'on' : ''}" aria-label="网格" title="网格"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button data-lv="list" class="${lv === 'list' ? 'on' : ''}" aria-label="单列" title="单列"><svg viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button></span><button class="go" id="lNew">＋ 新项目</button></div>
-  ${filt}<div class="lgrid ${lv}">${act.map(p => card(p, false)).join('') || (fk || fa ? '<div class="dim" style="padding:18px 0">没有符合的项目</div>' : '')}</div>
-  ${dlv.length ? `<button class="archbar" id="lDlv">已交付 ${dlv.length} 个 · 最近 ${dleft(dlv[0]) ? dleft(dlv[0]) + ' 天后' : '今天'}归档<span>${showDlv ? '收起' : '展开'}</span></button>${showDlv ? `<div class="lgrid ${lv}">${dlv.map(p => card(p, false)).join('')}</div>` : ''}` : ''}
-  ${arch.length ? `<button class="archbar" id="lArch">已归档 ${arch.length} 个<span>${showArch ? '收起' : '展开'}</span></button>${showArch ? `<div class="lgrid ${lv}">${arch.map(p => card(p, true)).join('')}</div>` : ''}` : ''}
+  return `<div class="lbar">${filt}<span class="lr">${artSel}<label class="lsort"><select id="lsort" aria-label="排序">${Object.entries(LSORT).map(([k, o]) => `<option value="${k}"${k === ls ? ' selected' : ''}>${o.n}</option>`).join('')}</select></label><span class="lvt" id="lvt" role="group" aria-label="视图"><button data-lv="grid" class="${lv === 'grid' ? 'on' : ''}" aria-label="网格" title="网格"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button data-lv="list" class="${lv === 'list' ? 'on' : ''}" aria-label="单列" title="单列"><svg viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button></span><button class="go" id="lNew">＋ 新项目</button></span></div>
+  <div class="lgrid ${lv}">${act.map(p => card(p, false)).join('') || (fk || fa ? '<div class="dim" style="padding:18px 0">没有符合的项目</div>' : '')}</div>
+  ${dlv.length || arch.length ? `<div class="lfold">${dlv.length ? `<button id="lDlv" class="${showDlv ? 'on' : ''}">已交付 ${dlv.length}<i>${dleft(dlv[0]) ? dleft(dlv[0]) + ' 天后归档' : '今天归档'}</i></button>` : ''}${arch.length ? `<button id="lArch" class="${showArch ? 'on' : ''}">已归档 ${arch.length}</button>` : ''}</div>` : ''}
+  ${showDlv && dlv.length ? `<div class="lgrid ${lv}">${dlv.map(p => card(p, false)).join('')}</div>` : ''}
+  ${showArch && arch.length ? `<div class="lgrid ${lv}">${arch.map(p => card(p, true)).join('')}</div>` : ''}
   ${renderReqs()}
-  ${LIB.loose.length ? `<div class="sect">未归入项目<span>${LIB.loose.length}</span></div><div class="lloose">${LIB.loose.map(x => `<div>《${esc(x.title)}》<a href="${esc(x.url)}" target="_blank" rel="noopener">打开</a></div>`).join('')}</div>` : ''}`;
+  ${LIB.loose.length ? `<details class="lfold2"><summary>未归入项目 <span>${LIB.loose.length}</span></summary><div class="lloose">${LIB.loose.map(x => `<div>《${esc(x.title)}》<a href="${esc(x.url)}" target="_blank" rel="noopener">打开</a></div>`).join('')}</div></details>` : ''}`;
 }
 async function lib(path, body, method) {
   const r = await fetch(API + path, { method: method || 'POST', headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
