@@ -1,20 +1,55 @@
-/* Insights 年度总结 / 月报：同一套版式，数据就是「工作」页读到的 Notion 项目库（work.js 传进来的 rows）。
-   交付 = 结束日期在这段里且没取消；收入按开始 / 结束日期各一半（和 Worker 的月报一致）。分享图不带收入和名字。 */
+/* Insights 年度总结 / 月报：黑卡版（照 chefdao-poster 规范：#000 底、#f5f5f7 字、DAO 字标、Inter 数字），不用彩色。
+   数据就是「工作」页读到的 Notion 项目库（work.js 传进来的 rows）。交付 = 结束日期在这段里且没取消；收入按开始 / 结束日期各一半。
+   分享图只放数量和时长：不带收入、歌名、客户名。 */
 (() => {
-  const C = { m: '#f0894a', e: '#6e879c', r: '#e2dfd8' }, NAME = { m: '混音', e: '编辑', r: '录音' };
-  const css = `.rp{position:fixed;inset:0;z-index:999;background:#171b20;color:#e2dfd8;overflow:auto;-webkit-overflow-scrolling:touch;animation:rpin .35s ease;line-height:1.7}
-.rp.out{opacity:0;transform:translateY(12px);transition:.25s}@keyframes rpin{from{opacity:0;transform:translateY(14px)}}
-.rp main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 60px)}
-.rp button{border:0;font:inherit;color:inherit;cursor:pointer;background:#1f252c;border-radius:999px;padding:6px 14px;font-size:14px}
-.rp .hd{display:flex;justify-content:space-between;gap:10px}.rp .tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0;scrollbar-width:none}.rp .tabs button{flex:none}.rp .tabs .on{background:#f0894a;color:#171b20;font-weight:700}
-.rp .big{padding:26px 0;border-bottom:.5px solid #2c333b;animation:rpin .6s ease backwards}.rp .big span{display:block;color:#8e969d;font-size:15px}.rp .big b{font-size:72px;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#f0894a;overflow-wrap:anywhere}.rp .big small{font-size:18px;margin-left:6px}.rp .big em{display:block;font-style:normal;font-size:15px;color:#8e969d}
-.rp h3{font-size:17px;margin:30px 0 10px}.rp .box{background:#1f252c;border-radius:16px;padding:14px 16px}
-.rp .split{display:flex;height:14px;border-radius:7px;overflow:hidden}.rp .lg{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:14px}.rp .lg i{display:inline-block;width:9px;height:9px;border-radius:5px;margin-right:6px}
-.rp .bars{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;align-items:end;text-align:center;font-size:11px;color:#8e969d}.rp .bars .c{height:120px;display:flex;flex-direction:column-reverse}.rp .bars .c i{display:block;width:100%}
-.rp .heat{display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;grid-auto-columns:11px;gap:3px;overflow-x:auto;padding-bottom:4px}.rp .heat i{border-radius:3px;background:#2c333b}
-.rp .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:.5px solid #2c333b;font-size:15px}.rp .row:first-child{border-top:0}.rp .row b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rp .row span{color:#8e969d;white-space:nowrap}
-.rp .note{font-size:13px;color:#8e969d;margin-top:22px}.rp .share{display:block;width:100%;margin-top:26px;background:#f0894a;color:#171b20;font-weight:700;font-size:16px;padding:12px}.rp img{display:block;width:100%;border-radius:16px;margin-top:14px}
-@media (prefers-reduced-motion:reduce){.rp,.rp .big{animation:none}}`;
+  const G3 = { m: '#f5f5f7', e: '#8e8e93', r: '#48484a' }, NAME = { m: '混音', e: '编辑', r: '录音' }, KS = ['m', 'e', 'r'];
+  const FONT = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&family=Inter:wght@400;500;600&display=swap';
+  const SANS = 'Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif';
+  const css = `.rp{position:fixed;top:0;right:0;bottom:0;left:0;z-index:999;background:#000;color:#f5f5f7;overflow:auto;-webkit-overflow-scrolling:touch;font-family:${SANS};font-feature-settings:"tnum";line-height:1.6;-webkit-font-smoothing:antialiased;animation:rpin .4s cubic-bezier(.2,.8,.2,1)}
+.rp.out{opacity:0;transform:translateY(16px);transition:opacity .25s,transform .25s}
+@keyframes rpin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rp main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 64px)}
+.rp button{-webkit-appearance:none;border:0;font:inherit;color:inherit;cursor:pointer}
+.rp .hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rp .brand{display:flex;align-items:baseline;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.01em;color:#a1a1a6}
+.rp .dao{font-family:Archivo,${SANS};font-weight:900;font-stretch:125%;letter-spacing:-.02em;font-size:22px;color:#f5f5f7}
+.rp .x{background:#1c1c1e;border-radius:999px;padding:6px 16px;font-size:15px;font-weight:500}
+.rp .tabs{display:flex;gap:8px;overflow-x:auto;margin:18px -22px 0;padding:0 22px;scrollbar-width:none}.rp .tabs::-webkit-scrollbar{display:none}
+.rp .tabs button{flex:none;background:#1c1c1e;color:#a1a1a6;border-radius:999px;padding:7px 15px;font-size:15px;font-weight:500;transition:background .2s,color .2s}
+.rp .tabs .on{background:#f5f5f7;color:#000}
+.rp .fade{animation:rpup .6s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes rpup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rp .hero{text-align:center;padding:56px 0 44px}
+.rp .eyebrow{font-size:17px;font-weight:600;color:#86868b}
+.rp h1{font-size:34px;line-height:1.18;font-weight:700;letter-spacing:-.01em;margin:6px 0 0}
+.rp .num{font-size:120px;line-height:1;font-weight:600;letter-spacing:-.045em;margin:20px 0 10px}
+.rp .num small{font-size:28px;font-weight:600;letter-spacing:0;margin-left:6px}
+.rp .sub{font-size:17px;color:#a1a1a6;margin:0}
+.rp .grid{display:grid;grid-template-columns:1fr 1fr;border-top:1.5px solid #2c2c2e}
+.rp .grid>div{padding:20px 0 22px;border-bottom:1.5px solid #2c2c2e;min-width:0}
+.rp .grid>div:nth-child(odd){padding-right:14px}.rp .grid>div:nth-child(even){padding-left:18px;border-left:1.5px solid #2c2c2e}
+.rp .lb{font-size:14px;color:#86868b;font-weight:500}
+.rp .v{font-size:46px;line-height:1.1;font-weight:600;letter-spacing:-.035em;margin-top:4px}
+.rp .v small{font-size:17px;font-weight:600;letter-spacing:0;margin-left:4px}
+.rp .nt{font-size:13px;color:#86868b;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:48px 0 14px}
+.rp .split{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:6px}
+.rp .split i{display:block;transform-origin:left;animation:rpgrow .9s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes rpgrow{from{transform:scaleX(0)}}
+.rp .row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:13px 0;border-bottom:1.5px solid #2c2c2e;font-size:17px}
+.rp .row span{color:#86868b;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp .row b{font-weight:600;white-space:nowrap}
+.rp .row i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:10px;vertical-align:1px}
+.rp .bars{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;align-items:end;text-align:center;font-size:12px;color:#86868b}
+.rp .bars .c{height:140px;display:flex;flex-direction:column-reverse;transform-origin:bottom;animation:rpgrowy .8s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes rpgrowy{from{transform:scaleY(0)}}
+.rp .bars .c i{display:block;border-top:1px solid #000}.rp .bars .t{color:#f5f5f7;font-weight:600}
+.rp .heat{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.rp .heat::-webkit-scrollbar{display:none}
+.rp .heat i{border-radius:3px;background:#1c1c1e}
+.rp .share{display:block;width:100%;margin-top:44px;background:#f5f5f7;color:#000;font-weight:600;font-size:17px;padding:15px;border-radius:999px}
+.rp img{display:block;width:100%;border-radius:20px;margin-top:18px;border:1.5px solid #2c2c2e}
+.rp .note{font-size:13px;color:#86868b;margin-top:18px;text-align:center}
+@media (prefers-reduced-motion:reduce){.rp,.rp *{animation:none!important;transition:none!important}}`;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const n1 = x => (Math.round(x * 10) / 10).toLocaleString('en-US'), yen = x => '¥' + Math.round(x).toLocaleString('en-US');
   const dayNo = s => Math.round(Date.parse(s + 'T00:00:00Z') / 864e5), isoNo = n => new Date(n * 864e5).toISOString().slice(0, 10);
@@ -38,52 +73,73 @@
       songs: songs.sort((a, b) => b.h - a.h), artists: Object.entries(artists).sort((a, b) => b[1] - a[1]) };
   }
 
-  function shareImg(S, title) {   // 只放数量和时间：不带收入、歌名、客户名
-    const c = document.createElement('canvas'); c.width = 1080; c.height = 1440; const x = c.getContext('2d'), F = (w, s) => x.font = `${w} ${s}px -apple-system,"PingFang SC",sans-serif`;
-    x.fillStyle = '#171b20'; x.fillRect(0, 0, 1080, 1440);
-    x.fillStyle = '#8e969d'; F(600, 34); x.fillText('CHEFDAO · ENGINEER', 90, 130); x.fillStyle = '#e2dfd8'; F(700, 76); x.fillText(title, 90, 230);
-    [['交付作品', S.done, '首'], ['开工', S.nd, '天'], ['工作时长', Math.round(S.h), '小时'], ['合作艺人', S.artists.length, '位']].forEach(([l, v, u], i) => {
-      const y = 380 + i * 220; x.fillStyle = '#8e969d'; F(500, 36); x.fillText(l, 90, y); x.fillStyle = '#f0894a'; F(800, 130); x.fillText(String(v), 90, y + 130);
-      const w = x.measureText(String(v)).width; x.fillStyle = '#e2dfd8'; F(500, 40); x.fillText(u, 110 + w, y + 130); });
-    let at = 90; if (S.h) ['m', 'e', 'r'].forEach(k => { const w = 900 * S.T[k] / S.h; x.fillStyle = C[k]; x.fillRect(at, 1290, w, 22); at += w; });
-    F(500, 30); at = 90; ['m', 'e', 'r'].forEach(k => { x.fillStyle = C[k]; x.fillText('● ' + NAME[k], at, 1370); at += 170; });
+  async function shareImg(S, o) {   // 1080×1440 黑卡，照海报规范；只放数量和时长
+    try { await Promise.all(['600 40px Inter', '900 40px Archivo'].map(f => document.fonts.load(f))); } catch (e) {}
+    const W = 1080, H = 1440, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), F = (w, s, f) => { x.font = `${w} ${s}px ${f || SANS}`; };
+    x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#f5f5f7'; F(900, 46, 'Archivo,' + SANS); x.fillText('DAO', 90, 150); const bw = x.measureText('DAO').width;
+    x.fillStyle = '#a1a1a6'; F(600, 40); x.fillText(o.en, 90 + bw + 22, 150);
+    x.fillStyle = '#f5f5f7'; F(700, 86); x.fillText(o.h1, 90, 290);
+    F(600, 280); const ns = String(S.done); x.fillText(ns, 80, 560); const nw = x.measureText(ns).width; F(600, 64); x.fillText('首', 104 + nw, 560);
+    let y = 640;
+    [['开工', S.nd + ' 天'], ['工作时长', Math.round(S.h) + ' 小时'], ['合作艺人', S.artists.length + ' 位'], o.last].filter(Boolean).forEach(([l, v]) => {
+      x.fillStyle = '#2c2c2e'; x.fillRect(90, y, 900, 2); F(400, 36); x.fillStyle = '#86868b'; x.textAlign = 'left'; x.fillText(l, 90, y + 74);
+      F(600, 40); x.fillStyle = '#f5f5f7'; x.textAlign = 'right'; x.fillText(v, 990, y + 74); x.textAlign = 'left'; y += 112; });
+    x.fillStyle = '#2c2c2e'; x.fillRect(90, y, 900, 2);
+    y += 64; let at = 90; if (S.h) KS.forEach(k => { const w = 900 * S.T[k] / S.h; x.fillStyle = G3[k]; x.fillRect(at, y, Math.max(0, w - 4), 14); at += w; });
+    F(500, 30); at = 90; KS.forEach(k => { const t = NAME[k] + ' ' + (S.h ? Math.round(S.T[k] / S.h * 100) : 0) + '%'; x.fillStyle = G3[k]; x.beginPath(); x.arc(at + 9, y + 66, 9, 0, 7); x.fill(); x.fillStyle = '#a1a1a6'; x.fillText(t, at + 28, y + 77); at += 28 + x.measureText(t).width + 44; });
+    F(600, 26); x.fillStyle = '#86868b'; x.fillText('ChefDao · ENGINEER', 90, H - 80);
     return c.toDataURL('image/png');
+  }
+
+  const still = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function countUp(root) {   // 大数字从 0 数上去
+    root.querySelectorAll('[data-n]').forEach(el => {
+      const v = +el.dataset.n, d = +el.dataset.d || 0, f = t => d ? (Math.round(t * 10) / 10).toFixed(1) : Math.round(t).toLocaleString('en-US');
+      if (still() || !v) { el.textContent = f(v); return; }
+      const t0 = performance.now(), dur = 900, step = now => { const k = Math.min(1, (now - t0) / dur); el.textContent = f(v * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
   }
 
   window.openReport = rows => {
     if (!document.getElementById('rpcss')) { const st = document.createElement('style'); st.id = 'rpcss'; st.textContent = css; document.head.appendChild(st); }
+    if (!document.getElementById('rpfont')) { const l = document.createElement('link'); l.id = 'rpfont'; l.rel = 'stylesheet'; l.href = FONT; document.head.appendChild(l); }
     const now = new Date(), Y = now.getFullYear(), ym = m => Y + '-' + String(m).padStart(2, '0') + '-';
     const el = document.createElement('div'); el.className = 'rp'; document.body.appendChild(el); document.body.style.overflow = 'hidden';
     const close = () => { el.classList.add('out'); document.body.style.overflow = ''; setTimeout(() => el.remove(), 260); };
     let sel = 0;   // 0 = 全年，1–12 = 月报
     const draw = () => {
-      const S = stats(rows, sel ? ym(sel) : Y + '-'), title = sel ? Y + ' 年 ' + sel + ' 月' : Y + ' 年度总结';
+      const S = stats(rows, sel ? ym(sel) : Y + '-');
       const months = Array.from({ length: now.getMonth() + 1 }, (_, i) => ({ i: i + 1, s: stats(rows, ym(i + 1)) })), top = Math.max(1, ...months.map(m => m.s.h));
-      const busy = months.slice().sort((a, b) => b.s.h - a.s.h)[0];
-      const big = (l, v, u, note, i) => `<div class="big" style="animation-delay:${i * 90}ms"><span>${l}</span><b>${v}</b><small>${u}</small>${note ? `<em>${note}</em>` : ''}</div>`;
-      const kinds = ['m', 'e', 'r'];
+      const busy = months.slice().sort((a, b) => b.s.h - a.s.h)[0], maxDay = Object.entries(S.days).sort((a, b) => b[1].h - a[1].h)[0];
+      const four = sel ? (maxDay ? ['最长的一天', maxDay[1].h, 1, '小时', (+maxDay[0].slice(5, 7)) + ' 月 ' + (+maxDay[0].slice(8)) + ' 日'] : null)
+        : (busy && busy.s.h ? ['最忙的月份', busy.i, 0, '月', n1(busy.s.h) + ' 小时 · 交付 ' + busy.s.done + ' 首'] : null);
+      const tile = (l, v, d, u, nt) => `<div><div class="lb">${l}</div><div class="v"><b data-n="${v}" data-d="${d}">0</b><small>${u}</small></div>${nt ? `<div class="nt">${nt}</div>` : ''}</div>`;
+      const pc = k => S.h ? Math.round(S.T[k] / S.h * 100) : 0;
       let heat = ''; const from = dayNo(sel ? ym(sel) + '01' : Y + '-01-01'), to = dayNo(sel ? isoNo(Date.UTC(Y, sel, 0) / 864e5) : Y + '-12-31');
       for (let i = 0; i < (new Date(from * 864e5).getUTCDay() + 6) % 7; i++) heat += '<i style="visibility:hidden"></i>';
-      for (let d = from; d <= to; d++) { const k = isoNo(d), v = S.days[k]; heat += `<i title="${k}${v ? ' · ' + n1(v.h) + 'h' : ''}"${v ? ` style="background:rgba(240,137,74,${Math.min(1, .25 + v.h / 6 * .75).toFixed(2)})"` : ''}></i>`; }
-      el.innerHTML = `<main><div class="hd"><b>${title}</b><button data-x>关闭</button></div>
-        <div class="tabs"><button data-m="0" class="${sel ? '' : 'on'}">全年</button>${months.map(m => `<button data-m="${m.i}" class="${sel === m.i ? 'on' : ''}">${m.i} 月</button>`).join('')}</div>
-        ${big(sel ? '这个月交付了' : '这一年交付了', S.done, '首', '', 0)}
-        ${big('开工', S.nd, '天', S.streak > 1 ? '最长连续 ' + S.streak + ' 天' : '', 1)}
-        ${big('工作了', n1(S.h), '小时', S.nd ? '开工日平均 ' + n1(S.h / S.nd) + ' 小时' : '', 2)}
-        ${big('合作艺人', S.artists.length, '位', S.artists.slice(0, 3).map(a => esc(a[0])).join('、'), 3)}
-        ${!sel && busy && busy.s.h ? big('最忙的月份', busy.i, '月', n1(busy.s.h) + ' 小时 · 交付 ' + busy.s.done + ' 首', 4) : ''}
-        <h3>时间花在哪</h3><div class="box"><div class="split">${kinds.map(k => `<i style="background:${C[k]};width:${S.h ? S.T[k] / S.h * 100 : 0}%"></i>`).join('')}</div>
-          <div class="lg">${kinds.map(k => `<span><i style="background:${C[k]}"></i>${NAME[k]} ${n1(S.T[k])}h · ${S.h ? Math.round(S.T[k] / S.h * 100) : 0}%</span>`).join('')}</div></div>
-        ${sel ? '' : `<h3>每个月</h3><div class="box"><div class="bars">${months.map(m => `<div><div class="c">${['m', 'e', 'r'].map(k => `<i style="background:${C[k]};height:${m.s.T[k] / top * 100}%"></i>`).join('')}</div>${m.i}月</div>`).join('')}</div></div>`}
-        <h3>${sel ? '每一天' : '全年每一天'}</h3><div class="box"><div class="heat">${heat}</div></div>
-        ${S.songs.length ? `<h3>花时间最多的歌</h3><div class="box">${S.songs.slice(0, 5).map(s => `<div class="row"><b>${esc(s.n)}</b><span>${n1(s.h)}h</span></div>`).join('')}</div>` : ''}
-        <h3>收入</h3><div class="box"><div class="row"><b>收入</b><span>${yen(S.inc)}</span></div><div class="row"><b>混音时薪</b><span>${S.rate ? yen(S.rate) + '/h' : '—'}</span></div></div>
-        <button class="share" data-share>生成分享图（不含收入和名字）</button><div data-img></div>
-        <div class="note">工时只算有记录的部分${S.untimed ? '，这段里有 ' + S.untimed + ' 首交付没有工时记录' : ''}。${sel || now.getMonth() === 11 && now.getDate() === 31 ? '' : '今年还没过完，数字截到今天。'}</div></main>`;
-      const hm = el.querySelector('.heat'); if (!sel) hm.scrollLeft = Math.ceil((dayNo(now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0')) - from + 7) / 7) * 14 - hm.clientWidth;   // 全年的格子横着放不下，停在今天这一周
+      for (let d = from; d <= to; d++) { const k = isoNo(d), v = S.days[k]; heat += `<i title="${k}${v ? ' · ' + n1(v.h) + 'h' : ''}"${v ? ` style="background:rgba(245,245,247,${Math.min(1, .2 + v.h / 6 * .8).toFixed(2)})"` : ''}></i>`; }
+      el.innerHTML = `<main><div class="hd"><div class="brand"><span class="dao">DAO</span><span>${sel ? 'Monthly' : 'Year in Review'}</span></div><button class="x" data-x>完成</button></div>
+        <div class="tabs"><button data-m="0" class="${sel ? '' : 'on'}">${Y} 全年</button>${months.map(m => `<button data-m="${m.i}" class="${sel === m.i ? 'on' : ''}">${m.i} 月</button>`).join('')}</div>
+        <section class="hero fade"><div class="eyebrow">${sel ? Y + ' 年 ' + sel + ' 月' : Y}</div><h1>${sel ? '这个月，交付了' : '这一年，交付了'}</h1>
+          <div class="num"><b data-n="${S.done}">0</b><small>首</small></div><p class="sub">开工 ${S.nd} 天 · 工作 ${n1(S.h)} 小时</p></section>
+        <div class="grid fade" style="animation-delay:120ms">${tile('开工', S.nd, 0, '天', S.streak > 1 ? '最长连续 ' + S.streak + ' 天' : '')}${tile('工作', S.h, 1, '小时', S.nd ? '开工日平均 ' + n1(S.h / S.nd) + ' 小时' : '')}${tile('合作艺人', S.artists.length, 0, '位', esc(S.artists.slice(0, 2).map(a => a[0]).join('、')))}${four ? tile(...four) : '<div></div>'}</div>
+        <section class="fade" style="animation-delay:200ms"><h2>时间花在哪</h2><div class="split">${KS.map((k, i) => `<i style="background:${G3[k]};width:${S.h ? S.T[k] / S.h * 100 : 0}%;animation-delay:${300 + i * 80}ms"></i>`).join('')}</div>
+          ${KS.map(k => `<div class="row"><span><i style="background:${G3[k]}"></i>${NAME[k]}</span><b>${n1(S.T[k])} 小时 · ${pc(k)}%</b></div>`).join('')}</section>
+        ${sel ? '' : `<section class="fade" style="animation-delay:260ms"><h2>每个月</h2><div class="bars">${months.map((m, i) => `<div><div class="c" style="animation-delay:${350 + i * 40}ms">${KS.map(k => `<i style="background:${G3[k]};height:${m.s.T[k] / top * 100}%"></i>`).join('')}</div><div class="${m === busy ? 't' : ''}">${m.i}</div></div>`).join('')}</div></section>`}
+        <section class="fade" style="animation-delay:300ms"><h2>每一天</h2><div class="heat">${heat}</div></section>
+        ${S.songs.length ? `<section><h2>花时间最多的歌</h2>${S.songs.slice(0, 5).map(s => `<div class="row"><span style="color:#f5f5f7">${esc(s.n)}</span><b>${n1(s.h)} 小时</b></div>`).join('')}</section>` : ''}
+        <section><h2>收入</h2><div class="row"><span>收入</span><b>${yen(S.inc)}</b></div><div class="row"><span>混音时薪</span><b>${S.rate ? yen(S.rate) + ' / 小时' : '—'}</b></div></section>
+        <button class="share" data-share>生成分享图</button><div data-img></div>
+        <div class="note">分享图不含收入和名字 · 工时只算有记录的部分${S.untimed ? '，有 ' + S.untimed + ' 首交付没有工时记录' : ''}${sel || (now.getMonth() === 11 && now.getDate() === 31) ? '' : ' · 数字截到今天'}</div></main>`;
+      const hm = el.querySelector('.heat'); if (!sel) hm.scrollLeft = Math.ceil((dayNo(now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0')) - from + 7) / 7) * 15 - hm.clientWidth;   // 全年横着放不下，停在今天这一周
       el.querySelector('[data-x]').onclick = close;
-      el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const left = el.querySelector('.tabs').scrollLeft; sel = +b.dataset.m; draw(); el.querySelector('.tabs').scrollLeft = left; });
-      el.querySelector('[data-share]').onclick = () => { const box = el.querySelector('[data-img]'); box.innerHTML = `<img alt="${title}分享图" src="${shareImg(S, title)}"><div class="note">长按图片保存到相册</div>`; box.scrollIntoView({ behavior: 'smooth' }); };
+      el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const left = el.querySelector('.tabs').scrollLeft; sel = +b.dataset.m; draw(); el.querySelector('.tabs').scrollLeft = left; el.scrollTop = 0; });
+      el.querySelector('[data-share]').onclick = async e => { const b = e.currentTarget; b.textContent = '生成中…';
+        const src = await shareImg(S, { en: sel ? 'Monthly' : 'Year in Review', h1: sel ? Y + ' 年 ' + sel + ' 月，交付了' : Y + ' 年，交付了', last: four && !sel ? ['最忙的月份', busy.i + ' 月'] : null });
+        b.textContent = '生成分享图'; const box = el.querySelector('[data-img]'); box.innerHTML = `<img alt="分享图" src="${src}"><div class="note">长按图片保存到相册</div>`; box.scrollIntoView({ behavior: 'smooth' }); };
+      countUp(el);
     };
     draw();
   };
