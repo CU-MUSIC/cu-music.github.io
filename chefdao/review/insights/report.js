@@ -73,7 +73,7 @@
       songs: songs.sort((a, b) => b.h - a.h), artists: Object.entries(artists).sort((a, b) => b[1] - a[1]) };
   }
 
-  async function shareImg(S, o) {   // 1080×1440 黑卡，照海报规范；只放数量和时长
+  async function shareImg(S, o) {   // 1080×1440 黑卡，照海报规范；只放数量和时长，不放合作艺人
     try { await Promise.all(['600 40px Inter', '900 40px Archivo'].map(f => document.fonts.load(f))); } catch (e) {}
     const W = 1080, H = 1440, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), F = (w, s, f) => { x.font = `${w} ${s}px ${f || SANS}`; };
     x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
@@ -82,7 +82,7 @@
     x.fillStyle = '#f5f5f7'; F(700, 86); x.fillText(o.h1, 90, 290);
     F(600, 280); const ns = String(S.done); x.fillText(ns, 80, 560); const nw = x.measureText(ns).width; F(600, 64); x.fillText('首', 104 + nw, 560);
     let y = 640;
-    [['开工', S.nd + ' 天'], ['工作时长', Math.round(S.h) + ' 小时'], ['合作艺人', S.artists.length + ' 位'], o.last].filter(Boolean).forEach(([l, v]) => {
+    [['开工', S.nd + ' 天'], ['工作时长', Math.round(S.h) + ' 小时'], S.streak > 1 ? ['最长连续开工', S.streak + ' 天'] : null, o.last].filter(Boolean).forEach(([l, v]) => {
       x.fillStyle = '#2c2c2e'; x.fillRect(90, y, 900, 2); F(400, 36); x.fillStyle = '#86868b'; x.textAlign = 'left'; x.fillText(l, 90, y + 74);
       F(600, 40); x.fillStyle = '#f5f5f7'; x.textAlign = 'right'; x.fillText(v, 990, y + 74); x.textAlign = 'left'; y += 112; });
     x.fillStyle = '#2c2c2e'; x.fillRect(90, y, 900, 2);
@@ -132,7 +132,7 @@
         ${S.songs.length ? `<section><h2>花时间最多的歌</h2>${S.songs.slice(0, 5).map(s => `<div class="row"><span style="color:#f5f5f7">${esc(s.n)}</span><b>${n1(s.h)} 小时</b></div>`).join('')}</section>` : ''}
         <section><h2>收入</h2><div class="row"><span>收入</span><b>${yen(S.inc)}</b></div><div class="row"><span>混音时薪</span><b>${S.rate ? yen(S.rate) + ' / 小时' : '—'}</b></div></section>
         <button class="share" data-share>生成分享图</button><div data-img></div>
-        <div class="note">分享图不含收入和名字 · 工时只算有记录的部分${S.untimed ? '，有 ' + S.untimed + ' 首交付没有工时记录' : ''}${sel || (now.getMonth() === 11 && now.getDate() === 31) ? '' : ' · 数字截到今天'}</div></main>`;
+        <div class="note">分享图不含收入、艺人和歌名 · 工时只算有记录的部分${S.untimed ? '，有 ' + S.untimed + ' 首交付没有工时记录' : ''}${sel || (now.getMonth() === 11 && now.getDate() === 31) ? '' : ' · 数字截到今天'}</div></main>`;
       const hm = el.querySelector('.heat'); if (!sel) hm.scrollLeft = Math.ceil((dayNo(now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0')) - from + 7) / 7) * 15 - hm.clientWidth;   // 全年横着放不下，停在今天这一周
       el.querySelector('[data-x]').onclick = close;
       el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const left = el.querySelector('.tabs').scrollLeft; sel = +b.dataset.m; draw(); el.querySelector('.tabs').scrollLeft = left; el.scrollTop = 0; });
