@@ -521,7 +521,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261215.2358';
+const BUILD = '261216.0010';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1671,7 +1671,10 @@ function rqOnlyOpen(btn) {
 async function reqAct(id, status) { try { await lib('/ap/decide', { id: +id, status }); REQS = null; render(); } catch (e) { alert('没成功，检查网络再试'); } }
 const pAct = p => Math.max(p.updated || 0, ...p.tracks.map(t => t.updTs || 0));
 const zh = (a, b) => String(a || '').localeCompare(String(b || ''), 'zh-Hans-CN', { numeric: true, sensitivity: 'base' });
+// 优先级：还有款没收齐的排最前（欠得多的更前），其余按最近更新；已收齐的排后面
+const feeOwe = p => { const f = p.fee; if (!f) return 0; const t = (f.nt && f.snap ? +f.snap[1] || 0 : 0) + (f.items || []).reduce((s, x) => s + (+x[1] || 0), 0), g = (f.pays || []).reduce((s, x) => s + (+x[1] || 0), 0); return Math.max(0, t - g); };
 const LSORT = {
+  pri: { n: '优先级（待收款在前）', f: ps => ps.slice().sort((a, b) => (feeOwe(b) > 0) - (feeOwe(a) > 0) || feeOwe(b) - feeOwe(a) || pAct(b) - pAct(a)) },
   upd: { n: '最近更新', f: ps => ps.slice().sort((a, b) => pAct(b) - pAct(a)) },
   title: { n: '项目名称', f: ps => ps.slice().sort((a, b) => zh(a.title, b.title)) },
   artist: { n: '歌手', f: ps => ps.slice().sort((a, b) => zh(a.artist || '\uffff', b.artist || '\uffff') || zh(a.title, b.title)) },
