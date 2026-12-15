@@ -4,25 +4,26 @@ body{margin:0;background:#121212;color:#e8e8ea;font:16px/1.7 -apple-system,"Ping
 h1{font-size:24px;margin:8px 0 4px}p{color:#8e8e93;margin:0 0 16px}
 .seg{display:flex;background:#1c1c1e;border-radius:10px;padding:3px;margin-bottom:16px}.seg button{flex:1;border:0;background:none;color:#aeaeb2;font:600 15px -apple-system,"PingFang SC";padding:9px;border-radius:8px}.seg button.on{background:#3a3a3c;color:#fff}
 .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.g img{width:100%;display:block;border-radius:6px;background:#111}
-.go{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));border:0;border-radius:14px;background:#f5f5f7;color:#000;font:600 17px -apple-system,"PingFang SC";padding:16px}
-.go:disabled{opacity:.5}.tip{font-size:14px;margin-top:14px}
+.go{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));border:0;border-radius:14px;background:#e8e8ea;color:#121212;font:600 17px -apple-system,"PingFang SC";padding:16px}
+h2{font-size:18px;margin:28px 0 10px}.go2{width:100%;margin-top:12px;border:0;border-radius:12px;background:#2c2c2e;color:#e8e8ea;font:600 16px -apple-system,"PingFang SC";padding:14px}.go:disabled{opacity:.5}.tip{font-size:14px;margin-top:14px}
 </style></head><body>
-<h1>2026 年度组图</h1><p>9 张，不含歌名、艺人和收入。</p>
+<h1>2026 年度组图</h1><p>前 9 张按重要程度排好，附加 3 张在最下面。不含歌名、艺人和收入。</p>
 <div class="seg"><button class="on" data-r="34">3:4 朋友圈 · 小红书</button><button data-r="916">9:16 抖音</button></div>
-<div class="g" id="g"></div>
+<div class="g" id="g"></div><h2>附加 3 张</h2><div class="g" id="g2"></div><button class="go2" id="go2">存附加 3 张</button>
 <p class="tip" id="tip">点下面按钮，在弹出的菜单里选「存储 9 张图像」。<br>按钮没反应：长按每张图选「存储到照片」。</p>
 <button class="go" id="go">全部存到相册</button>
 <script>
 let R = '34'; const cache = {};
-const urls = r => Array.from({ length: 9 }, (_, i) => `${r}-${i + 1}.png?v=3`);
-async function load(r) { if (cache[r]) return cache[r];
-  cache[r] = Promise.all(urls(r).map(async (u, i) => new File([await (await fetch(u)).blob()], `CU-MUSIC-2026-${r === '34' ? '3x4' : '9x16'}-${i + 1}.png`, { type: 'image/png' }))); return cache[r]; }
+const urls = (r, a = 1, n = 9) => Array.from({ length: n }, (_, i) => `${r}-${i + a}.png?v=4`);
+async function load(r, a = 1, n = 9) { const ck = r + a; if (cache[ck]) return cache[ck];
+  cache[ck] = Promise.all(urls(r, a, n).map(async (u, i) => new File([await (await fetch(u)).blob()], `CU-MUSIC-2026-${r === '34' ? '3x4' : '9x16'}-${i + a}.png`, { type: 'image/png' }))); return cache[ck]; }
 function show() { document.getElementById('g').innerHTML = urls(R).map(u => `<img src="${u}" alt="">`).join('');
-  document.getElementById('g').style.gridTemplateColumns = 'repeat(3,1fr)'; load(R); }
+  document.getElementById('g2').innerHTML = urls(R, 10, 3).map(u => `<img src="${u}" alt="">`).join(''); load(R); load(R, 10, 3); }
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b)); R = b.dataset.r; show(); });
 const go = document.getElementById('go');
-go.onclick = async () => { const files = await load(R);
+const save = async (a, n) => { const files = await load(R, a, n);
   if (navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files }); } catch (e) {} }
   else document.getElementById('tip').textContent = '这台手机不支持一次存多张：请长按每张图，选「存储到照片」。'; };
-show(); load('916');
+go.onclick = () => save(1, 9); document.getElementById('go2').onclick = () => save(10, 3);
+show(); load('916'); load('916', 10, 3);
 </script></body></html>

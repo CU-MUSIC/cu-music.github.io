@@ -1,22 +1,22 @@
-/* Insights 年度总结 / 月报：黑卡版（照 chefdao-poster 规范：#000 底、#f5f5f7 字、DAO 字标、Inter 数字），不用彩色。
+/* Insights 年度总结 / 月报：黑卡版（照 chefdao-poster 规范：#121212 深灰底、#e8e8ea 米白字（不用纯黑纯白）、DAO 字标、Inter 数字），不用彩色。
    数据就是「工作」页读到的 Notion 项目库（work.js 传进来的 rows）。交付 = 结束日期在这段里且没取消；收入按开始 / 结束日期各一半。
    分享图只放数量和时长：不带收入、歌名、客户名。 */
 (() => {
-  const G3 = { m: '#f5f5f7', e: '#8e8e93', r: '#48484a' }, NAME = { m: '混音', e: '编辑', r: '录音' }, KS = ['m', 'e', 'r'];
+  const G3 = { m: '#e8e8ea', e: '#8e8e93', r: '#48484a' }, NAME = { m: '混音', e: '编辑', r: '录音' }, KS = ['m', 'e', 'r'];
   const FONT = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&family=Inter:wght@400;500;600&display=swap';
   const SANS = 'Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif';
-  const css = `.rp{position:fixed;top:0;right:0;bottom:0;left:0;z-index:999;background:#000;color:#f5f5f7;overflow:auto;-webkit-overflow-scrolling:touch;font-family:${SANS};font-feature-settings:"tnum";line-height:1.6;-webkit-font-smoothing:antialiased;animation:rpin .4s cubic-bezier(.2,.8,.2,1)}
+  const css = `.rp{position:fixed;top:0;right:0;bottom:0;left:0;z-index:999;background:#121212;color:#e8e8ea;overflow:auto;-webkit-overflow-scrolling:touch;font-family:${SANS};font-feature-settings:"tnum";line-height:1.6;-webkit-font-smoothing:antialiased;animation:rpin .4s cubic-bezier(.2,.8,.2,1)}
 .rp.out{opacity:0;transform:translateY(16px);transition:opacity .25s,transform .25s}
 @keyframes rpin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .rp main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 64px)}
 .rp button{-webkit-appearance:none;border:0;font:inherit;color:inherit;cursor:pointer}
 .rp .rp-hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .rp .rp-brand{display:flex;align-items:baseline;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.01em;color:#a1a1a6}
-.rp .rp-dao{font-family:Archivo,${SANS};font-weight:900;font-stretch:125%;letter-spacing:-.02em;font-size:22px;color:#f5f5f7}
-.rp .rp-x{background:#1c1c1e;border-radius:999px;padding:6px 16px;font-size:15px;font-weight:500}
+.rp .rp-dao{font-family:Archivo,${SANS};font-weight:900;font-stretch:125%;letter-spacing:-.02em;font-size:22px;color:#e8e8ea}
+.rp .rp-x{background:#242426;border-radius:999px;padding:6px 16px;font-size:15px;font-weight:500}
 .rp .rp-tabs{display:flex;gap:8px;overflow-x:auto;margin:18px -22px 0;padding:0 22px;scrollbar-width:none}.rp .rp-tabs::-webkit-scrollbar{display:none}
-.rp .rp-tabs button{flex:none;background:#1c1c1e;color:#a1a1a6;border-radius:999px;padding:7px 15px;font-size:15px;font-weight:500;transition:background .2s,color .2s}
-.rp .rp-tabs .on{background:#f5f5f7;color:#000}
+.rp .rp-tabs button{flex:none;background:#242426;color:#a1a1a6;border-radius:999px;padding:7px 15px;font-size:15px;font-weight:500;transition:background .2s,color .2s}
+.rp .rp-tabs .on{background:#e8e8ea;color:#000}
 .rp .rp-fade{animation:rpup .6s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes rpup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .rp .rp-hero{text-align:center;padding:56px 0 44px}
@@ -43,10 +43,10 @@
 .rp .rp-bars{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;align-items:end;text-align:center;font-size:12px;color:#86868b}
 .rp .rp-bars .rp-c{height:140px;display:flex;flex-direction:column-reverse;transform-origin:bottom;animation:rpgrowy .8s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes rpgrowy{from{transform:scaleY(0)}}
-.rp .rp-bars .rp-c i{display:block;border-top:1px solid #000}.rp .rp-bars .rp-t{color:#f5f5f7;font-weight:600}
+.rp .rp-bars .rp-c i{display:block;border-top:1px solid #121212}.rp .rp-bars .rp-t{color:#e8e8ea;font-weight:600}
 .rp .rp-heat{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.rp .rp-heat::-webkit-scrollbar{display:none}
-.rp .rp-heat i{border-radius:3px;background:#1c1c1e}.rp .rp-heat.rp-mo{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(7,1fr);grid-auto-columns:auto;gap:6px}.rp .rp-heat.rp-mo i{aspect-ratio:1/1;border-radius:8px}
-.rp .rp-pick{display:flex;gap:10px;margin-top:44px}.rp .rp-pick small{display:block;font-size:13px;font-weight:500;opacity:.6}.rp .rp-share{display:block;flex:1;margin-top:0;background:#f5f5f7;color:#000;font-weight:600;font-size:17px;padding:15px;border-radius:999px}
+.rp .rp-heat i{border-radius:3px;background:#242426}.rp .rp-heat.rp-mo{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(7,1fr);grid-auto-columns:auto;gap:6px}.rp .rp-heat.rp-mo i{aspect-ratio:1/1;border-radius:8px}
+.rp .rp-pick{display:flex;gap:10px;margin-top:44px}.rp .rp-pick small{display:block;font-size:13px;font-weight:500;opacity:.6}.rp .rp-share{display:block;flex:1;margin-top:0;background:#e8e8ea;color:#000;font-weight:600;font-size:17px;padding:15px;border-radius:999px}
 .rp .rp-shots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -22px 0;padding:0 22px;scrollbar-width:none}.rp .rp-shots::-webkit-scrollbar{display:none}.rp .rp-shots img{flex:none;width:78%;scroll-snap-align:center;border-radius:18px;border:1.5px solid #2c2c2e;animation:rpup .5s cubic-bezier(.2,.8,.2,1) backwards}.rp .rp-shots img:nth-child(2){animation-delay:80ms}.rp .rp-shots img:nth-child(3){animation-delay:160ms}.rp .rp-shots img:nth-child(4){animation-delay:240ms}
 .rp .rp-note{font-size:13px;color:#86868b;margin-top:18px;text-align:center}
 @media (prefers-reduced-motion:reduce){.rp,.rp *{animation:none!important;transition:none!important}}`;
@@ -87,52 +87,52 @@
     const W = 1080, H = 1440, out = [], N = (o.sel ? 3 : 4) + (tr.length >= 2 ? 1 : 0), heatA = h => `rgba(245,245,247,${Math.min(1, .2 + h / 6 * .8).toFixed(2)})`;
     const card = (i, title, sub, body) => {
       const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), F = (w, s, f) => { x.font = `${w} ${s}px ${f || SANS}`; };
-      x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.textAlign = 'left';
-      x.fillStyle = '#f5f5f7'; F(900, 46, 'Archivo,' + SANS); x.fillText('DAO', 90, 150); const bw = x.measureText('DAO').width;
+      x.fillStyle = '#121212'; x.fillRect(0, 0, W, H); x.textAlign = 'left';
+      x.fillStyle = '#e8e8ea'; F(900, 46, 'Archivo,' + SANS); x.fillText('DAO', 90, 150); const bw = x.measureText('DAO').width;
       x.fillStyle = '#a1a1a6'; F(600, 40); x.fillText(o.en, 90 + bw + 22, 150);
-      x.fillStyle = '#f5f5f7'; F(700, 86); x.fillText(title, 90, 290);
+      x.fillStyle = '#e8e8ea'; F(700, 86); x.fillText(title, 90, 290);
       if (sub) { x.fillStyle = '#a1a1a6'; F(400, 38); x.fillText(sub, 90, 360); }
       body(x, F);
       F(600, 28); x.fillStyle = '#86868b'; x.fillText('CU MUSIC', 90, H - 80); x.textAlign = 'right'; x.fillText(String(i).padStart(2, '0') + ' / ' + String(N).padStart(2, '0'), W - 90, H - 80);
-      if (o.r === '916') { const t = document.createElement('canvas'); t.width = W; t.height = 1920; const tx = t.getContext('2d'); tx.fillStyle = '#000'; tx.fillRect(0, 0, W, 1920); tx.drawImage(c, 0, 240); out.push(t.toDataURL('image/png')); }
+      if (o.r === '916') { const t = document.createElement('canvas'); t.width = W; t.height = 1920; const tx = t.getContext('2d'); tx.fillStyle = '#121212'; tx.fillRect(0, 0, W, 1920); tx.drawImage(c, 0, 240); out.push(t.toDataURL('image/png')); }
       else out.push(c.toDataURL('image/png'));
     };
-    const big = (x, F, v, u, y) => { x.fillStyle = '#f5f5f7'; F(600, 300); x.fillText(v, 80, y); const w = x.measureText(v).width; F(600, 64); x.fillText(u, 104 + w, y); };
+    const big = (x, F, v, u, y) => { x.fillStyle = '#e8e8ea'; F(600, 300); x.fillText(v, 80, y); const w = x.measureText(v).width; F(600, 64); x.fillText(u, 104 + w, y); };
     // 1 封面：交付数
     card(1, o.h1, '', (x, F) => { big(x, F, String(S.done), '首', 640);
       let y = 760; [['开工', S.nd + ' 天'], ['工作时长', Math.round(S.h) + ' 小时'], S.streak > 1 ? ['最长连续开工', S.streak + ' 天'] : null].filter(Boolean).forEach(([l, v]) => {
         x.fillStyle = '#2c2c2e'; x.fillRect(90, y, 900, 2); F(400, 36); x.fillStyle = '#86868b'; x.textAlign = 'left'; x.fillText(l, 90, y + 74);
-        F(600, 40); x.fillStyle = '#f5f5f7'; x.textAlign = 'right'; x.fillText(v, 990, y + 74); x.textAlign = 'left'; y += 112; });
+        F(600, 40); x.fillStyle = '#e8e8ea'; x.textAlign = 'right'; x.fillText(v, 990, y + 74); x.textAlign = 'left'; y += 112; });
       x.fillStyle = '#2c2c2e'; x.fillRect(90, y, 900, 2); });
     // 2 时间花在哪
     card(2, '时间花在哪', S.nd ? '开工日平均 ' + n1(S.h / S.nd) + ' 小时' : '', (x, F) => { big(x, F, String(Math.round(S.h)), '小时', 680);
       let y = 790; KS.forEach(k => { const p = S.h ? S.T[k] / S.h : 0;
-        F(600, 44); x.fillStyle = '#f5f5f7'; x.textAlign = 'left'; x.fillText(NAME[k], 90, y); x.textAlign = 'right'; F(500, 40); x.fillStyle = '#a1a1a6'; x.fillText(Math.round(S.T[k]) + ' 小时 · ' + Math.round(p * 100) + '%', 990, y); x.textAlign = 'left';
-        x.fillStyle = '#1c1c1e'; x.fillRect(90, y + 30, 900, 16); x.fillStyle = G3[k]; x.fillRect(90, y + 30, Math.max(p > 0 ? 16 : 0, 900 * p), 16); y += 140; });
-      if (S.late) { F(400, 36); x.fillStyle = '#86868b'; x.fillText('最晚收工', 90, y + 10); F(600, 40); x.fillStyle = '#f5f5f7'; x.textAlign = 'right'; x.fillText(hhmm(S.late.m) + (S.lateN ? ' · 过了午夜 ' + S.lateN + ' 天' : ''), 990, y + 10); x.textAlign = 'left'; } });
+        F(600, 44); x.fillStyle = '#e8e8ea'; x.textAlign = 'left'; x.fillText(NAME[k], 90, y); x.textAlign = 'right'; F(500, 40); x.fillStyle = '#a1a1a6'; x.fillText(Math.round(S.T[k]) + ' 小时 · ' + Math.round(p * 100) + '%', 990, y); x.textAlign = 'left';
+        x.fillStyle = '#242426'; x.fillRect(90, y + 30, 900, 16); x.fillStyle = G3[k]; x.fillRect(90, y + 30, Math.max(p > 0 ? 16 : 0, 900 * p), 16); y += 140; });
+      if (S.late) { F(400, 36); x.fillStyle = '#86868b'; x.fillText('最晚收工', 90, y + 10); F(600, 40); x.fillStyle = '#e8e8ea'; x.textAlign = 'right'; x.fillText(hhmm(S.late.m) + (S.lateN ? ' · 过了午夜 ' + S.lateN + ' 天' : ''), 990, y + 10); x.textAlign = 'left'; } });
     // 3 每个月（全年才有）
     if (!o.sel) card(3, o.busy ? '最忙的是 ' + o.busy.i + ' 月' : '每个月', o.busy ? o.busy.i + ' 月工作 ' + Math.round(o.busy.s.h) + ' 小时，交付 ' + o.busy.s.done + ' 首' : '', (x, F) => {
       const gw = 16, cw = (900 - 11 * gw) / 12, top = Math.max(1, ...o.months.map(m => m.s.h)), base = 1150, hh = 640;
-      for (let i = 0; i < 12; i++) { const m = o.months[i], cx = 90 + i * (cw + gw); x.fillStyle = '#1c1c1e'; x.fillRect(cx, base - hh, cw, hh);
+      for (let i = 0; i < 12; i++) { const m = o.months[i], cx = 90 + i * (cw + gw); x.fillStyle = '#242426'; x.fillRect(cx, base - hh, cw, hh);
         if (m) { let y = base; KS.forEach(k => { const h = m.s.T[k] / top * hh; if (h > 0) { x.fillStyle = G3[k]; x.fillRect(cx, y - h, cw, h); y -= h + (h > 4 ? 2 : 0); } }); }
-        F(m && o.busy && m.i === o.busy.i ? 700 : 500, 30); x.fillStyle = m && o.busy && m.i === o.busy.i ? '#f5f5f7' : '#86868b'; x.textAlign = 'center'; x.fillText(String(i + 1), cx + cw / 2, base + 56); }
+        F(m && o.busy && m.i === o.busy.i ? 700 : 500, 30); x.fillStyle = m && o.busy && m.i === o.busy.i ? '#e8e8ea' : '#86868b'; x.textAlign = 'center'; x.fillText(String(i + 1), cx + cw / 2, base + 56); }
       x.textAlign = 'left'; });
     // 交付和审听：给客户看的信任感（不带歌名）
     if (tr.length >= 2) { const lead = tr[0]; card(o.sel ? 3 : 4, '交付和审听', '', (x, F) => {
       F(400, 38); x.fillStyle = '#a1a1a6'; x.fillText(lead[0], 90, 470); big(x, F, lead[1].replace(/ .*$/, '').replace(/[^\d.%]/g, ''), lead[1].replace(/^[\d.%]+\s*/, '') || ' ', 760);
       let y = 860; tr.slice(1).forEach(([l, v]) => { x.fillStyle = '#2c2c2e'; x.fillRect(90, y, 900, 2); F(400, 36); x.fillStyle = '#86868b'; x.textAlign = 'left'; x.fillText(l, 90, y + 74);
-        F(600, 40); x.fillStyle = '#f5f5f7'; x.textAlign = 'right'; x.fillText(v, 990, y + 74); x.textAlign = 'left'; y += 112; }); x.fillStyle = '#2c2c2e'; x.fillRect(90, y, 900, 2); }); }
+        F(600, 40); x.fillStyle = '#e8e8ea'; x.textAlign = 'right'; x.fillText(v, 990, y + 74); x.textAlign = 'left'; y += 112; }); x.fillStyle = '#2c2c2e'; x.fillRect(90, y, 900, 2); }); }
     // 4 每一天：全年 = 每月一行；单月 = 月历
     card(N, '开工 ' + S.nd + ' 天', S.streak > 1 ? '最长连续 ' + S.streak + ' 天' : '', (x, F) => {
       const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.fill(); };
-      const cell = (k, X, Y, z) => { const v = S.days[k]; x.fillStyle = v ? heatA(v.h) : '#1c1c1e'; rr(X, Y, z, z, z * .22); };
+      const cell = (k, X, Y, z) => { const v = S.days[k]; x.fillStyle = v ? heatA(v.h) : '#242426'; rr(X, Y, z, z, z * .22); };
       if (!o.sel) { const z = 22, g = 4.2, L = 180;
         for (let m = 1; m <= 12; m++) { const Y = 470 + (m - 1) * 66, nd = new Date(o.Y, m, 0).getDate(); F(500, 30); x.fillStyle = '#86868b'; x.fillText(m + ' 月', 90, Y + 24);
           for (let d = 1; d <= nd; d++) cell(o.Y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'), L + (d - 1) * (z + g), Y, z); } }
       else { const z = 112, g = 16, first = new Date(o.Y, o.sel - 1, 1), lead = (first.getDay() + 6) % 7, nd = new Date(o.Y, o.sel, 0).getDate();
         F(500, 30); x.fillStyle = '#86868b'; x.textAlign = 'center'; '一二三四五六日'.split('').forEach((w, i) => x.fillText(w, 90 + i * (z + g) + z / 2, 470));
         for (let d = 1; d <= nd; d++) { const p = lead + d - 1, X = 90 + (p % 7) * (z + g), Y = 500 + Math.floor(p / 7) * (z + g), k = o.Y + '-' + String(o.sel).padStart(2, '0') + '-' + String(d).padStart(2, '0'), v = S.days[k];
-          cell(k, X, Y, z); F(600, 32); x.fillStyle = !v ? '#86868b' : .2 + v.h / 6 * .8 > .6 ? '#000' : '#f5f5f7'; x.fillText(String(d), X + z / 2, Y + z / 2 + 11); }
+          cell(k, X, Y, z); F(600, 32); x.fillStyle = !v ? '#86868b' : .2 + v.h / 6 * .8 > .6 ? '#000' : '#e8e8ea'; x.fillText(String(d), X + z / 2, Y + z / 2 + 11); }
         x.textAlign = 'left'; } });
     return out;
   }
