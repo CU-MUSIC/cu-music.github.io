@@ -46,7 +46,7 @@
 .rp .rp-bars .rp-c i{display:block;border-top:1px solid #000}.rp .rp-bars .rp-t{color:#f5f5f7;font-weight:600}
 .rp .rp-heat{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.rp .rp-heat::-webkit-scrollbar{display:none}
 .rp .rp-heat i{border-radius:3px;background:#1c1c1e}.rp .rp-heat.rp-mo{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(7,1fr);grid-auto-columns:auto;gap:6px}.rp .rp-heat.rp-mo i{aspect-ratio:1/1;border-radius:8px}
-.rp .rp-share{display:block;width:100%;margin-top:44px;background:#f5f5f7;color:#000;font-weight:600;font-size:17px;padding:15px;border-radius:999px}
+.rp .rp-pick{display:flex;gap:10px;margin-top:44px}.rp .rp-pick small{display:block;font-size:13px;font-weight:500;opacity:.6}.rp .rp-share{display:block;flex:1;margin-top:0;background:#f5f5f7;color:#000;font-weight:600;font-size:17px;padding:15px;border-radius:999px}
 .rp .rp-shots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -22px 0;padding:0 22px;scrollbar-width:none}.rp .rp-shots::-webkit-scrollbar{display:none}.rp .rp-shots img{flex:none;width:78%;scroll-snap-align:center;border-radius:18px;border:1.5px solid #2c2c2e;animation:rpup .5s cubic-bezier(.2,.8,.2,1) backwards}.rp .rp-shots img:nth-child(2){animation-delay:80ms}.rp .rp-shots img:nth-child(3){animation-delay:160ms}.rp .rp-shots img:nth-child(4){animation-delay:240ms}
 .rp .rp-note{font-size:13px;color:#86868b;margin-top:18px;text-align:center}
 @media (prefers-reduced-motion:reduce){.rp,.rp *{animation:none!important;transition:none!important}}`;
@@ -94,7 +94,8 @@
       if (sub) { x.fillStyle = '#a1a1a6'; F(400, 38); x.fillText(sub, 90, 360); }
       body(x, F);
       F(600, 28); x.fillStyle = '#86868b'; x.fillText('CU MUSIC', 90, H - 80); x.textAlign = 'right'; x.fillText(String(i).padStart(2, '0') + ' / ' + String(N).padStart(2, '0'), W - 90, H - 80);
-      out.push(c.toDataURL('image/png'));
+      if (o.r === '916') { const t = document.createElement('canvas'); t.width = W; t.height = 1920; const tx = t.getContext('2d'); tx.fillStyle = '#000'; tx.fillRect(0, 0, W, 1920); tx.drawImage(c, 0, 240); out.push(t.toDataURL('image/png')); }
+      else out.push(c.toDataURL('image/png'));
     };
     const big = (x, F, v, u, y) => { x.fillStyle = '#f5f5f7'; F(600, 300); x.fillText(v, 80, y); const w = x.measureText(v).width; F(600, 64); x.fillText(u, 104 + w, y); };
     // 1 封面：交付数
@@ -185,14 +186,14 @@
         ${S.late ? `<section><h2>深夜</h2><div class="rp-row"><span>最晚收工</span><b>${hhmm(S.late.m)} · ${md(S.late.k)}</b></div>${S.lateN ? `<div class="rp-row"><span>过了午夜还在做</span><b>${S.lateN} 天</b></div>` : ''}</section>` : ''}
         <section class="rp-fade" style="animation-delay:300ms"><h2>每一天</h2><div class="rp-heat${sel ? ' rp-mo' : ''}">${heat}</div></section>
         <section><h2>收入</h2><div class="rp-row"><span>收入</span><b>${yen(S.inc)}</b></div><div class="rp-row"><span>混音时薪</span><b>${S.rate ? yen(S.rate) + ' / 小时' : '—'}</b></div></section>
-        <button class="rp-share" data-share>生成朋友圈组图</button><div data-img></div>
+        <div class="rp-pick"><button class="rp-share" data-share="34">3:4 组图<small>朋友圈 · 小红书</small></button><button class="rp-share" data-share="916">9:16 组图<small>抖音</small></button></div><div data-img></div>
         <div class="rp-note">分享图不含收入、艺人和歌名 · 工时只算有记录的部分${S.untimed ? '，有 ' + S.untimed + ' 首交付没有工时记录' : ''}${sel || (now.getMonth() === 11 && now.getDate() === 31) ? '' : ' · 数字截到今天'}</div></main>`;
       const hm = el.querySelector('.rp-heat'); if (!sel) hm.scrollLeft = Math.ceil((dayNo(now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0')) - from + 7) / 7) * 15 - hm.clientWidth;   // 全年横着放不下，停在今天这一周
       el.querySelector('[data-x]').onclick = close;
       el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const left = el.querySelector('.rp-tabs').scrollLeft; sel = +b.dataset.m; draw(); el.querySelector('.rp-tabs').scrollLeft = left; el.scrollTop = 0; });
-      el.querySelector('[data-share]').onclick = async e => { const b = e.currentTarget; b.textContent = '生成中…';
-        const srcs = await shareImgs(S, { sel, Y, en: sel ? 'Monthly' : 'Year in Review', h1: sel ? Y + ' 年 ' + sel + ' 月，交付了' : Y + ' 年，交付了', busy: busy && busy.s.h ? busy : null, months, yr: YR && YR.m[sel] });
-        b.textContent = '重新生成分享图'; const box = el.querySelector('[data-img]'); box.innerHTML = `<div class="rp-shots">${srcs.map((u, i) => `<img alt="分享图 ${i + 1}" src="${u}">`).join('')}</div><div class="rp-note">左右滑动 · 长按每张保存到相册 · 共 ${srcs.length} 张</div>`; box.scrollIntoView({ behavior: 'smooth' }); };
+      el.querySelectorAll('[data-share]').forEach(sb => sb.onclick = async e => { const b = e.currentTarget, keep = b.innerHTML; b.textContent = '生成中…';
+        const srcs = await shareImgs(S, { sel, Y, en: sel ? 'Monthly' : 'Year in Review', h1: sel ? Y + ' 年 ' + sel + ' 月，交付了' : Y + ' 年，交付了', busy: busy && busy.s.h ? busy : null, months, yr: YR && YR.m[sel], r: b.dataset.share });
+        b.innerHTML = keep; const box = el.querySelector('[data-img]'); box.innerHTML = `<div class="rp-shots">${srcs.map((u, i) => `<img alt="分享图 ${i + 1}" src="${u}">`).join('')}</div><div class="rp-note">左右滑动 · 长按每张保存到相册 · 共 ${srcs.length} 张 · ${b.dataset.share === '916' ? '9:16' : '3:4'}</div>`; box.scrollIntoView({ behavior: 'smooth' }); });
       yrFill(); countUp(el);
     };
     draw();
