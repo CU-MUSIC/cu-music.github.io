@@ -523,7 +523,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261216.0100';
+const BUILD = '261216.0610';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1762,9 +1762,9 @@ const fold = (el, open) => { if (!el) return; el.getAnimations().forEach(a => a.
   const an = el.animate([full(), Z], { duration: 180, easing: 'ease-in', fill: 'forwards' }); an.onfinish = () => { if (!NOPEN) el.classList.remove('open'); an.cancel(); }; };
 // 换标签页：标签栏以下的内容淡入上移（子标签那一行不动），每分钟自动刷新不走这里
 const tabIn = () => { if (!root.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const n = document.getElementById('tabs');
+  for (let e = n && n.nextElementSibling; e; e = e.nextElementSibling) if (!e.querySelector('[data-t2]') && !e.matches('[data-t2]')) e.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.22,.8,.25,1)' }); };
 // 电脑上按数字键 1–9 直达左侧导航对应页面（正在打字、按着修饰键时不响应）
 addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || !/^[1-9]$/.test(e.key) || !KEY) return; const a = document.activeElement; if (a && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable)) return; if (!matchMedia('(min-width:1080px)').matches) return; const k = SIDEK[+e.key - 1]; if (!k || k === tab) return; tab = k; store.set('insights:tab', tab); if (groupOf(tab)) store.set('insights:g:' + groupOf(tab), tab); render(); scrollTo(0, 0); tabIn(); });
-  for (let e = n && n.nextElementSibling; e; e = e.nextElementSibling) if (!e.querySelector('[data-t2]') && !e.matches('[data-t2]')) e.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.22,.8,.25,1)' }); };
 const upShut = el => { if (!el.isConnected || el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => el.remove(), 180); };   // 弹层关闭：先淡出下沉再移除
 /* feepaste:start 单据生成器的文字版 → 项目收费。planPaste 只算不存，勾选后才写进去 */
 function parseSheet(text) {
