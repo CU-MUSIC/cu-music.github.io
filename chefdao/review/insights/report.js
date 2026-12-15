@@ -52,6 +52,8 @@
 @media (prefers-reduced-motion:reduce){.rp,.rp *{animation:none!important;transition:none!important}}`;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const n1 = x => (Math.round(x * 10) / 10).toLocaleString('en-US'), yen = x => '¥' + Math.round(x).toLocaleString('en-US');
+  const hhmm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'), md = k => (+k.slice(5, 7)) + ' 月 ' + (+k.slice(8)) + ' 日';
+  const pctS = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
   const dayNo = s => Math.round(Date.parse(s + 'T00:00:00Z') / 864e5), isoNo = n => new Date(n * 864e5).toISOString().slice(0, 10);
 
   function stats(rows, pre) {   // pre = '2026-' 或 '2026-11-'
@@ -67,15 +69,22 @@
       if (h > 0) songs.push({ n: p.n, h });
       if (h > 0 || fin) (p.ar || []).filter(a => !/chef ?dao/i.test(a)).forEach(a => { artists[a] = (artists[a] || 0) + 1; });
     });
+    let otN = 0, otOk = 0, lateM = 0, lateK = '', cyc = []; const lateD = new Set();
+    rows.forEach(p => { if (/取消/.test(p.st)) return;
+      if (In(p.ed) && p.dl) { otN++; if (p.ed <= p.dl) otOk++; }
+      if (In(p.ed) && p.sd && p.sd <= p.ed) cyc.push(dayNo(p.ed) - dayNo(p.sd));
+      for (const k in (p.lt || {})) if (In(k)) { const v = p.lt[k]; if (v >= 1440) lateD.add(k); if (v > lateM) { lateM = v; lateK = k; } } });
+    cyc.sort((a, b) => a - b);
     const ks = Object.keys(days).sort(); let run = 0, best = 0, prev = 0;
     ks.forEach(k => { const x = dayNo(k); run = x === prev + 1 ? run + 1 : 1; prev = x; best = Math.max(best, run); });
     return { days, nd: ks.length, T, h: T.m + T.e + T.r, done, inc, rate: mh > 0 ? mi / mh : 0, untimed, streak: best,
-      songs: songs.sort((a, b) => b.h - a.h), artists: Object.entries(artists).sort((a, b) => b[1] - a[1]) };
+      songs: songs.sort((a, b) => b.h - a.h), ot: { n: otN, ok: otOk }, cyc: cyc.length ? cyc[Math.floor(cyc.length / 2)] : null, late: lateM ? { m: lateM, k: lateK } : null, lateN: lateD.size, artists: Object.entries(artists).sort((a, b) => b[1] - a[1]) };
   }
 
   async function shareImgs(S, o) {   // 朋友圈组图，1080×1440 黑卡：只放数量和时长，不放收入、艺人、歌名
     try { await Promise.all(['600 40px Inter', '900 40px Archivo'].map(f => document.fonts.load(f))); } catch (e) {}
-    const W = 1080, H = 1440, out = [], N = o.sel ? 3 : 4, heatA = h => `rgba(245,245,247,${Math.min(1, .2 + h / 6 * .8).toFixed(2)})`;
+    const tr = [S.ot.n ? ['按截止日期交付', pctS(S.ot.ok, S.ot.n)] : null, o.yr && o.yr.vs ? ['平均每首', n1(o.yr.ver / o.yr.vs) + ' 版'] : null, o.yr && o.yr.top && o.yr.top.n > 1 ? ['改得最多的一首', o.yr.top.n + ' 版'] : null, o.yr && o.yr.cm ? ['客户时间点意见', o.yr.cm + ' 条'] : null, o.yr && o.yr.lh ? ['客户在审听页听了', Math.round(o.yr.lh) + ' 小时'] : null, S.cyc != null ? ['开工到交付', S.cyc + ' 天'] : null].filter(Boolean).slice(0, 5);
+    const W = 1080, H = 1440, out = [], N = (o.sel ? 3 : 4) + (tr.length >= 2 ? 1 : 0), heatA = h => `rgba(245,245,247,${Math.min(1, .2 + h / 6 * .8).toFixed(2)})`;
     const card = (i, title, sub, body) => {
       const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), F = (w, s, f) => { x.font = `${w} ${s}px ${f || SANS}`; };
       x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.textAlign = 'left';
@@ -95,10 +104,11 @@
         F(600, 40); x.fillStyle = '#f5f5f7'; x.textAlign = 'right'; x.fillText(v, 990, y + 74); x.textAlign = 'left'; y += 112; });
       x.fillStyle = '#2c2c2e'; x.fillRect(90, y, 900, 2); });
     // 2 时间花在哪
-    card(2, '时间花在哪', S.nd ? '开工日平均 ' + n1(S.h / S.nd) + ' 小时' : '', (x, F) => { big(x, F, String(Math.round(S.h)), '小时', 700);
-      let y = 820; KS.forEach(k => { const p = S.h ? S.T[k] / S.h : 0;
+    card(2, '时间花在哪', S.nd ? '开工日平均 ' + n1(S.h / S.nd) + ' 小时' : '', (x, F) => { big(x, F, String(Math.round(S.h)), '小时', 680);
+      let y = 790; KS.forEach(k => { const p = S.h ? S.T[k] / S.h : 0;
         F(600, 44); x.fillStyle = '#f5f5f7'; x.textAlign = 'left'; x.fillText(NAME[k], 90, y); x.textAlign = 'right'; F(500, 40); x.fillStyle = '#a1a1a6'; x.fillText(Math.round(S.T[k]) + ' 小时 · ' + Math.round(p * 100) + '%', 990, y); x.textAlign = 'left';
-        x.fillStyle = '#1c1c1e'; x.fillRect(90, y + 30, 900, 16); x.fillStyle = G3[k]; x.fillRect(90, y + 30, Math.max(p > 0 ? 16 : 0, 900 * p), 16); y += 150; }); });
+        x.fillStyle = '#1c1c1e'; x.fillRect(90, y + 30, 900, 16); x.fillStyle = G3[k]; x.fillRect(90, y + 30, Math.max(p > 0 ? 16 : 0, 900 * p), 16); y += 140; });
+      if (S.late) { F(400, 36); x.fillStyle = '#86868b'; x.fillText('最晚收工', 90, y + 10); F(600, 40); x.fillStyle = '#f5f5f7'; x.textAlign = 'right'; x.fillText(hhmm(S.late.m) + (S.lateN ? ' · 过了午夜 ' + S.lateN + ' 天' : ''), 990, y + 10); x.textAlign = 'left'; } });
     // 3 每个月（全年才有）
     if (!o.sel) card(3, o.busy ? '最忙的是 ' + o.busy.i + ' 月' : '每个月', o.busy ? o.busy.i + ' 月工作 ' + Math.round(o.busy.s.h) + ' 小时，交付 ' + o.busy.s.done + ' 首' : '', (x, F) => {
       const gw = 16, cw = (900 - 11 * gw) / 12, top = Math.max(1, ...o.months.map(m => m.s.h)), base = 1150, hh = 640;
@@ -106,6 +116,11 @@
         if (m) { let y = base; KS.forEach(k => { const h = m.s.T[k] / top * hh; if (h > 0) { x.fillStyle = G3[k]; x.fillRect(cx, y - h, cw, h); y -= h + (h > 4 ? 2 : 0); } }); }
         F(m && o.busy && m.i === o.busy.i ? 700 : 500, 30); x.fillStyle = m && o.busy && m.i === o.busy.i ? '#f5f5f7' : '#86868b'; x.textAlign = 'center'; x.fillText(String(i + 1), cx + cw / 2, base + 56); }
       x.textAlign = 'left'; });
+    // 交付和审听：给客户看的信任感（不带歌名）
+    if (tr.length >= 2) { const lead = tr[0]; card(o.sel ? 3 : 4, '交付和审听', '', (x, F) => {
+      F(400, 38); x.fillStyle = '#a1a1a6'; x.fillText(lead[0], 90, 470); big(x, F, lead[1].replace(/ .*$/, '').replace(/[^\d.%]/g, ''), lead[1].replace(/^[\d.%]+\s*/, '') || ' ', 760);
+      let y = 860; tr.slice(1).forEach(([l, v]) => { x.fillStyle = '#2c2c2e'; x.fillRect(90, y, 900, 2); F(400, 36); x.fillStyle = '#86868b'; x.textAlign = 'left'; x.fillText(l, 90, y + 74);
+        F(600, 40); x.fillStyle = '#f5f5f7'; x.textAlign = 'right'; x.fillText(v, 990, y + 74); x.textAlign = 'left'; y += 112; }); x.fillStyle = '#2c2c2e'; x.fillRect(90, y, 900, 2); }); }
     // 4 每一天：全年 = 每月一行；单月 = 月历
     card(N, '开工 ' + S.nd + ' 天', S.streak > 1 ? '最长连续 ' + S.streak + ' 天' : '', (x, F) => {
       const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.fill(); };
@@ -138,6 +153,14 @@
     const el = document.createElement('div'); el.className = 'rp'; document.body.appendChild(el); document.body.style.overflow = 'hidden';
     const close = () => { el.classList.add('out'); document.body.style.overflow = ''; setTimeout(() => el.remove(), 260); };
     let sel = 0;   // 0 = 全年，1–12 = 月报
+    let YR = null; try { const c = JSON.parse(localStorage.getItem('insights:yr') || 'null'); if (c && c.y === Y) YR = c; } catch (e) {}
+    const yrFill = () => { const a = el.querySelector('[data-yra]'), d = el.querySelector('[data-yrd]'); if (!a || !YR) return; const b = YR.m[sel] || {};
+      const rows = [b.top && b.top.n > 1 ? ['改得最多的一首', esc(b.top.t) + ' · ' + b.top.n + ' 版'] : null, b.vs ? ['平均每首', n1(b.ver / b.vs) + ' 版（' + b.vs + ' 首传过新版）'] : null,
+        b.cm ? ['客户的时间点意见', b.cm + ' 条' + (b.fx ? ' · 标了已改 ' + b.fx + ' 条' : '')] : null, b.lh ? ['客户在审听页听了', n1(b.lh) + ' 小时 · 听完 ' + b.ends + ' 遍'] : null,
+        b.who ? ['听众', b.who + ' 人' + (b.ctry > 1 ? ' · ' + b.ctry + ' 个国家 / 地区' : '')] : null, b.plays && b.peak != null ? ['客户最常在', b.peak + ' 点听'] : null].filter(Boolean);
+      a.innerHTML = rows.length ? `<section class="rp-fade"><h2>审听</h2>${rows.map(([l, v]) => `<div class="rp-row"><span>${l}</span><b>${v}</b></div>`).join('')}</section>` : '';
+      d.innerHTML = (b.fast && b.fast.n ? `<div class="rp-row"><span>下单到第一版（平均）</span><b>${n1(b.fast.d)} 天</b></div>` : '') + (b.ontime && b.ontime.n ? `<div class="rp-row"><span>第一版按预计日期交出</span><b>${b.ontime.ok} / ${b.ontime.n} · ${pctS(b.ontime.ok, b.ontime.n)}</b></div>` : ''); };
+    try { const G = window.__ins; fetch(G.API + '/yr?y=' + Y, { headers: { Authorization: 'Bearer ' + G.KEY } }).then(r => r.json()).then(j => { if (j && j.ok && j.m) { YR = j; try { localStorage.setItem('insights:yr', JSON.stringify(j)); } catch (e) {} yrFill(); } }).catch(() => {}); } catch (e) {}
     const draw = () => {
       const S = stats(rows, sel ? ym(sel) : Y + '-');
       const months = Array.from({ length: now.getMonth() + 1 }, (_, i) => ({ i: i + 1, s: stats(rows, ym(i + 1)) })), top = Math.max(1, ...months.map(m => m.s.h));
@@ -157,6 +180,9 @@
         <section class="rp-fade" style="animation-delay:200ms"><h2>时间花在哪</h2><div class="rp-split">${KS.map((k, i) => `<i style="background:${G3[k]};width:${S.h ? S.T[k] / S.h * 100 : 0}%;animation-delay:${300 + i * 80}ms"></i>`).join('')}</div>
           ${KS.map(k => `<div class="rp-row"><span><i style="background:${G3[k]}"></i>${NAME[k]}</span><b>${n1(S.T[k])} 小时 · ${pc(k)}%</b></div>`).join('')}</section>
         ${sel ? '' : `<section class="rp-fade" style="animation-delay:260ms"><h2>每个月</h2><div class="rp-bars">${months.map((m, i) => `<div><div class="rp-c" style="animation-delay:${350 + i * 40}ms">${KS.map(k => `<i style="background:${G3[k]};height:${m.s.T[k] / top * 100}%"></i>`).join('')}</div><div class="${m === busy ? 'rp-t' : ''}">${m.i}</div></div>`).join('')}</div></section>`}
+        ${S.ot.n || S.cyc != null ? `<section><h2>交付</h2>${S.ot.n ? `<div class="rp-row"><span>按截止日期交付</span><b>${S.ot.ok} / ${S.ot.n} 首 · ${pctS(S.ot.ok, S.ot.n)}</b></div>` : ''}${S.cyc != null ? `<div class="rp-row"><span>从开工到交付（中位数）</span><b>${S.cyc} 天</b></div>` : ''}<div data-yrd></div></section>` : '<div data-yrd></div>'}
+        <div data-yra></div>
+        ${S.late ? `<section><h2>深夜</h2><div class="rp-row"><span>最晚收工</span><b>${hhmm(S.late.m)} · ${md(S.late.k)}</b></div>${S.lateN ? `<div class="rp-row"><span>过了午夜还在做</span><b>${S.lateN} 天</b></div>` : ''}</section>` : ''}
         <section class="rp-fade" style="animation-delay:300ms"><h2>每一天</h2><div class="rp-heat${sel ? ' rp-mo' : ''}">${heat}</div></section>
         <section><h2>收入</h2><div class="rp-row"><span>收入</span><b>${yen(S.inc)}</b></div><div class="rp-row"><span>混音时薪</span><b>${S.rate ? yen(S.rate) + ' / 小时' : '—'}</b></div></section>
         <button class="rp-share" data-share>生成朋友圈组图</button><div data-img></div>
@@ -165,9 +191,9 @@
       el.querySelector('[data-x]').onclick = close;
       el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const left = el.querySelector('.rp-tabs').scrollLeft; sel = +b.dataset.m; draw(); el.querySelector('.rp-tabs').scrollLeft = left; el.scrollTop = 0; });
       el.querySelector('[data-share]').onclick = async e => { const b = e.currentTarget; b.textContent = '生成中…';
-        const srcs = await shareImgs(S, { sel, Y, en: sel ? 'Monthly' : 'Year in Review', h1: sel ? Y + ' 年 ' + sel + ' 月，交付了' : Y + ' 年，交付了', busy: busy && busy.s.h ? busy : null, months });
+        const srcs = await shareImgs(S, { sel, Y, en: sel ? 'Monthly' : 'Year in Review', h1: sel ? Y + ' 年 ' + sel + ' 月，交付了' : Y + ' 年，交付了', busy: busy && busy.s.h ? busy : null, months, yr: YR && YR.m[sel] });
         b.textContent = '重新生成分享图'; const box = el.querySelector('[data-img]'); box.innerHTML = `<div class="rp-shots">${srcs.map((u, i) => `<img alt="分享图 ${i + 1}" src="${u}">`).join('')}</div><div class="rp-note">左右滑动 · 长按每张保存到相册 · 共 ${srcs.length} 张</div>`; box.scrollIntoView({ behavior: 'smooth' }); };
-      countUp(el);
+      yrFill(); countUp(el);
     };
     draw();
   };
