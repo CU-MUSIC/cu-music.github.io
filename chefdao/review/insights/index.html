@@ -240,7 +240,7 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 .fee .fwk{font-size:15px;line-height:1.7;padding:10px 12px;border-radius:10px;background:var(--fill,rgba(255,255,255,.04))}.fee .fwk b{color:#e8c98a;font-weight:600}
 .fee .fwk details{margin-top:4px;font-size:13px;color:var(--text-3)}.fee .fwk summary{cursor:pointer}.fee .fwr{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.fee .fwr i{font-style:normal;color:#c98a8a;font-size:12px}
 .lcard .lfee{font-style:normal;font-size:12px;color:var(--text-3)}.lgrid.list .lcard .lfee{grid-column:2}
-.lcard .ldt{font-style:normal;font-size:12px;color:var(--text-3)}.lcard .ldt .late{color:#ff7a6b}.lcard .ldt .soon{color:#ff9f0a}.lgrid.list .lcard .ldt{grid-column:2}.lcard .lst{font-style:normal;font-size:12px;color:var(--accent,#c9a56a)}.lgrid.list .lcard .lst{grid-column:2}
+.lcard .ldt{font-style:normal;font-size:12px;color:var(--text-3)}.lcard .ldt .late{color:#ff7a6b}.lcard .ldt .soon{color:#ff9f0a}.lgrid.list .lcard .ldt{grid-column:2}.lcard .lsnz{justify-self:start;align-self:flex-start;margin-top:6px;padding:3px 11px;border-radius:99px;border:.5px solid var(--hair);font-size:12px;color:var(--text-2)}.lgrid.list .lcard .lsnz{grid-column:2}.latm{position:absolute;z-index:80;width:230px;padding:8px;border-radius:14px;background:#222226;border:.5px solid var(--hair);box-shadow:0 12px 34px rgba(0,0,0,.5);animation:latIn .22s cubic-bezier(.22,.8,.25,1)}.latm>div{display:grid;grid-template-columns:1fr 1fr;gap:6px}.latm button{padding:8px 4px;border-radius:9px;background:rgba(255,255,255,.07);font-size:13px}.latm>button{width:100%;margin-top:6px}.latm small{display:block;margin:8px 2px 0;font-size:11px;color:var(--text-3)}@keyframes latIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}.lcard .lst{font-style:normal;font-size:12px;color:var(--accent,#c9a56a)}.lgrid.list .lcard .lst{grid-column:2}
 .lcard .adue{font-style:normal;font-size:12px;color:var(--accent,#c9a56a);margin-top:2px}.lgrid.list .lcard .adue{grid-column:2;margin:0}.lsect{margin-top:26px}
 .archbar{display:flex;justify-content:space-between;align-items:center;width:100%;margin:22px 0 14px;padding:12px 14px;border-radius:12px;background:var(--fill-2,rgba(255,255,255,.06));color:var(--text-2,inherit);font-size:14px}
 .archbar span{color:var(--text-3)}
@@ -530,7 +530,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261217.0200';
+const BUILD = '261217.0230';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1708,10 +1708,42 @@ const nstOf = p => { const all = (p.tracks || []).map(t => NST[pnorm(t.title)]).
   const k = Object.keys(c); return !k.length ? '' : (p.tracks || []).length < 2 ? k[0] : k.map(x => x + ' ' + c[x]).join(' · '); };
 // 按进度分组：一个项目里有几首歌时，取最靠前的那个状态
 const STG = ['修改中', '混音中', '音频编辑中', '录音中', '待录音', '准备中', '待审听', '等素材'];
-const STGC = { '修改中': '#ff7a6b', '待审听': '#5fd0e8', '混音中': '#ff9f0a', '音频编辑中': '#5ea8ff', '录音中': '#c08cff', '待录音': '#e59adf', '准备中': '#e5c75a', '等素材': '#5fc9a8', '其他': '#9a9a9f' };
-const stgOf = p => { const all = (p.tracks || []).map(t => NST[pnorm(t.title)]).filter(Boolean); return STG.find(x => all.includes(x)) || '其他'; };
+const STGC = { '修改中': '#ff7a6b', '待审听': '#5fd0e8', '混音中': '#ff9f0a', '音频编辑中': '#5ea8ff', '录音中': '#c08cff', '待录音': '#e59adf', '准备中': '#e5c75a', '等素材': '#5fc9a8', '改天做': '#8ea0ff', '其他': '#9a9a9f' };
+// 排日子：定了哪天再做，就挪到「改天做」，到那天自动回到原来的组。有进度条的歌记在进度的「下一版预计」里（各设备同步、客户页也看得到），没有的只记在这台设备
+const ymd = d => d.toLocaleDateString('sv-SE');
+const laterLocal = () => { try { return JSON.parse(store.get('insights:later') || '{}'); } catch (e) { return {}; } };
+const laterOf = p => { const t0 = ymd(new Date()), v = [(laterLocal())[p.slug], ...(p.tracks || []).map(t => t.prog && t.prog.eta && t.prog.eta.next)].filter(x => x && x > t0).sort(); return v[0] || ''; };
+const WDN = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const dayLabel = v => { const d = new Date(v + 'T12:00:00'); return WDN[d.getDay()] + ' ' + (d.getMonth() + 1) + '/' + d.getDate(); };
+async function setLater(slug, v) {
+  const p = LIB.projects.find(x => x.slug === slug); if (!p) return;
+  const loc = laterLocal(), tr = (p.tracks || []).filter(t => t.prog && t.prog.s >= 0 && t.prog.s !== 5);
+  try {
+    for (const t of tr) { const eta = { ...(t.prog.eta || {}) }; if (v) eta.next = v; else delete eta.next; const prog = { ...t.prog, eta };
+      await lib('/radm/meta', { slug: t.slug, prog }); t.prog = prog; }
+    if (v && !tr.length) loc[slug] = v; else delete loc[slug];
+    store.set('insights:later', JSON.stringify(loc)); render();
+  } catch (e) { alert('没存上，检查网络再试'); }
+}
+document.addEventListener('click', e => {
+  const old = document.getElementById('latm'), b = e.target.closest && e.target.closest('[data-snz]');
+  if (old && !old.contains(e.target)) old.remove();
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if (old && old.dataset.slug === b.dataset.snz) { old.remove(); return; }
+  const p = LIB.projects.find(x => x.slug === b.dataset.snz); if (!p) return;
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() + i + 1); return ymd(d); });
+  const m = document.createElement('div'); m.id = 'latm'; m.className = 'latm'; m.dataset.slug = p.slug;
+  m.innerHTML = '<div>' + days.map((d, i) => `<button type="button" data-d="${d}">${i ? '' : '明天 · '}${dayLabel(d)}</button>`).join('') + '</div>'
+    + (laterOf(p) ? '<button type="button" data-d="">取消排期</button>' : '')
+    + `<small>${(p.tracks || []).some(t => t.prog && t.prog.s >= 0 && t.prog.s !== 5) ? '客户页会同步显示「下一版预计」' : '只记在这台设备'}</small>`;
+  document.body.appendChild(m);
+  const r = b.getBoundingClientRect(); m.style.top = (scrollY + r.bottom + 6) + 'px'; m.style.left = Math.max(10, Math.min(r.left, innerWidth - m.offsetWidth - 10)) + 'px';
+  m.onclick = ev => { const x = ev.target.closest('[data-d]'); if (!x) return; m.remove(); setLater(p.slug, x.dataset.d); };
+}, true);
+const stgOf = p => { if (laterOf(p)) return '改天做'; const all = (p.tracks || []).map(t => NST[pnorm(t.title)]).filter(Boolean); return STG.find(x => all.includes(x)) || '其他'; };
 const stgShut = () => { try { return new Set(JSON.parse(store.get('insights:stgshut') || '[]')); } catch (e) { return new Set(); } };
-const stgGroups = (ps, lv, card) => { const shut = stgShut(); return [...STG, '其他'].map(n => { const g = ps.filter(p => stgOf(p) === n); if (!g.length) return '';
+const stgGroups = (ps, lv, card) => { const shut = stgShut(); const order = [...STG]; order.splice(order.indexOf('待审听'), 0, '改天做'); return [...order, '其他'].map(n => { const g = ps.filter(p => stgOf(p) === n); if (!g.length) return '';
   return `<div class="stg${shut.has(n) ? ' shut' : ''}" data-sg="${n}" style="--c:${STGC[n]}"><div class="sgh"><button type="button" class="sgt" aria-expanded="${!shut.has(n)}"><i></i>${n}<span>${g.length}</span></button><button type="button" class="sgo">只看</button></div><div class="sgb"><div><div class="lgrid ${lv}">${g.map(p => card(p, false)).join('')}</div></div></div></div>`; }).join(''); };
 function bindStg() {
   const all = [...document.querySelectorAll('.stg')];
@@ -1747,7 +1779,7 @@ function renderLib() {
   const filt = `<div class="chips lfilt" id="lfilt"><button data-fk="" class="${fk ? '' : 'on'}">全部</button>${Object.entries(KINDS).map(([k, n]) => `<button data-fk="${k}" class="${fk === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   const artSel = AL.length > 1 ? `<label class="lsort"><select id="lart" aria-label="按歌手筛选"><option value="">所有歌手</option>${AL.map(a => `<option value="${esc(a)}"${a === fa ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select></label>` : '';
   const card = (p, a) => `<button class="lcard${a ? ' arch' : ''}${p.deliv && !a ? ' dlv' : ''}" data-p="${esc(p.slug)}">${coverOf(p)}
-    <b>${esc(p.title)}</b><span>${esc(p.artist || '未填歌手')} · ${KINDS[p.kind] || 'EP'}${p.tracks.length > 1 ? ' · ' + p.tracks.length + ' 首' : ''}</span>${p.deliv && !a ? `<em class="adue">${dleft(p) ? dleft(p) + ' 天后归档' : '今天归档'}</em>` : ''}${!a && nstOf(p) ? `<em class="lst" style="color:${STGC[stgOf(p)]}">${esc(nstOf(p))}</em>` : ''}${!a && !p.deliv ? dtTag(p) : ''}${feeTag(p)}${NPRI && ls !== 'pri' && priOf(p) < 3 ? `<em class="lpri p${priOf(p)}">优先级 ${PRIN[priOf(p)]}</em>` : ''}</button>`;
+    <b>${esc(p.title)}</b><span>${esc(p.artist || '未填歌手')} · ${KINDS[p.kind] || 'EP'}${p.tracks.length > 1 ? ' · ' + p.tracks.length + ' 首' : ''}</span>${p.deliv && !a ? `<em class="adue">${dleft(p) ? dleft(p) + ' 天后归档' : '今天归档'}</em>` : ''}${!a && nstOf(p) ? `<em class="lst" style="color:${STGC[stgOf(p)]}">${esc(nstOf(p))}</em>` : ''}${!a && !p.deliv ? dtTag(p) + `<span class="lsnz" role="button" tabindex="0" data-snz="${esc(p.slug)}">${laterOf(p) ? dayLabel(laterOf(p)) + ' 做' : '排日子'}</span>` : ''}${feeTag(p)}${NPRI && ls !== 'pri' && priOf(p) < 3 ? `<em class="lpri p${priOf(p)}">优先级 ${PRIN[priOf(p)]}</em>` : ''}</button>`;
   return `<div class="lbar">${filt}<span class="lr">${artSel}<label class="lsort"><select id="lsort" aria-label="排序">${Object.entries(LSORT).map(([k, o]) => `<option value="${k}"${k === ls ? ' selected' : ''}>${o.n}</option>`).join('')}</select></label><span class="lvt" id="lvt" role="group" aria-label="视图"><button data-lv="grid" class="${lv === 'grid' ? 'on' : ''}" aria-label="网格" title="网格"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button data-lv="list" class="${lv === 'list' ? 'on' : ''}" aria-label="单列" title="单列"><svg viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button></span><button class="go" id="lNew">＋ 新项目</button></span></div>
   ${ls === 'stage' && act.length ? stgGroups(act, lv, card) : ls === 'pri' && act.length ? [0, 1, 2, 3].map(v => { const g = act.filter(p => priOf(p) === v); return g.length ? `<div class="lgh">${v < 3 ? '优先级 ' + PRIN[v] : '未设优先级'}<span>${g.length}</span></div><div class="lgrid ${lv}">${g.map(p => card(p, false)).join('')}</div>` : ''; }).join('')
     : `<div class="lgrid ${lv}">${act.map(p => card(p, false)).join('') || (fk || fa ? '<div class="dim" style="padding:18px 0">没有符合的项目</div>' : '')}</div>`}
