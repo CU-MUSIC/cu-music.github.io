@@ -99,6 +99,8 @@ button.send{flex:none;width:29px;height:29px;margin:4.5px 0 4.5px 6px;padding:0;
 button.send.on{transform:scale(1);opacity:1}
 button.send:active{transform:scale(.88)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+body.helper .plus,body.helper .faq,body.helper .nm svg{display:none}
+body.helper .who{cursor:default;color:var(--text)}
 
 /* 点名字弹出的说明卡（iOS 底部弹层） */
 #sheet{position:fixed;inset:0;z-index:5;visibility:hidden}
@@ -165,13 +167,20 @@ button.send:active{transform:scale(.88)}
 <script src="/chat/typing.js?v=1"></script>
 <script>
 (function () {
-  var API = 'https://stats.cumusic.work', $ = function (i) { return document.getElementById(i); };
+  var API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]helper=1/.test(location.search) ? 'http://localhost:8787' : 'https://stats.cumusic.work', $ =function (i) { return document.getElementById(i); };
   // iPhone 键盘弹出时：页面高度跟着可见区域缩、滚动归零，不让 Safari 把整页往上推（推上去会把标题和对话顶出屏幕，只剩输入框和一片白）
   if (window.visualViewport) { var vv = window.visualViewport, vfit = function () { document.body.style.height = Math.round(vv.height) + 'px'; if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0); }; vv.addEventListener('resize', vfit); vv.addEventListener('scroll', vfit); vfit(); }
   var log = $('log'), tx = $('tx'), go = $('go'), f = $('f');
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-  var tid = LS.get('chat:tid');
+  // 助理频道：工作台里嵌这一页（/chat/?helper=1#会话号），会话号固定；不显示匿名说明、常见问题、欢迎语
+  var HELPER = /[?&]helper=1/.test(location.search) && /^#hp[0-9a-f]{16}$/.test(location.hash) ? location.hash.slice(1) : '';
+  if (HELPER) {
+    document.body.classList.add('helper'); document.title = '发给刀大厨';
+    $('tx').placeholder = '发给刀大厨'; $('who').disabled = true; $('who').setAttribute('aria-label', '刀大厨');
+    document.querySelector('.who .role').textContent = '助理频道';
+  }
+  var tid = HELPER || LS.get('chat:tid');
   if (!tid || !/^[a-z0-9]{12,40}$/.test(tid)) {
     var a = new Uint8Array(12); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function (_, i) { a[i] = Math.random() * 256; });
     tid = Array.prototype.map.call(a, function (x) { return (x % 36).toString(36); }).join('') + Date.now().toString(36);
@@ -350,7 +359,7 @@ button.send:active{transform:scale(.88)}
       var el = add({ who: 'v', text: text, ts: Date.now() }, 'pend');
       if (ty) ty.reattach();
       bottom(false); flyFrom(el, from);
-      fetch(API + '/chat/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tid: tid, text: text, faq: faq || '', name: LS.get('chat:name') || '', contact: LS.get('chat:contact') || '', src: SRC, hp: $('hp').value }) })
+      fetch(API + '/chat/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tid: tid, text: text, faq: faq || '', name: HELPER ? '' : LS.get('chat:name') || '', contact: HELPER ? '' : LS.get('chat:contact') || '', src: HELPER ? '' : SRC, hp: $('hp').value }) })
         .then(function (r) { return r.json().catch(function () { return {}; }); })
         .then(function (j) {
           busy = false;
@@ -393,7 +402,7 @@ button.send:active{transform:scale(.88)}
       if (ty) ty.reattach();
     }, still ? 200 : 900);
   }
-  var faqP = fetch(API + '/chat/faq').then(function (r) { return r.json(); }).then(function (j) {
+  var faqP = HELPER ? Promise.resolve() : fetch(API + '/chat/faq').then(function (r) { return r.json(); }).then(function (j) {
     if (!j || !j.ok) return;
     FAQ = j.list; HI = j.hi || '';
     j.list.forEach(function (q) {
@@ -412,7 +421,7 @@ button.send:active{transform:scale(.88)}
   });
 
   // 平均回复时间（服务端按最近 60 天真实对话算；还没有数据就不显示）
-  fetch(API + '/chat/stat').then(function (r) { return r.json(); }).then(function (j) {
+  if (!HELPER) fetch(API + '/chat/stat').then(function (r) { return r.json(); }).then(function (j) {
     if (!j || !j.ok || !j.n) return;
     var m = j.avg / 60000, t = m < 1 ? '1分钟内' : m < 60 ? '约' + Math.round(m) + '分钟' : m < 1440 ? '约' + Math.round(m / 60) + '小时' : '约' + Math.round(m / 1440) + '天';
     $('avg').textContent = ' · 平均回复' + t;

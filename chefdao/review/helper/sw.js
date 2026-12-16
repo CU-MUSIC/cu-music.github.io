@@ -9,11 +9,11 @@ self.addEventListener('push', e => e.waitUntil((async () => {
     const sub = await self.registration.pushManager.getSubscription();
     if (sub) { const j = await (await fetch(API + '/hp/plast?e=' + await sha16(sub.endpoint), { cache: 'no-store' })).json(); if (j.ok && j.title) n = { title: j.title, body: j.body || '', url: j.url || n.url }; }
   } catch (err) {}
-  await self.registration.showNotification(n.title, { body: n.body, icon: '/chefdao/assets/insights-192.png', badge: '/chefdao/assets/insights-32.png', data: { url: n.url }, tag: 'cu-helper' });
+  await self.registration.showNotification(n.title, { body: n.body, icon: '/chefdao/assets/insights-192.png', badge: '/chefdao/assets/insights-32.png', data: { url: n.url }, tag: 'cu-helper', renotify: true });
 })()));
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil((async () => {
   const url = (e.notification.data && e.notification.data.url) || '/chefdao/review/helper/';
   const ws = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-  for (const w of ws) if (w.url.includes('/chefdao/review/helper/')) { await w.focus(); w.postMessage('refresh'); return; }
+  for (const w of ws) if (w.url.includes('/chefdao/review/helper/')) { await w.focus(); w.postMessage(url.includes('#chat') ? 'chat' : 'refresh'); return; }
   await self.clients.openWindow(url);
 })()); });

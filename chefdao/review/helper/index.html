@@ -137,6 +137,18 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 .av.df{background:linear-gradient(145deg,#4a4740,#2c2b28);color:#e8e2d4;font-weight:600;letter-spacing:0}
 .avb{border-radius:50%}
 .lk{font-size:13px;color:var(--text-2);text-decoration:underline;text-underline-offset:3px;margin-left:8px}
+/* 和刀大厨的对话 */
+.cbtn{position:relative}
+.cbtn i{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--warm);color:var(--ink);font-style:normal;font-size:11px;font-weight:700;line-height:18px;animation:fkIn .3s cubic-bezier(.2,.9,.25,1.12)}
+.cbtn i[hidden]{display:none}
+.cw{position:fixed;inset:0;z-index:60;display:flex;justify-content:flex-end;background:rgba(0,0,0,.55);animation:cwf .25s ease both}
+.cw-s{width:100%;max-width:440px;height:100%;display:flex;flex-direction:column;background:#000;padding-top:env(safe-area-inset-top);animation:cwin .38s cubic-bezier(.22,1,.36,1) both}
+.cw-h{display:flex;justify-content:flex-end;padding:8px 14px}
+.cw-h button{font-size:15px;color:var(--text-2)}
+.cw iframe{flex:1;width:100%;border:0}
+.cw.out{opacity:0;transition:opacity .22s ease}.cw.out .cw-s{transform:translateX(40px);transition:transform .22s ease}
+@keyframes cwf{from{opacity:0}}@keyframes cwin{from{transform:translateX(60px);opacity:0}}
+@media (prefers-color-scheme:light){.cw-s{background:#fff}.cw-h button{color:#3c3c43}}
 /* 上手说明 */
 #intro .up-s{max-width:400px}
 .ix{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:10px 4px 0}
@@ -190,7 +202,7 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
   const VAPID_PUB = 'BO3vEYEyLagnI1Ts843KbJhNsQKh-cRRAze32JEsaqwWFlqnfgDMoi2l6OyJGgG1bjbCyJfzPNGRCDn4XtSbEgc';
   let REG = null; const pushOk = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { REG = r; pushBar(); }).catch(() => {});
-  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'refresh') load(); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'refresh') load(); else if (e.data === 'chat') chatOpen(); });
   async function pushBar() {
     const bar = document.getElementById('nbar'); if (!bar) return;
     const iOS = /iPhone|iPad/.test(navigator.userAgent), sa = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -198,7 +210,7 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
     if (!pushOk || !REG) { bar.hidden = true; return; }
     const sub = await REG.pushManager.getSubscription();
     if (sub && Notification.permission === 'granted') { bar.hidden = true; fetch(API + '/hp/psub', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tok, endpoint: sub.endpoint }) }).catch(() => {}); return; }
-    bar.hidden = false; bar.innerHTML = '<span>开启通知：刀大厨传了新版本、给你写了批注，手机会提醒你</span><button id="nOn">开启</button>';
+    bar.hidden = false; bar.innerHTML = '<span>开启通知：刀大厨发消息、传新版本、写批注，这台设备会提醒你</span><button id="nOn">开启</button>';
     bar.querySelector('#nOn').onclick = async () => {
       try { if (await Notification.requestPermission() !== 'granted') { bar.innerHTML = '<span>通知被拒绝了，到系统设置里给这个网页打开通知</span>'; return; }
         const u8 = Uint8Array.from(atob(VAPID_PUB.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
@@ -217,7 +229,7 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
     const busy = D.projects.flatMap(p => p.tracks.map(t => ({ p, t }))).filter(x => todo(x.t) > 0 || (x.t.ddl && !x.t.ddl.done))
       .sort((a, b) => ((a.t.ddl && !a.t.ddl.done) ? a.t.ddl.due : '9') .localeCompare((b.t.ddl && !b.t.ddl.done) ? b.t.ddl.due : '9'));
     const near = busy.find(x => x.t.ddl && !x.t.ddl.done);
-    let h = `<div class="top"><div style="min-width:0"><div class="eyebrow">CU 工作台</div><h1>${esc(me())}</h1></div><div class="tops"><button class="rf" id="rf" aria-label="刷新" title="刷新"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg></button><button class="avb" id="avb" aria-label="头像和名字" title="头像和名字">${avatar(40)}</button></div></div>`;
+    let h = `<div class="top"><div style="min-width:0"><div class="eyebrow">CU 工作台</div><h1>${esc(me())}</h1></div><div class="tops"><button class="rf cbtn" id="cbtn" aria-label="发给刀大厨" title="发给刀大厨"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 20.5l1.6-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><i id="cdot"${D.chat && D.chat.n ? '' : ' hidden'}>${D.chat ? D.chat.n : 0}</i></button><button class="rf" id="rf" aria-label="刷新" title="刷新"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg></button><button class="avb" id="avb" aria-label="头像和名字" title="头像和名字">${avatar(40)}</button></div></div>`;
     h += `<div class="cards"><div class="card"><div class="lb">要改的意见</div><div class="n">${left}</div><div class="d">${left ? '在 ' + busy.length + ' 首歌里' : '都改完了'}</div></div>`
       + (near ? `<div class="card${dleft(near.t.ddl.due) <= 1 ? ' hot' : ''}"><div class="lb">最近截止</div><div class="n">${dtxt(near.t.ddl.due, true)}</div><div class="d">《${esc(near.t.title)}》${md(near.t.ddl.due)}</div></div></div>`
         : `<div class="card"><div class="lb">共享给你的歌</div><div class="n">${all.length}</div><div class="d">本周新版本 ${wk} 个</div></div></div>`);
@@ -244,8 +256,26 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
       row.querySelector('.fx').onclick = async () => { row.classList.add('gone'); const j = await fpost(id, 'hide'); setTimeout(() => { if (j.ok) { D.feed = D.feed.filter(f => f.id !== id); } draw(); }, 320); }; });
     app.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { ls.set('hp:view', b.dataset.lv); draw(); });
     document.getElementById('rf').onclick = () => load(true);
+    document.getElementById('cbtn').onclick = chatOpen;
     if (openPj) sheet(openPj);
+    if (wantChat) { wantChat = false; chatOpen(); }
   }
+  // 和刀大厨的对话：嵌私信页（同一套气泡、已读、表情回应）；关掉就移除，没打开时不算已读
+  let wantChat = location.hash === '#chat';
+  function dot(n) { if (D && D.chat) D.chat.n = n; const el = document.getElementById('cdot'); if (el) { el.textContent = n; el.hidden = !n; } }
+  function chatOpen() {
+    if (!D || !D.chat || document.getElementById('cw')) return;
+    const el = document.createElement('div'); el.className = 'cw'; el.id = 'cw';
+    el.innerHTML = `<div class="cw-s"><div class="cw-h"><button id="cwX">关闭</button></div><iframe title="发给刀大厨" src="/chat/?helper=1#${esc(D.chat.tid)}"></iframe></div>`;
+    document.body.appendChild(el); dot(0);
+    const shut = () => { el.removeAttribute('id'); el.classList.add('out'); setTimeout(() => el.remove(), 230); dot(0); };
+    el.onclick = e => { if (e.target === el) shut(); }; el.querySelector('#cwX').onclick = shut;
+  }
+  async function peek() {
+    if (document.hidden || !D || !D.chat || document.getElementById('cw')) return;
+    try { const j = await (await fetch(API + '/hp/chat?t=' + tok, { cache: 'no-store' })).json(); if (j.ok) dot(j.n); } catch (e) {}
+  }
+  setInterval(peek, 30000); document.addEventListener('visibilitychange', peek);
 
   function sheet(slug) {
     const p = D.projects.find(x => x.slug === slug); let el = document.getElementById('pj');
