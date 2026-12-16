@@ -3155,24 +3155,24 @@ a.addEventListener('pause', () => { try { WMA.pause(); } catch (e) {} });
 const wmUnlock = () => { if (IS_OWNER) return; WMA.muted = true; WMA.play().then(() => { WMA.pause(); WMA.currentTime = 0; WMA.muted = false; }).catch(() => { WMA.muted = false; }); };   // 手机要先在点击里放一次才允许之后自动放
 document.addEventListener('pointerdown', wmUnlock, { once: true, capture: true });
 $('#wmNote').hidden = IS_OWNER || !DL.wm;
-/* ───────── 问问进度：等得着急的客户有个出口，点一下微信告诉刀大厨（每台设备每首 6 小时一次）。放在进度卡里，不单占一行 ───────── */
+/* ───────── 问问进度：等得着急的客户有个出口，点一下推到 Insights（每台设备每首 6 小时一次）。放在进度卡里，不单占一行 ───────── */
 const URGE_GAP = 6 * 36e5;
 function renderUrge(fresh) {
   const box = $('#urge'), head = $('.sphead'); if (!box) return;
   $('#urgeB')?.remove(); head?.classList.remove('asks');
   const g = S.prog, working = !g || !(g.s >= 0) || [1, 2, 3, 6, 7].includes(g.s);   // 待付款、待审听、结算、已交付不显示
-  const show = PUSH && !IS_OWNER && !S.helper && !!S.token && working;
+  const show = !IS_OWNER && !S.helper && !!S.token && working;
   box.hidden = !show || !!head;   // 没填进度的歌没有进度卡，才用单独一行
   if (!show) return;
   const done = Date.now() - (+store.get('review:urge:' + S.slug) || 0) < URGE_GAP;
   const b = document.createElement('button'); b.type = 'button'; b.id = 'urgeB'; b.className = 'press urgeb' + (fresh ? ' sent' : ''); b.disabled = done;
   b.textContent = done ? '已提醒刀大厨 ✓' : '问问进度 ›';
-  b.onclick = () => {
-    const n = (+store.get('review:urgen:' + S.slug) || 0) + 1;
-    store.set('review:urgen:' + S.slug, n); store.set('review:urge:' + S.slug, Date.now());
-    const now = $('.sphead b')?.textContent || '';
-    beacon(S.title + ' · 客户在问进度' + (n > 1 ? '（第 ' + n + ' 次）' : ''), '<p><b>' + esc(meLabel()) + '</b> 点了「问问进度」</p><p>《' + esc(S.title) + '》' + (now ? ' · ' + esc(now) : '') + '</p>');
-    renderUrge(true);
+  b.onclick = async () => {
+    b.disabled = true;
+    let ok = false;   // 服务器确认收到才显示「已提醒」
+    try { ok = (await (await fetch(API_BASE + '/urge', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lid, slug: S.slug, stage: $('.sphead b')?.textContent || '' }) })).json()).ok; } catch (e) {}
+    if (!ok) { b.disabled = false; b.textContent = '没发出去，再点一次'; return; }
+    store.set('review:urge:' + S.slug, Date.now()); renderUrge(true);
   };
   if (head) { head.classList.add('asks'); head.appendChild(b); } else box.appendChild(b);
 }
