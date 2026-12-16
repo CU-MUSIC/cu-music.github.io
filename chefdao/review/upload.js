@@ -176,6 +176,8 @@ async function cuUpload(o) {
     chk: prep.fresh ? b64e(await seal(te.encode('ok'))) : undefined,
     token: prep.push ? b64e(await seal(te.encode(prep.push))) : '', wkey: b64e(await seal(te.encode(prep.wk))),
     version: { ver, file: n.raw, date, duration: Math.round(au.duration * 100) / 100, peaks, audio: fname, mime, lufs } }) });
+  // 项目里新建的曲目带上项目的歌手名（不填的话审听页会显示 CU MUSIC）；没存上不影响上传结果
+  if (!o.slug && o.artist) await api('/radm/meta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: prep.slug, artist: o.artist }) }).catch(() => {});
   bar(1);
   return { slug: prep.slug, title: prep.title, pass: prep.pass, ver, url: res.url, next: prep.next, at: res.at || 0 };
 }
