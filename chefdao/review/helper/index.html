@@ -131,6 +131,7 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 .trow em.hot{background:rgba(233,161,154,.15);color:#e9a19a}
 .it.on{background:rgba(159,184,166,.08)}.it.on.nw{box-shadow:0 0 0 1px rgba(232,201,138,.4) inset}
 .paste{display:flex;flex-direction:column;gap:12px;padding-top:40px}.paste b{font-size:24px;font-weight:700}
+.paste,.empty{animation:stIn .3s ease both}@keyframes stIn{from{opacity:0;transform:translateY(8px)}}
 .paste input{background:var(--fill-2);border:0;border-radius:10px;padding:12px;font:inherit;font-size:16px;color:var(--text);width:100%}
 .tops{display:flex;gap:10px;align-items:center;flex:none}
 .av{display:inline-grid;place-items:center;border-radius:50%;background:center/cover no-repeat;box-shadow:0 0 0 .5px rgba(255,255,255,.12) inset;flex:none}
@@ -372,14 +373,17 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
       setTimeout(() => { if (openPj) sheet(openPj); }, 4000); }
   }
 
+  function paste(title) {
+    app.innerHTML = `<div class="paste"><div class="eyebrow">CU 工作台</div><b>${title}</b><input type="url" id="pl" placeholder="https://cumusic.work/chefdao/review/helper/#…"><button class="go2" id="plGo">进入</button><div class="pfm" id="plM"></div></div>`;
+    document.getElementById('plGo').onclick = () => { const m = /#([0-9a-f]{24})/.exec(document.getElementById('pl').value || ''); if (!m) { document.getElementById('plM').textContent = '链接不对，要完整复制刀大厨发的那条'; return; } ls.set('review:hp', m[1]); location.replace(location.pathname + '#' + m[1]); location.reload(); };
+  }
+
   async function load(manual) {
     // 从主屏幕图标打开（iPhone 上和 Safari 不共用存储）拿不到钥匙：粘贴一次刀大厨发的链接就记住了
-    if (!tok) { app.innerHTML = '<div class="paste"><div class="eyebrow">CU 工作台</div><b>粘贴刀大厨发给你的链接</b><input type="url" id="pl" placeholder="https://cumusic.work/chefdao/review/helper/#…"><button class="go2" id="plGo">进入</button><div class="pfm" id="plM"></div></div>';
-      document.getElementById('plGo').onclick = () => { const m = /#([0-9a-f]{24})/.exec(document.getElementById('pl').value || ''); if (!m) { document.getElementById('plM').textContent = '链接不对，要完整复制刀大厨发的那条'; return; } ls.set('review:hp', m[1]); location.replace(location.pathname + '#' + m[1]); location.reload(); };
-      return; }
+    if (!tok) { paste('粘贴刀大厨发给你的链接'); return; }
     const rf = document.getElementById('rf'); if (manual && rf) rf.classList.add('spin');
-    try { const r = await fetch(API + '/hp?t=' + tok, { cache: 'no-store' }), j = await r.json(); if (!j.ok) throw 0; const first = !D; D = j; draw(); if (first && ls.get('hp:intro') !== '1') intro(0); }
-    catch (e) { console.error(e); if (!D) app.innerHTML = '<div class="empty">链接已失效，请向刀大厨要新链接</div>'; }
+    try { const r = await fetch(API + '/hp?t=' + tok, { cache: 'no-store' }), j = await r.json(); if (r.status === 403) { if (!D) paste('这条链接已失效，粘贴刀大厨发的新链接'); return; } if (!j.ok) throw 0; const first = !D; D = j; draw(); if (first && ls.get('hp:intro') !== '1') intro(0); }
+    catch (e) { console.error(e); if (!D) { app.innerHTML = '<div class="empty">没连上服务器，检查网络后重试<br><button class="go2" id="rt">重试</button></div>'; document.getElementById('rt').onclick = () => { app.innerHTML = '<div class="empty">正在连接…</div>'; setTimeout(load, 300); }; } }
   }
   load(); setInterval(() => { if (!document.hidden && !document.getElementById('pj') && !UPING) load(); }, 60000);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
