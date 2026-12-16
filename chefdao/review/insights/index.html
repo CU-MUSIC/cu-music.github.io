@@ -173,6 +173,10 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 .lbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:-6px 0 22px;font-size:14px;color:var(--text-3)}
 .lbar .lfilt{margin:0;padding:0;overflow:visible;flex-wrap:wrap}.lbar .lr{display:flex;align-items:center;gap:8px;margin-left:auto}.lbar .lsort,.lbar .lvt{margin:0}
 .lcard .lpri{font-style:normal;font-size:12px;color:var(--text-3)}.lcard .lpri.p0{color:#e8c98a}.lgrid.list .lcard .lpri{grid-column:2}
+.sg{margin-bottom:6px}.sgh{display:flex;justify-content:space-between;align-items:center;border-bottom:.5px solid var(--hair)}.sgt{display:flex;align-items:center;gap:8px;flex:1;text-align:left;padding:11px 0;font-size:15px;font-weight:600}.sgt span{font-size:13px;font-weight:400;color:var(--text-3)}
+.sgt i{width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);opacity:.6;transition:transform .25s}.sg.shut .sgt i{transform:rotate(-45deg)}.sgo{font-size:13px;color:var(--text-3);padding:8px 0 8px 14px}
+.sgb{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s ease,opacity .2s}.sgb>div{overflow:hidden;min-height:0}.sgb .lgrid{padding:10px 0}.sg.shut .sgb{grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .28s ease,opacity .2s,visibility 0s .28s}
+@media (prefers-reduced-motion:reduce){.sgb,.sgt i{transition:none!important}}
 .lgh{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 12px;padding-bottom:8px;border-bottom:.5px solid var(--hair);font-size:15px;font-weight:600}.lgh span{font-size:13px;font-weight:400;color:var(--text-3)}.lgh+.lgrid{margin-bottom:30px}
 .lbar .go{white-space:nowrap;flex:none}
 @media (max-width:440px){.lbar .lr{display:contents}.lbar .lfilt{gap:6px}.lbar #lNew{order:1;margin-left:auto;padding:7px 11px}.lbar .lr>.lsort,.lbar .lr>.lvt{order:2}.lbar .lr>.lvt{margin-left:auto}}
@@ -526,7 +530,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261216.2350';
+const BUILD = '261217.0020';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -991,6 +995,7 @@ function render() {
   root.querySelectorAll('.lcard[data-p]').forEach(b => b.onclick = () => openProject(b.dataset.p));
   const lfi = document.getElementById('lfilt'); if (lfi) lfi.onclick = e => { const b = e.target.closest('[data-fk]'); if (b) { store.set('insights:libkind', b.dataset.fk); render(); } };
   const lar = document.getElementById('lart'); if (lar) lar.onchange = () => { store.set('insights:libart', lar.value); render(); };
+  bindStg();
   const lso = document.getElementById('lsort'); if (lso) lso.onchange = () => { store.set('insights:libsort', lso.value); render(); };
   const lvt = document.getElementById('lvt'); if (lvt) lvt.onclick = e => { const b = e.target.closest('[data-lv]'); if (b) { store.set('insights:libview', b.dataset.lv); render(); } };
   const ln = document.getElementById('lNew'); if (ln) ln.onclick = newProject;
@@ -1693,7 +1698,22 @@ const PRIN = ['高', '中', '低'];
 // 项目卡片上的进度：单曲直接写状态；多首歌写「混音中 2 · 修改中 1」，全部做完就不写
 const nstOf = p => { const all = (p.tracks || []).map(t => NST[pnorm(t.title)]).filter(Boolean), c = {}; all.filter(x => !nstDone(x)).forEach(x => c[x] = (c[x] || 0) + 1);
   const k = Object.keys(c); return !k.length ? '' : (p.tracks || []).length < 2 ? k[0] : k.map(x => x + ' ' + c[x]).join(' · '); };
+// 按进度分组：一个项目里有几首歌时，取最靠前的那个状态
+const STG = ['修改中', '混音中', '音频编辑中', '录音中', '待录音', '准备中', '等素材'];
+const stgOf = p => { const all = (p.tracks || []).map(t => NST[pnorm(t.title)]).filter(Boolean); return STG.find(x => all.includes(x)) || '其他'; };
+const stgShut = () => { try { return new Set(JSON.parse(store.get('insights:stgshut') || '[]')); } catch (e) { return new Set(); } };
+const stgGroups = (ps, lv, card) => { const shut = stgShut(); return [...STG, '其他'].map(n => { const g = ps.filter(p => stgOf(p) === n); if (!g.length) return '';
+  return `<div class="sg${shut.has(n) ? ' shut' : ''}" data-sg="${n}"><div class="sgh"><button type="button" class="sgt" aria-expanded="${!shut.has(n)}"><i></i>${n}<span>${g.length}</span></button><button type="button" class="sgo">只看</button></div><div class="sgb"><div><div class="lgrid ${lv}">${g.map(p => card(p, false)).join('')}</div></div></div></div>`; }).join(''); };
+function bindStg() {
+  const all = [...document.querySelectorAll('.sg')];
+  const save = () => { store.set('insights:stgshut', JSON.stringify(all.filter(x => x.classList.contains('shut')).map(x => x.dataset.sg))); all.forEach(x => { x.querySelector('.sgt').setAttribute('aria-expanded', !x.classList.contains('shut')); x.querySelector('.sgo').textContent = isOnly(x) ? '全部展开' : '只看'; }); };
+  const isOnly = g => all.length > 1 && all.every(x => (x === g) !== x.classList.contains('shut'));
+  all.forEach(g => { g.querySelector('.sgt').onclick = () => { g.classList.toggle('shut'); save(); };
+    g.querySelector('.sgo').onclick = () => { const back = isOnly(g); all.forEach(x => x.classList.toggle('shut', !back && x !== g)); save(); }; });
+  save();
+}
 const LSORT = {
+  stage: { n: '按进度分组', f: ps => ps.slice().sort((a, b) => pAct(b) - pAct(a)) },
   pri: { n: '优先级', f: ps => { if (NPRI === null) loadNPri(); return ps.slice().sort((a, b) => priOf(a) - priOf(b) || pAct(b) - pAct(a)); } },
   upd: { n: '最近更新', f: ps => ps.slice().sort((a, b) => pAct(b) - pAct(a)) },
   title: { n: '项目名称', f: ps => ps.slice().sort((a, b) => zh(a.title, b.title)) },
@@ -1705,7 +1725,7 @@ function renderLib() {
   if (NPRI === null) loadNPri();
   const lv = store.get('insights:libview') === 'list' ? 'list' : 'grid';
   // 排序：最近更新 = 项目信息或任一曲目最新上传版本的时间；名称、歌手按中文拼音 / 字母
-  const ls = LSORT[store.get('insights:libsort')] ? store.get('insights:libsort') : 'upd';
+  const ls = LSORT[store.get('insights:libsort')] ? store.get('insights:libsort') : 'stage';
   // 筛选：类型（单曲 / EP / 专辑）+ 歌手（多位歌手的项目，任一位对上就算）
   const arts = p => String(p.artist || '').split(/[、,，&]/).map(x => x.trim()).filter(Boolean);
   const AL = [...new Set(LIB.projects.flatMap(arts))].sort(zh);
@@ -1720,7 +1740,7 @@ function renderLib() {
   const card = (p, a) => `<button class="lcard${a ? ' arch' : ''}${p.deliv && !a ? ' dlv' : ''}" data-p="${esc(p.slug)}">${coverOf(p)}
     <b>${esc(p.title)}</b><span>${esc(p.artist || '未填歌手')} · ${KINDS[p.kind] || 'EP'}${p.tracks.length > 1 ? ' · ' + p.tracks.length + ' 首' : ''}</span>${p.deliv && !a ? `<em class="adue">${dleft(p) ? dleft(p) + ' 天后归档' : '今天归档'}</em>` : ''}${!a && nstOf(p) ? `<em class="lst">${esc(nstOf(p))}</em>` : ''}${feeTag(p)}${NPRI && ls !== 'pri' && priOf(p) < 3 ? `<em class="lpri p${priOf(p)}">优先级 ${PRIN[priOf(p)]}</em>` : ''}</button>`;
   return `<div class="lbar">${filt}<span class="lr">${artSel}<label class="lsort"><select id="lsort" aria-label="排序">${Object.entries(LSORT).map(([k, o]) => `<option value="${k}"${k === ls ? ' selected' : ''}>${o.n}</option>`).join('')}</select></label><span class="lvt" id="lvt" role="group" aria-label="视图"><button data-lv="grid" class="${lv === 'grid' ? 'on' : ''}" aria-label="网格" title="网格"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button data-lv="list" class="${lv === 'list' ? 'on' : ''}" aria-label="单列" title="单列"><svg viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button></span><button class="go" id="lNew">＋ 新项目</button></span></div>
-  ${ls === 'pri' && act.length ? [0, 1, 2, 3].map(v => { const g = act.filter(p => priOf(p) === v); return g.length ? `<div class="lgh">${v < 3 ? '优先级 ' + PRIN[v] : '未设优先级'}<span>${g.length}</span></div><div class="lgrid ${lv}">${g.map(p => card(p, false)).join('')}</div>` : ''; }).join('')
+  ${ls === 'stage' && act.length ? stgGroups(act, lv, card) : ls === 'pri' && act.length ? [0, 1, 2, 3].map(v => { const g = act.filter(p => priOf(p) === v); return g.length ? `<div class="lgh">${v < 3 ? '优先级 ' + PRIN[v] : '未设优先级'}<span>${g.length}</span></div><div class="lgrid ${lv}">${g.map(p => card(p, false)).join('')}</div>` : ''; }).join('')
     : `<div class="lgrid ${lv}">${act.map(p => card(p, false)).join('') || (fk || fa ? '<div class="dim" style="padding:18px 0">没有符合的项目</div>' : '')}</div>`}
   ${dlv.length || arch.length ? `<div class="lfold">${dlv.length ? `<button id="lDlv" class="${showDlv ? 'on' : ''}">已交付 ${dlv.length}<i>${dleft(dlv[0]) ? dleft(dlv[0]) + ' 天后归档' : '今天归档'}</i></button>` : ''}${arch.length ? `<button id="lArch" class="${showArch ? 'on' : ''}">已归档 ${arch.length}</button>` : ''}</div>` : ''}
   ${showDlv && dlv.length ? `<div class="lgrid ${lv}" data-fold="dlv">${dlv.map(p => card(p, false)).join('')}</div>` : ''}
@@ -2215,10 +2235,12 @@ function emojiCover(ch, size, night) {
   const m = g.measureText(ch), asc = m.actualBoundingBoxAscent, desc = m.actualBoundingBoxDescent, ew = m.width;
   const cy = size * .47, y = asc || desc ? cy + (asc - desc) / 2 : cy + fs * .35, bottom = cy + (asc || fs * .4) * .5 + (desc || 0) * .5;
   // 地面阴影：emoji 正下方一块压扁的椭圆，虚化
-  g.save(); g.filter = 'blur(' + Math.round(size * .022) + 'px)'; g.fillStyle = night ? 'rgba(0,0,0,.55)' : 'rgba(40,36,30,.20)';
-  g.beginPath(); g.ellipse(size / 2, Math.min(size * .84, cy + (asc ? (asc + desc) / 2 : fs * .45) + size * .035), ew * .36, size * .026, 0, 0, Math.PI * 2); g.fill(); g.restore();
+  // 虚化用径向渐变画：Safari 不支持 canvas 的 filter
+  g.save(); g.translate(size / 2, Math.min(size * .84, cy + (asc ? (asc + desc) / 2 : fs * .45) + size * .035)); const rx = ew * .36 + size * .03; g.scale(1, size * .045 / rx);
+  const sh = g.createRadialGradient(0, 0, 0, 0, 0, rx); sh.addColorStop(0, night ? 'rgba(0,0,0,.6)' : 'rgba(40,36,30,.22)'); sh.addColorStop(1, night ? 'rgba(0,0,0,0)' : 'rgba(40,36,30,0)');
+  g.fillStyle = sh; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill(); g.restore();
   // emoji 本体：柔和投影
-  g.save(); g.shadowColor = night ? 'rgba(0,0,0,.6)' : 'rgba(40,36,30,.30)'; g.shadowBlur = size * .045; g.shadowOffsetY = size * .018; g.fillText(ch, size / 2, y); g.restore();
+  g.save(); g.shadowColor = night ? 'rgba(0,0,0,.6)' : 'rgba(40,36,30,.30)'; g.shadowBlur = size * .045; g.shadowOffsetY = size * .018; g.fillStyle = '#000'; g.fillText(ch, size / 2, y); g.restore();
   return c;
 }
 function openEmojiCover(slug, song) {   // song：给项目里某一首歌单独做 emoji 封面
@@ -2241,7 +2263,11 @@ function openEmojiCover(slug, song) {   // song：给项目里某一首歌单独
   $e('emN').onclick = e => { const b = e.target.closest('button'); if (!b) return; night = +b.dataset.n; $e('emN').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw(); };
   $e('emG').onclick = e => { const b = e.target.closest('button'); if (!b) return; base = EMOJIS[+b.dataset.e]; $e('emI').value = ''; grid(); draw(); };
   $e('emT').onclick = e => { const b = e.target.closest('button'); if (!b) return; tone = +b.dataset.t; $e('emT').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); grid(); draw(); };
-  $e('emI').oninput = () => { const m = ($e('emI').value.match(/(?:\p{Extended_Pictographic}[\u{1F3FB}-\u{1F3FF}]?(?:\uFE0F)?(?:\u200D\p{Extended_Pictographic}[\u{1F3FB}-\u{1F3FF}]?\uFE0F?)*)/u) || [])[0]; if (m) { const t = (m.match(/[\u{1F3FB}-\u{1F3FF}]/u) || [''])[0]; base = m.replace(/[\u{1F3FB}-\u{1F3FF}]/gu, ''); if (t) { tone = TONES.indexOf(t); $e('emT').querySelectorAll('button').forEach((x, i) => x.classList.toggle('on', i === tone)); } grid(); draw(); } };
+  $e('emI').oninput = () => {   // 取最后选的那个 emoji：连着选第二个时，框里还留着前一个
+    const v = $e('emI').value, parts = window.Intl && Intl.Segmenter ? [...new Intl.Segmenter().segment(v)].map(x => x.segment) : Array.from(v);
+    const m = parts.filter(x => /\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|\u20E3/u.test(x)).pop(); if (!m) return;
+    $e('emI').value = m; const t = (m.match(/[\u{1F3FB}-\u{1F3FF}]/u) || [''])[0]; base = m.replace(/[\u{1F3FB}-\u{1F3FF}]/gu, ''); tone = t ? TONES.indexOf(t) : 0;
+    $e('emT').querySelectorAll('button').forEach((x, i) => x.classList.toggle('on', i === tone)); grid(); draw(); };
   $e('emGo').onclick = async () => {
     $e('emM').textContent = '上传封面…'; $e('emM').className = 'msg2';
     try {
