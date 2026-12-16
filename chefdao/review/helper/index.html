@@ -382,8 +382,22 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
     // 从主屏幕图标打开（iPhone 上和 Safari 不共用存储）拿不到钥匙：粘贴一次刀大厨发的链接就记住了
     if (!tok) { paste('粘贴刀大厨发给你的链接'); return; }
     const rf = document.getElementById('rf'); if (manual && rf) rf.classList.add('spin');
-    try { const r = await fetch(API + '/hp?t=' + tok, { cache: 'no-store' }), j = await r.json(); if (r.status === 403) { if (!D) paste('这条链接已失效，粘贴刀大厨发的新链接'); return; } if (!j.ok) throw 0; const first = !D; D = j; draw(); if (first && ls.get('hp:intro') !== '1') intro(0); }
-    catch (e) { console.error(e); if (!D) { app.innerHTML = '<div class="empty">没连上服务器，检查网络后重试<br><button class="go2" id="rt">重试</button></div>'; document.getElementById('rt').onclick = () => { app.innerHTML = '<div class="empty">正在连接…</div>'; setTimeout(load, 300); }; } }
+    if (LOADING) return; LOADING = true;
+    try {
+      const r = await pull(); if (r.status === 403) { if (!D) paste('这条链接已失效，粘贴刀大厨发的新链接'); return; }
+      const j = await r.json(); if (!j.ok) throw new Error('server ' + r.status); const first = !D; D = j; draw(); if (first && ls.get('hp:intro') !== '1') intro(0);
+    } catch (e) { console.error(e); if (!D) { app.innerHTML = `<div class="empty">没连上服务器，换个网络（Wi-Fi / 流量 / VPN）再试<br><small>${esc(String(e.name === 'AbortError' ? '超时' : e.message).slice(0, 60))}</small></div><button class="go2" id="rt">重试</button>`; document.getElementById('rt').onclick = () => { app.innerHTML = '<div class="empty">正在连接…</div>'; load(); }; } }
+    finally { LOADING = false; }
+  }
+  // 助理的网络到服务器时好时坏：最多试 3 次，每次限时；中间换一组连接（带 cookie 的那组），卡死的那条不会拖住后面
+  let LOADING = false;
+  async function pull() {
+    for (let i = 0; ; i++) {
+      const ac = new AbortController(), t = setTimeout(() => ac.abort(), [10000, 20000, 30000][i]);
+      try { return await fetch(API + '/hp?t=' + tok, { cache: 'no-store', credentials: i === 1 ? 'include' : 'same-origin', signal: ac.signal }); }
+      catch (e) { if (i === 2) throw e; if (!D) app.innerHTML = `<div class="empty">连接较慢，正在第 ${i + 2} 次尝试…</div>`; await new Promise(ok => setTimeout(ok, 1200)); }
+      finally { clearTimeout(t); }
+    }
   }
   load(); setInterval(() => { if (!document.hidden && !document.getElementById('pj') && !UPING) load(); }, 60000);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
