@@ -95,17 +95,19 @@
     ((G.LIB && G.LIB.projects) || []).forEach(pj => { if (pj.archived) return; (pj.tracks || []).forEach(t => { const k = norm(t.title); if (k && (!tracks.has(k) || (t.updTs || 0) > (tracks.get(k).t.updTs || 0))) tracks.set(k, { t, pj }); }); });
     const out = [], used = new Set(), today = iso(new Date());
     const build = (p, hit) => {
-      const t = hit && hit.t, g = t && t.prog, s = g ? g.s : null, at = (g && g.at) || {};
+      const t = hit && hit.t, g = t && t.prog, rs = g ? g.s : null, at = (g && g.at) || {};
+      const ns = (p && p.st) || '';   // 状态以 Notion 为准；Notion 没有这首歌或没填状态，才用审听系统的
+      const s = !ns ? rs : /修改中/.test(ns) ? 7 : /音频编辑/.test(ns) ? 2 : /混音中/.test(ns) ? 3 : /准备中/.test(ns) ? 1 : null;
       const it = { name: (p && p.n) || t.title, artist: (p && p.ar.length ? p.ar.join('、') : (t && t.artist) || ''), album: p && !single(p) ? p.al : (hit && hit.pj.kind !== 'single' && hit.pj.title !== t.title ? hit.pj.title : ''), p, t,
         url: t && t.url, notion: p ? 'https://www.notion.so/' + p.id : '', dl: (p && p.dl) || '', lastWork: p ? last(p) : '' };
       if ((p && nDone(p)) || s === 5) { it.state = 'done'; return it; }
-      if (s === 7) { it.state = 'me'; it.stage = '修改中' + (g.r ? ' · 第 ' + g.r + ' 轮' : ''); it.wait = since(at[7]); it.why = '客户反馈' + (it.wait == null ? '已到' : dayTxt(it.wait) + '到了'); it.score = 100 + (it.wait || 0) * 5; }
+      if (s === 7) { it.state = 'me'; it.stage = '修改中' + (g && g.r ? ' · 第 ' + g.r + ' 轮' : ''); it.wait = since(rs === 7 ? at[7] : p.le); it.why = rs === 7 ? '客户反馈' + (it.wait == null ? '已到' : dayTxt(it.wait) + '到了') : 'Notion 标了修改中'; it.why0 = it.why; it.score = rs === 7 ? 100 + (it.wait || 0) * 5 : 50; }
       else if (s === 4) { it.state = 'client'; it.stage = '待审听'; it.wait = since(at[4]); it.why = '新版本已发，等反馈'; }
       else if (s === 0) { it.state = 'client'; it.stage = '待付款'; it.wait = since(at[0]); it.why = '等客户付款'; it.nudge = it.wait != null && it.wait >= 3; }
       else if (s === 8) { it.state = 'client'; it.stage = '交付结算'; it.wait = since(at[8]); it.why = '等客户结尾款'; it.nudge = it.wait != null && it.wait >= 3; }
       else if (s === 2 || (s == null && p && /音频编辑/.test(p.st))) { const me = mine(p); it.state = me ? 'me' : 'assist'; it.stage = '音频编辑'; it.wait = since(at[2] || (p && p.le)); it.why = me ? '音频编辑' : '音编：' + p.eb.join('、'); it.nudge = !me && it.wait != null && it.wait >= 5; it.score = 30; }
       else if (s == null && p && /等素材/.test(p.st)) { it.state = 'client'; it.stage = '等素材'; it.wait = since(p.le); it.why = '等客户发素材'; it.nudge = it.wait != null && it.wait >= 14; }
-      else { it.state = 'me'; it.stage = s === 6 ? '人声制作中' : s === 1 ? '准备中' : s === 3 ? '混音中' : (p && p.st) || '进行中'; it.score = s == null && p && /修改中/.test(p.st) ? 50 : 30; }   // Notion 里标了修改中：客户在等，排在普通混音前面
+      else { it.state = 'me'; it.stage = s === 6 ? '人声制作中' : s === 1 ? '准备中' : s === 3 ? '混音中' : ns || '进行中'; it.score = 30; }
       if (!(s === 7) && p) {   // 搁置：逾期超过 30 天又 30 天没碰 / 等了超过 60 天——这种是遗留数据，别让它们顶在最上面
         const lw0 = ago(it.lastWork), left0 = it.dl ? -ago(it.dl) : null;
         if (it.state === 'me' && left0 != null && left0 < -30 && (lw0 == null || lw0 > 30)) { it.state = 'shelved'; it.stage = '搁置'; it.why = '逾期 ' + -left0 + ' 天' + (lw0 == null ? '，没有工时记录' : '，' + lw0 + ' 天没碰'); return it; }
@@ -118,6 +120,7 @@
         if (s !== 7) { if (lw != null && lw <= 2) { it.score += 12; it.why = lw === 0 ? '今天做到一半' : '接着做，' + dayTxt(lw) + '做过'; } else if (lw != null) { it.score += Math.min(8, lw / 4); it.why = it.stage + '，' + lw + ' 天没碰了'; } else it.why = it.stage + '，还没开工'; }
         it.why0 = it.why; if (it.due && s !== 7) it.why = it.due + ' · ' + it.why;   // why0 给列表行用（截止已经写在右边了）
       }
+      if (rs === 7 && s !== 7) { it.state = 'me'; it.why = '客户反馈已到 · ' + it.why; it.why0 = '客户反馈已到'; it.score = Math.max(it.score || 0, 100); }   // 阶段照 Notion 显示，但反馈提醒不能丢
       return it;
     };
     (WK ? WK.rows : []).forEach(p => { if (nCancel(p)) return; const k = norm(p.n), hit = tracks.get(k); if (hit) used.add(k); out.push(build(p, hit)); });
