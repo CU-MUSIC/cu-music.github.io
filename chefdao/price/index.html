@@ -3344,13 +3344,14 @@ var QBT_TASTE = {
 var QB_TASTE_FEE = { zh: 99, en: 15, ko: 20000 };
 // 报价器第一屏的两个快捷入口（2026-11-17，依据价格问卷：预算多在 ¥300–500、绝大多数做说唱、嫌套餐复杂）
 // rap：说唱单曲一口价——基础混音 + 执行向人声制作 + 编辑二选一（节奏 / 音准），1 位主唱
+// rapPrice = [节奏版, 音准版]，每个版本都要比逐项相加便宜（改单价时一起改）
 // trial：¥99 试混——用客户自己的干声混 30–60 秒副歌，审听页干声 / 混音对比，不开放下载；正式下单抵定金，不下单不退
 var QB_SETS = {
-	zh: { rapName: "说唱单曲套餐", rapPrice: 400, rapTag: "一口价", rapDesc: "基础混音 + 执行向人声制作 + 编辑二选一 · 1 位主唱", rapPick: ["节奏编辑版", "音准编辑版"], rapAdj: "说唱单曲套餐 · 一口价",
+	zh: { rapName: "说唱单曲套餐", rapPrice: [360, 400], rapTag: "一口价", rapDesc: "基础混音 + 执行向人声制作 + 编辑二选一 · 1 位主唱", rapPick: ["节奏编辑版", "音准编辑版"], rapAdj: "说唱单曲套餐 · 一口价",
 		trialName: "试混", trialTag: "仅限首次合作", trialPrice: 99, trialDesc: "用自己的干声先混 30–60 秒副歌，干声和混音两个版本来回对比。正式下单 ¥99 抵定金，不下单不退。", trialCta: "下单试混", trialPlan: "试混 ¥99" },
-	en: { rapName: "Rap Single Package", rapPrice: 60, rapTag: "Flat price", rapDesc: "Basic mix + execution vocal production + one editing type · 1 vocalist", rapPick: ["With timing edit", "With pitch edit"], rapAdj: "Rap Single Package · flat price",
+	en: { rapName: "Rap Single Package", rapPrice: [54, 60], rapTag: "Flat price", rapDesc: "Basic mix + execution vocal production + one editing type · 1 vocalist", rapPick: ["With timing edit", "With pitch edit"], rapAdj: "Rap Single Package · flat price",
 		trialName: "Trial mix", trialTag: "First-time clients only", trialPrice: 15, trialDesc: "I mix 30–60 seconds of your hook from your own vocals; compare dry and mixed side by side. Book the full mix and the $15 counts toward your deposit; non-refundable otherwise.", trialCta: "Order a trial mix", trialPlan: "试混 ¥99" },
-	ko: { rapName: "랩 싱글 패키지", rapPrice: 80000, rapTag: "고정가", rapDesc: "베이직 믹스 + 실행형 보컬 프로덕션 + 편집 택1 · 보컬 1인", rapPick: ["타이밍 편집", "음정 편집"], rapAdj: "랩 싱글 패키지 · 고정가",
+	ko: { rapName: "랩 싱글 패키지", rapPrice: [72000, 80000], rapTag: "고정가", rapDesc: "베이직 믹스 + 실행형 보컬 프로덕션 + 편집 택1 · 보컬 1인", rapPick: ["타이밍 편집", "음정 편집"], rapAdj: "랩 싱글 패키지 · 고정가",
 		trialName: "트라이얼 믹스", trialTag: "첫 의뢰 고객 전용", trialPrice: 20000, trialDesc: "직접 녹음한 보컬로 훅 30–60초를 먼저 믹스하고, 드라이와 믹스 버전을 비교해 들을 수 있습니다. 정식 주문 시 계약금에 포함되며, 주문하지 않으면 환불되지 않습니다.", trialCta: "트라이얼 믹스 주문", trialPlan: "试混 ¥99" }
 };
 function qbSetsT() { return QB_SETS[currentLang] || QB_SETS.zh; }
@@ -3383,7 +3384,7 @@ function qbTopSetsHtml(q) {
 	var t = qbSetsT(), on = qbRapSetOn();
 	return '<div class="qb-sets">'
 		+ '<div class="qb-preset-card qb-set' + (on ? " active" : "") + '"><span class="qb-preset-name">' + t.rapName + qbBadge(t.rapTag) + '</span>'
-		+ '<span class="qb-preset-price">' + qbFmt(q, t.rapPrice) + '</span>'
+		+ '<span class="qb-preset-price">' + (on ? qbFmt(q, t.rapPrice[qbState.edits[0] - 1]) : qbFmt(q, t.rapPrice[0]) + " / " + qbFmt(q, t.rapPrice[1])) + '</span>'
 		+ '<span class="qb-preset-desc">' + t.rapDesc + '</span>'
 		+ '<span class="qb-set-btns"><button type="button" class="qb-chip' + (on && qbState.edits[0] === 1 ? " active" : "") + '" onclick="qbPickRapSet(1)">' + t.rapPick[0] + '</button>'
 		+ '<button type="button" class="qb-chip' + (on && qbState.edits[0] === 2 ? " active" : "") + '" onclick="qbPickRapSet(2)">' + t.rapPick[1] + '</button></span></div>'
@@ -4128,7 +4129,7 @@ function qbCompute(q) {
 	var gross = base + prodTotal + harmony.price + mixExtra + editTotal;
 	// 说唱单曲套餐一口价：覆盖逐项小计，差额单列一行（会员折扣 / 加急都按一口价算）
 	var setAdj = 0;
-	if (qbRapSetOn()) { var setP = qbSetsT().rapPrice; setAdj = setP - gross; gross = setP; }
+	if (qbRapSetOn()) { var setP = qbSetsT().rapPrice[qbState.edits[0] - 1]; setAdj = setP - gross; gross = setP; }
 	// 制作人费：混音/制作小计 ×PRODUCER_RATE，先入账——它和混音一样是创作工作，
 	// 所以既参与会员折扣，也计入加急基数（赶工压缩的是全部创作时间，不只是混音）
 	var producer = qbState.producer ? Math.round(gross * PRODUCER_RATE) : 0;
