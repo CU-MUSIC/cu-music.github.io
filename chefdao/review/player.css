@@ -1357,3 +1357,12 @@ html.tune-on{overflow:hidden}
 .ovok.show>div{padding:6px 16px 14px}
 .ovok button{flex:1;min-height:44px;border-radius:14px;font:inherit;font-size:16px;border:1px solid var(--hair);background:transparent;color:var(--text-2)}
 .ovok .ovyes{border-color:rgba(143,199,162,.5);background:rgba(143,199,162,.12);color:#9fd2b0;font-weight:700}
+
+/* 水印说明、催一下 */
+.wmnote{text-align:center;color:var(--text-3);font-size:12px;margin:8px 0 0;animation:urgeIn .42s cubic-bezier(.2,.8,.2,1)}
+.urge{display:flex;justify-content:center;margin:10px 0 2px;animation:urgeIn .42s cubic-bezier(.2,.8,.2,1)}
+.urge[hidden],.wmnote[hidden]{display:none}
+.urge button{border:1px solid rgba(232,201,138,.45);background:rgba(232,201,138,.14);color:#e8c98a;border-radius:99px;padding:8px 22px;font:600 14px/1.3 inherit;font-family:inherit;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.urge button:disabled{background:transparent;border-color:var(--text-3);color:var(--text-3);cursor:default}
+.urge button.sent{animation:urgeIn .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes urgeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}

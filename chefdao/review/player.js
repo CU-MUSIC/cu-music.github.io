@@ -184,6 +184,7 @@ document.body.innerHTML = `
     <button class="hdl press" id="dlBtn" hidden aria-label="下载"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg><i></i></button>
   </header>
   ${progHtml(S.prog)}
+  <div class="urge" id="urge" hidden><button type="button" class="press" id="urgeB"></button></div>
   <section class="vpick" id="seg"${V.length > 1 ? '' : ' hidden'}>${(() => {
     // 版本选择：按阶段一组一排小按钮「编辑 V1 V2 · 混音 V3」，当前版本高亮
     const groups = [];
@@ -221,6 +222,7 @@ document.body.innerHTML = `
     <button class="skip press" id="fwd" aria-label="前进 5 秒"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.8 8A8 8 0 1 0 20 12.6"/><path d="M19.4 3.8v4.6h-4.6"/><text x="11.6" y="15.7" text-anchor="middle" font-size="8.6" font-weight="700" fill="currentColor" stroke="none">5</text></svg></button>
     <button class="rpt press" id="rpt" aria-label="循环" aria-pressed="false" title="循环：关 → 列表循环 → 单曲循环"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-1a5 5 0 0 1 5-5h11"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5v1a5 5 0 0 1-5 5H4"/><path class="r1" d="M11.2 10.2l1.3-.8v5.2"/></svg></button>
   </div>
+  <div class="wmnote" id="wmNote" hidden>试听版带水印人声，正式版没有</div>
   <div class="loudrow"><button class="loud press" id="loud" aria-pressed="false">响度统一<span id="loudv"></span></button>
     <div class="ab" id="ab"><button class="press on" id="abMix">混音</button><button class="press" id="abRef">REF</button></div>
     <button class="loud press" id="cmp"${V.length < 2 ? ' hidden' : ''}>对比上一版</button><button class="loud press" id="refPick">＋ 加 REF</button><button class="loud press" id="loopBtn" aria-pressed="false">循环</button><button class="loud press" id="snapBtn" aria-pressed="false" title="点波形、设循环都落在小节线上；点段落只循环这一段">吸附</button><button class="loud press" id="mstBtn" aria-pressed="false">数据</button><input type="file" id="refFile" accept="audio/*,.m4a,.mp3,.wav,.aif,.aiff" hidden></div>
@@ -1297,7 +1299,7 @@ async function liveCheck() {
     if (!j.ok || !j.song) return;
     try {   // 进度有变化（刀大厨改了阶段 / 预计时间）：当场换掉进度条，客户不用刷新
       const np = j.song.prog;
-      if (np && S.prog && JSON.stringify(np) !== JSON.stringify(S.prog)) { S.prog = np; const sp = document.querySelector('.sprog'); if (sp) sp.outerHTML = progHtml(S.prog); try { renderOk(); renderFee(); } catch (e) {} }
+      if (np && S.prog && JSON.stringify(np) !== JSON.stringify(S.prog)) { S.prog = np; const sp = document.querySelector('.sprog'); if (sp) sp.outerHTML = progHtml(S.prog); try { renderUrge(); renderOk(); renderFee(); } catch (e) {} }
     } catch (e) {}
     const nv = (j.song.versions || []).filter(v => !isRefV(v.ver)), fresh = nv.filter(v => !V.some(x => x.ver === v.ver) && !liveSeen.has(v.ver));
     if (fresh.length && !$('#newsb')) {
@@ -3152,12 +3154,29 @@ a.addEventListener('timeupdate', () => {
 a.addEventListener('pause', () => { try { WMA.pause(); } catch (e) {} });
 const wmUnlock = () => { if (IS_OWNER) return; WMA.muted = true; WMA.play().then(() => { WMA.pause(); WMA.currentTime = 0; WMA.muted = false; }).catch(() => { WMA.muted = false; }); };   // 手机要先在点击里放一次才允许之后自动放
 document.addEventListener('pointerdown', wmUnlock, { once: true, capture: true });
+$('#wmNote').hidden = IS_OWNER || !DL.wm;
+/* ───────── 催一下：客户在制作中的歌上点一下，微信推送给刀大厨（每台设备每首 6 小时一次） ───────── */
+const URGE_GAP = 6 * 36e5;
+function renderUrge() {
+  const box = $('#urge'), b = $('#urgeB'); if (!box) return;
+  const g = S.prog, working = !g || !(g.s >= 0) || [1, 2, 3, 6, 7].includes(g.s);   // 待付款、待审听、结算、已交付不显示
+  box.hidden = IS_OWNER || !!S.helper || !S.token || !working;
+  const done = Date.now() - (+store.get('review:urge:' + S.slug) || 0) < URGE_GAP;
+  b.textContent = done ? '已催 ✓' : '催一下'; b.disabled = done;
+}
+$('#urgeB').onclick = () => {
+  const n = (+store.get('review:urgen:' + S.slug) || 0) + 1;
+  store.set('review:urgen:' + S.slug, n); store.set('review:urge:' + S.slug, Date.now());
+  beacon(S.title + ' · 客户催了一下' + (n > 1 ? '（第 ' + n + ' 次）' : ''), '<p><b>' + esc(meLabel()) + '</b> 点了「催一下」</p><p>《' + esc(S.title) + '》</p>');
+  renderUrge(); const b = $('#urgeB'); b.classList.remove('sent'); void b.offsetWidth; b.classList.add('sent');
+};
 // 听众自己留名字：看板和微信通知里显示名字而不是随机编号（你自己的设备不显示这个按钮）
 let myName = store.get('review:name') || ''; let apAdopted = false;
 if (!myName) { const ap = store.get('review:ap:name'); if (ap) { myName = ap.slice(0, 30); store.set('review:name', myName); apAdopted = true; } }   // 申请时填过 ID：直接沿用，不再弹「你的艺名」
 const meLabel = () => myName ? myName + '（' + lid + '）' : '听众 ' + lid;
 const showMe = () => { $('#meName').textContent = myName ? '我是 ' + myName : '留个名字'; $('#meName').classList.toggle('set', !!myName); };
 showMe();
+renderUrge();
 $('#meName').onclick = () => {
   const v = prompt('你的名字或 ID', myName); if (v === null) return;
   myName = v.trim().slice(0, 30); store.set('review:name', myName); showMe();
