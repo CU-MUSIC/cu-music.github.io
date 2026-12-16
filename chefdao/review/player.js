@@ -184,7 +184,7 @@ document.body.innerHTML = `
     <button class="hdl press" id="dlBtn" hidden aria-label="下载"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg><i></i></button>
   </header>
   ${progHtml(S.prog)}
-  <div class="urge" id="urge" hidden><button type="button" class="press" id="urgeB"></button></div>
+  <div class="urge" id="urge" hidden></div>
   <section class="vpick" id="seg"${V.length > 1 ? '' : ' hidden'}>${(() => {
     // 版本选择：按阶段一组一排小按钮「编辑 V1 V2 · 混音 V3」，当前版本高亮
     const groups = [];
@@ -3155,21 +3155,27 @@ a.addEventListener('pause', () => { try { WMA.pause(); } catch (e) {} });
 const wmUnlock = () => { if (IS_OWNER) return; WMA.muted = true; WMA.play().then(() => { WMA.pause(); WMA.currentTime = 0; WMA.muted = false; }).catch(() => { WMA.muted = false; }); };   // 手机要先在点击里放一次才允许之后自动放
 document.addEventListener('pointerdown', wmUnlock, { once: true, capture: true });
 $('#wmNote').hidden = IS_OWNER || !DL.wm;
-/* ───────── 催一下：客户在制作中的歌上点一下，微信推送给刀大厨（每台设备每首 6 小时一次） ───────── */
+/* ───────── 问问进度：等得着急的客户有个出口，点一下微信告诉刀大厨（每台设备每首 6 小时一次）。放在进度卡里，不单占一行 ───────── */
 const URGE_GAP = 6 * 36e5;
-function renderUrge() {
-  const box = $('#urge'), b = $('#urgeB'); if (!box) return;
+function renderUrge(fresh) {
+  const box = $('#urge'), head = $('.sphead'); if (!box) return;
+  $('#urgeB')?.remove(); head?.classList.remove('asks');
   const g = S.prog, working = !g || !(g.s >= 0) || [1, 2, 3, 6, 7].includes(g.s);   // 待付款、待审听、结算、已交付不显示
-  box.hidden = IS_OWNER || !!S.helper || !S.token || !working;
+  const show = PUSH && !IS_OWNER && !S.helper && !!S.token && working;
+  box.hidden = !show || !!head;   // 没填进度的歌没有进度卡，才用单独一行
+  if (!show) return;
   const done = Date.now() - (+store.get('review:urge:' + S.slug) || 0) < URGE_GAP;
-  b.textContent = done ? '已催 ✓' : '催一下'; b.disabled = done;
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'urgeB'; b.className = 'press urgeb' + (fresh ? ' sent' : ''); b.disabled = done;
+  b.textContent = done ? '已提醒刀大厨 ✓' : '问问进度 ›';
+  b.onclick = () => {
+    const n = (+store.get('review:urgen:' + S.slug) || 0) + 1;
+    store.set('review:urgen:' + S.slug, n); store.set('review:urge:' + S.slug, Date.now());
+    const now = $('.sphead b')?.textContent || '';
+    beacon(S.title + ' · 客户在问进度' + (n > 1 ? '（第 ' + n + ' 次）' : ''), '<p><b>' + esc(meLabel()) + '</b> 点了「问问进度」</p><p>《' + esc(S.title) + '》' + (now ? ' · ' + esc(now) : '') + '</p>');
+    renderUrge(true);
+  };
+  if (head) { head.classList.add('asks'); head.appendChild(b); } else box.appendChild(b);
 }
-$('#urgeB').onclick = () => {
-  const n = (+store.get('review:urgen:' + S.slug) || 0) + 1;
-  store.set('review:urgen:' + S.slug, n); store.set('review:urge:' + S.slug, Date.now());
-  beacon(S.title + ' · 客户催了一下' + (n > 1 ? '（第 ' + n + ' 次）' : ''), '<p><b>' + esc(meLabel()) + '</b> 点了「催一下」</p><p>《' + esc(S.title) + '》</p>');
-  renderUrge(); const b = $('#urgeB'); b.classList.remove('sent'); void b.offsetWidth; b.classList.add('sent');
-};
 // 听众自己留名字：看板和微信通知里显示名字而不是随机编号（你自己的设备不显示这个按钮）
 let myName = store.get('review:name') || ''; let apAdopted = false;
 if (!myName) { const ap = store.get('review:ap:name'); if (ap) { myName = ap.slice(0, 30); store.set('review:name', myName); apAdopted = true; } }   // 申请时填过 ID：直接沿用，不再弹「你的艺名」
