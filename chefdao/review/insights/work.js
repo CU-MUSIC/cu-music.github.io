@@ -97,12 +97,12 @@
     const build = (p, hit) => {
       const t = hit && hit.t, g = t && t.prog, rs = g ? g.s : null, at = (g && g.at) || {};
       const ns = (p && p.st) || '';   // 状态以 Notion 为准；Notion 没有这首歌或没填状态，才用审听系统的
-      const s = !ns ? rs : /修改中/.test(ns) ? 7 : /音频编辑/.test(ns) ? 2 : /混音中/.test(ns) ? 3 : /准备中/.test(ns) ? 1 : null;
+      const s = !ns ? rs : /修改中/.test(ns) ? 7 : /待审听/.test(ns) ? 4 : /音频编辑/.test(ns) ? 2 : /混音中/.test(ns) ? 3 : /准备中/.test(ns) ? 1 : null;
       const it = { name: (p && p.n) || t.title, artist: (p && p.ar.length ? p.ar.join('、') : (t && t.artist) || ''), album: p && !single(p) ? p.al : (hit && hit.pj.kind !== 'single' && hit.pj.title !== t.title ? hit.pj.title : ''), p, t,
         url: t && t.url, notion: p ? 'https://www.notion.so/' + p.id : '', dl: (p && p.dl) || '', lastWork: p ? last(p) : '' };
       if ((p && nDone(p)) || s === 5) { it.state = 'done'; return it; }
       if (s === 7) { it.state = 'me'; it.stage = '修改中' + (g && g.r ? ' · 第 ' + g.r + ' 轮' : ''); it.wait = since(rs === 7 ? at[7] : p.le); it.why = rs === 7 ? '客户反馈' + (it.wait == null ? '已到' : dayTxt(it.wait) + '到了') : 'Notion 标了修改中'; it.why0 = it.why; it.score = rs === 7 ? 100 + (it.wait || 0) * 5 : 50; }
-      else if (s === 4) { it.state = 'client'; it.stage = '待审听'; it.wait = since(at[4]); it.why = '新版本已发，等反馈'; }
+      else if (s === 4) { it.state = 'client'; it.stage = '待审听'; it.wait = since(rs === 4 ? at[4] : p && p.le); it.why = '新版本已发，等反馈'; }
       else if (s === 0) { it.state = 'client'; it.stage = '待付款'; it.wait = since(at[0]); it.why = '等客户付款'; it.nudge = it.wait != null && it.wait >= 3; }
       else if (s === 8) { it.state = 'client'; it.stage = '交付结算'; it.wait = since(at[8]); it.why = '等客户结尾款'; it.nudge = it.wait != null && it.wait >= 3; }
       else if (s === 2 || (s == null && p && /音频编辑/.test(p.st))) { const me = mine(p); it.state = me ? 'me' : 'assist'; it.stage = '音频编辑'; it.wait = since(at[2] || (p && p.le)); it.why = me ? '音频编辑' : '音编：' + p.eb.join('、'); it.nudge = !me && it.wait != null && it.wait >= 5; it.score = 30; }

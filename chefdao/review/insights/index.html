@@ -524,13 +524,13 @@ button.av{cursor:pointer;padding:0}
 <script src="../upload.js?v=20261217a"></script>
 <script src="../reflib.js?v=20261109p"></script>
 <script src="report.js?v=261215i"></script>
-<script src="work.js?v=261216a"></script>
+<script src="work.js?v=261217a"></script>
 <script src="money.js?v=261213a"></script>
 <script src="rec.js?v=261214b"></script>
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261217.0100';
+const BUILD = '261217.0130';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1699,8 +1699,8 @@ const PRIN = ['高', '中', '低'];
 const nstOf = p => { const all = (p.tracks || []).map(t => NST[pnorm(t.title)]).filter(Boolean), c = {}; all.filter(x => !nstDone(x)).forEach(x => c[x] = (c[x] || 0) + 1);
   const k = Object.keys(c); return !k.length ? '' : (p.tracks || []).length < 2 ? k[0] : k.map(x => x + ' ' + c[x]).join(' · '); };
 // 按进度分组：一个项目里有几首歌时，取最靠前的那个状态
-const STG = ['修改中', '混音中', '音频编辑中', '录音中', '待录音', '准备中', '等素材'];
-const STGC = { '修改中': '#ff7a6b', '混音中': '#ff9f0a', '音频编辑中': '#5ea8ff', '录音中': '#c08cff', '待录音': '#e59adf', '准备中': '#e5c75a', '等素材': '#5fc9a8', '其他': '#9a9a9f' };
+const STG = ['修改中', '待审听', '混音中', '音频编辑中', '录音中', '待录音', '准备中', '等素材'];
+const STGC = { '修改中': '#ff7a6b', '待审听': '#5fd0e8', '混音中': '#ff9f0a', '音频编辑中': '#5ea8ff', '录音中': '#c08cff', '待录音': '#e59adf', '准备中': '#e5c75a', '等素材': '#5fc9a8', '其他': '#9a9a9f' };
 const stgOf = p => { const all = (p.tracks || []).map(t => NST[pnorm(t.title)]).filter(Boolean); return STG.find(x => all.includes(x)) || '其他'; };
 const stgShut = () => { try { return new Set(JSON.parse(store.get('insights:stgshut') || '[]')); } catch (e) { return new Set(); } };
 const stgGroups = (ps, lv, card) => { const shut = stgShut(); return [...STG, '其他'].map(n => { const g = ps.filter(p => stgOf(p) === n); if (!g.length) return '';
