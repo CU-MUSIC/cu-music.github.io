@@ -43,7 +43,7 @@ input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--g);height:28px}
 .ep.cur .n{background:var(--g);color:var(--on);border-color:transparent}
 .m{flex:1;min-width:0}
 .m b{display:block;font-size:16px}
-.m small{color:var(--tx2);font-size:14px}
+.m small{display:block;color:var(--tx2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tg{border:0;background:var(--fill);color:var(--tx2);font-size:13px;padding:6px 10px;border-radius:10px;cursor:pointer;flex:none}
 .tx{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
 .tx.on{grid-template-rows:1fr}
@@ -56,6 +56,42 @@ input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--g);height:28px}
 .sub ol{margin:0 0 12px;padding-left:20px;font-size:15px}
 .cp{width:100%;border:2px solid var(--bd);border-bottom-width:4px;background:var(--card);color:var(--b);font-weight:700;font-size:15px;padding:11px;border-radius:12px;cursor:pointer}
 .cp:active{border-bottom-width:2px;transform:translateY(2px)}
+.qb{border:0;background:var(--fill);color:var(--tx2);font-size:13px;padding:6px 10px;border-radius:10px;cursor:pointer;flex:none;transition:background .25s,color .25s}
+.ep.done .qb.todo{background:var(--g);color:var(--on);font-weight:700}
+.nw{display:inline-block;font-size:12px;font-weight:700;background:var(--g);color:var(--on);border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:2px;line-height:1.6}
+.lv h2{font-size:18px;margin:0 0 2px;line-height:1.5}
+.lv p{margin:0 0 10px;font-size:15px;color:var(--tx2)}
+.br{margin-top:10px;font-size:15px}
+.br div{display:flex;justify-content:space-between}
+.br div span{color:var(--tx2);font-variant-numeric:tabular-nums}
+.br i{display:block;height:8px;border-radius:9px;background:var(--gl);overflow:hidden;margin-top:4px}
+.br i b{display:block;height:100%;width:0;border-radius:9px;background:var(--g);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+#qz{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;visibility:hidden;opacity:0;transform:translateY(24px);transition:opacity .28s,transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
+#qz.on{visibility:visible;opacity:1;transform:none;transition:opacity .28s,transform .28s cubic-bezier(.2,.8,.2,1)}
+.qt{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.qt button{border:0;background:none;color:var(--tx2);font-size:22px;width:44px;height:44px;margin-left:-10px;cursor:pointer}
+.qt i{flex:1;height:10px;border-radius:9px;background:var(--gl);overflow:hidden}
+.qt i b{display:block;height:100%;width:0;background:var(--g);border-radius:9px;transition:width .4s}
+.qc{animation:in .3s ease both}
+.qc h2{font-size:22px;line-height:1.5;margin:0 0 14px}
+.qp{display:block;margin:6px auto 20px;width:92px;height:92px;border-radius:50%;border:0;background:var(--g);color:var(--on);font-size:32px;box-shadow:0 4px 0 var(--gd);cursor:pointer;transition:transform .12s}
+.qp:active{transform:scale(.95)}
+.qp.pl{animation:pu 1s ease-in-out infinite}
+@keyframes pu{50%{opacity:.6}}
+.qo{display:block;width:100%;text-align:left;border:2px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font:inherit;font-size:17px;padding:13px 16px;margin-bottom:10px;cursor:pointer;transition:background .25s,border-color .25s,opacity .25s}
+.qo.ok{border-color:var(--g);background:var(--g);color:var(--on);font-weight:700}
+.qo.no{border-style:dashed;text-decoration:line-through;color:var(--tx2)}
+.qo.dim{opacity:.4}
+.qn{display:block;margin:4px auto;border:0;background:none;color:var(--tx2);font-size:15px;padding:10px 16px;cursor:pointer}
+.qg{width:100%;border:0;border-radius:14px;background:var(--g);color:var(--on);font-weight:700;font-size:17px;padding:14px;cursor:pointer;box-shadow:0 4px 0 var(--gd);margin-top:6px}
+.qx{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.qx.on{grid-template-rows:1fr}
+.qx>div{overflow:hidden}
+.qx .k{font-size:18px}
+.qx .z{color:var(--tx2);font-size:15px;margin:4px 0 12px}
+.big{font-size:52px;font-weight:800;line-height:1.2;margin:0}
+#kin{width:100%;padding:12px 14px;border:2px solid var(--bd);border-radius:12px;font-size:16px;margin:8px 0 10px;background:var(--card);color:var(--tx)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -78,6 +114,8 @@ input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--g);height:28px}
     </div>
   </div>
 
+  <div class="card lv" id="lv"></div>
+
   <div class="sec">全部 <span id="cnt"></span> 集 · 放完自动接下一集</div>
   <div id="list"></div>
 
@@ -88,28 +126,35 @@ input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--g);height:28px}
     <button class="cp" id="cp">复制订阅链接</button>
   </div>
 </div>
+<div id="qz" role="dialog" aria-label="听力小测"><div class="w" id="qw"></div></div>
 <audio id="au" preload="metadata"></audio>
 <script>
 const $ = id => document.getElementById(id), au = $('au');
 const FEED = 'https://cumusic.work/chefdao/review/ko/commute/feed.xml';
 const LS = 'koCommute', st = JSON.parse(localStorage.getItem(LS) || '{"i":0,"t":0,"done":{}}');
-let EPS = [], DUR = [], i = st.i || 0;
+let EPS = [], DUR = [], QZ = [], i = st.i || 0;
+st.res = st.res || {}; st.q = st.q || []; st.ld = st.ld || {};
 const save = () => localStorage.setItem(LS, JSON.stringify(st));
 const fmt = s => (s = Math.max(0, Math.floor(s || 0)), Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'));
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-Promise.all([fetch('eps.json').then(r => r.json()), fetch('dur.json').then(r => r.json()).catch(() => [])]).then(([e, d]) => {
-  EPS = e; DUR = d; $('cnt').textContent = EPS.length;
+Promise.all([fetch('eps.json').then(r => r.json()), fetch('dur.json').then(r => r.json()).catch(() => []), fetch('quiz.json').then(r => r.json()).catch(() => [])]).then(([e, d, q]) => {
+  EPS = e; DUR = d; QZ = q; $('cnt').textContent = EPS.length;
   if (i >= EPS.length) i = 0;
   $('list').innerHTML = EPS.map((ep, n) => `<div class="ep" id="e${n}" style="animation-delay:${n * 30}ms">
-    <div class="row" data-n="${n}"><span class="n">${n + 1}</span><span class="m"><b>${esc(ep.t)}</b><small>${esc(ep.k)}${DUR[n] ? ' · ' + Math.round(DUR[n][0] / 60) + ' 分钟' : ''}</small></span><button class="tg" data-t="${n}">台词</button></div>
+    <div class="row" data-n="${n}"><span class="n">${n + 1}</span><span class="m"><b>${esc(ep.t)}${ep.d && !st.done[n] ? '<span class="nw">新</span>' : ''}</b><small>${DUR[n] ? Math.round(DUR[n][0] / 60) + ' 分钟 · ' : ''}${esc(ep.k)}</small></span>${QZ.some(q => q.ep === n + 1) ? `<button class="qb" data-q="${n}"></button>` : ''}<button class="tg" data-t="${n}">台词</button></div>
     <div class="tx" id="x${n}"><div>${ep.l.map(([s, k, z]) => `<div class="ln"><div class="k"><i>${s}</i>${esc(k)}</div><div class="z">${esc(z)}</div></div>`).join('')}</div></div></div>`).join('');
   document.querySelectorAll('.row').forEach(r => r.onclick = ev => {
-    if (ev.target.closest('.tg')) return;
+    if (ev.target.closest('.tg,.qb')) return;
     const n = +r.dataset.n; n === i ? toggle() : (load(n, 0), au.play());
   });
   document.querySelectorAll('.tg').forEach(b => b.onclick = () => { const x = $('x' + b.dataset.t), on = x.classList.toggle('on'); b.textContent = on ? '收起' : '台词'; });
-  load(i, st.i === i ? st.t || 0 : 0);
+  document.querySelectorAll('.qb').forEach(b => b.onclick = () => quiz(+b.dataset.q));
+  load(i, st.i === i ? st.t || 0 : 0); level();
+  const m = /[?&]q=(\d+)/.exec(location.search), n = m ? m[1] - 1 : -1;
+  if (m) history.replaceState(null, '', location.pathname);
+  if (EPS[n] && QZ.some(q => q.ep === n + 1)) quiz(n);
+  sync();
 });
 
 function load(n, t) {
@@ -121,7 +166,8 @@ function load(n, t) {
   st.i = i; st.t = t; save(); mark();
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${i + 1}. ${ep.t} ${ep.k}`, artist: '韩语通勤听力', artwork: [{ src: 'cover-bw.png', sizes: '1400x1400', type: 'image/png' }] });
 }
-function mark() { document.querySelectorAll('.ep').forEach((e, n) => { e.classList.toggle('cur', n === i); e.classList.toggle('done', !!st.done[n]); }); }
+function mark() { document.querySelectorAll('.ep').forEach((e, n) => { e.classList.toggle('cur', n === i); e.classList.toggle('done', !!st.done[n]);
+  const b = e.querySelector('.qb'); if (b) { const a = QZ.filter(q => q.ep === n + 1), d = a.filter(q => st.res[q.id]); b.classList.toggle('todo', d.length < a.length); b.textContent = d.length < a.length ? '测 ' + a.length + ' 题' : d.filter(q => st.res[q.id] === 1).length + '/' + a.length; } }); }
 function toggle() { au.paused ? au.play() : au.pause(); }
 function paint() {
   const d = au.duration || (DUR[i] || [0])[0], c = au.currentTime;
@@ -143,15 +189,105 @@ au.onplay = () => { $('pp').textContent = '⏸'; $('pp').setAttribute('aria-labe
 au.onpause = () => { $('pp').textContent = '▶'; $('pp').setAttribute('aria-label', '播放'); st.t = au.currentTime; save(); };
 au.ontimeupdate = () => {
   paint();
-  if (Date.now() - lastSave > 3000) { lastSave = Date.now(); st.t = au.currentTime; if (au.duration && au.currentTime / au.duration > .9) st.done[i] = 1; save(); mark(); }
+  if (Date.now() - lastSave > 3000) { lastSave = Date.now(); st.t = au.currentTime; if (au.duration && au.currentTime / au.duration > .9) heard(i); save(); mark(); }
 };
-au.onended = () => { st.done[i] = 1; load(i + 1, 0); au.play(); };   // 一直连播，最后一集放完回到第 1 集
+au.onended = () => { heard(i); load(i + 1, 0); au.play(); };   // 一直连播，最后一集放完回到第 1 集
 if ('mediaSession' in navigator) {
   const ms = navigator.mediaSession;
   ms.setActionHandler('play', () => au.play()); ms.setActionHandler('pause', () => au.pause());
   ms.setActionHandler('previoustrack', () => $('prev').onclick()); ms.setActionHandler('nexttrack', () => $('next').onclick());
   ms.setActionHandler('seekbackward', () => $('back').onclick()); ms.setActionHandler('seekforward', () => $('fwd').onclick());
 }
+
+// ───────── 听力小测：同场景、换了说法和答案，只算第一次听、第一次做 ─────────
+const API = 'https://stats.cumusic.work', LVN = { 1: '听清数字和词', 2: '听懂一问一答', 3: '听懂前因后果' };
+let KEY = (() => { try { const m = /[#&]k=([\w-]+)/.exec(location.hash); if (m) { localStorage.setItem('insights:key', m[1]); history.replaceState(null, '', location.pathname + location.search); } return localStorage.getItem('insights:key') || ''; } catch (e) { return ''; } })();
+const day = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+let sending = false;
+async function send(log) {   // 没网 / 没连同步时先攒在本机
+  if (log) { st.q.push(log); save(); }
+  if (!KEY || sending) return; sending = true;
+  try {
+    while (st.q.length) {
+      const r = await fetch(API + '/ko', { method: 'POST', keepalive: true, headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ log: st.q[0] }) });
+      if (!r.ok) break; st.q.shift(); save();
+    }
+  } catch (e) {} sending = false;
+}
+async function sync(k) {   // 拉别的设备测过的结果；k = 新粘贴的同步码，对了才存
+  const key = k || KEY; if (!key) return false;
+  try {
+    const r = await fetch(API + '/ko?days=60', { headers: { Authorization: 'Bearer ' + key }, cache: 'no-store' }); if (!r.ok) return false;
+    if (k) { KEY = k; try { localStorage.setItem('insights:key', k); } catch (e) {} }
+    const j = await r.json();
+    (j.logs || []).filter(l => /^commute/.test(l.lesson)).sort((a, b) => a.ts - b.ts).forEach(l => { try { JSON.parse(l.items).forEach(x => {
+      if (x.t === 'cq') { const id = x.id.slice(3); if (!st.res[id]) st.res[id] = x.ok && /^听1遍/.test(x.a) ? 1 : 2; st.done[id.split('-')[0] - 1] = 1; }
+      if (x.t === 'cl') st.done[x.id.slice(3) - 1] = 1;
+    }); } catch (e) {} });
+    save(); mark(); level(); send(); return true;
+  } catch (e) { return false; }
+}
+function heard(n) {
+  st.done[n] = 1; const k = n + '|' + day(); if (st.ld[n] === k) return; st.ld[n] = k; save();
+  send({ lesson: 'commute-listen', dur: Math.round(au.duration || 0), xp: 0, items: [{ id: 'CL:' + (n + 1), t: 'cl', k: EPS[n].t, ok: 1, a: '网页听完' }] });
+}
+// st.res[题号] = 1 一遍听懂，2 没有
+function stat() { return [1, 2, 3].map(v => { const a = QZ.filter(q => q.lv === v && st.res[q.id]); return { v, n: a.length, ok: a.filter(q => st.res[q.id] === 1).length }; }); }
+function verdict(S) {
+  const n = S.reduce((a, x) => a + x.n, 0); if (!n) return ['听力水平', '听完一集，测 5 题就有结果'];
+  if (n < 15) return ['听力水平 · 初测', `测了 ${n} 题，满 15 题（3 集）才看得准`];
+  const bad = S.find(x => x.n && x.ok / x.n < .7); return bad ? ['现在卡在：' + LVN[bad.v], `一遍听懂 ${Math.round(bad.ok / bad.n * 100)}%，到 70% 算过关`] : ['1–2 级日常对话基本能一遍听懂', '三档都过 70%'];
+}
+const bars = S => S.map(x => `<div class="br"><div>${LVN[x.v]}<span>${x.n ? `一遍听懂 ${x.ok}/${x.n}` : '还没测'}</span></div><i><b data-w="${x.n ? x.ok / x.n * 100 : 0}"></b></i></div>`).join('');
+const grow = e => requestAnimationFrame(() => requestAnimationFrame(() => e.querySelectorAll('[data-w]').forEach(b => b.style.width = b.dataset.w + '%')));
+function level() { const S = stat(), [a, b] = verdict(S); $('lv').innerHTML = `<h2>${a}</h2><p>${b}</p>${bars(S)}`; grow($('lv')); }
+
+const qa = new Audio(); let T = null;
+function quiz(n) {
+  au.pause(); T = { n, qs: QZ.filter(q => q.ep === n + 1), k: 0, log: [], t0: Date.now() };
+  $('qw').innerHTML = `<div class="qt"><button id="qc" aria-label="关闭">✕</button><i><b id="qb"></b></i></div><div id="qq"></div>`;
+  $('qc').onclick = shut; $('qz').classList.add('on'); $('qz').scrollTop = 0; document.body.style.overflow = 'hidden';
+  $('qq').innerHTML = `<div class="qc"><h2>${esc(EPS[n].t)} · ${T.qs.length} 题</h2><p>同样的场景，换了说法和答案。先只听一遍再选，听不出就点「没听出来」。</p><button class="qg" id="qs">开始</button></div>`;
+  $('qs').onclick = ask;
+}
+function shut() { qa.pause(); finish(); $('qz').classList.remove('on'); document.body.style.overflow = ''; mark(); level(); }
+function play() { qa.currentTime = 0; qa.play().catch(() => {}); }
+function ask() {
+  const q = T.qs[T.k]; let n = 0, over = false, fresh = true;
+  const ch = q.ch.map((t, k) => ({ t, ok: !k })); for (let a = ch.length - 1; a > 0; a--) { const b = Math.floor(Math.random() * (a + 1)); [ch[a], ch[b]] = [ch[b], ch[a]]; }
+  $('qq').innerHTML = `<div class="qc"><button class="qp" id="qp" aria-label="播放">🔊</button><h2>${esc(q.q)}</h2>${ch.map((c, k) => `<button class="qo" data-c="${k}">${esc(c.t)}</button>`).join('')}<button class="qn" id="qn">没听出来</button>
+    <div class="qx" id="qx"><div>${q.l.map(([, k]) => `<div class="k">${esc(k)}</div>`).join('')}<div class="z">${esc(q.z)}</div><button class="qg" id="qg">${T.k + 1 < T.qs.length ? '下一题' : '看结果'}</button><div style="height:6px"></div></div></div></div>`;
+  const B = $('qp');
+  qa.onplaying = () => { B.classList.add('pl'); if (fresh && !over) { n++; fresh = false; } };   // 一次播放只算一遍，卡顿续播不重复算
+  qa.onended = () => { B.classList.remove('pl'); fresh = true; };
+  qa.src = 'audio/q/' + q.f; play();
+  B.onclick = () => { if (!qa.paused && !over) return; fresh = true; play(); };
+  const done = (c, el) => {
+    if (over) return; over = true; n = Math.max(1, n);
+    const ok = !!(c && c.ok), one = ok && n === 1;
+    if (!st.res[q.id]) st.res[q.id] = one ? 1 : 2;
+    T.log.push({ id: 'CQ:' + q.id, t: 'cq', k: q.l.map(x => x[1]).join(' / ').slice(0, 118), ok: ok ? 1 : 0, a: `听${n}遍 · ${c ? c.t : '没听出来'}`, one }); save();
+    document.querySelectorAll('.qo').forEach((b, k) => b.classList.add(ch[k].ok ? 'ok' : b === el ? 'no' : 'dim'));
+    $('qn').style.visibility = 'hidden'; $('qb').style.width = (T.k + 1) / T.qs.length * 100 + '%';
+    $('qx').classList.add('on'); setTimeout(() => over === true && $('qg') && $('qg').scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 320);
+  };
+  document.querySelectorAll('.qo').forEach((b, k) => b.onclick = () => done(ch[k], b));
+  $('qn').onclick = () => done(null);
+  $('qg').onclick = () => { qa.pause(); T.k++; T.k < T.qs.length ? ask() : result(); };
+}
+function finish() {   // 做完或中途关掉都记
+  if (!T || T.sent || !T.log.length) return; T.sent = 1; st.done[T.n] = 1; save();
+  send({ lesson: 'commute', dur: Math.round((Date.now() - T.t0) / 1000), xp: 0, items: T.log.map(({ one, ...x }) => x) });
+}
+function result() {
+  finish(); const one = T.log.filter(x => x.one).length, S = stat(), [a, b] = verdict(S);
+  $('qq').innerHTML = `<div class="qc"><p class="big">${one}/${T.log.length}</p><p>一遍听懂</p><div class="card lv"><h2>${a}</h2><p>${b}</p>${bars(S)}</div>
+    ${KEY ? '' : `<div class="card sub"><p>连上同步，今晚才能按这次的结果出新一集。电脑上打开韩语页，点最底下「复制同步码」，粘贴到这里，只用一次。</p><input id="kin" placeholder="粘贴同步码" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="cp" id="kgo">连接</button></div>`}
+    <button class="qg" id="qe">完成</button></div>`;
+  grow($('qq')); $('qe').onclick = shut;
+  if ($('kgo')) $('kgo').onclick = async () => { const k = $('kin').value.trim().replace(/^.*[#&]k=/, ''); if (!k) return; $('kgo').textContent = '连接中…'; $('kgo').textContent = await sync(k) ? '已连接 ✓' : '同步码不对，再试一次'; };
+}
+addEventListener('online', () => send());
 $('cp').onclick = async () => {
   try { await navigator.clipboard.writeText(FEED); } catch (e) { const t = document.createElement('textarea'); t.value = FEED; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
   const b = $('cp'); b.textContent = '已复制 ✓'; setTimeout(() => b.textContent = '复制订阅链接', 1800);
