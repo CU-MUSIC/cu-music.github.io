@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{
-  --me-1:#36c472;--me-2:#24ad5e;--me:#26b061;--red:#ff453a;--accent:#30c56a;
+  --me-1:#f4f4f6;--me-2:#e6e6e9;--me:#ececef;--on-me:#111;--red:#ff453a;--accent:#f2f2f7;
   --bg:#000;--other:#26252a;--text:#fff;--text2:#c7c7cc;--dim:#8e8e93;--dim-2:#636366;
   --hair:rgba(255,255,255,.12);--field:rgba(255,255,255,.22);--field2:rgba(255,255,255,.34);--head:rgba(28,28,30,.86);
   --row:#1c1c1e;--emo:linear-gradient(180deg,#3a3a3e,#2a2a2d);
@@ -24,6 +24,7 @@
   --spring:cubic-bezier(.22,1.18,.36,1);--out:cubic-bezier(.2,.8,.2,1)
 }
 @media (prefers-color-scheme: light){:root{
+  --me-1:#333336;--me-2:#1f1f21;--me:#1c1c1e;--on-me:#fff;--accent:#1c1c1e;
   --bg:#fff;--other:#e9e9eb;--text:#000;--text2:#3c3c43;--dim:#8a8a8e;--dim-2:#a2a2a7;
   --hair:rgba(0,0,0,.12);--field:rgba(0,0,0,.18);--field2:rgba(0,0,0,.3);--head:rgba(249,249,249,.88);
   --row:#f2f2f7;--emo:linear-gradient(180deg,#e8e8ed,#d9d9de);
@@ -76,7 +77,7 @@ header{position:relative;flex:none;padding:calc(8px + env(safe-area-inset-top)) 
 .m.o{justify-content:flex-end}
 .m.tail{margin-bottom:8px}
 .b{position:relative;max-width:75%;padding:7px 13px 8px;border-radius:19px;background:var(--other);white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px;line-height:24px;letter-spacing:-.024em}
-.m.o .b{background:linear-gradient(180deg,var(--me-1),var(--me-2) calc(100% - 20px));color:#fff}
+.m.o .b{background:linear-gradient(180deg,var(--me-1),var(--me-2) calc(100% - 20px));color:var(--on-me)}
 .m.tail .b::after{content:'';position:absolute;bottom:0;width:17px;height:20px;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 20'%3E%3Cpath d='M0 0H8c0 9 3 15 9 20-6 1.2-12 .6-17-1.5z'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 20'%3E%3Cpath d='M0 0H8c0 9 3 15 9 20-6 1.2-12 .6-17-1.5z'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;pointer-events:none}
 .m.o.tail .b{border-bottom-right-radius:8px}
 .m.o.tail .b::after{right:-9px;background:var(--me-2)}
@@ -98,7 +99,7 @@ form.on{display:block}
 .bar:focus-within{border-color:var(--field2)}
 textarea{flex:1;min-width:0;resize:none;max-height:160px;height:38px;padding:7px 0;border:0;background:transparent;color:var(--text);font:inherit;font-size:18px;line-height:24px;letter-spacing:-.024em;outline:none;caret-color:var(--accent)}
 textarea::placeholder{color:var(--dim-2)}
-button.send{flex:none;width:29px;height:29px;margin:4.5px 0 4.5px 6px;padding:0;border:0;border-radius:50%;background:var(--me);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transform:scale(0);opacity:0;transition:transform .32s var(--spring),opacity .15s}
+button.send{flex:none;width:29px;height:29px;margin:4.5px 0 4.5px 6px;padding:0;border:0;border-radius:50%;background:var(--me);color:var(--on-me);display:flex;align-items:center;justify-content:center;cursor:pointer;transform:scale(0);opacity:0;transition:transform .32s var(--spring),opacity .15s}
 button.send.on{transform:scale(1);opacity:1}
 /* 快捷回复：输入框左边的按钮，点开选一条常用回答填进输入框，改两个字再发 */
 .qr{flex:none;width:29px;height:29px;margin:4.5px 8px 4.5px -6px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--dim);display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -148,7 +149,7 @@ button.send:active{transform:scale(.88)}
 </section>
 <script src="/chat/typing.js?v=1"></script>
 <script src="/chat/tapback.js?v=1"></script>
-<script src="/chat/fx.js?v=3"></script>
+<script src="/chat/fx.js?v=4"></script>
 <script>
 (function () {
   // iPhone 键盘弹出时：页面高度跟着可见区域缩、滚动归零，不让 Safari 把整页往上推（推上去会把标题和对话顶出屏幕，只剩输入框和一片白）

@@ -212,11 +212,11 @@ svg{display:block}
   font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:1px}
 .row .t:hover{background:rgba(236,234,230,.18)}
 .row .m{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.55;padding-top:2px}
-.row.ow .m::before{content:"刀大厨";display:inline-block;margin-right:8px;padding:1px 8px;border-radius:99px;background:#2f6b4f;font-size:12px;font-weight:600;letter-spacing:.04em;color:#f1f0ea;vertical-align:1px}
-.row.ow .t{background:rgba(47,107,79,.38);color:#bfe3cf}
+.row.ow .m::before{content:"刀大厨";display:inline-block;margin-right:8px;padding:1px 8px;border-radius:99px;background:#606060;font-size:12px;font-weight:600;letter-spacing:.04em;color:#f1f0ea;vertical-align:1px}
+.row.ow .t{background:rgba(96,96,96,.38);color:#dbdbdb}
 .row.ot .who{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:99px;background:var(--fill-2);font-size:12px;font-weight:600;color:var(--text-2);vertical-align:1px}
 .row.ot.dn .m{opacity:.55}
-.row.ow .t:hover{background:rgba(47,107,79,.6)}
+.row.ow .t:hover{background:rgba(96,96,96,.6)}
 .row .x{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--text-3);opacity:.7}
 .row .x svg{width:12px;height:12px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .row .x:hover{background:var(--fill-2);color:var(--text);opacity:1}
@@ -619,8 +619,8 @@ body.dropping::after{content:"松开，上传为新版本";position:fixed;inset:
 /* 评论下的对话 */
 .thr{margin-top:8px;display:flex;flex-direction:column;gap:6px}
 .thr .tm{font-size:14px;line-height:1.5;padding:7px 10px;border-radius:10px;background:var(--fill);color:var(--text-2)}
-.thr .tm.o{background:rgba(47,107,79,.22);color:var(--text)}
-.thr .tm b{margin-right:8px;font-size:12px;font-weight:600;color:var(--text-3)}.thr .tm.o b{color:#9cc9b2}
+.thr .tm.o{background:rgba(96,96,96,.22);color:var(--text)}
+.thr .tm b{margin-right:8px;font-size:12px;font-weight:600;color:var(--text-3)}.thr .tm.o b{color:#bfbfbf}
 .thr .tm i{display:block;margin-top:2px;font-style:normal;font-size:11.5px;color:var(--text-3)}
 .thr .tin{display:flex;gap:8px}.thr .tin input{flex:1;min-width:0;padding:8px 12px;border-radius:99px;border:0;background:var(--fill-2);color:var(--text);font:inherit;font-size:14px}
 .thr .tin button{padding:0 14px;border-radius:99px;background:var(--pearl);color:var(--ink);font-size:13px;font-weight:600}
@@ -634,7 +634,7 @@ body.dropping::after{content:"松开，上传为新版本";position:fixed;inset:
 @keyframes qfade{from{opacity:0}to{opacity:1}}
 
 #cfl .acts{flex-wrap:wrap;justify-content:flex-end}
-#cfl .acts .st.on{background:var(--fill-3);color:var(--text)}#cfl .acts .st.dn{background:rgba(47,107,79,.55);color:#d8f0e3}
+#cfl .acts .st.on{background:var(--fill-3);color:var(--text)}#cfl .acts .st.dn{background:rgba(96,96,96,.55);color:#eaeaea}
 #cfl .acts .emo{padding:0 7px;font-size:15px;background:none}
 
 /* 评论状态圈：空心 = 未读，半圆 = 已读，实心 = 已完成 */
@@ -663,20 +663,20 @@ body.dropping::after{content:"松开，上传为新版本";position:fixed;inset:
 /* 艺人确认没有问题、可以准备交付 */
 .okbar{margin:22px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .okbar[hidden]{display:none}
-.okbtn{flex:1 1 100%;min-height:58px;border:0;border-radius:16px;background:#8fc7a2;color:#10231a;font:inherit;font-size:17px;font-weight:700;letter-spacing:.2px;cursor:pointer;box-shadow:0 6px 24px rgba(143,199,162,.28);transition:transform .15s,box-shadow .15s}
+.okbtn{flex:1 1 100%;min-height:58px;border:0;border-radius:16px;background:#ebe9e5;color:#121213;font:inherit;font-size:17px;font-weight:700;letter-spacing:.2px;cursor:pointer;box-shadow:0 6px 24px rgba(186,186,186,.28);transition:transform .15s,box-shadow .15s}
 .okbtn:active{transform:scale(.985)}
 .okcd{flex:1 1 100%;text-align:center;font-size:14px;line-height:1.6;color:#8d8f93}
 .okhint{flex:1 1 100%;font-size:14px;line-height:1.7;color:#a9a79f;margin-bottom:2px}
 .okbtn.cd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 16px 14px}
 .okbtn small{display:block;font-size:13px;font-weight:500;opacity:.8;letter-spacing:0}
-.okbar2{display:block;width:62%;height:5px;border-radius:3px;background:rgba(16,35,26,.22);overflow:hidden;margin-top:3px}
-.okbar2 b{display:block;height:100%;border-radius:3px;background:rgba(16,35,26,.78);transition:width .6s}
+.okbar2{display:block;width:62%;height:5px;border-radius:3px;background:rgba(31,31,31,.22);overflow:hidden;margin-top:3px}
+.okbar2 b{display:block;height:100%;border-radius:3px;background:rgba(31,31,31,.78);transition:width .6s}
 .okbtn.late{background:#e0b55a;color:#2b2008;box-shadow:0 6px 24px rgba(224,181,90,.3)}
 .okbtn.late .okbar2{background:rgba(43,32,8,.2)}.okbtn.late .okbar2 b{background:rgba(43,32,8,.75)}
 .okext{flex:1 1 100%;min-height:44px;margin-top:2px;border:1px solid rgba(201,178,122,.5);border-radius:12px;background:transparent;color:#cdb98a;font:inherit;font-size:15px;cursor:pointer}
 .okbar.auto{padding:12px 16px;border-radius:14px;background:rgba(201,178,122,.12);color:#cdb98a;font-size:15px;font-weight:600}
-.okbar.auto.done{background:rgba(143,199,162,.12);color:#9fd2b0}
-.okbar.done{padding:14px 16px;border-radius:14px;background:rgba(143,199,162,.12);color:#9fd2b0;font-size:15px;font-weight:600}
+.okbar.auto.done{background:rgba(186,186,186,.12);color:#c6c6c6}
+.okbar.done{padding:14px 16px;border-radius:14px;background:rgba(186,186,186,.12);color:#c6c6c6;font-size:15px;font-weight:600}
 .okundo{border:0;background:none;color:var(--text-2);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px 2px}
 
 /* 进度条透视：当前阶段最宽最亮，前后的阶段越远越窄、越暗、越糊 */
@@ -704,8 +704,8 @@ body.dropping::after{content:"松开，上传为新版本";position:fixed;inset:
 .okhint{font-size:12.5px;line-height:1.4;color:#8d8f93;text-align:center;letter-spacing:.3px;margin:0 0 4px}
 .okbtn.cd{min-height:0;padding:13px 16px 12px;gap:2px;box-shadow:none}
 .okbtn.cd small{font-size:12.5px;opacity:.72}
-.okbar2{width:44%;height:3px;margin-top:6px;background:rgba(16,35,26,.16)}
-.okbar2 b{background:rgba(16,35,26,.6)}
+.okbar2{width:44%;height:3px;margin-top:6px;background:rgba(31,31,31,.16)}
+.okbar2 b{background:rgba(31,31,31,.6)}
 .okbtn.late{box-shadow:none}
 
 /* 母带阶段的尾款提示：确认按钮上方，一眼看到金额 */
@@ -733,7 +733,7 @@ body.dropping::after{content:"松开，上传为新版本";position:fixed;inset:
 .cfcat button.on{background:var(--pearl);color:var(--ink)}
 #cfl .row.delc .m{text-decoration:line-through;opacity:.5}#cfl .row.delc .cwho{text-decoration:none}
 #cfl .row.delc .t{opacity:.5}
-#cfl .acts .asd{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(47,107,79,.55);color:#d8f0e3}
+#cfl .acts .asd{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(96,96,96,.55);color:#eaeaea}
 /* 预计时间：一行字，不做卡片。下一版日期稍亮，下面一行各环节，做完的打勾变淡 */
 .eta{margin-top:12px;animation:etaIn .5s cubic-bezier(.2,.8,.2,1) both}
 @keyframes etaIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -888,11 +888,11 @@ html.lyfs-done #app,html.lyfs-done .mini,html.lyfs-done #mini{visibility:hidden}
 .lyr .ln.on .lc,.lyfs .ln.on .lc{opacity:1;pointer-events:auto}
 @media (hover:hover){.lyr .ln:hover .lc,.lyfs .ln:hover .lc{opacity:1;pointer-events:auto}}
 
-.fbbtn{flex:1 1 100%;min-height:52px;border:1px solid rgba(143,199,162,.5);border-radius:16px;background:rgba(143,199,162,.08);color:#9fd2b0;font:inherit;font-size:16px;font-weight:700}
+.fbbtn{flex:1 1 100%;min-height:52px;border:1px solid rgba(186,186,186,.5);border-radius:16px;background:rgba(186,186,186,.08);color:#c6c6c6;font:inherit;font-size:16px;font-weight:700}
 .fbbtn:active{transform:scale(.985)}
-.fbok{flex:1 1 100%;padding:12px 16px;border-radius:14px;background:rgba(143,199,162,.12);color:#9fd2b0;font-size:15px;font-weight:600}
+.fbok{flex:1 1 100%;padding:12px 16px;border-radius:14px;background:rgba(186,186,186,.12);color:#c6c6c6;font-size:15px;font-weight:600}
 .okown{flex:1 1 100%;margin-top:6px;min-height:38px;border:1px dashed rgba(201,178,122,.4);border-radius:12px;background:transparent;color:#cdb98a;font:inherit;font-size:13.5px}
-.okown.on{border-style:solid;color:#9fd2b0;border-color:rgba(143,199,162,.5)}
+.okown.on{border-style:solid;color:#c6c6c6;border-color:rgba(186,186,186,.5)}
 /* 循环按钮：列表循环不带「1」，单曲循环带 */
 .rpt:not(.one) .r1{display:none}
 /* 全屏歌词：上一首 / 下一首、右上角「下一首」 */
@@ -1038,7 +1038,7 @@ html.lyfs-done #app,html.lyfs-done .mini,html.lyfs-done #mini{visibility:hidden}
 .rlp-qu{font-size:13px;color:var(--text-2)}
 .rlp-qu div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:.5px solid var(--hair)}
 .rlp-qu span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rlp-qu span:last-child{flex-shrink:0;font-variant-numeric:tabular-nums}
-.rlp-qu .ok{color:#a8c3a0}.rlp-qu .bad{color:var(--red)}
+.rlp-qu .ok{color:#bbbbbb}.rlp-qu .bad{color:var(--red)}
 .rlp-k{display:flex;flex-direction:column;gap:6px;margin-top:8px;font-size:13px;color:var(--text-3);font-variant-numeric:tabular-nums}
 .rlp-k1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rlp-k1>span{flex:1;min-width:0}
 .rlp-k button.on{background:var(--pearl);color:var(--ink);font-weight:600}
@@ -1100,7 +1100,7 @@ body.rlp-on .rlp-tab{display:none}
 #paySheet .pno{font-size:15px;padding:10px;border-radius:12px;background:transparent;color:#9a968e;border:0}
 #paySheet .pamt{display:flex;justify-content:space-between;align-items:baseline;background:rgba(236,234,230,.06);border-radius:12px;padding:10px 14px}#paySheet .pamt span{color:#9a968e;font-size:14px}#paySheet .pamt b{font-size:24px;color:#ece9e3;font-variant-numeric:tabular-nums}#paySheet .pdim{color:#9a968e;font-size:13px;margin-top:-6px}
 /* 最终文件已上传：客户这边的提示条 */
-.finbar{margin:22px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:16px;background:rgba(127,184,148,.12);box-shadow:inset 0 0 0 1px rgba(127,184,148,.28)}.finbar[hidden]{display:none}
+.finbar{margin:22px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:16px;background:rgba(171,171,171,.12);box-shadow:inset 0 0 0 1px rgba(171,171,171,.28)}.finbar[hidden]{display:none}
 .finbar>div{display:flex;flex-direction:column;gap:2px;min-width:0}.finbar b{font-size:16px;color:var(--text,#e8e6e2)}.finbar span{font-size:13.5px;color:var(--text-2,#a3a19d);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .finbar button{flex:none;font-size:15px;font-weight:600;padding:9px 16px;border-radius:999px;background:#ebe9e5;color:#121213;border:0}
 #paySheet .psv{display:block;text-align:center;font-size:16px;font-weight:600;padding:12px;border-radius:14px;background:rgba(236,234,230,.1);color:#ece9e3;border:0}#paySheet .pbox>.dim{text-align:center;margin-top:-4px}
@@ -1123,7 +1123,7 @@ body.rlp-on .rlp-tab{display:none}
 #paySheet .rs button.on{color:#e2c07a}#paySheet .rs.nps{gap:3px}#paySheet .rs.nps button{font-size:14px;color:#9a968e;min-height:36px;padding:0}#paySheet .rs.nps button.on{background:#e2c07a;color:#1a1c20;font-weight:600}
 #paySheet textarea{font:15px/1.5 inherit;font-family:inherit;color:#d6d3cd;background:rgba(236,234,230,.05);border:1px solid rgba(236,234,230,.1);border-radius:12px;padding:10px 12px;resize:vertical}
 #paySheet .rerr{color:#e9a19a;font-size:14px;min-height:0}#paySheet .rerr:empty{display:none}
-.ovsend{display:block;width:100%;margin-top:10px;min-height:48px;border:1px solid rgba(143,199,162,.5);border-radius:16px;background:rgba(143,199,162,.08);color:#9fd2b0;font:inherit;font-size:16px;font-weight:700}
+.ovsend{display:block;width:100%;margin-top:10px;min-height:48px;border:1px solid rgba(186,186,186,.5);border-radius:16px;background:rgba(186,186,186,.08);color:#c6c6c6;font:inherit;font-size:16px;font-weight:700}
 .ovsend:active{transform:scale(.985)}
 .ovsend.done{border-color:var(--hair);background:transparent;color:var(--text-3);font-weight:500}
 
@@ -1133,13 +1133,13 @@ body.rlp-on .rlp-tab{display:none}
 .ovr:first-child{border-top:0}
 .ovh{display:flex;justify-content:space-between;align-items:baseline;color:var(--text-2);font-size:15px}
 .ovh b{font-weight:500;font-size:14px;color:var(--text-3);transition:color .2s}
-.ovr.set .ovh b{color:#9fd2b0}
+.ovr.set .ovh b{color:#c6c6c6}
 .ovk{display:flex;align-items:center;gap:10px}
 .ovs{font-style:normal;color:var(--text-3);font-size:15px;width:12px;text-align:center}
 .ovtr{position:relative;flex:1;height:40px;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .ovtr::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;background:var(--fill-3)}
 .ovtr:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
-.ovfill{position:absolute;top:50%;height:3px;margin-top:-1.5px;left:50%;width:0;border-radius:2px;background:#9fd2b0;transition:left .3s cubic-bezier(.3,1.3,.5,1),width .3s cubic-bezier(.3,1.3,.5,1)}
+.ovfill{position:absolute;top:50%;height:3px;margin-top:-1.5px;left:50%;width:0;border-radius:2px;background:#c6c6c6;transition:left .3s cubic-bezier(.3,1.3,.5,1),width .3s cubic-bezier(.3,1.3,.5,1)}
 .ovmid{position:absolute;left:50%;top:50%;width:1.5px;height:11px;margin:-5.5px 0 0 -.75px;background:rgba(236,234,230,.3)}
 .ovth{position:absolute;top:50%;left:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#f1efe9;box-shadow:0 1px 6px rgba(0,0,0,.4);transition:left .3s cubic-bezier(.3,1.3,.5,1),transform .15s}
 .ovr.drag .ovth,.ovr.drag .ovfill{transition:none}
@@ -1149,7 +1149,7 @@ body.rlp-on .rlp-tab{display:none}
 .sphead{margin-bottom:14px}
 .sphead b{display:flex;align-items:center;gap:9px;font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.3;color:var(--text)}
 .sphead span{display:block;margin-top:2px;font-size:13.5px;color:var(--text-3)}
-.spdot{flex:none;width:8px;height:8px;border-radius:50%;background:#9fd2b0;animation:spbeat 2.2s ease-in-out infinite}
+.spdot{flex:none;width:8px;height:8px;border-radius:50%;background:#c6c6c6;animation:spbeat 2.2s ease-in-out infinite}
 .sprog.settle .spdot{background:#e0b55a}
 .sprog.live .spbar span.c i{animation:spline 2.4s ease-in-out infinite}
 @keyframes spbeat{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
@@ -1184,7 +1184,7 @@ body.rlp-on .rlp-tab{display:none}
 #cfl .tdl{flex:1 1 100%;padding-left:64px;margin:6px 0 2px;display:flex;flex-direction:column;gap:2px;max-width:calc(62ch + 64px)}
 #cfl .tdl label{display:flex;gap:10px;align-items:flex-start;padding:5px 8px;border-radius:8px;font-size:15px;line-height:1.6;color:var(--text);cursor:pointer}
 #cfl .tdl label:hover{background:var(--fill-1,rgba(236,234,230,.04))}
-#cfl .tdl input{flex:none;width:16px;height:16px;margin-top:4px;accent-color:#5fae84;cursor:pointer}
+#cfl .tdl input{flex:none;width:16px;height:16px;margin-top:4px;accent-color:#9e9e9e;cursor:pointer}
 #cfl .tdl label.tk span{color:var(--text-3);text-decoration:line-through}
 #cfl .acts .tdb{color:#e8c98a}
 @media (max-width:480px){#cfl .tdl{padding-left:0}}
@@ -1323,7 +1323,7 @@ html.tune-on{overflow:hidden}
 .rfpv span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rfbtn{display:flex;gap:8px}
 .rfbtn button{flex:1;min-height:46px;border-radius:14px;font:inherit;font-size:15px;font-weight:600;border:.5px solid var(--hair);background:transparent;color:var(--text-2)}
-.rfbtn .rfok{border:1px solid rgba(143,199,162,.5);background:rgba(143,199,162,.08);color:#9fd2b0;font-weight:700}
+.rfbtn .rfok{border:1px solid rgba(186,186,186,.5);background:rgba(186,186,186,.08);color:#c6c6c6;font-weight:700}
 .rfbtn .rfok:disabled{opacity:.4}
 /* 客户 REF 不止一首：名字下面一排切换 */
 .refsw{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:-2px 0 10px;animation:cuIn .32s cubic-bezier(.2,.8,.2,1)}
@@ -1356,7 +1356,7 @@ html.tune-on{overflow:hidden}
 .ovok>div{overflow:hidden;display:flex;gap:10px;padding:0 16px;min-height:0}
 .ovok.show>div{padding:6px 16px 14px}
 .ovok button{flex:1;min-height:44px;border-radius:14px;font:inherit;font-size:16px;border:1px solid var(--hair);background:transparent;color:var(--text-2)}
-.ovok .ovyes{border-color:rgba(143,199,162,.5);background:rgba(143,199,162,.12);color:#9fd2b0;font-weight:700}
+.ovok .ovyes{border-color:rgba(186,186,186,.5);background:rgba(186,186,186,.12);color:#c6c6c6;font-weight:700}
 
 /* 水印说明、催一下 */
 .wmnote{text-align:center;color:var(--text-3);font-size:12px;margin:8px 0 0;animation:urgeIn .42s cubic-bezier(.2,.8,.2,1)}

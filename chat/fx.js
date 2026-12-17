@@ -34,7 +34,7 @@
     + '.dm-logo{display:block}.dm-mid{margin:auto 0;padding:48px 0}'
     + '.dm-ey{font-size:12px;letter-spacing:.42em;color:#7d7d7d}'
     + '.dm-c h2{margin:20px 0 0;font-size:80px;line-height:90px;font-weight:600;letter-spacing:.02em}'
-    + '.dm-c i{display:block;width:56px;height:1px;margin:30px 0 32px;background:#6fb592}'
+    + '.dm-c i{display:block;width:56px;height:1px;margin:30px 0 32px;background:#a7a7a7}'
     + '.dm-sl{font-size:18px;line-height:34px;color:#bdbdbd}'
     + '.dm-by{font-size:13px;letter-spacing:.12em;color:#6a6a6a}'
     + '.dm-lb{margin-bottom:32px;font-size:13px;letter-spacing:.3em;color:#7d7d7d}'
@@ -73,7 +73,7 @@
       : '<div class="dm-lb">加入方式</div><div class="dm-j"><em>01</em><div><strong>' + FEE + ' / 人</strong><span>下单时选择「本单加入」<br>终身有效<br>2027 年 1 月 1 日关闭入会通道</span></div></div>';
     return '<div class="dm-bg" data-x></div><div class="dm-p" role="dialog" aria-modal="true" aria-label="刀门介绍" tabindex="-1">'
       + '<button type="button" class="dm-x" data-x aria-label="关闭">×</button><div class="dm-s">'
-      + '<section class="dm-c"><svg class="dm-logo" width="54" height="34" viewBox="0 0 54 34" fill="none" stroke-width="1.2" aria-hidden="true"><circle cx="17" cy="17" r="16" stroke="#fff"/><circle cx="37" cy="17" r="16" stroke="#6fb592"/></svg>'
+      + '<section class="dm-c"><svg class="dm-logo" width="54" height="34" viewBox="0 0 54 34" fill="none" stroke-width="1.2" aria-hidden="true"><circle cx="17" cy="17" r="16" stroke="#fff"/><circle cx="37" cy="17" r="16" stroke="#a7a7a7"/></svg>'
       + '<div class="dm-mid"><div class="dm-ey">C / U MUSIC</div><h2>刀门</h2><i></i><div class="dm-sl">认真做音乐的人，<br>彼此成就的地方。</div></div>'
       + '<div class="dm-by">刀大厨 ChefDao</div></section>'
       + '<section><div class="dm-lb">关于刀门</div><p class="dm-lead">感谢一直支持刀大厨的朋友们。</p>'

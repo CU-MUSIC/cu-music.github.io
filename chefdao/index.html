@@ -155,7 +155,7 @@ body {
   text-decoration:none; text-transform:uppercase; display:flex; align-items:center;
   gap:8px; white-space:nowrap; transition:all 0.3s ease;
 }
-.spotify-link:hover { color:#1DB954; transform:translateX(-50%) scale(1.05); }
+.spotify-link:hover { color:#fff; transform:translateX(-50%) scale(1.05); }
 @media (max-width:480px) {
   #intro-ui { flex-direction:column; gap:16px; width:80%; }
   .enter-btn, .pricing-btn { width:100%; padding:16px 0; }
@@ -479,7 +479,7 @@ body {
 .ab-btn:active { transform:scale(0.97); }
 .ab-btn.primary { background:#f5f5f7; color:#000; border-color:#f5f5f7; }
 .ab-btn.primary:hover { background:#fff; }
-.ab-btn .dot { position:relative; width:7px; height:7px; border-radius:50%; background:#07c160; }
+.ab-btn .dot { position:relative; width:7px; height:7px; border-radius:50%; background:#a8a8a8; }
 .ab-photo { margin:0; border-radius:24px; overflow:hidden; background:#111; aspect-ratio:4/5; }
 /* 竖构图人像：人脸约在画面 38% 高度处，锚点定在 30% 保证任何比例都露脸 */
 .ab-photo img {
@@ -679,12 +679,12 @@ body {
 }
 #float-contact:hover { background:rgba(40,40,40,0.95); border-color:rgba(255,255,255,0.2); }
 .wc-dot {
-  width:7px; height:7px; border-radius:50%; background:#07c160; flex-shrink:0;
+  width:7px; height:7px; border-radius:50%; background:#a8a8a8; flex-shrink:0;
   animation:dot-pulse 2.6s ease-in-out infinite;
 }
 @keyframes dot-pulse {
-  0%,100% { opacity:0.55; box-shadow:0 0 0 0 rgba(7,193,96,0); }
-  50%     { opacity:1;    box-shadow:0 0 0 4px rgba(7,193,96,0.14); }
+  0%,100% { opacity:0.55; box-shadow:0 0 0 0 rgba(168,168,168,0); }
+  50%     { opacity:1;    box-shadow:0 0 0 4px rgba(168,168,168,0.14); }
 }
 #wechat-toast {
   position:fixed; bottom:76px; right:28px; z-index:1000;

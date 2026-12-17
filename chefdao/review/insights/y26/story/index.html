@@ -5,7 +5,7 @@
 <title>DAO · 2026 Year in Review</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#121212;--fg:#e8e8ea;--mu:#8e8e93;--ln:#2c2c2e;--g:#6fb592;--vh:100vh;--e:cubic-bezier(.2,.8,.2,1)}
+:root{--bg:#121212;--fg:#e8e8ea;--mu:#8e8e93;--ln:#2c2c2e;--g:#a7a7a7;--vh:100vh;--e:cubic-bezier(.2,.8,.2,1)}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);color:var(--fg);font-family:Inter,-apple-system,"PingFang SC",sans-serif;font-feature-settings:"tnum";overflow:hidden}
 #s{height:var(--vh);overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}#s::-webkit-scrollbar{display:none}
@@ -13,7 +13,7 @@ html,body{height:100%;background:var(--bg);color:var(--fg);font-family:Inter,-ap
   padding:calc(28px + env(safe-area-inset-top)) 28px calc(34px + env(safe-area-inset-bottom))}
 .pg::before{content:"";position:absolute;width:140vw;height:140vw;left:-20vw;top:-30vw;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.06),transparent 60%);
   opacity:0;transform:scale(.8);transition:1.6s var(--e);pointer-events:none}
-.pg.on::before{opacity:1;transform:none}.pg.gr::before{background:radial-gradient(circle,rgba(111,181,146,.14),transparent 60%)}
+.pg.on::before{opacity:1;transform:none}.pg.gr::before{background:radial-gradient(circle,rgba(167,167,167,.14),transparent 60%)}
 .hd{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mu);font-weight:500}.dao{font:900 18px Archivo;font-stretch:125%;color:var(--fg);letter-spacing:.3px}
 .rg{margin-left:auto}
 .ft{margin-top:auto;display:flex;justify-content:space-between;font:600 11px Inter;letter-spacing:1px;color:#636366}
@@ -63,7 +63,7 @@ h2{font:600 30px/1.3 "PingFang SC",Inter;margin-top:8vh;letter-spacing:.5px}
 <div id="s"></div><div id="nav"></div>
 <script>
 const D = {"heat": "11122111111112111010111100000000001111111002121002110110000011102101100100000121011103212231100111111021111100102211210112101110000021222123211311121101112203211122424332101221131123210233222121143341212422422232112200001200123211111111101213220111222003111111111111221210012111110123110111111012112312212211112322123211322112100211020000212122342210000000000000000", "mh": [25, 16, 27, 34, 37, 63, 91, 35, 37, 39, 55, 28], "lh": [78, 21, 61, 13, 12, 0, 5, 4, 14, 41, 21, 35, 24, 109, 76, 71, 108, 117, 96, 52, 104, 116, 135, 106], "wd": [73, 68, 56, 72, 76, 69, 75], "pos": [38, 52, 68, 62, 40, 18, 23, 6, 9, 3], "split": [355, 107, 26], "T": 488, "days": 277, "streak": 33, "songs": 114, "act": 61, "new": 49, "multi": 24, "top": 17, "cm": 319, "fx": 256, "ver": 180, "vs": 58, "topv": 11, "lhrs": 45, "who": 99, "ctry": 8, "peak": 22, "ends": 137, "mid": 58, "late": "05:30"};
-const ring = '<svg class="rings rg" width="46" height="28" viewBox="0 0 46 28"><circle cx="14" cy="14" r="12" stroke="#e8e8ea"/><circle cx="32" cy="14" r="12" stroke="#6fb592"/></svg>';
+const ring = '<svg class="rings rg" width="46" height="28" viewBox="0 0 46 28"><circle cx="14" cy="14" r="12" stroke="#e8e8ea"/><circle cx="32" cy="14" r="12" stroke="#a7a7a7"/></svg>';
 const hd = (t, dm) => `<div class="hd"><span class="dao">DAO</span><span>${t || '2026 Year in Review'}</span>${dm ? ring : ''}</div>`;
 const ft = l => `<div class="ft a" style="--d:1.2s"><span>CU MUSIC</span><span>${l || ''}</span></div>`;
 const N = (n, dec) => `<span data-n="${n}" data-dec="${dec || 0}">0</span>`;

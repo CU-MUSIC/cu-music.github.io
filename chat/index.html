@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" href="/chefdao/assets/cu-180.png">
 <style>
 :root{
-  /* 绿色：照 iMessage 蓝的做法，上浅下深、差很小，干净不发灰 */
-  --me-1:#36c472;--me-2:#24ad5e;--me:#26b061;--red:#ff453a;--accent:#30c56a;
+  /* 自己的气泡：深色模式白底黑字，浅色模式黑底白字 */
+  --me-1:#f4f4f6;--me-2:#e6e6e9;--me:#ececef;--on-me:#111;--red:#ff453a;--accent:#f2f2f7;
   --bg:#000;--other:#26252a;--text:#fff;--text2:#c7c7cc;--dim:#8e8e93;--dim-2:#636366;
   --hair:rgba(255,255,255,.1);--field:rgba(255,255,255,.22);--field2:rgba(255,255,255,.34);--head:rgba(28,28,30,.86);
   --sheet:#1c1c1e;--grp:#2c2c2e;--grab:#48484a;--ring:rgba(255,255,255,.18);--plus:#26252a;
@@ -23,6 +23,7 @@
 }
 /* 浅色模式：跟着手机系统自动切换 */
 @media (prefers-color-scheme: light){:root{
+  --me-1:#333336;--me-2:#1f1f21;--me:#1c1c1e;--on-me:#fff;--accent:#1c1c1e;
   --bg:#fff;--other:#e9e9eb;--text:#000;--text2:#3c3c43;--dim:#8a8a8e;--dim-2:#a2a2a7;
   --hair:rgba(0,0,0,.1);--field:rgba(0,0,0,.18);--field2:rgba(0,0,0,.3);--head:rgba(249,249,249,.88);
   --sheet:#f2f2f7;--grp:#fff;--grab:#c7c7cc;--ring:rgba(0,0,0,.1);--plus:#e9e9eb;
@@ -55,7 +56,7 @@ header{position:relative;z-index:2;flex:none;padding:calc(10px + env(safe-area-i
 .m.me{justify-content:flex-end}
 .m.tail{margin-bottom:8px}
 .b{position:relative;max-width:75%;padding:7px 13px 8px;border-radius:19px;background:var(--other);white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px;line-height:24px;letter-spacing:-.024em;font-weight:400}
-.m.me .b{background:linear-gradient(180deg,var(--me-1),var(--me-2) calc(100% - 20px));color:#fff}
+.m.me .b{background:linear-gradient(180deg,var(--me-1),var(--me-2) calc(100% - 20px));color:var(--on-me)}
 .m.tail .b::after{content:'';position:absolute;bottom:0;width:17px;height:20px;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 20'%3E%3Cpath d='M0 0H8c0 9 3 15 9 20-6 1.2-12 .6-17-1.5z'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 20'%3E%3Cpath d='M0 0H8c0 9 3 15 9 20-6 1.2-12 .6-17-1.5z'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;pointer-events:none}
 .m.me.tail .b{border-bottom-right-radius:8px}
 .m.me.tail .b::after{right:-9px;background:var(--me-2)}
@@ -95,7 +96,7 @@ form{flex:none;padding:6px 12px calc(8px + env(safe-area-inset-bottom));backgrou
 .bar:focus-within{border-color:var(--field2)}
 textarea{flex:1;min-width:0;resize:none;max-height:132px;height:38px;padding:7px 0;border:0;background:transparent;color:var(--text);font:inherit;font-size:18px;line-height:24px;letter-spacing:-.024em;outline:none;caret-color:var(--accent)}
 textarea::placeholder{color:var(--dim-2)}
-button.send{flex:none;width:29px;height:29px;margin:4.5px 0 4.5px 6px;padding:0;border:0;border-radius:50%;background:var(--me);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transform:scale(0);opacity:0;transition:transform .32s var(--spring),opacity .15s}
+button.send{flex:none;width:29px;height:29px;margin:4.5px 0 4.5px 6px;padding:0;border:0;border-radius:50%;background:var(--me);color:var(--on-me);display:flex;align-items:center;justify-content:center;cursor:pointer;transform:scale(0);opacity:0;transition:transform .32s var(--spring),opacity .15s}
 button.send.on{transform:scale(1);opacity:1}
 button.send:active{transform:scale(.88)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
@@ -117,7 +118,7 @@ body.helper .who{cursor:default;color:var(--text)}
 .grp input{display:block;width:100%;padding:12px 14px;border:0;background:transparent;color:var(--text);font:inherit;font-size:17px;outline:none}
 .grp input+input{border-top:.5px solid var(--hair)}
 .grp input::placeholder{color:var(--dim-2)}
-.done{display:block;width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:var(--me);color:#fff;font:inherit;font-size:17px;font-weight:600;cursor:pointer}
+.done{display:block;width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:var(--me);color:var(--on-me);font:inherit;font-size:17px;font-weight:600;cursor:pointer}
 .done:active{opacity:.85}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -163,7 +164,7 @@ body.helper .who{cursor:default;color:var(--text)}
 </div>
 
 <script src="/chat/tapback.js?v=1"></script>
-<script src="/chat/fx.js?v=3"></script>
+<script src="/chat/fx.js?v=4"></script>
 <script src="/chat/typing.js?v=1"></script>
 <script>
 (function () {
