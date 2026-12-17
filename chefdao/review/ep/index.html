@@ -224,7 +224,7 @@ body:has(.epbar.in) .app,body:has(.epbar.in) main{padding-bottom:96px}
 (async () => {
 const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://stats.cumusic.work';
 // 你自己的设备：整页交给审听外壳（见 load.js）
-try { if (window.top === window && localStorage.getItem('insights:key') && !/[?&]noshell\b/.test(location.search)) { const sh = document.createElement('script'); sh.src = '../shell.js?v=20261214a'; document.head.appendChild(sh); return; } } catch (e) {}
+try { if (window.top === window && localStorage.getItem('insights:key') && !/[?&]noshell\b/.test(location.search)) { const sh = document.createElement('script'); sh.src = '../shell.js?v=20261217a'; document.head.appendChild(sh); return; } } catch (e) {}
 // 在独立应用窗口里打开审听页：左上角给一个返回看板的小标签（只有你自己的设备才有）
 try { if (matchMedia('(display-mode: standalone)').matches && localStorage.getItem('insights:key')) { const bk = document.createElement('a'); bk.href = '/chefdao/review/insights/'; bk.textContent = '‹ Insights';
   bk.style.cssText = 'position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:12px;z-index:98;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);color:#d8d6d2;font:500 13px -apple-system,"PingFang SC",sans-serif;text-decoration:none;backdrop-filter:blur(8px)'; document.body.appendChild(bk); } } catch (e) {}
@@ -283,7 +283,16 @@ try { let owner = null; try { owner = localStorage.getItem('insights:key'); } ca
   const j = await (await fetch(API + '/pj?s=' + slug + '&tok=' + tok, { cache: 'no-store', headers: owner ? { Authorization: 'Bearer ' + owner } : {} })).json();
   if (j.e === 'archived') archived = true;
   if (j.e === 'approval') approvalInfo = j;
-  if (!j.ok) throw 0; P = j.project; }
+  if (!j.ok) throw 0; P = j.project;
+  // 侧栏和这一页的进度互相同步：list 给侧栏读，set 由侧栏拿到新进度时调用
+  window.cuProgs = { list: () => P.tracks, set: (sl, np) => { const i = P.tracks.findIndex(t => t.slug === sl), t = P.tracks[i]; if (!t) return true;
+    const sel = document.querySelector('.pgr select[data-i="' + i + '"]'), box = sel && sel.closest('.pgr'), nx = box && box.nextElementSibling;
+    if (box && (box.contains(document.activeElement) || (nx && nx.contains(document.activeElement)))) return false;   // 正在改这一首，先不动
+    t.prog = np || null;
+    const row = document.querySelectorAll('.tr')[i], old = row && row.querySelector('.pg'); if (old) old.remove();
+    if (row) { row.querySelector('.t').insertAdjacentHTML('beforeend', progTag(t.prog, t.fin)); const n = row.querySelector('.pg'); if (n && n.animate) n.animate([{ opacity: 0 }, { opacity: 1 }], 260); }
+    if (box) { const g = t.prog || { s: -1 }; sel.value = String(g.s); box.querySelector('input[type=date]').value = g.due || ''; box.querySelector('.rn').value = g.r || 0; nx.querySelectorAll('input[data-k]').forEach(x => { x.value = (g.eta || {})[x.dataset.k] || ''; }); }
+    return true; } }; }
 catch (e) { if (approvalInfo) return approvalGate(approvalInfo); return pjErr(archived ? 'archived' : 'missing'); }
 document.title = P.title;
 if (P.cover) { const sc = document.createElement('script'); sc.src = '../tint.js?v=20261114a'; sc.onload = () => window.cuTint(API + P.cover); document.head.appendChild(sc); }
@@ -759,6 +768,6 @@ const saved = P.auto || (P.open ? '' : ls.get('review:pj:' + slug)), sk = saved 
 if (sk) open(saved, sk); else setTimeout(focus, 300);
 })();
 </script>
-<script>try { if (window.top === window && !document.getElementById('cuStage') && localStorage.getItem('insights:key') && /[?&]noshell\b/.test(location.search)) { const s = document.createElement('script'); s.src = '../side.js?v=20261209a'; document.body.appendChild(s); } } catch (e) {}</script>
+<script>try { if (window.top === window && !document.getElementById('cuStage') && localStorage.getItem('insights:key') && /[?&]noshell\b/.test(location.search)) { const s = document.createElement('script'); s.src = '../side.js?v=20261217a'; document.body.appendChild(s); } } catch (e) {}</script>
 </body>
 </html>

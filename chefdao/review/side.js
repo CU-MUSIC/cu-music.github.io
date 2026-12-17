@@ -51,6 +51,7 @@ html.cu-side-open:not(.cu-side-pin) #cuSideMask{opacity:1;pointer-events:auto}
 #cuSide .tt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 #cuSide .ar{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#74726f}
 #cuSide .st{flex:none;font-size:11px;color:#74726f}
+#cuSide .st.nw{animation:cuSt .3s cubic-bezier(.3,.7,.2,1)}@keyframes cuSt{from{opacity:0;transform:translateY(5px)}}
 #cuSide .it.pl .tt::before{content:'♪ ';color:#e8c98a}
 #cuSide .tr{padding:5px 8px 5px 48px}#cuSide .tr.ac{opacity:.45}
 #cuSide .tr .tt{font-weight:400;font-size:13.5px}
@@ -77,15 +78,15 @@ html.cu-side-open:not(.cu-side-pin) #cuSideMask{opacity:1;pointer-events:auto}
 
   let DATA = null, archOpen = ls.get('cu:side:arch') === '1', soonOpen = ls.get('cu:side:soon') === '1';
   const L = side.querySelector('#cuSideL'), Q = side.querySelector('#cuSideQ');
-  const tag = p => p && p.s != null ? '<span class="st"' + (HOT[p.s] ? ' style="color:' + HOT[p.s] + '"' : '') + '>' + esc(STAGE[p.s] || '') + (p.s === 7 && p.r ? ' · 第' + p.r + '轮' : '') + '</span>' : '';
+  const tag = (p, nw) => p && p.s != null ? '<span class="st' + (nw ? ' nw' : '') + '"' + (HOT[p.s] ? ' style="color:' + HOT[p.s] + '"' : '') + '>' + esc(STAGE[p.s] || '') + (p.s === 7 && p.r ? ' · 第' + p.r + '轮' : '') + '</span>' : '';
   const cover = (p, t) => '<span class="cv"' + (p.cover ? ' style="background-image:url(' + API + p.cover + ')"' : '') + '>' + (p.cover ? '' : esc([...(t || '·')][0])) + '</span>';
   const act = p => p.tracks.filter(t => !t.arch);   // 单独归档的曲目不算在做的
   const projRow = p => {
     const live0 = act(p), one = (live0.length || p.tracks.length) === 1, t0 = live0[0] || p.tracks[0];
     const url = p.url || t0.url, on = isHere(url) || p.tracks.some(t => isHere(t.url));
     const sub = [p.artist || (t0 && t0.artist), one ? '' : (live0.length || p.tracks.length) + ' 首'].filter(Boolean).join(' · ');
-    let h = '<div class="it' + (isHere(url) ? ' on' : '') + (isPlay(url) || p.tracks.some(t => isPlay(t.url)) ? ' pl' : '') + '" data-u="' + esc(url) + '">' + cover(p, p.title) + '<span class="tx"><span class="tt">' + esc(p.title) + '</span>' + (sub ? '<span class="ar">' + esc(sub) + '</span>' : '') + '</span>' + (one ? tag(t0.prog) : '') + '</div>';
-    if (on) h += [...live0, ...p.tracks.filter(t => t.arch)].map(t => '<div class="it tr' + (t.arch ? ' ac' : '') + (isHere(t.url) ? ' on' : '') + (isPlay(t.url) ? ' pl' : '') + '" data-u="' + esc(t.url) + '"><span class="tx"><span class="tt">' + esc(t.title) + '</span></span>' + (t.arch ? '<span class="st">已归档</span>' : tag(t.prog)) + '</div>').join('');
+    let h = '<div class="it' + (isHere(url) ? ' on' : '') + (isPlay(url) || p.tracks.some(t => isPlay(t.url)) ? ' pl' : '') + '" data-u="' + esc(url) + '">' + cover(p, p.title) + '<span class="tx"><span class="tt">' + esc(p.title) + '</span>' + (sub ? '<span class="ar">' + esc(sub) + '</span>' : '') + '</span>' + (one ? tag(t0.prog, t0.nw) : '') + '</div>';
+    if (on) h += [...live0, ...p.tracks.filter(t => t.arch)].map(t => '<div class="it tr' + (t.arch ? ' ac' : '') + (isHere(t.url) ? ' on' : '') + (isPlay(t.url) ? ' pl' : '') + '" data-u="' + esc(t.url) + '"><span class="tx"><span class="tt">' + esc(t.title) + '</span></span>' + (t.arch ? '<span class="st">已归档</span>' : tag(t.prog, t.nw)) + '</div>').join('');
     return h;
   };
   function draw() {
@@ -113,12 +114,53 @@ html.cu-side-open:not(.cu-side-pin) #cuSideMask{opacity:1;pointer-events:auto}
 
   // 先用本机存的列表马上画出来，再去服务端拿新的（两分钟内打开过就不再拿，省数据库读取）
   try { const c = JSON.parse(ls.get('cu:side:lib') || 'null'); if (c && c.d) { DATA = c.d; draw(); } } catch (e) {}
-  let ts = 0; try { ts = (JSON.parse(ls.get('cu:side:lib') || '{}') || {}).ts || 0; } catch (e) {}
-  if (!DATA || Date.now() - ts > 120000) fetch(API + '/lib', { headers: { Authorization: 'Bearer ' + KEY }, cache: 'no-store' }).then(r => r.json()).then(j => {
-    if (!j.ok) { if (!DATA) L.innerHTML = '<div class="empty">载入失败</div>'; return; }
-    DATA = { projects: j.projects.map(p => ({ slug: p.slug, title: p.title, artist: p.artist || '', cover: p.cover, url: p.url, archived: !!p.archived,
-      tracks: p.tracks.map(t => ({ slug: t.slug, title: t.title, artist: t.artist || '', url: t.url, prog: t.prog ? { s: t.prog.s, r: t.prog.r } : null, arch: t.arch ? 1 : 0 })) })),
-      loose: (j.loose || []).map(x => ({ slug: x.slug, title: x.title, artist: x.artist || '', url: x.url })) };
-    ls.set('cu:side:lib', JSON.stringify({ ts: Date.now(), d: DATA })); draw();
-  }).catch(() => { if (!DATA) L.innerHTML = '<div class="empty">网络异常</div>'; });
+  // 进度只有一份：侧栏和右边打开着的页面互相对齐，不会一个写「待审听」一个写「修改中」
+  //   页面里变了（刚打开、刚改完）→ 马上写进侧栏；侧栏重新拉到更新的 → 让页面换掉进度卡
+  const sig = g => g ? JSON.stringify([g.s, g.r || 0, g.due || '', g.okb ? 1 : 0, ...['edit', 'vocal', 'mix', 'master', 'next'].map(k => (g.eta || {})[k] || '')]) : '';
+  const seen = new WeakMap(), chg = {};   // seen：每个页面上次的进度；chg：每首歌在页面里变动的时间
+  const pages = () => { const out = [];
+    for (const w of [window, ...[...document.querySelectorAll('#cuStage iframe')].map(f => f.contentWindow)]) try {
+      if (w.cuP && w.cuP.song) out.push({ o: w.cuP, list: [w.cuP.song], set: (sl, g) => w.cuP.setProg(g) });
+      else if (w.cuProgs) out.push({ o: w.cuProgs, list: w.cuProgs.list(), set: w.cuProgs.set });
+    } catch (e) {}
+    return out; };
+  const tracks = (d, sl) => d.projects.flatMap(p => p.tracks).filter(t => t.slug === sl);
+  const redraw = () => { const y = L.scrollTop; draw(); L.scrollTop = y; };
+  const save = t => ls.set('cu:side:lib', JSON.stringify({ ts: t, d: DATA }));
+  let ts = 0, busy = false; try { ts = (JSON.parse(ls.get('cu:side:lib') || '{}') || {}).ts || 0; } catch (e) {}
+  function pull() {
+    let hit = false;
+    for (const p of pages()) { let m = seen.get(p.o); if (!m) seen.set(p.o, m = {});
+      for (const t of p.list) { if (!t || !t.slug) continue; const k = sig(t.prog); if (m[t.slug] === k) continue;
+        m[t.slug] = k; chg[t.slug] = Date.now();
+        if (DATA) for (const x of tracks(DATA, t.slug)) { const n = t.prog ? { s: t.prog.s, r: t.prog.r } : null; if (JSON.stringify(x.prog) !== JSON.stringify(n)) { x.prog = n; x.nw = 1; hit = true; } } } }
+    if (hit) { redraw(); DATA.projects.forEach(p => p.tracks.forEach(t => { delete t.nw; })); save(ts); }
+  }
+  async function refresh(min) {
+    if (busy || (DATA && (document.hidden || Date.now() - ts < min))) return;
+    busy = true; const t0 = Date.now();
+    try {
+      const j = await (await fetch(API + '/lib', { headers: { Authorization: 'Bearer ' + KEY }, cache: 'no-store' })).json();
+      if (!j.ok) { if (!DATA) L.innerHTML = '<div class="empty">载入失败</div>'; return; }
+      pull();
+      const full = {}; j.projects.forEach(p => p.tracks.forEach(t => { full[t.slug] = t.prog || null; }));
+      for (const p of pages()) { const m = seen.get(p.o) || {};
+        for (const t of [...p.list]) { if (!(t.slug in full)) continue;
+          if ((chg[t.slug] || 0) >= t0) { full[t.slug] = t.prog || null; continue; }   // 请求路上页面里刚改过：以页面为准
+          if (sig(t.prog) !== sig(full[t.slug]) && p.set(t.slug, full[t.slug])) m[t.slug] = sig(full[t.slug]); } }
+      const old = DATA, before = JSON.stringify(DATA);
+      DATA = { projects: j.projects.map(p => ({ slug: p.slug, title: p.title, artist: p.artist || '', cover: p.cover, url: p.url, archived: !!p.archived,
+        tracks: p.tracks.map(t => { const g = full[t.slug]; return { slug: t.slug, title: t.title, artist: t.artist || '', url: t.url, prog: g ? { s: g.s, r: g.r } : null, arch: t.arch ? 1 : 0 }; }) })),
+        loose: (j.loose || []).map(x => ({ slug: x.slug, title: x.title, artist: x.artist || '', url: x.url })) };
+      ts = Date.now(); save(ts);
+      if (JSON.stringify(DATA) !== before) {
+        if (old) DATA.projects.forEach(p => p.tracks.forEach(t => { const o = tracks(old, t.slug)[0]; if (o && JSON.stringify(o.prog) !== JSON.stringify(t.prog)) t.nw = 1; }));
+        redraw(); DATA.projects.forEach(p => p.tracks.forEach(t => { delete t.nw; }));
+      }
+    } catch (e) { if (!DATA) L.innerHTML = '<div class="empty">网络异常</div>'; }
+    finally { busy = false; }
+  }
+  // 打开时两分钟内拿过就先不拿；之后窗口在前台时每 3 分钟一次，切回窗口时超过 1 分钟就拿
+  refresh(120000); setInterval(pull, 1000); setInterval(() => refresh(180000), 30000);
+  document.addEventListener('visibilitychange', () => refresh(60000)); addEventListener('focus', () => refresh(60000));
 })();

@@ -992,7 +992,17 @@ function activate(o) {
   if (o.play) { if (!$('#play').disabled) a.play().catch(() => {}); else QUICK_PLAY = true; }
   setTimeout(preloadNext, 2500);
 }
-window.cuP = { a, song: S, ver: () => { try { return vname(cur); } catch (e) { return cur.ver; } }, peaks: () => cur.peaks || [], dur, time: () => curTime(), seek, toggle, ready: () => !$('#play').disabled, activate, pre: () => PRE, line: () => { try { return curLine(); } catch (e) { return ''; } }, hasLyr: () => { try { return miniHasLyr(); } catch (e) { return false; } }, full: () => { try { playFull(); return true; } catch (e) {} return false; } };
+// 侧栏拿到更新的进度时换掉这张卡（你自己的设备不走 liveCheck），两边始终是同一个状态
+var etaRewire = null;
+function setProg(np) {
+  const sp = document.querySelector('.sprog'); if (sp && sp.contains(document.activeElement)) return false;   // 正在改日期，先不动
+  S.prog = np || null; const html = progHtml(S.prog);
+  if (sp) sp.outerHTML = html; else if (html) { const u = document.getElementById('urge'); if (u) u.insertAdjacentHTML('beforebegin', html); }
+  const n = document.querySelector('.sprog'); if (n && n.animate) n.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.3,.7,.2,1)' });
+  try { if (etaRewire) etaRewire(); renderUrge(); renderOk(); renderFee(); } catch (e) {}
+  return true;
+}
+window.cuP = { a, song: S, setProg, ver: () => { try { return vname(cur); } catch (e) { return cur.ver; } }, peaks: () => cur.peaks || [], dur, time: () => curTime(), seek, toggle, ready: () => !$('#play').disabled, activate, pre: () => PRE, line: () => { try { return curLine(); } catch (e) { return ''; } }, hasLyr: () => { try { return miniHasLyr(); } catch (e) { return false; } }, full: () => { try { playFull(); return true; } catch (e) {} return false; } };
 if (SHELL && SHELL.__cuShellBar) document.documentElement.classList.add('inshell');
 if (PRE && window.__cuAct) setTimeout(() => activate(window.__cuAct), 0);   // 还没载完就被换到前台了
 document.addEventListener('keydown', e => {
@@ -1735,7 +1745,7 @@ function ownerTools() {
       try { await post('/radm/meta', { slug: S.slug, prog: { ...g, eta } }); g.eta = eta; const box = document.querySelector('.sprog .eta'), html = etaBlock(g);
         if (box) box.outerHTML = html; else document.querySelector('.sprog').insertAdjacentHTML('beforeend', html); etaWire(); busy(inp.value ? '下一版预计已改成 ' + wdate(inp.value) : '已改回自动预计'); }
       catch (e) { busy('没保存上，检查网络再试'); } }; };
-  etaWire();
+  etaWire(); etaRewire = etaWire;
   // 分享：一键复制「歌名 / 链接 / 密码」三行发给客户。「分享」发这首歌；在多首的项目里另有「分享项目」
   const share = {}, line = x => '《' + x.title + '》\n' + x.url + (x.pass ? '\n密码 ' + x.pass : '');
   const get = p => fetch(live.api + p, { headers: { Authorization: 'Bearer ' + key } }).then(r => r.json());
@@ -1849,7 +1859,7 @@ function ownerTools() {
     try {
       await post('/radm/meta', { slug: S.slug, arch: on }); S.arch = on ? 1 : 0; archOwn(); busy(on ? '已归档：侧栏和插件里收起来了' : '已取消归档');
       try { const c = JSON.parse(localStorage.getItem('cu:side:lib') || 'null'); if (c && c.d) { c.d.projects.forEach(p => p.tracks.forEach(t => { if (t.slug === S.slug) t.arch = on ? 1 : 0; })); localStorage.setItem('cu:side:lib', JSON.stringify(c)); } } catch (e) {}
-      try { if (window.cuSideReload) window.cuSideReload(); } catch (e) {}
+      try { const sw = window.parent.cuSideReload ? window.parent : window; if (sw.cuSideReload) sw.cuSideReload(); } catch (e) {}   // 侧栏在外壳里，这一页在 iframe 里
     } catch (e) { busy('没改成，检查网络再试'); }
   };
   setTimeout(archOwn, 0);
