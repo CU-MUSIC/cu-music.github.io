@@ -119,7 +119,7 @@ function load(n, t) {
   au.src = `audio/ep${String(i + 1).padStart(2, '0')}.mp3`;
   au.addEventListener('loadedmetadata', () => { if (t && t < au.duration - 3) au.currentTime = t; paint(); }, { once: true });
   st.i = i; st.t = t; save(); mark();
-  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${i + 1}. ${ep.t} ${ep.k}`, artist: '韩语通勤听力', artwork: [{ src: 'cover.png?v=2', sizes: '1400x1400', type: 'image/png' }] });
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${i + 1}. ${ep.t} ${ep.k}`, artist: '韩语通勤听力', artwork: [{ src: 'cover-bw.png', sizes: '1400x1400', type: 'image/png' }] });
 }
 function mark() { document.querySelectorAll('.ep').forEach((e, n) => { e.classList.toggle('cur', n === i); e.classList.toggle('done', !!st.done[n]); }); }
 function toggle() { au.paused ? au.play() : au.pause(); }

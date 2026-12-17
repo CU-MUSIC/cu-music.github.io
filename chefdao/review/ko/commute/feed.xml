@@ -2,7 +2,7 @@
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
 <channel><title>韩语通勤听力</title><link>https://cumusic.work/chefdao/review/ko/commute/</link><language>ko</language>
 <description>1–2 级生活对话。每集：整段听 → 逐句（韩×2 · 中 · 韩）→ 再整段。</description>
-<itunes:author>CU MUSIC</itunes:author><itunes:image href="https://cumusic.work/chefdao/review/ko/commute/cover.png?v=2"/><itunes:type>serial</itunes:type>
+<itunes:author>CU MUSIC</itunes:author><itunes:image href="https://cumusic.work/chefdao/review/ko/commute/cover-bw.png"/><itunes:type>serial</itunes:type>
 <itunes:block>Yes</itunes:block><itunes:explicit>false</itunes:explicit>
 <item><title>01 便利店 · 편의점</title>
 <description>안녕하세요. 물 있어요?　你好。有水吗？
@@ -17,7 +17,7 @@
 <enclosure url="https://cumusic.work/chefdao/review/ko/commute/audio/ep01.mp3" length="2111340" type="audio/mpeg"/>
 <guid isPermaLink="false">ko-commute-ep01.mp3</guid>
 <pubDate>Thu, 10 Dec 2026 03:51:51 -0000</pubDate>
-<itunes:duration>263</itunes:duration><itunes:episode>1</itunes:episode></item>
+<itunes:duration>263</itunes:duration><itunes:episode>1</itunes:episode><itunes:image href="https://cumusic.work/chefdao/review/ko/commute/cover-bw.png"/></item>
 <item><title>02 咖啡馆点单 · 카페</title>
 <description>어서 오세요. 주문하시겠어요?　欢迎光临。您要点单吗？
 아이스 아메리카노 한 잔 주세요.　请给我一杯冰美式。
@@ -31,7 +31,7 @@
 <enclosure url="https://cumusic.work/chefdao/review/ko/commute/audio/ep02.mp3" length="1849071" type="audio/mpeg"/>
 <guid isPermaLink="false">ko-commute-ep02.mp3</guid>
 <pubDate>Thu, 10 Dec 2026 02:51:51 -0000</pubDate>
-<itunes:duration>231</itunes:duration><itunes:episode>2</itunes:episode></item>
+<itunes:duration>231</itunes:duration><itunes:episode>2</itunes:episode><itunes:image href="https://cumusic.work/chefdao/review/ko/commute/cover-bw.png"/></item>
 <item><title>03 问路 · 길 묻기</title>
 <description>저기요, 실례합니다.　那个，打扰一下。
 네?　嗯？
@@ -44,7 +44,7 @@
 <enclosure url="https://cumusic.work/chefdao/review/ko/commute/audio/ep03.mp3" length="1752682" type="audio/mpeg"/>
 <guid isPermaLink="false">ko-commute-ep03.mp3</guid>
 <pubDate>Thu, 10 Dec 2026 01:51:51 -0000</pubDate>
-<itunes:duration>219</itunes:duration><itunes:episode>3</itunes:episode></item>
+<itunes:duration>219</itunes:duration><itunes:episode>3</itunes:episode><itunes:image href="https://cumusic.work/chefdao/review/ko/commute/cover-bw.png"/></item>
 <item><title>04 饭店 · 식당</title>
 <description>몇 분이세요?　几位？
 두 명이에요.　两个人。
@@ -57,7 +57,7 @@
 <enclosure url="https://cumusic.work/chefdao/review/ko/commute/audio/ep04.mp3" length="1827558" type="audio/mpeg"/>
 <guid isPermaLink="false">ko-commute-ep04.mp3</guid>
 <pubDate>Thu, 10 Dec 2026 00:51:51 -0000</pubDate>
-<itunes:duration>228</itunes:duration><itunes:episode>4</itunes:episode></item>
+<itunes:duration>228</itunes:duration><itunes:episode>4</itunes:episode><itunes:image href="https://cumusic.work/chefdao/review/ko/commute/cover-bw.png"/></item>
 <item><title>05 自我介绍 · 자기소개</title>
 <description>안녕하세요. 저는 민지예요.　你好，我是敏智。
 안녕하세요. 저는 왕리예요. 중국 사람이에요.　你好，我是王力，我是中国人。
@@ -70,7 +70,7 @@
 <enclosure url="https://cumusic.work/chefdao/review/ko/commute/audio/ep05.mp3" length="2197938" type="audio/mpeg"/>
 <guid isPermaLink="false">ko-commute-ep05.mp3</guid>
 <pubDate>Wed, 09 Dec 2026 23:51:51 -0000</pubDate>
-<itunes:duration>274</itunes:duration><itunes:episode>5</itunes:episode></item>
+<itunes:duration>274</itunes:duration><itunes:episode>5</itunes:episode><itunes:image href="https://cumusic.work/chefdao/review/ko/commute/cover-bw.png"/></item>
 <item><title>06 周末计划 · 주말 계획</title>
 <description>이번 주말에 뭐 해요?　这个周末做什么？
 토요일에 친구를 만나요.　星期六见朋友。
@@ -84,7 +84,7 @@
 <enclosure url="https://cumusic.work/chefdao/review/ko/commute/audio/ep06.mp3" length="2032435" type="audio/mpeg"/>
 <guid isPermaLink="false">ko-commute-ep06.mp3</guid>
 <pubDate>Wed, 09 Dec 2026 22:51:51 -0000</pubDate>
-<itunes:duration>253</itunes:duration><itunes:episode>6</itunes:episode></item>
+<itunes:duration>253</itunes:duration><itunes:episode>6</itunes:episode><itunes:image href="https://cumusic.work/chefdao/review/ko/commute/cover-bw.png"/></item>
 <item><title>07 坐公交 · 버스 타기</title>
 <description>기사님, 이 버스 홍대에 가요?　师傅，这辆公交去弘大吗？
 아니요, 안 가요. 이백칠십 번 버스를 타세요.　不去。请坐二七零路公交。
@@ -96,7 +96,7 @@
 <enclosure url="https://cumusic.work/chefdao/review/ko/commute/audio/ep07.mp3" length="1677232" type="audio/mpeg"/>
 <guid isPermaLink="false">ko-commute-ep07.mp3</guid>
 <pubDate>Wed, 09 Dec 2026 21:51:51 -0000</pubDate>
-<itunes:duration>209</itunes:duration><itunes:episode>7</itunes:episode></item>
+<itunes:duration>209</itunes:duration><itunes:episode>7</itunes:episode><itunes:image href="https://cumusic.work/chefdao/review/ko/commute/cover-bw.png"/></item>
 <item><title>08 买衣服 · 옷 가게</title>
 <description>어서 오세요. 뭘 찾으세요?　欢迎光临。您找什么？
 겨울 코트를 사고 싶어요.　我想买冬天的大衣。
@@ -109,7 +109,7 @@
 <enclosure url="https://cumusic.work/chefdao/review/ko/commute/audio/ep08.mp3" length="2124397" type="audio/mpeg"/>
 <guid isPermaLink="false">ko-commute-ep08.mp3</guid>
 <pubDate>Wed, 09 Dec 2026 20:51:51 -0000</pubDate>
-<itunes:duration>265</itunes:duration><itunes:episode>8</itunes:episode></item>
+<itunes:duration>265</itunes:duration><itunes:episode>8</itunes:episode><itunes:image href="https://cumusic.work/chefdao/review/ko/commute/cover-bw.png"/></item>
 <item><title>09 药店 · 약국</title>
 <description>어디가 아프세요?　哪里不舒服？
 머리가 아프고 열이 조금 있어요.　头疼，还有点发烧。
@@ -122,7 +122,7 @@
 <enclosure url="https://cumusic.work/chefdao/review/ko/commute/audio/ep09.mp3" length="1876902" type="audio/mpeg"/>
 <guid isPermaLink="false">ko-commute-ep09.mp3</guid>
 <pubDate>Wed, 09 Dec 2026 19:51:51 -0000</pubDate>
-<itunes:duration>234</itunes:duration><itunes:episode>9</itunes:episode></item>
+<itunes:duration>234</itunes:duration><itunes:episode>9</itunes:episode><itunes:image href="https://cumusic.work/chefdao/review/ko/commute/cover-bw.png"/></item>
 <item><title>10 打电话约见面 · 전화 약속</title>
 <description>여보세요? 민지 씨, 저 왕리예요.　喂？敏智，我是王力。
 아, 왕리 씨! 무슨 일이에요?　啊，王力！什么事？
@@ -135,5 +135,5 @@
 <enclosure url="https://cumusic.work/chefdao/review/ko/commute/audio/ep10.mp3" length="1988089" type="audio/mpeg"/>
 <guid isPermaLink="false">ko-commute-ep10.mp3</guid>
 <pubDate>Wed, 09 Dec 2026 18:51:51 -0000</pubDate>
-<itunes:duration>248</itunes:duration><itunes:episode>10</itunes:episode></item>
+<itunes:duration>248</itunes:duration><itunes:episode>10</itunes:episode><itunes:image href="https://cumusic.work/chefdao/review/ko/commute/cover-bw.png"/></item>
 </channel></rss>
