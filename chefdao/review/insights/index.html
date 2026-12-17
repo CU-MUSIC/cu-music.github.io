@@ -190,6 +190,9 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 .lc{width:100%;aspect-ratio:1;border-radius:12px;background:#0b0b0b center/cover;display:grid;place-items:center;box-shadow:0 0 0 .5px rgba(255,255,255,.08) inset;transition:transform .2s}
 .lcard:hover .lc{transform:scale(1.02)}
 .missed{margin:0 0 16px;padding:14px 16px 8px;border-radius:16px;background:rgba(200,100,79,.1);box-shadow:0 0 0 .5px rgba(200,100,79,.35) inset}.missed[hidden]{display:none}
+.missed{transition:background .2s,box-shadow .2s,padding .2s}.missed.fd{background:var(--fill);box-shadow:none;padding:6px 16px}.missed .msh{gap:8px;margin:0}.msh .mtg{flex:1;min-width:0;min-height:36px;padding:0;background:none;text-align:left;display:flex;align-items:center;gap:8px}.msh .mtg svg{width:14px;height:14px;flex:none;fill:none;stroke:var(--text-3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.missed:not(.fd) .mtg svg{transform:rotate(90deg)}.missed.fd .msh b{font-size:14px;font-weight:500;color:var(--text-2)}.msh .mno{flex:none}.missed.fd .mno{display:none}
+@media (max-width:480px){.missed:not(.fd) .mlg{display:none}}
+.msbd{overflow:hidden;padding-top:6px}.missed.fd .msbd{display:none}@media (prefers-reduced-motion:reduce){.missed,.msh .mtg svg{transition:none}}
 .msh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.msh b{font-size:16px}.msh button{font-size:14px;padding:6px 14px;border-radius:999px;background:var(--fill-2);color:var(--text)}
 .msi{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:9px 0;border-top:.5px solid var(--fill-3);color:var(--text);text-decoration:none}
 .msi .mst{font-size:15px;font-weight:500}.msi i{font-style:normal;font-size:12.5px;color:var(--text-3);grid-row:1}.msi .msb{grid-column:1/-1;font-size:13.5px;color:var(--text-2);line-height:1.6}.msm{padding:8px 0;font-size:13px;color:var(--text-3)}
@@ -530,7 +533,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261217.2000';
+const BUILD = '261218.0050';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -757,12 +760,32 @@ document.addEventListener('click', e => {
 let MISSED = [];
 const mAgo = ts => { const d = (Date.now() - ts) / 6e4; if (d < 60) return Math.max(1, Math.round(d)) + ' 分钟前'; const t = new Date(ts), p = n => String(n).padStart(2, '0'); return (d < 1440 ? '' : (t.getMonth() + 1) + '/' + t.getDate() + ' ') + p(t.getHours()) + ':' + p(t.getMinutes()); };
 async function loadMissed() { try { const j = await api('/radm/missed'); MISSED = j.items || []; } catch (e) {} drawMissed(); }
+// 「今晚不再提醒」：折成一条细条，到明早 10 点前来新的也只加数字、不自动展开；点细条随时能看
+let MPEEK = null;   // 这次打开页面里手动点开 / 收起的状态，null = 按「今晚不再提醒」来
+const mSnooze = () => +store.get('insights:mfold') > Date.now();
+const mFolded = () => MPEEK === null ? mSnooze() : !MPEEK;
+function foldMissed(to) {
+  const el = document.getElementById('missed'), bd = el && el.querySelector('.msbd'); if (!bd) return;
+  const quiet = !bd.animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  bd.getAnimations().forEach(a => a.cancel());
+  el.querySelector('.mtg').setAttribute('aria-expanded', String(!to));
+  const end = { height: '0px', paddingTop: '0px', opacity: 0 };
+  if (!to) { el.classList.remove('fd'); if (!quiet) bd.animate([end, { height: bd.offsetHeight + 'px', paddingTop: '6px', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.22,.8,.25,1)' }); return; }
+  if (quiet) { el.classList.add('fd'); return; }
+  const an = bd.animate([{ height: bd.offsetHeight + 'px', paddingTop: '6px', opacity: 1 }, end], { duration: 200, easing: 'ease-in', fill: 'forwards' });
+  an.onfinish = () => { if (mFolded()) el.classList.add('fd'); an.cancel(); };
+}
 function drawMissed() {
   const el = document.getElementById('missed'); if (!el) return;
   el.hidden = !MISSED.length; if (!MISSED.length) { el.innerHTML = ''; return; }
-  el.innerHTML = `<div class="msh"><b>免打扰期间错过 ${MISSED.length} 条</b><button class="press" id="mok">知道了</button></div>`
+  const fd = mFolded(), h = new Date().getHours(), night = h >= 18 || h < 10;
+  el.classList.toggle('fd', fd);
+  el.innerHTML = `<div class="msh"><button class="mtg" id="mtg" aria-expanded="${!fd}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><b><span class="mlg">免打扰期间</span>错过 ${MISSED.length} 条</b></button>`
+    + (night && !mSnooze() ? '<button class="press mno" id="mno">今晚不再提醒</button>' : '') + '<button class="press" id="mok">知道了</button></div><div class="msbd">'
     + MISSED.slice(0, 30).map(x => `<a class="msi" href="${esc(x.url || '#')}" target="_blank" rel="noopener"><span class="mst">${esc(x.title)}</span><span class="msb">${esc(String(x.body || '').replace(/\n/g, ' · '))}</span><i>${mAgo(x.ts)}</i></a>`).join('')
-    + (MISSED.length > 30 ? `<div class="msm">还有 ${MISSED.length - 30} 条</div>` : '');
+    + (MISSED.length > 30 ? `<div class="msm">还有 ${MISSED.length - 30} 条</div>` : '') + '</div>';
+  document.getElementById('mtg').onclick = () => { const to = !mFolded(); MPEEK = !to; foldMissed(to); };
+  const no = document.getElementById('mno'); if (no) no.onclick = () => { const d = new Date(); if (d.getHours() >= 10) d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0); store.set('insights:mfold', String(d.getTime())); MPEEK = null; no.remove(); foldMissed(true); };
   document.getElementById('mok').onclick = async () => { MISSED = []; drawMissed(); try { await api('/radm/missed', { method: 'POST' }); } catch (e) {} };
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && KEY) loadMissed(); });
