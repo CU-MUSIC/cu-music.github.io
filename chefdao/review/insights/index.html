@@ -533,7 +533,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261218.1612';
+const BUILD = '261218.1635';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -764,9 +764,8 @@ let MISSED = [];
 const mAgo = ts => { const d = (Date.now() - ts) / 6e4; if (d < 60) return Math.max(1, Math.round(d)) + ' 分钟前'; const t = new Date(ts), p = n => String(n).padStart(2, '0'); return (d < 1440 ? '' : (t.getMonth() + 1) + '/' + t.getDate() + ' ') + p(t.getHours()) + ':' + p(t.getMinutes()); };
 async function loadMissed() { try { const j = await api('/radm/missed'); MISSED = j.items || []; } catch (e) {} drawMissed(); }
 // 「今晚不再提醒」：折成一条细条，到明早 10 点前来新的也只加数字、不自动展开；点细条随时能看
-let MPEEK = null;   // 这次打开页面里手动点开 / 收起的状态，null = 按「今晚不再提醒」来
-const mSnooze = () => +store.get('insights:mfold') > Date.now();
-const mFolded = () => MPEEK === null ? mSnooze() : !MPEEK;
+// 折叠状态记在本机（insights:mfoldp），默认折叠；只有手动点开才展开，来了新的也只加数字，不自动展开（2026-12-18 用户要求一直保持）
+const mFolded = () => store.get('insights:mfoldp') !== '0';
 function foldMissed(to) {
   const el = document.getElementById('missed'), bd = el && el.querySelector('.msbd'); if (!bd) return;
   const quiet = !bd.animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -781,14 +780,13 @@ function foldMissed(to) {
 function drawMissed() {
   const el = document.getElementById('missed'); if (!el) return;
   el.hidden = !MISSED.length; if (!MISSED.length) { el.innerHTML = ''; return; }
-  const fd = mFolded(), h = new Date().getHours(), night = h >= 18 || h < 10;
+  const fd = mFolded();
   el.classList.toggle('fd', fd);
   el.innerHTML = `<div class="msh"><button class="mtg" id="mtg" aria-expanded="${!fd}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><b><span class="mlg">免打扰期间</span>错过 ${MISSED.length} 条</b></button>`
-    + (night && !mSnooze() ? '<button class="press mno" id="mno">今晚不再提醒</button>' : '') + '<button class="press" id="mok">知道了</button></div><div class="msbd">'
+    + '<button class="press" id="mok">知道了</button></div><div class="msbd">'
     + MISSED.slice(0, 30).map(x => `<a class="msi" href="${esc(x.url || '#')}" target="_blank" rel="noopener"><span class="mst">${esc(x.title)}</span><span class="msb">${esc(String(x.body || '').replace(/\n/g, ' · '))}</span><i>${mAgo(x.ts)}</i></a>`).join('')
     + (MISSED.length > 30 ? `<div class="msm">还有 ${MISSED.length - 30} 条</div>` : '') + '</div>';
-  document.getElementById('mtg').onclick = () => { const to = !mFolded(); MPEEK = !to; foldMissed(to); };
-  const no = document.getElementById('mno'); if (no) no.onclick = () => { const d = new Date(); if (d.getHours() >= 10) d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0); store.set('insights:mfold', String(d.getTime())); MPEEK = null; no.remove(); foldMissed(true); };
+  document.getElementById('mtg').onclick = () => { const to = !mFolded(); store.set('insights:mfoldp', to ? '1' : '0'); foldMissed(to); };
   document.getElementById('mok').onclick = async () => { MISSED = []; drawMissed(); try { await api('/radm/missed', { method: 'POST' }); } catch (e) {} };
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && KEY) loadMissed(); });
