@@ -533,7 +533,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261218.2240';
+const BUILD = '261218.2300';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -583,6 +583,25 @@ let SFOLD = store.get('insights:sidefold') !== '0';
 // 使用记录（只存在这台设备）：每页打开次数 + 实际停留秒数（窗口在前台、2 分钟内有操作才算），铃铛里看
 const USE = (() => { try { const u = JSON.parse(store.get('insights:use')); if (u && u.t) return u; } catch (e) {} return { since: Date.now(), t: {}, n: {} }; })();
 const useSave = () => store.set('insights:use', JSON.stringify(USE));
+// 2026-12-18：再记每个按钮点了几次（底栏 / 左栏 / 小切换 / 顶部按钮），键 = 手机m或电脑d : 位置 : 名字；每 6 小时传一份到 Worker（/radm/use），每周复盘看
+USE.c = USE.c || {};
+const USE_DEV = (() => { let d = store.get('insights:dev'); if (!d) { d = Math.random().toString(36).slice(2, 10); store.set('insights:dev', d); } return d; })();
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('button,a'); if (!b || !document.getElementById('root') || !document.getElementById('root').contains(b)) return;
+  const where = b.closest('#tabs') ? 'bar' : b.closest('#side') ? 'side' : b.closest('.subseg') ? 'sub' : b.closest('.top') ? 'top' : 'in-' + tab;   // in-页面名 = 页面里面的按钮
+  const name = b.dataset.t || b.dataset.t2 || b.dataset.s || b.id || (b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 16);
+  const k = (matchMedia('(max-width:760px)').matches ? 'm' : 'd') + ':' + where + ':' + name;
+  if (!(k in USE.c) && Object.keys(USE.c).length > 600) return;   // 防止无限长
+  USE.c[k] = (USE.c[k] || 0) + 1; useSave();
+}, true);
+function useUp() {
+  if (!KEY || Date.now() - (+store.get('insights:useup') || 0) < 6 * 36e5) return;
+  store.set('insights:useup', String(Date.now()));
+  const ua = (/iPhone|iPad|Android|Macintosh|Windows/.exec(navigator.userAgent) || ['?'])[0] + (navigator.standalone || matchMedia('(display-mode: standalone)').matches ? ' · 主屏幕' : '') + ' · ' + innerWidth + 'px';
+  fetch(API + '/radm/use', { method: 'POST', keepalive: true, headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ dev: USE_DEV, ua, v: USE }) }).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') useUp(); });
+setTimeout(() => useUp(), 20000);
 let useLast = '', useAct = Date.now();
 ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(e => addEventListener(e, () => { useAct = Date.now(); }, { passive: true }));
 setInterval(() => { if (KEY && tab && document.visibilityState === 'visible' && document.hasFocus() && Date.now() - useAct < 120000) { USE.t[tab] = (USE.t[tab] || 0) + 15; useSave(); } }, 15000);
