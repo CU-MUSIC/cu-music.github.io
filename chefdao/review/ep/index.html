@@ -206,7 +206,7 @@ body:has(.epbar.in) .app,body:has(.epbar.in) main{padding-bottom:96px}
 </head>
 <body>
 <main id="m"><div class="boot">正在载入…</div></main>
-<script src="app.js?v=261218a"></script>
+<script src="app.js?v=261218b"></script>
 <script>
 // 网络兜底 + 走 Bunny CDN：Cloudflare 免费版把韩国、国内分到洛杉矶（音频几十 KB/s，国内接口平均 4 秒、常失败），Bunny 有首尔 / 东京 / 香港节点
 // ① 音频（/ra/…）先从 Bunny 下（可缓存）；② 不带管理钥匙的 GET 接口也经 Bunny 转发（加时间戳，不让 CDN 缓存）；8 秒没响应或出错就退回 stats

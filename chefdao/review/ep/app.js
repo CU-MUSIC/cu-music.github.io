@@ -39,8 +39,14 @@ const css = `
 .cuar svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .cuar.dn{left:50%;bottom:calc(6px + env(safe-area-inset-bottom));margin-left:-22px;animation:cubd 1.1s ease-in-out infinite}.cuar.ur{right:14px;top:8px;animation:cubu 1.1s ease-in-out infinite}
 @keyframes cubd{50%{transform:translateY(8px)}}@keyframes cubu{50%{transform:translate(4px,-6px)}}
-.cuw{position:fixed;inset:0;z-index:3003;background:rgba(0,0,0,.84);color:#e8e6e2;font:17px/1.7 -apple-system,"PingFang SC",sans-serif;padding:96px 28px 0;box-sizing:border-box;text-align:right;opacity:0;transition:opacity .3s}.cuw.on{opacity:1}
-.cuw p{margin:0 0 10px}.cuw b{color:#fff}.cuw .bt{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}.cuw .bt button{border:0;padding:10px 18px;border-radius:14px;font:600 16px -apple-system,sans-serif;background:rgba(236,234,230,.085);color:#e8e6e2}.cuw .bt button.p{background:#ebe9e5;color:#121213}
+.cuw{position:fixed;inset:0;z-index:3003;background:rgba(0,0,0,.88);color:#e8e6e2;font:16px/1.7 -apple-system,"PingFang SC",sans-serif;padding:64px 16px 0;box-sizing:border-box;text-align:left;opacity:0;transition:opacity .3s}
+.cuw .wb{max-width:400px;margin:0 0 0 auto;padding:18px 16px 16px;border-radius:20px;background:#1a1a1c;transform:translateY(-8px);transition:transform .4s cubic-bezier(.22,.8,.25,1)}.cuw.on .wb{transform:none}
+.cuw h3{margin:0 0 12px;font-size:19px;font-weight:650}.cuw ol{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:8px}.cuw li{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:rgba(236,234,230,.05)}
+.cuw li b.n{flex:none;width:26px;height:26px;border-radius:50%;background:#e8e6e2;color:#121213;font-size:14px;line-height:26px;text-align:center}.cuw li div{flex:1;min-width:0}.cuw li small{display:block;color:#8a8884;font-size:13.5px;line-height:1.5;margin-top:1px}.cuw em{font-style:normal;font-weight:600;color:#fff}.cuw.on{opacity:1}
+
+.cub{display:flex;align-items:center;gap:10px;max-width:520px;margin:-28px auto 24px;padding:11px 12px 11px 14px;border-radius:14px;background:#ebe9e5;color:#121213;font:15px/1.5 -apple-system,"PingFang SC",sans-serif;text-align:left;animation:cuin .45s cubic-bezier(.22,.8,.25,1) both}
+.cub span{flex:1;min-width:0}.cub b{font-weight:650}.cub button{flex:none;border:0;padding:6px 12px;border-radius:99px;background:#121213;color:#ebe9e5;font:600 14px -apple-system,sans-serif}.cub .bx{background:none;color:#121213;padding:4px 6px;font-size:18px;opacity:.5}
+.cub.out{animation:cuout .3s ease-in both}.cuw b{color:#fff}.cuw .bt{display:flex;gap:10px}.cuw .bt button{flex:1;min-height:46px;border:0;padding:0 18px;border-radius:14px;font:600 16px -apple-system,sans-serif;background:rgba(236,234,230,.085);color:#e8e6e2}.cuw .bt button.p{background:#ebe9e5;color:#121213}
 @media (prefers-reduced-motion: reduce){.cus,.cum,.cuw{transition:opacity .2s}.cuar,.cua{animation:none!important}}
 `;
 const SVG = { bell: '<svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>',
@@ -56,7 +62,11 @@ const link = () => location.origin + location.pathname + '#' + P.slug;
 
 function wechat() {   // 微信等 App 里：加不了主屏幕，指向右上角「···」
   const w = document.createElement('div'); w.className = 'cuw';
-  w.innerHTML = '<div class="cuar on ur" style="position:absolute">' + SVG.ur + '</div><p>点右上角 <b>···</b></p><p>选「<b>在 Safari 中打开</b>」</p><p style="color:#a3a19d;font-size:15px">在 Safari 里添加到主屏幕后，新版本更新时会收到通知</p><div class="bt"><button class="p" data-a="link">复制链接</button><button data-a="x">关闭</button></div>';
+  w.innerHTML = '<div class="cuar on ur" style="position:absolute">' + SVG.ur + '</div><div class="wb"><h3>保存到桌面，接收新版本通知</h3><ol>'
+    + '<li><b class="n">1</b><div>点右上角 <em>···</em></div></li>'
+    + '<li><b class="n">2</b><div>选「<em>在 Safari 中打开</em>」<small>有的微信版本写「在默认浏览器打开」</small></div></li>'
+    + '<li><b class="n">3</b><div>在 Safari 里按提示「<em>添加到主屏幕</em>」<small>之后《' + esc(P.title) + '》出新版本，手机会收到通知；微信里收不到</small></div></li></ol>'
+    + '<div class="bt"><button class="p" data-a="link">复制链接</button><button data-a="x">知道了</button></div></div>';
   w.onclick = e => { const a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'link') copy(link(), a, '已复制，去 Safari 粘贴'); else close(); };
   show([w]);
 }
@@ -117,7 +127,7 @@ window.cuEpApp = async o => {
   const add = (tag, at) => { const el = document.createElement(tag); Object.entries(at).forEach(([k, v]) => el.setAttribute(k, v)); document.head.appendChild(el); };
   add('link', { rel: 'manifest', href: API + '/cpush/mf?p=' + P.slug, crossorigin: 'anonymous' });
   add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }); add('meta', { name: 'mobile-web-app-capable', content: 'yes' });
-  add('meta', { name: 'apple-mobile-web-app-title', content: String(P.title || 'CU MUSIC').slice(0, 12) });
+  add('meta', { name: 'apple-mobile-web-app-title', content: '刀·' + String(P.title || 'CU MUSIC').slice(0, 12) });   // 桌面图标名带「刀」：品牌在前，项目名太长时 iOS 截掉的是后面
   add('meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' });
   if (P.cover) { document.querySelectorAll('link[rel=apple-touch-icon]').forEach(x => x.remove()); add('link', { rel: 'apple-touch-icon', href: API + P.cover }); }
   dots();
@@ -134,6 +144,15 @@ window.cuEpApp = async o => {
       if (r === true) { card('新版本通知已开启'); c.classList.add('done'); gone(c, 2200); }
       else { b.disabled = false; b.textContent = '开启'; c.querySelector('small').textContent = r === 'denied' ? '通知没有允许：到 iPhone「设置 → 通知」里打开' : '没有开启成功，稍后再试'; }
     });
+    return;
+  }
+  if (INAPP && IOS) {   // 微信里：页面顶部一条提示 + 第一次打开这个项目自动弹出步骤
+    const wk = sk + ':wx'; if (+ls.get(wk) > Date.now()) return;
+    const b = document.createElement('div'); b.className = 'cub';
+    b.innerHTML = '<span><b>在 Safari 打开并保存到桌面</b><br>新版本更新时手机会收到通知</span><button type="button" data-a="go">怎么做</button><button type="button" class="bx" data-a="x" aria-label="关闭">×</button>';
+    b.onclick = e => { const a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'go') wechat(); else { ls.set(wk, String(Date.now() + 864e5)); b.classList.add('out'); setTimeout(() => b.remove(), 320); } };
+    document.body.insertBefore(b, document.body.firstChild);
+    if (!ls.get(wk + ':auto')) { ls.set(wk + ':auto', '1'); setTimeout(() => { if (!layer.length && document.visibilityState === 'visible') wechat(); }, 2500); }
     return;
   }
   if (+ls.get(sk) > Date.now()) return;   // 点过 ×：一周内不再出现
