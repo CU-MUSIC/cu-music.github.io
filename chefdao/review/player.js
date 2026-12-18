@@ -372,7 +372,7 @@ async function tryUnlock(pw, typed) {
     const { key, pw: spw } = await songKey(pw);           // 密码错会在这里抛错
     store.set(PW_KEY, spw); if (PJ_KEY && pw) store.set(PJ_KEY + ':last', pw); accessPing(1);   // 同项目切到下一首时先试这个
     document.title = S.title;
-    if (S.token) PUSH = new TextDecoder().decode(await open(key, ub64(S.token)));
+    // S.token（微信推送钥匙）不再解：2026-12-18 起不发微信
     if (S.wkey) WK = new TextDecoder().decode(await open(key, ub64(S.wkey)));
     try { refsUi(); } catch (e) {}
     try { ovUi(); } catch (e) {}   // 钥匙解出来了：「发送给刀大厨」现在才知道能不能显示
@@ -573,7 +573,7 @@ function depAsk() {
     } catch (e) { if (e && e.name === 'AbortError') return; hud('没保存成功，长按图片也可以保存', 3500); } };
   $('#payGo').onclick = () => {
     store.set(k, '1');
-    beacon(S.title + ' · 客户点了已付定金', '<p><b>' + esc(meLabel()) + '</b> 点了「已付定金」' + yuan(sum) + '，请核对到账后在费用单点「定金已收」</p><p>《' + esc(S.title) + '》</p>');
+    beacon('💰 ' + meLabel().slice(0, 8) + ' 点了已付定金', yuan(sum) + '，核对到账后在费用单点「定金已收」\n《' + S.title + '》');
     const bx = el.querySelector('.pbox'); bx.classList.add('swap');
     bx.innerHTML = '<b>已记录</b><p>确认到账后安排排期。</p><button class="press pno" id="payX2">关闭</button>'; $('#payX2').onclick = close;
   };
@@ -587,7 +587,7 @@ $('#fee').addEventListener('click', async e => {
   try {
     const j = await (await fetch(API_BASE + '/qpick', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: WK, slug: S.slug, i, v: p.v, e: p.e }) })).json();
     if (j.quote) Q = j.quote;
-    if (j.ok) beacon(S.title + ' · ' + p.n + ' 确认费用', '<p><b>' + esc(meLabel()) + '</b> 确认了 <b>' + esc(p.n) + '</b>：' + esc(Q.menu.vocal[p.v][0]) + ' / ' + esc(Q.menu.edit[p.e][0]) + ' · ' + yuan(pPrice(p)) + '</p><p>《' + esc(S.title) + '》</p>');
+    if (j.ok) beacon('🧾 ' + meLabel().slice(0, 8) + ' 确认费用', p.n + '：' + Q.menu.vocal[p.v][0] + ' / ' + Q.menu.edit[p.e][0] + ' · ' + yuan(pPrice(p)) + '\n《' + S.title + '》');
   } catch (err) {}
   renderFee();
 });
@@ -3229,10 +3229,10 @@ const device = (/iPhone|iPad/.test(ua) ? 'iPhone' : /Android/.test(ua) ? '安卓
 const BINS = 60, stats = {};
 const st = () => stats[vi] || (stats[vi] = { sec: 0, sent: 0, saved: -1, ends: 0, bins: new Array(BINS).fill(0), pinged: false, seen: 0 });
 const clock = () => new Date().toTimeString().slice(0, 5);
-function beacon(title, html) {
-  if (!PUSH || ME || CV || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;   // 本地预览不推微信
-  const q = new URLSearchParams({ token: PUSH, title, content: html, template: 'html' });
-  fetch('https://www.pushplus.plus/send?' + q, { mode: 'no-cors', keepalive: true }).catch(() => {});
+// 客户的动作通知你：走 Insights 推送（2026-12-18 起不再发微信）。title 是锁屏标题，body 纯文字
+function beacon(title, body) {
+  if (!WK || ME || CV || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;   // 自己的设备、本地预览不推
+  fetch(API_BASE + '/pb', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ k: WK, slug: S.slug, title, body }) }).catch(() => {});
 }
 /* 同一份数据存进 stats.cumusic.work，给 insights 看板用 */
 const STATS = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787/e' : 'https://stats.cumusic.work/e';
@@ -3298,8 +3298,7 @@ function nextInQueue() {
 }
 a.addEventListener('play', () => {
   const s = st(); if (s.pinged) return; s.pinged = true; track(vi);
-  beacon('▶ 听众 ' + lid + ' 在听《' + S.title + '》' + cur.ver,
-    '<p><b>' + esc(meLabel()) + '</b> 开始听 <b>《' + esc(S.title) + '》' + esc(cur.ver) + '</b></p><p>' + clock() + ' · ' + device + ' · 第 ' + visits + ' 次打开</p>');
+  // 开始听：Insights 服务端已推「开始听」，这里不再另发
 });
 const mmss = sec => Math.floor(sec / 60) + ' 分 ' + Math.round(sec % 60) + ' 秒';
 function report() {
@@ -3321,9 +3320,7 @@ function report() {
       + (reps >= 1.8 ? '<br>反复听最多：' + fmt(lo * len) + '–' + fmt((hi + 1) * len) + '（约 ' + Math.round(reps) + ' 遍）' : '')
       + (n ? '<br>写了 ' + n + ' 条评论' : '<br>还没写评论') + '</p>');
   });
-  if (!parts.length) return;
-  beacon('听众 ' + lid + ' · 《' + S.title + '》收听报告',
-    '<p><b>' + esc(meLabel()) + '</b> · ' + clock() + ' · ' + device + '</p>' + parts.join(''));
+  // 收听报告：2026-12-18 起不再推送（以前发微信），收听数据照常进 Insights
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') report(); else loadReplies(); });
 setInterval(() => { if (!a.paused) track(vi); }, 30000);
