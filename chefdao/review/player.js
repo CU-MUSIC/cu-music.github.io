@@ -4,7 +4,8 @@ const S = window.SONG;
 const $ = s => document.querySelector(s);
 // 定时公开的版本（只有你自己的设备看得到）：at 没到 = 客户还看不到
 const isLater = v => !!(v && v.at && v.at > Date.now());
-const atLab = t => { const d = new Date(t), td = new Date(); const tm = new Date(td.getFullYear(), td.getMonth(), td.getDate() + 1);
+const atLab = t => { if (t >= 4e12) return '你公开后'; return atLab0(t); };
+const atLab0 = t => { const d = new Date(t), td = new Date(); const tm = new Date(td.getFullYear(), td.getMonth(), td.getDate() + 1);
   const hm = d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
   return (d.toDateString() === td.toDateString() ? '今天 ' : d.toDateString() === tm.toDateString() ? '明天 ' : (d.getMonth() + 1) + '月' + d.getDate() + '日 ') + hm; };
 const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
@@ -2018,8 +2019,8 @@ function ownerTools() {
     row.insertBefore(hd, ed);
     // 定时公开：没到点客户看不到；点闹钟 = 现在就公开（进度同时推到待审听）
     if (isLater(v)) { const ck = document.createElement('span'); ck.className = 'vdel vhide on'; ck.setAttribute('role', 'button'); ck.textContent = '⏰';
-      ck.setAttribute('aria-label', '现在就公开 ' + v.ver); ck.title = '客户 ' + atLab(v.at) + ' 才看得到，点一下现在就公开';
-      ck.onclick = async e => { e.stopPropagation(); if (!confirm('现在就让客户看到这一版？（原定 ' + atLab(v.at) + '）')) return;
+      ck.setAttribute('aria-label', '现在就公开 ' + v.ver); ck.title = v.at >= 4e12 ? '自动传上来的，客户还看不到：点一下发给客户' : '客户 ' + atLab(v.at) + ' 才看得到，点一下现在就公开';
+      ck.onclick = async e => { e.stopPropagation(); if (!confirm(v.at >= 4e12 ? '公开这一版，发给客户？' : '现在就让客户看到这一版？（原定 ' + atLab(v.at) + '）')) return;
         try { busy('正在公开…'); await post('/radm/ver', { slug: S.slug, set: [{ ver: v.ver, at: 0 }] }); softReload(); } catch (err) { busy('没保存上，检查网络再试'); } };
       row.insertBefore(ck, hd); }
     // 定稿：设成 Final（显示名变 Final、客户页出定稿说明、专辑进度算一首），同时对客户隐藏其他版本，只留最初的混音 1 对比

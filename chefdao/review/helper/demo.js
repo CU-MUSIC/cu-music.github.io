@@ -112,13 +112,24 @@ async function run(z, o) {
     else for (let i = 0, n = t.res.n; i < n; i++) { L[i] += a[i] * gL; R[i] += b[i] * gR; }
     if (done.indexOf(t) % 4 === 3) await AL.tick();
   }
-  // 4) 整体正常化：响度对齐到客户 demo（没有就 -14 LUFS），峰值不超过 -1 dBFS
+  // 4) 整体正常化：统一 -14 LUFS，峰值不超过 -1 dBFS
   step('整体正常化…'); bar(.58);
   let pk = 0; for (let i = 0; i < N; i++) { const x = Math.abs(L[i]), y = Math.abs(R[i]); if (x > pk) pk = x; if (y > pk) pk = y; }
-  let target = -14;
-  if (z.client) { try { const c = await AL.decode(z.client), cl = await lufsOf(c.data, c.sr); if (Number.isFinite(cl)) target = Math.max(-20, Math.min(-9, cl)); } catch (e) {} }
-  const cur = await lufsOf([L, R], sr);
-  if (pk > 0 && Number.isFinite(cur)) { const k = Math.min(Math.pow(10, (target - cur) / 20), TRIAL_CEIL / pk); for (let i = 0; i < N; i++) { L[i] *= k; R[i] *= k; } }
+  const cur = await lufsOf([L, R], sr), target = -14;   // 统一 -14 LUFS（和播放页默认一致）；客户 demo 是母带级的响度，不跟它
+  if (Number.isFinite(cur)) {
+    const k = Math.pow(10, (target - cur) / 20); for (let i = 0; i < N; i++) { L[i] *= k; R[i] *= k; }
+    // 前瞻限幅（10 ms）：把超过 -1 dBFS 的峰值压下来，不是削波；所需增益取窗口内最小再滑动平均，保证每个峰值处都够
+    const W = Math.round(sr * .01), need = new Float32Array(N); let any = false;
+    for (let i = 0; i < N; i++) { const m = Math.max(Math.abs(L[i]), Math.abs(R[i])); need[i] = m > TRIAL_CEIL ? TRIAL_CEIL / m : 1; if (need[i] < 1) any = true; }
+    if (any) {
+      const mn = new Float32Array(N), dq = new Int32Array(N); let h = 0, t = 0;
+      for (let i = 0; i < N + W; i++) { if (i < N) { while (t > h && need[dq[t - 1]] >= need[i]) t--; dq[t++] = i; } const c = i - W; if (c >= 0) { while (dq[h] < c - W) h++; mn[c] = need[dq[h]]; } }
+      let acc = 0; const sm = new Float32Array(N);
+      for (let i = 0; i < Math.min(N, W); i++) acc += mn[i];
+      for (let i = 0; i < N; i++) { if (i + W < N) acc += mn[i + W]; if (i - W - 1 >= 0) acc -= mn[i - W - 1]; sm[i] = acc / (Math.min(N - 1, i + W) - Math.max(0, i - W) + 1); }
+      for (let i = 0; i < N; i++) { const g = Math.min(sm[i], need[i]); L[i] *= g; R[i] *= g; }
+    }
+  }
   const md = new Date(), stamp = String(md.getMonth() + 1).padStart(2, '0') + String(md.getDate()).padStart(2, '0');
   const demo = new File([wav32(L, R, sr)], `${z.title} Demo @ChefDao_V1_${stamp}.wav`, { type: 'audio/wav' });   // 文件名里的 Demo 让版本自动归到「Demo」
   // 5) 上传：助理 = 占位建歌 → 提交时才建项目（共享给他自己）；你自己（owner）= 第一版直接按标题新建，项目建好后共享给助理由调用方做
