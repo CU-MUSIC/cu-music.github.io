@@ -88,11 +88,18 @@ async function run(z, o) {
     else for (let i = 0, n = t.res.n; i < n; i++) { L[i] += a[i] * gL; R[i] += b[i] * gR; }
     if (done.indexOf(t) % 4 === 3) await AL.tick();
   }
+  // 4) 整体正常化：响度对齐到客户 demo（没有就 -14 LUFS），峰值不超过 -1 dBFS
+  step('整体正常化…'); bar(.58);
   let pk = 0; for (let i = 0; i < N; i++) { const x = Math.abs(L[i]), y = Math.abs(R[i]); if (x > pk) pk = x; if (y > pk) pk = y; }
-  if (pk > TRIAL_CEIL) { const k = TRIAL_CEIL / pk; for (let i = 0; i < N; i++) { L[i] *= k; R[i] *= k; } }
+  const lufsOf = async (chs, rate) => { const s1 = AL.biquad('shelf', 1681.974450955533, 3.999843853973347, .7071752369554196, rate), s2 = AL.biquad('hp', 38.13547087602444, 0, .5003270373238773, rate);
+    const kw = chs.map(d => AL.filt(AL.filt(d, s1), s2)); const { E } = AL.hopEnergy(kw, rate); return AL.gatedLufs(E, 0, E.length); };
+  let target = -14;
+  if (z.client) { try { const c = await AL.decode(z.client), cl = await lufsOf(c.data, c.sr); if (Number.isFinite(cl)) target = Math.max(-20, Math.min(-9, cl)); } catch (e) {} }
+  const cur = await lufsOf([L, R], sr);
+  if (pk > 0 && Number.isFinite(cur)) { const k = Math.min(Math.pow(10, (target - cur) / 20), TRIAL_CEIL / pk); for (let i = 0; i < N; i++) { L[i] *= k; R[i] *= k; } }
   const md = new Date(), stamp = String(md.getMonth() + 1).padStart(2, '0') + String(md.getDate()).padStart(2, '0');
   const demo = new File([wav32(L, R, sr)], `${z.title} Demo @ChefDao_V1_${stamp}.wav`, { type: 'audio/wav' });   // 文件名里的 Demo 让版本自动归到「Demo」
-  // 4) 上传：助理 = 占位建歌 → 提交时才建项目（共享给他自己）；你自己（owner）= 第一版直接按标题新建，项目建好后共享给助理由调用方做
+  // 5) 上传：助理 = 占位建歌 → 提交时才建项目（共享给他自己）；你自己（owner）= 第一版直接按标题新建，项目建好后共享给助理由调用方做
   const jobs = (z.client ? [[z.client, '客户 demo']] : []).concat([[demo, '干声 demo']]);
   const auth = { Authorization: 'Bearer ' + (o.owner ? o.key : 'hp_' + o.tok), 'Content-Type': 'application/json' };
   let nj = null;

@@ -116,7 +116,7 @@ const isRough = v => !!(v.rough && stageOf(v) === 'mix');   // Rough Mix：先�
 const vnum = v => { const st = stageOf(v), list = V.filter(x => stageOf(x) === st && !isRough(x)), i = list.indexOf(v); return i < 0 ? '' : vlabs(list)[i]; };
 // Rough 自己一套序号：只有一版叫 Rough；并列 1A/1B/1C 叫 Rough A/B/C；第二轮 Rough 2（和 worker verDisplay 同规则）
 const roughSuf = v => { const rl = V.filter(isRough); if (rl.length < 2) return ''; const l = vlabs(rl)[rl.indexOf(v)] || ''; return l.replace(/^1(?=[A-Z])/, ''); };
-const vlab = v => { const st = stageOf(v); if (!STAGE[st]) return v.ver; if (v.fin) return 'Final'; if (isRough(v)) return ('Rough ' + roughSuf(v)).trim(); const n = v.dn && v.dn.startsWith(STAGE[st] + ' ') ? v.dn.slice(STAGE[st].length + 1) : ''; return n || vnum(v); };   // 服务端按完整列表给的序号优先：客户那边隐藏了几版，序号也和你的一样
+const vlab = v => { if (v.tag) return v.tag; const st = stageOf(v); if (!STAGE[st]) return v.ver; if (v.fin) return 'Final'; if (isRough(v)) return ('Rough ' + roughSuf(v)).trim(); const n = v.dn && v.dn.startsWith(STAGE[st] + ' ') ? v.dn.slice(STAGE[st].length + 1) : ''; return n || vnum(v); };   // 服务端按完整列表给的序号优先：客户那边隐藏了几版，序号也和你的一样
 const vname = v => v.tag ? v.tag : v.fin && STAGE[stageOf(v)] ? (stageOf(v) === 'master' ? 'Final Master' : 'Final Mix') : isRough(v) ? ('Rough Mix ' + roughSuf(v)).trim() : (STAGE[stageOf(v)] ? STAGE[stageOf(v)] + ' ' : '') + vlab(v);   // 定稿叫 Final Mix（行业说法），按钮上只写 Final
 const multiStage = new Set(V.map(stageOf)).size > 1;
 let vi = V.length - 1, cur = V[vi];                       // 当前版本，默认最新

@@ -533,7 +533,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261218.2355';
+const BUILD = '261218.2410';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1843,7 +1843,7 @@ let DEMO_BUSY = false;
 async function demoOwner(file, client) {
   if (DEMO_BUSY || document.querySelector('.cdm')) return;
   const need = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => no(new Error('组件没加载出来，换个网络再试')); document.head.appendChild(sc); });
-  try { if (!window.AL) await need('/chefdao/preset/engine.js?v=20261218a'); if (!window.cuDemo) await need('/chefdao/review/helper/demo.js?v=20261218d'); } catch (e) { alert(e.message); return; }
+  try { if (!window.AL) await need('/chefdao/preset/engine.js?v=20261218a'); if (!window.cuDemo) await need('/chefdao/review/helper/demo.js?v=20261218e'); } catch (e) { alert(e.message); return; }
   cuDemo.ui({ file, client, api: API, key: KEY, owner: true, onBusy: b => { DEMO_BUSY = b; },
     onDone: async r => { let sh = ''; if (r.project) { await lib('/hp/share', { name: 'hanp', project: r.project, on: 1 }); sh = '，已共享给助理'; } await libReload(); return sh; },
     onOpen: r => { if (r.project) openProject(r.project); } });
