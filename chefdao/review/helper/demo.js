@@ -32,11 +32,11 @@ async function unzip(file) {
 // 压缩包名当歌名：去掉 .zip、「(1)」「 2」这类重复下载的尾巴
 const titleOf = n => n.replace(/\.zip$/i, '').replace(/\s*[\(（]\d+[\)）]\s*$/, '').replace(/[\u0000-\u001f\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
 
-async function open(file) {
+async function open(file, client) {
   const AL = window.AL; if (!AL) throw new Error('算法没加载出来，刷新再试');
   const list = await unzip(file); if (!list.length) throw new Error('压缩包里没找到音频（wav / aif / mp3 / m4a）');
   if (list.length > 40) throw new Error('分轨太多（' + list.length + ' 条），先在电脑上精简');
-  return { title: titleOf(file.name) || '未命名', tracks: list.map(x => ({ name: x.file.name, path: x.path, role: AL.guess(x.file.name), file: x.file })) };
+  return { title: titleOf(file.name) || '未命名', client: client || null, tracks: list.map(x => ({ name: x.file.name, path: x.path, role: AL.guess(x.file.name), file: x.file })) };
 }
 
 // 采样率不同的分轨统一到多数的那个（OfflineAudioContext 重采样）
@@ -98,10 +98,15 @@ async function run(z, o) {
   const nj = await (await fetch(o.api + '/hp/new', { method: 'POST', headers: auth, body: JSON.stringify({ title: z.title }) })).json().catch(() => ({ ok: false }));
   if (!nj.ok) throw new Error(nj.e === 'field' ? '压缩包名字不能空' : '建项目失败，稍后再试');
   try {
-    if (!window.cuUpload) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../upload.js?v=20261210a'; s.onload = ok; s.onerror = () => no(new Error('上传组件没加载出来')); document.head.appendChild(s); });
-    const r = await window.cuUpload({ api: o.api, key: 'hp_' + o.tok, slug: nj.slug, file: demo, ver: 'V1', at: 0, step, bar: p => bar(.65 + p * .35) });
+    if (!window.cuUpload) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../upload.js?v=20261218a'; s.onload = ok; s.onerror = () => no(new Error('上传组件没加载出来')); document.head.appendChild(s); });
+    // 客户同时发了自己的 demo：先传它当 V1「客户 demo」，干声 Demo 当 V2；只有压缩包就只出 V1「干声 demo」
+    const jobs = (z.client ? [[z.client, '客户 demo']] : []).concat([[demo, '干声 demo']]);
+    let r; for (let k = 0; k < jobs.length; k++) {
+      r = await window.cuUpload({ api: o.api, key: 'hp_' + o.tok, slug: nj.slug, file: jobs[k][0], ver: 'V' + (k + 1), tag: jobs[k][1], at: 0,
+        step: t => step((jobs.length > 1 ? jobs[k][1] + '：' : '') + t), bar: p => bar(.65 + (k + p) / jobs.length * .35) });
+    }
     bar(1);
-    return { slug: nj.slug, title: z.title, pass: nj.pass, url: r.url, tracks: done.length };
+    return { slug: nj.slug, title: z.title, pass: nj.pass, url: r.url, tracks: done.length, client: !!z.client };
   } catch (e) {
     await fetch(o.api + '/hp/new', { method: 'POST', headers: auth, body: JSON.stringify({ drop: nj.slug }) }).catch(() => {});   // 没传成功：撤销占位，不留空项目
     throw e;
