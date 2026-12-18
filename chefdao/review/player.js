@@ -2335,7 +2335,8 @@ const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no)
    只有打开响度统一或加了 REF，才把声音接进 Web Audio（默认路径完全不变）。 */
 // 响度三档循环：关 → 对齐最小声（只往下调） → 统一到 -14 LUFS（小声的会放大，后面有防爆音）
 const LMODES = ['', 'min', 'lufs'];
-let LOUD = IS_OWNER && ({ '1': 'min', min: 'min', lufs: 'lufs' })[store.get('review:loud')] || '', actx = null, gainN = null, refN = null;
+// 默认所有人（你和客户）播放都统一到 -14 LUFS；你在响度按钮里手动切过的才按你选的（review:loud2，'0' = 关）
+let LOUD = (IS_OWNER ? ({ min: 'min', lufs: 'lufs', '0': '' })[store.get('review:loud2')] : undefined); if (LOUD === undefined) LOUD = 'lufs'; let actx = null, gainN = null, refN = null;
 const LU = {}, lkey = i => 'review:lufs:' + String(V[i].audio).split('/').pop();
 V.forEach((v, i) => { if (Number.isFinite(v.lufs)) LU[i] = v.lufs; else { const c = +store.get(lkey(i)); if (c < 0) LU[i] = c; } });
 let REF = null, refBuf = null, refNode = null, refAt = 0, refOff = 0, AB = 'mix';
@@ -2388,6 +2389,7 @@ function applyGains() {
   const all = cmpLu ? [lA, lB] : V.map((v, i) => LU[i]).concat(REF ? [REF.lufs] : []).filter(Number.isFinite);
   // 客户页没有响度按钮：听 REF / 对比版本时自动把两路对齐到小声那路（只往下调），一般听歌不动
   const pairOn = !IS_OWNER && REF;
+  if (LOUD && LU[vi] === undefined && !pairTry[vi]) { pairTry[vi] = 1; measure(vi).then(() => applyGains()); }   // 当前这一版还没测过响度：先测它（统一到 -14 只需要它自己）
   if (pairOn && LU[vi] === undefined && !pairTry[vi]) { pairTry[vi] = 1; measure(vi).then(() => applyGains()); }
   const target = pairOn ? (Number.isFinite(lA) && Number.isFinite(lB) ? Math.min(lA, lB) : null)
     : LOUD === 'min' && all.length ? Math.min(...all) : LOUD === 'lufs' ? -14 : null;
@@ -2937,9 +2939,10 @@ $('#raList').addEventListener('click', e => {
   if (e.target.closest('.rax')) { RA.splice(i, 1); raZone = -2; raMan = null; raSave(); raList(); return; }
   seek(x.p); raMan = null; raZone = -2; setAB('ref'); if (a.paused && !$('#play').disabled) a.play();
 });
-$('#loud').onclick = () => { loudBefore = null; LOUD = LMODES[(LMODES.indexOf(LOUD) + 1) % LMODES.length]; store.set('review:loud', LOUD || '0'); if (LOUD) { graph(); measureAll(); } applyGains(); };
+$('#loud').onclick = () => { loudBefore = null; LOUD = LMODES[(LMODES.indexOf(LOUD) + 1) % LMODES.length]; store.set('review:loud2', LOUD || '0'); if (LOUD) { graph(); if (LOUD === 'min') measureAll(); } applyGains(); };
 // 记住了开着：第一次点播放时（有用户手势）接上
-$('#play').addEventListener('click', () => { if ((LOUD || REF) && graph()) { if (LOUD) measureAll(); applyGains(); } }, true);
+$('#play').addEventListener('click', () => { if ((LOUD || REF) && graph()) { if (LOUD === 'min') measureAll(); applyGains(); } }, true);
+a.addEventListener('play', () => { if (LOUD && !actx && graph()) applyGains(); });   // 空格键、连播这类没点播放按钮的开始播放
 applyGains();
 /* ───────── 母带数据：响度、真峰值、动态、立体声，和 REF 并排对比 ───────── */
 const MSTAT = {}, skey = i => 'review:stats:' + String(V[i].audio).split('/').pop();
