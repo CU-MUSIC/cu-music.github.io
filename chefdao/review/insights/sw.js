@@ -33,7 +33,6 @@ self.addEventListener('push', e => e.waitUntil((async () => {
     const sub = await self.registration.pushManager.getSubscription();
     if (sub) { const j = await (await fetch(API + '/push/last?e=' + await sha16(sub.endpoint), { cache: 'no-store' })).json(); if (j.ok && j.title) n = { title: j.title, body: j.body || '', url: j.url || n.url, silent: !!j.silent }; }
   } catch (err) {}
-  if (/whatsnew/.test(n.url)) { try { if (self.navigator.setAppBadge) await self.navigator.setAppBadge(1); } catch (err) {} }   // 新版本：主屏幕图标亮红点，打开看过更新说明后清掉
   await self.registration.showNotification(n.title, { body: n.body, icon: '/chefdao/assets/insights-192.png', badge: '/chefdao/assets/insights-32.png', data: { url: n.url }, silent: n.silent, tag: 'cu-' + Date.now() });
 })()));
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(self.clients.openWindow(e.notification.data && e.notification.data.url || '/chefdao/review/insights/')); });

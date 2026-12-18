@@ -530,11 +530,10 @@ button.av{cursor:pointer;padding:0}
 <script src="work.js?v=261217b"></script>
 <script src="money.js?v=261217b"></script>
 <script src="rec.js?v=261217b"></script>
-<script src="install.js?v=261218a"></script>
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261218.1610';
+const BUILD = '261218.1612';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -649,9 +648,9 @@ async function setupPush() {
   const iOS = /iPhone|iPad/.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const ok = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   let reg = null, sub = null, msg = '', prefs = null, open = false;
-  const PT = [['order', '新订单'], ['apply', '审听申请'], ['fb', '歌手发来评论'], ['reply', '评论里的回复'], ['listen', '有人第一次听（默认关）'], ['promo', '优惠码被领取 / 被使用'], ['report', '日报 / 周报 / 月报'], ['update', 'Insights 新版本（早上 9 点 / 中午 12 点）']];
-  const defPrefs = () => ({ types: { order: 1, apply: 1, fb: 1, reply: 1, listen: 1, promo: 1, report: 1, update: 1 }, proj: {}, dnd: { on: 1, from: '22:00', to: '10:00' }, tz: -new Date().getTimezoneOffset() });
-  if (!ok || (iOS && !standalone)) msg = iOS ? '要收通知，先把 Insights 添加到主屏幕 <button data-ig>看安装步骤</button>' : '';
+  const PT = [['order', '新订单'], ['apply', '审听申请'], ['fb', '歌手发来评论'], ['reply', '评论里的回复'], ['listen', '有人第一次听（默认关）'], ['promo', '优惠码被领取 / 被使用'], ['report', '日报 / 周报 / 月报']];
+  const defPrefs = () => ({ types: { order: 1, apply: 1, fb: 1, reply: 1, listen: 1, promo: 1, report: 1 }, proj: {}, dnd: { on: 1, from: '22:00', to: '10:00' }, tz: -new Date().getTimezoneOffset() });
+  if (!ok || (iOS && !standalone)) msg = iOS ? '要收通知：用 Safari 点分享 → 添加到主屏幕，再从主屏幕图标打开' : '';
   else { reg = await navigator.serviceWorker.register('sw.js').catch(() => null); sub = reg && await reg.pushManager.getSubscription(); }
   const sync = async (p) => { try { const j = await (await fetch(API + '/pushsub', { method: 'POST', headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint, prefs: p }) })).json(); if (j.prefs) prefs = j.prefs; } catch (e) {} };
   if (sub && Notification.permission === 'granted') { await sync(); }
@@ -963,12 +962,11 @@ function render() {
   if (KEY && tab !== useLast) { useLast = tab; USE.n[tab] = (USE.n[tab] || 0) + 1; useSave(); }
   const head = `<div class="top"><div class="ttl"><div class="eyebrow"><span class="ebw">Insights</span> <span class="bv" title="页面版本号">v${BUILD}</span></div><h1>${TTL[tab] || 'Insights'}</h1></div><a class="rfb kofb" href="../ko/" aria-label="韩语学习" title="韩语学习">한</a><button class="rfb nfb${NOPEN ? ' on' : ''}" id="nfb" aria-label="通知设置" title="通知设置"><svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i></i></button><button class="rfb ofb${OFF ? ' on' : ''}" id="ofb" aria-label="离线保存" title="${OFF ? '已离线保存在这台设备' : '离线保存：数据和封面存在这台设备，打开秒开'}"><svg viewBox="0 0 24 24"><path d="M12 4v10M7.5 9.5 12 14l4.5-4.5"/><path d="M5 17.5c0 1.4 1.1 2.5 2.5 2.5h9c1.4 0 2.5-1.1 2.5-2.5"/></svg></button><button class="rfb" id="rfb" aria-label="刷新" title="刷新"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></button>
     ${tab === 'orders' || tab === 'lib' || tab === 'rlib' || tab === 'work' || tab === 'rec' || tab === 'money' ? '' : `<div class="seg" id="seg">${[7, 30, 90].map(d => `<button data-d="${d}" class="${d === days ? 'on' : ''}">${d} 天</button>`).join('')}</div>`}</div>
-    <div class="nbar${NOPEN ? ' open' : ''}" id="nbar" hidden></div><div class="lout${NOPEN ? ' open' : ''}" id="lout"><button id="loutb">退出这台设备</button><span>清掉钥匙和本机缓存，下次要重新输钥匙</span>${useHtml()}</div><div class="wnew" id="wnew" hidden></div><div class="missed" id="missed" hidden></div>
+    <div class="nbar${NOPEN ? ' open' : ''}" id="nbar" hidden></div><div class="lout${NOPEN ? ' open' : ''}" id="lout"><button id="loutb">退出这台设备</button><span>清掉钥匙和本机缓存，下次要重新输钥匙</span>${useHtml()}</div><div class="missed" id="missed" hidden></div>
     <nav class="tabs" id="tabs">${TABS.filter(([k]) => !groupOf(k) || GROUPS[k]).map(([k, t]) => `<button data-t="${k}" class="${GROUPS[k] ? (GR === k ? 'on' : '') : tab === k ? 'on' : ''}">${TICON[k] || ''}<span class="tl">${GNAME[k] || t}</span>${k === 'orders' && nNew ? '<span class="dot">' + nNew + '</span>' : ''}</button>`).join('')}</nav><nav class="side" id="side">${SIDE.map(([g, ks, f], gi) => `<div class="sgp p${Math.min(gi, 1)}">` + (f ? `<button class="sg sgf" id="sgf">${g}<i>${SFOLD && !ks.includes(tab) ? '展开' : '收起'}</i></button>` : `<div class="sg">${g}</div>`) + (f && SFOLD && !ks.includes(tab) ? [] : ks).map(k => { const i = SIDEK.indexOf(k); return `<button data-t2="${k}" class="${tab === k ? 'on' : ''}">${TTL[k] === '工作' ? '工作日历' : TTL[k]}${k === 'orders' && nNew ? '<span class="dot">' + nNew + '</span>' : ''}${i >= 0 ? '<span class="k">' + (i + 1) + '</span>' : ''}</button>`; }).join('') + '</div>').join('')}</nav>${GR ? `<div class="seg subseg">${GROUPS[GR].map(k => `<button data-t2="${k}" class="${tab === k ? 'on' : ''}">${TTL[k]}</button>`).join('')}</div>` : ''}`;
   root.innerHTML = head + (tab === 'money' ? renderMoney() : tab === 'rec' ? renderRec() : tab === 'work' ? renderWork() : tab === 'lib' ? renderLib() : tab === 'rlib' ? renderRlib() : tab === 'beat' ? renderBeat() : tab === 'survey' ? renderSurvey() : tab === 'price' ? renderPrice() : tab === 'home' ? renderHome() : tab === 'orders' ? renderOrders() : renderSongs() + '<button class="upbtn" id="upOpen">＋ 上传审听版本</button>' + renderListen());
   const uo = document.getElementById('upOpen'); if (uo) uo.onclick = openUpload;
   if (window.__pushDraw) window.__pushDraw();
-  if (window.__verDraw) window.__verDraw();
   drawMissed();
   opened.forEach(id => { const d = root.querySelector('details[data-id="' + id + '"]'); if (d) d.open = true; });
   const pmb = root.querySelector('.pmbox'); if (pmb) pmb.ontoggle = () => { pmOpen = pmb.open; };
