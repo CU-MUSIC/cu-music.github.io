@@ -56,6 +56,29 @@ function wav32(L, R, sr) {   // 32-bit float 立体声 WAV
   return new Blob([buf], { type: 'audio/wav' });
 }
 
+// 响度（K 计权 + 门限，和 Auto Level 同一套）
+async function lufsOf(chs, rate) {
+  const AL = window.AL, s1 = AL.biquad('shelf', 1681.974450955533, 3.999843853973347, .7071752369554196, rate), s2 = AL.biquad('hp', 38.13547087602444, 0, .5003270373238773, rate);
+  const kw = chs.map(d => AL.filt(AL.filt(d, s1), s2)); const { E } = AL.hopEnergy(kw, rate); return AL.gatedLufs(E, 0, E.length);
+}
+// 人声链（固定参数，和 Auto Level 配套）：Neve 1073 式 80 Hz 低切（18 dB/oct）+ 12 kHz 高架 +3 dB → 缓和的跟随压缩（门限 -22 dBFS、3:1、软拐点 8 dB、起音 8 ms、释放 100 ms）→ 补偿到压缩前的响度，人声和伴奏的比例不变
+async function vocalChain(data, sr) {
+  const AL = window.AL, hp = AL.biquad('hp', 80, 0, .7071, sr), sh = AL.biquad('shelf', 12000, 3, .7071, sr), a1 = (r => r / (r + 1 / sr))(1 / (2 * Math.PI * 80));
+  const eq = data.map(d => { const y = AL.filt(AL.filt(d, hp), sh); let px = 0, py = 0; for (let i = 0; i < y.length; i++) { const x = y[i]; py = a1 * (py + x - px); px = x; y[i] = py; } return y; });
+  const n = eq[0].length, THR = -22, RATIO = 3, KNEE = 8, at = Math.exp(-1 / (.008 * sr)), rl = Math.exp(-1 / (.1 * sr)), S = 1 / RATIO - 1, out = eq.map(() => new Float32Array(n));
+  let g = 0;   // 当前压缩量（dB，≤0）
+  for (let i = 0; i < n; i++) {
+    let p = 0; for (const d of eq) { const v = d[i] < 0 ? -d[i] : d[i]; if (v > p) p = v; }
+    const lv = 20 * Math.log10(p + 1e-6), o = lv - THR, t = 2 * o < -KNEE ? 0 : 2 * Math.abs(o) <= KNEE ? S * (o + KNEE / 2) * (o + KNEE / 2) / (2 * KNEE) : S * o;
+    const c = t < g ? at : rl; g = c * g + (1 - c) * t;
+    const k = Math.pow(10, g / 20); for (let c2 = 0; c2 < eq.length; c2++) out[c2][i] = eq[c2][i] * k;
+    if (i % 600000 === 599999) await AL.tick();
+  }
+  const l0 = await lufsOf(data, sr), l1 = await lufsOf(out, sr);
+  if (Number.isFinite(l0) && Number.isFinite(l1)) { const m = Math.pow(10, Math.max(-6, Math.min(8, l0 - l1)) / 20); for (const d of out) for (let i = 0; i < n; i++) d[i] *= m; }
+  return out;
+}
+
 async function run(z, o) {
   const AL = window.AL, step = o.step || (() => {}), bar = o.bar || (() => {}), use = z.tracks.filter(t => t.role);
   if (!use.length) throw new Error('没有可用的分轨');
@@ -70,6 +93,7 @@ async function run(z, o) {
     AL.monoize(au);
     let r; try { r = await AL.level(au, t.role, f => bar(.02 + (f0 + (f1 - f0) * f) * .5)); }
     catch (e) { if (e.message === 'silent') { continue; } throw e; }   // 整轨没声音：跳过
+    if (t.role !== 'INST') { step(`人声链（低切 80Hz / 高频 +3dB / 压缩）${i + 1} / ${use.length}`); r.data = await vocalChain(r.data, au.sr); }
     done.push({ role: t.role, file: t.file, res: { data: r.data, sr: au.sr, ch: au.ch, n: au.n } });
     await AL.tick();
   }
@@ -91,8 +115,6 @@ async function run(z, o) {
   // 4) 整体正常化：响度对齐到客户 demo（没有就 -14 LUFS），峰值不超过 -1 dBFS
   step('整体正常化…'); bar(.58);
   let pk = 0; for (let i = 0; i < N; i++) { const x = Math.abs(L[i]), y = Math.abs(R[i]); if (x > pk) pk = x; if (y > pk) pk = y; }
-  const lufsOf = async (chs, rate) => { const s1 = AL.biquad('shelf', 1681.974450955533, 3.999843853973347, .7071752369554196, rate), s2 = AL.biquad('hp', 38.13547087602444, 0, .5003270373238773, rate);
-    const kw = chs.map(d => AL.filt(AL.filt(d, s1), s2)); const { E } = AL.hopEnergy(kw, rate); return AL.gatedLufs(E, 0, E.length); };
   let target = -14;
   if (z.client) { try { const c = await AL.decode(z.client), cl = await lufsOf(c.data, c.sr); if (Number.isFinite(cl)) target = Math.max(-20, Math.min(-9, cl)); } catch (e) {} }
   const cur = await lufsOf([L, R], sr);
