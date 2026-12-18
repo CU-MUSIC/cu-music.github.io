@@ -153,18 +153,21 @@
   // 一个月的收支拆成：工作收入 / 家里给的 / 日常支出 / 一次性支出（零散支出是公式推出来的，不算）
   function splitMonth(ym) {
     const m = MD && MD.prog && MD.prog.mon && MD.prog.mon[ym]; if (!m) return null;
-    const r = { work: 0, fam: 0, daily: 0, once: 0 };
+    const r = { work: 0, fam: 0, rent: 0, daily: 0, once: 0 };   // 房租交通和家里给的互相抵消：都不进日常
     Object.keys(m).forEach(k => { const v = Number(m[k]) || 0;
       if (k === '收入·家里') r.fam += v; else if (k.startsWith('收入')) r.work += v;
-      else if (k === '一次性支出') r.once += v; else if (k !== '零散支出') r.daily += v; });
+      else if (k === '一次性支出') r.once += v; else if (k === '支出·房租交通') r.rent += v; else if (k !== '零散支出') r.daily += v; });
     return r;
   }
-  function earnCard(sp, mo) {
+  function earnCard(sp, mo, day, dim, psp, pdim) {
     if (!sp) return '';
-    const self = sp.work - sp.daily, fam = self + sp.fam, sg = v => (v >= 0 ? '+' : '−') + yen(Math.abs(v));
+    const self = sp.work - sp.daily, sg = v => (v >= 0 ? '+' : '−') + yen(Math.abs(v));
+    const avg = sp.daily / Math.max(1, day), proj = avg * dim, pavg = psp ? psp.daily / pdim : null;
+    const cmp = pavg == null ? '' : ` · 上月日均 ${yen(pavg)}，<b class="${avg <= pavg ? 'ok' : 'warn'}">${avg <= pavg ? '这月更省' : '这月多花'} ${yen(Math.abs(avg - pavg))}/天</b>`;
     return `<div class="mn-top mn-earn"><div class="k">${mo} 月 · 工作赚了</div><div class="n">${yen(sp.work)}</div>
-      <div class="mn-st"><div><span>日常花了</span><b>${yen(sp.daily)}</b></div><div><span>日常结余</span><b class="${self >= 0 ? 'ok' : 'warn'}">${sg(self)}</b></div><div><span>加家里给的</span><b class="${fam >= 0 ? 'ok' : 'warn'}">${sg(fam)}</b></div></div>
-      <div class="d">日常结余 = 工作赚的 − 日常支出，不含家里给的，也不含一次性大额</div></div>`;
+      <div class="mn-st"><div><span>日常花了</span><b>${yen(sp.daily)}</b></div><div><span>日常结余</span><b class="${self >= 0 ? 'ok' : 'warn'}">${sg(self)}</b></div><div><span>日均花</span><b>${yen(avg)}</b></div></div>
+      <div class="d">按这个速度，月底日常共花 ${yen(proj)}${cmp}</div>
+      <div class="d">日常结余 = 工作赚的 − 日常支出；房租交通和家里给的互相抵消，没算；一次性大额另算</div></div>`;
   }
   function progCard(p) {
     if (!p) return '';
@@ -189,7 +192,8 @@
     // 2026-12-13：第一眼只看「工作赚了」和「日常结余」；一次性大额（机票、补交保险）和资产实际变化折叠在「大额另算」里
     const sp = splitMonth(ym), big = sp ? `<details class="mn-fold mn-big" id="mnBig"${ls.get('insights:mnbig') === '1' ? ' open' : ''}><summary>大额另算<span>${sp.once ? '一次性 ' + yen(sp.once) : '本月没有'}</span></summary>
       <div class="d mn-bigd">机票、补交保险这类一年几次的钱，不算进日常结余。下面是含这些大额、含基金涨跌的资产实际变化。</div>${month}</details>` : month;
-    return earnCard(sp, m0) + big + `<div class="mn-top mn-prog"><div class="k">已存 · 截至 ${a ? stamp(a) : md}</div><div class="n">${yen(p.saved)}<small> / ${yen(p.goal)}</small></div>
+    const dim = new Date(Date.UTC(y0, m0, 0)).getUTCDate(), pd = new Date(Date.UTC(y0, m0 - 2, 1)), pym = pd.toISOString().slice(0, 7), pdim = new Date(Date.UTC(pd.getUTCFullYear(), pd.getUTCMonth() + 1, 0)).getUTCDate();
+    return earnCard(sp, m0, +p.asOf.slice(8, 10), dim, splitMonth(pym), pdim) + big + `<div class="mn-top mn-prog"><div class="k">已存 · 截至 ${a ? stamp(a) : md}</div><div class="n">${yen(p.saved)}<small> / ${yen(p.goal)}</small></div>
       ${dv != null ? `<div class="mn-dv ${dv >= 0 ? 'ok' : 'warn'}">比上一条（${stamp(b)}）${dv >= 0 ? '+' : '−'}¥${fmt(Math.abs(dv))}</div>` : ''}
       <div class="mn-bar"><i style="width:${pct}%"></i><em style="left:${pp}%" title="计划线"></em></div>
       <div class="d">按计划 ${md} 应到 ${yen(p.plan)} · <b class="${ahead >= 0 ? 'ok' : 'warn'}">${ahead >= 0 ? '领先 ' : '落后 '}${yen(Math.abs(ahead))}</b></div>${spark}
