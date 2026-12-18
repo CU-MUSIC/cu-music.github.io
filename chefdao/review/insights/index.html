@@ -404,9 +404,9 @@ button,.tabs,.seg,.chips{-webkit-user-select:none;user-select:none;-webkit-touch
 @media (max-width:760px){
   .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;border-radius:0;gap:0;padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));
-    background:rgba(18,18,19,.82);-webkit-backdrop-filter:saturate(1.6) blur(22px);backdrop-filter:saturate(1.6) blur(22px);box-shadow:0 -.5px 0 var(--hair)}
-  .tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0 2px;border-radius:0;background:none!important;font-size:10.5px;font-weight:500!important;color:var(--text-3)}
-  .tabs button.on,.tabs button.son{color:var(--text)}
+    background:rgba(18,18,19,.94);-webkit-backdrop-filter:saturate(1.6) blur(22px);backdrop-filter:saturate(1.6) blur(22px);box-shadow:0 -1px 0 rgba(236,234,230,.14)}
+  .tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 3px;padding:5px 0 4px;border-radius:14px;background:none!important;font-size:12px;font-weight:500!important;color:var(--text-2);transition:color .2s,background-color .25s}
+  .tabs button.on,.tabs button.son{color:var(--text);font-weight:600!important;background:rgba(236,234,230,.12)!important}   /* 2026-12-18：选中的那格加底色，字放大、未选中提亮，分得清 */
   .tabs .ti{display:block;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .tabs button.on .ti,.tabs button.son .ti{stroke-width:2}
   .tabs .dot{position:absolute;top:0;left:calc(50% + 6px);margin:0;min-width:16px;height:16px;line-height:16px;font-size:10.5px;padding:0 4px}
@@ -533,7 +533,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261218.2235';
+const BUILD = '261218.2240';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
