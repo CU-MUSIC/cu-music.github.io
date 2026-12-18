@@ -92,26 +92,94 @@ async function run(z, o) {
   if (pk > TRIAL_CEIL) { const k = TRIAL_CEIL / pk; for (let i = 0; i < N; i++) { L[i] *= k; R[i] *= k; } }
   const md = new Date(), stamp = String(md.getMonth() + 1).padStart(2, '0') + String(md.getDate()).padStart(2, '0');
   const demo = new File([wav32(L, R, sr)], `${z.title} Demo @ChefDao_V1_${stamp}.wav`, { type: 'audio/wav' });   // 文件名里的 Demo 让版本自动归到「Demo」
-  // 4) 占位建歌 → 转 m4a、加密、上传、提交（提交时才建项目并共享给助理）
+  // 4) 上传：助理 = 占位建歌 → 提交时才建项目（共享给他自己）；你自己（owner）= 第一版直接按标题新建，项目建好后共享给助理由调用方做
+  const jobs = (z.client ? [[z.client, '客户 demo']] : []).concat([[demo, '干声 demo']]);
+  const auth = { Authorization: 'Bearer ' + (o.owner ? o.key : 'hp_' + o.tok), 'Content-Type': 'application/json' };
+  let nj = null;
   step('新建项目…'); bar(.62);
-  const auth = { Authorization: 'Bearer hp_' + o.tok, 'Content-Type': 'application/json' };
-  const nj = await (await fetch(o.api + '/hp/new', { method: 'POST', headers: auth, body: JSON.stringify({ title: z.title }) })).json().catch(() => ({ ok: false }));
-  if (!nj.ok) throw new Error(nj.e === 'field' ? '压缩包名字不能空' : '建项目失败，稍后再试');
+  if (!o.owner) {
+    nj = await (await fetch(o.api + '/hp/new', { method: 'POST', headers: auth, body: JSON.stringify({ title: z.title }) })).json().catch(() => ({ ok: false }));
+    if (!nj.ok) throw new Error(nj.e === 'field' ? '压缩包名字不能空' : '建项目失败，稍后再试');
+  }
   try {
     if (!window.cuUpload) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../upload.js?v=20261218a'; s.onload = ok; s.onerror = () => no(new Error('上传组件没加载出来')); document.head.appendChild(s); });
-    // 客户同时发了自己的 demo：先传它当 V1「客户 demo」，干声 Demo 当 V2；只有压缩包就只出 V1「干声 demo」
-    const jobs = (z.client ? [[z.client, '客户 demo']] : []).concat([[demo, '干声 demo']]);
-    let r; for (let k = 0; k < jobs.length; k++) {
-      r = await window.cuUpload({ api: o.api, key: 'hp_' + o.tok, slug: nj.slug, file: jobs[k][0], ver: 'V' + (k + 1), tag: jobs[k][1], at: 0,
+    let slug = nj && nj.slug, pass = nj && nj.pass, r, project = '';
+    for (let k = 0; k < jobs.length; k++) {
+      const who = slug ? { slug } : { title: z.title, pass: String(1000 + Math.floor(Math.random() * 9000)) };
+      r = await window.cuUpload({ api: o.api, key: o.owner ? o.key : 'hp_' + o.tok, ...who, ver: 'V' + (k + 1), tag: jobs[k][1], at: 0,
         step: t => step((jobs.length > 1 ? jobs[k][1] + '：' : '') + t), bar: p => bar(.65 + (k + p) / jobs.length * .35) });
+      slug = r.slug; pass = r.pass; project = r.project || project;
     }
     bar(1);
-    return { slug: nj.slug, title: z.title, pass: nj.pass, url: r.url, tracks: done.length, client: !!z.client };
+    return { slug, project, title: z.title, pass, url: r.url, tracks: done.length, client: !!z.client };
   } catch (e) {
-    await fetch(o.api + '/hp/new', { method: 'POST', headers: auth, body: JSON.stringify({ drop: nj.slug }) }).catch(() => {});   // 没传成功：撤销占位，不留空项目
+    if (nj) await fetch(o.api + '/hp/new', { method: 'POST', headers: auth, body: JSON.stringify({ drop: nj.slug }) }).catch(() => {});   // 没传成功：撤销占位，不留空项目
     throw e;
   }
 }
 
-window.cuDemo = { open, run };
+
+// ── 界面：弹层里选 zip（+ 客户 demo）→ 认角色 → 自动出 Demo → 完成。助理工作台和 Insights 共用
+//   cuDemo.ui({ file?, client?, api, tok | (owner:true, key), onDone(r), onBusy(b) })
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ZIP = /\.zip$/i, AUD = /\.(mp3|wav|m4a|aif|aiff)$/i;
+function css() {
+  if (document.getElementById('cdm-css')) return;
+  const st = document.createElement('style'); st.id = 'cdm-css';
+  st.textContent = `.cdm{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);animation:cdmf .25s ease both;font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;color:#e8e6e2}
+.cdm-s{width:calc(100% - 28px);max-width:480px;max-height:90vh;overflow-y:auto;background:#161617;border-radius:18px;padding:18px 20px 22px;display:flex;flex-direction:column;gap:14px;animation:cdmi .35s cubic-bezier(.22,1,.36,1) both}
+.cdm button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.cdm-h{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:700}.cdm-h button{font-size:15px;color:#a3a19d;font-weight:400}
+.cdm-t{font-size:20px;font-weight:700;line-height:1.3;word-break:break-all}.cdm-d{font-size:14px;color:#8a8884;line-height:1.6}
+.cdm-pick{padding:34px 16px;border-radius:16px;border:1.5px dashed rgba(236,234,230,.16);text-align:center;color:#a3a19d;line-height:1.7;width:100%;transition:background .2s}.cdm-pick:hover{background:rgba(236,234,230,.05)}
+.cdm-rows{display:flex;flex-direction:column;gap:6px}
+.cdm-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:rgba(236,234,230,.06);font-size:14px;animation:cdmi .35s cubic-bezier(.22,1,.36,1) both}
+.cdm-r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cdm-r button{min-width:54px;padding:3px 10px;border-radius:999px;background:rgba(236,234,230,.14);font-size:13px;font-weight:600}
+.cdm-r button.q{background:rgba(232,201,138,.18);color:#e8c98a}.cdm-r button.x{background:none;color:#8a8884;box-shadow:0 0 0 1px rgba(236,234,230,.09) inset}
+.cdm-go{width:100%;padding:13px;border-radius:14px;background:#ebe9e5;color:#121213;font-size:16px;font-weight:600}.cdm-go:disabled{opacity:.6}
+.cdm-bar{height:5px;border-radius:3px;background:rgba(236,234,230,.085);overflow:hidden}.cdm-bar b{display:block;height:100%;width:2%;background:#ebe9e5;transition:width .25s}
+.cdm-ok{font-size:34px;line-height:1}.cdm-err{color:#e9a19a;font-size:15px;line-height:1.6}
+@keyframes cdmf{from{opacity:0}}@keyframes cdmi{from{opacity:0;transform:translateY(8px)}}`;
+  document.head.appendChild(st);
+}
+function ui(o) {
+  css();
+  const el = document.createElement('div'); el.className = 'cdm'; el.innerHTML = '<div class="cdm-s"><div class="cdm-h">压缩包出 Demo<button id="cX">关闭</button></div><div id="cB" style="display:flex;flex-direction:column;gap:14px"></div></div>';
+  document.body.appendChild(el);
+  const B = el.querySelector('#cB'), $e = q => el.querySelector(q); let busy = false;
+  const busyF = v => { busy = v; if (o.onBusy) o.onBusy(v); };
+  const close = () => { if (!busy) el.remove(); };
+  $e('#cX').onclick = close; el.onclick = e => { if (e.target === el) close(); };
+  const fail = (m, again) => { busyF(false); B.innerHTML = `<div class="cdm-err">${esc(m)}</div><button class="cdm-go" id="cR">${again || '重新选一个'}</button>`; $e('#cR').onclick = pickZip; };
+  function pickZip() {
+    B.innerHTML = '<button class="cdm-pick" id="cP">点这里选，或者直接拖进来<br><span class="cdm-d">分轨 zip 必选；客户发了他自己的 demo（mp3 / wav / m4a）就一起选，会当 V1「客户 demo」，干声 demo 当 V2</span></button>';
+    $e('#cP').onclick = () => { const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = '.zip,application/zip,audio/*,.mp3,.wav,.m4a,.aif,.aiff'; inp.hidden = true; document.body.appendChild(inp);
+      inp.onchange = () => { const fs = [...inp.files]; inp.remove(); if (!fs.length) return; const z = fs.find(x => ZIP.test(x.name)); if (!z) return fail('没选到 zip 压缩包（分轨要打成 zip）'); start(z, fs.find(x => x !== z && AUD.test(x.name))); }; inp.click(); };
+  }
+  async function start(f, cl) {
+    B.innerHTML = '<div class="cdm-d">正在解压…</div>';
+    let z; try { z = await open(f, cl); } catch (e) { return fail(e.message || '读不了这个压缩包'); }
+    z.tracks.forEach(t => { t.skip = false; });
+    const unk = () => z.tracks.filter(t => !t.role && !t.skip).length;
+    const paint = () => { B.innerHTML = `<div><div class="cdm-t">${esc(z.title)}</div><div class="cdm-d">${z.tracks.length} 条分轨 · 项目名用压缩包名${z.client ? ' · 客户 demo：' + esc(z.client.name) : ' · 没带客户 demo，只出干声 demo'}</div></div>
+      <div class="cdm-rows">${z.tracks.map((t, i) => `<div class="cdm-r" style="animation-delay:${Math.min(i, 12) * 30}ms"><span>${esc(t.name)}</span><button data-i="${i}" class="${t.skip ? 'x' : t.role ? '' : 'q'}">${t.skip ? '不用' : t.role || '? 点选'}</button></div>`).join('')}</div>
+      ${unk() ? `<div class="cdm-d">有 ${unk()} 条认不出角色，点标签选 LV（主人声）/ BV（和声）/ INST（伴奏）</div>` : ''}<button class="cdm-go" id="cG"${unk() ? ' disabled' : ''}>出 Demo</button>`;
+      B.querySelectorAll('.cdm-r button').forEach(b => b.onclick = () => { const t = z.tracks[+b.dataset.i], n = t.skip ? 'LV' : t.role === 'LV' ? 'BV' : t.role === 'BV' ? 'INST' : t.role === 'INST' ? 'SKIP' : 'LV'; t.skip = n === 'SKIP'; t.role = t.skip ? '' : n; paint(); });
+      $e('#cG').onclick = go; };
+    async function go() {
+      z.tracks.forEach(t => { if (t.skip) t.role = ''; });
+      busyF(true); B.innerHTML = `<div class="cdm-t">${esc(z.title)}</div><div class="cdm-d" id="cT">准备中…</div><div class="cdm-bar"><b id="cBar"></b></div><div class="cdm-d">别关页面，约 1–2 分钟</div>`;
+      try { const r = await run(z, { api: o.api, tok: o.tok, key: o.key, owner: !!o.owner, step: t => { const x = $e('#cT'); if (x) x.textContent = t; }, bar: p => { const x = $e('#cBar'); if (x) x.style.width = Math.round(p * 100) + '%'; } });
+        let extra = ''; if (o.onDone) { try { extra = (await o.onDone(r)) || ''; } catch (e) { extra = '（共享给助理没成功，到项目里手动点一下）'; } }
+        busyF(false); B.innerHTML = `<div class="cdm-ok">✓</div><div class="cdm-t">《${esc(r.title)}》Demo 已上传</div><div class="cdm-d">已建成新项目：${r.client ? 'V1 客户 demo + V2 干声 demo' : 'V1 干声 demo'}（${r.tracks} 条分轨混成）${esc(extra)}</div><button class="cdm-go" id="cO">打开项目</button>`;
+        $e('#cO').onclick = () => { el.remove(); if (o.onOpen) o.onOpen(r); };
+      } catch (e) { console.error(e); fail(/[一-龥]/.test(e.message || '') ? e.message : '没做成，换个网络再试一次'); } }
+    paint(); if (!unk()) go();
+  }
+  if (o.file) start(o.file, o.client); else pickZip();
+  return el;
+}
+
+window.cuDemo = { open, run, ui, isZip: f => ZIP.test(f.name), isAudio: f => AUD.test(f.name) };
 })();

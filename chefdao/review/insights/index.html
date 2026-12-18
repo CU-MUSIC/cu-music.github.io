@@ -533,7 +533,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261218.2300';
+const BUILD = '261218.2340';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1040,6 +1040,7 @@ function render() {
   const lfi = document.getElementById('lfilt'); if (lfi) lfi.onclick = e => { const b = e.target.closest('[data-fk]'); if (b) { store.set('insights:libkind', b.dataset.fk); render(); } };
   const lar = document.getElementById('lart'); if (lar) lar.onchange = () => { store.set('insights:libart', lar.value); render(); };
   bindStg();
+  const ldm = document.getElementById('lDemo'); if (ldm) ldm.onclick = () => demoOwner();
   const lso = document.getElementById('lsort'); if (lso) lso.onchange = () => { store.set('insights:libsort', lso.value); render(); };
   const lvt = document.getElementById('lvt'); if (lvt) lvt.onclick = e => { const b = e.target.closest('[data-lv]'); if (b) { store.set('insights:libview', b.dataset.lv); render(); } };
   const ln = document.getElementById('lNew'); if (ln) ln.onclick = newProject;
@@ -1824,7 +1825,7 @@ function renderLib() {
   const artSel = AL.length > 1 ? `<label class="lsort"><select id="lart" aria-label="按歌手筛选"><option value="">所有歌手</option>${AL.map(a => `<option value="${esc(a)}"${a === fa ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select></label>` : '';
   const card = (p, a) => `<button class="lcard${a ? ' arch' : ''}${p.deliv && !a ? ' dlv' : ''}" data-p="${esc(p.slug)}">${coverOf(p)}
     <b>${esc(p.title)}</b><span>${esc(p.artist || '未填歌手')} · ${KINDS[p.kind] || 'EP'}${p.tracks.length > 1 ? ' · ' + p.tracks.length + ' 首' : ''}</span>${p.deliv && !a ? `<em class="adue">${dleft(p) ? dleft(p) + ' 天后归档' : '今天归档'}</em>` : ''}${!a && nstOf(p) ? `<em class="lst" style="color:${STGC[stgOf(p)]}">${esc(nstOf(p))}</em>` : ''}${!a && !p.deliv ? dtTag(p) + `<span class="lsnz" role="button" tabindex="0" data-snz="${esc(p.slug)}">${laterOf(p) ? dayLabel(laterOf(p)) + ' 做' : '排日子'}</span>` : ''}${feeTag(p)}${NPRI && ls !== 'pri' && priOf(p) < 3 ? `<em class="lpri p${priOf(p)}">优先级 ${PRIN[priOf(p)]}</em>` : ''}</button>`;
-  return `<div class="lbar">${filt}<span class="lr">${artSel}<label class="lsort"><select id="lsort" aria-label="排序">${Object.entries(LSORT).map(([k, o]) => `<option value="${k}"${k === ls ? ' selected' : ''}>${o.n}</option>`).join('')}</select></label><span class="lvt" id="lvt" role="group" aria-label="视图"><button data-lv="grid" class="${lv === 'grid' ? 'on' : ''}" aria-label="网格" title="网格"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button data-lv="list" class="${lv === 'list' ? 'on' : ''}" aria-label="单列" title="单列"><svg viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button></span><button class="go" id="lNew">＋ 新项目</button></span></div>
+  return `<div class="lbar">${filt}<span class="lr"><button class="go" id="lDemo" type="button" title="拖进分轨 zip（可带客户 demo），自动平衡出干声 demo，新建项目并共享给助理">压缩包出 Demo</button>${artSel}<label class="lsort"><select id="lsort" aria-label="排序">${Object.entries(LSORT).map(([k, o]) => `<option value="${k}"${k === ls ? ' selected' : ''}>${o.n}</option>`).join('')}</select></label><span class="lvt" id="lvt" role="group" aria-label="视图"><button data-lv="grid" class="${lv === 'grid' ? 'on' : ''}" aria-label="网格" title="网格"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button data-lv="list" class="${lv === 'list' ? 'on' : ''}" aria-label="单列" title="单列"><svg viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button></span><button class="go" id="lNew">＋ 新项目</button></span></div>
   ${ls === 'stage' && act.length ? stgGroups(act, lv, card) : ls === 'pri' && act.length ? [0, 1, 2, 3].map(v => { const g = act.filter(p => priOf(p) === v); return g.length ? `<div class="lgh">${v < 3 ? '优先级 ' + PRIN[v] : '未设优先级'}<span>${g.length}</span></div><div class="lgrid ${lv}">${g.map(p => card(p, false)).join('')}</div>` : ''; }).join('')
     : `<div class="lgrid ${lv}">${act.map(p => card(p, false)).join('') || (fk || fa ? '<div class="dim" style="padding:18px 0">没有符合的项目</div>' : '')}</div>`}
   ${dlv.length || arch.length ? `<div class="lfold">${dlv.length ? `<button id="lDlv" class="${showDlv ? 'on' : ''}">已交付 ${dlv.length}<i>${dleft(dlv[0]) ? dleft(dlv[0]) + ' 天后归档' : '今天归档'}</i></button>` : ''}${arch.length ? `<button id="lArch" class="${showArch ? 'on' : ''}">已归档 ${arch.length}</button>` : ''}</div>` : ''}
@@ -1837,6 +1838,18 @@ async function lib(path, body, method) {
   const r = await fetch(API + path, { method: method || 'POST', headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({ ok: false })); if (!j.ok) throw new Error(j.e || r.status); return j;
 }
+// 压缩包出 Demo（你自己用）：新建项目后自动共享给助理 hanp
+let DEMO_BUSY = false;
+async function demoOwner(file, client) {
+  if (DEMO_BUSY || document.querySelector('.cdm')) return;
+  const need = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => no(new Error('组件没加载出来，换个网络再试')); document.head.appendChild(sc); });
+  try { if (!window.AL) await need('/chefdao/preset/engine.js?v=20261218a'); if (!window.cuDemo) await need('/chefdao/review/helper/demo.js?v=20261218c'); } catch (e) { alert(e.message); return; }
+  cuDemo.ui({ file, client, api: API, key: KEY, owner: true, onBusy: b => { DEMO_BUSY = b; },
+    onDone: async r => { let sh = ''; if (r.project) { await lib('/hp/share', { name: 'hanp', project: r.project, on: 1 }); sh = '，已共享给助理'; } await libReload(); return sh; },
+    onOpen: r => { if (r.project) openProject(r.project); } });
+}
+addEventListener('dragover', e => { if (e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files')) e.preventDefault(); });
+addEventListener('drop', e => { const fs = [...(e.dataTransfer ? e.dataTransfer.files : [])], z = fs.find(x => /\.zip$/i.test(x.name)); if (!z || !KEY) return; e.preventDefault(); demoOwner(z, fs.find(x => x !== z && /\.(mp3|wav|m4a|aif|aiff)$/i.test(x.name))); });
 async function libReload(open) {
   try { const j = await (await fetch(API + '/lib', { headers: { Authorization: 'Bearer ' + KEY } })).json(); if (j.ok) LIB = j; } catch (e) {}
   render(); if (open) openProject(open);

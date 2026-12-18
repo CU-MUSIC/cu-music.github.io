@@ -381,46 +381,19 @@ body.dzon .dzb{background:var(--fill-3)}
   // 上传：按需加载 upload.js（和看板同一份），进度写在这首歌的提交栏里；传的时候不让关弹层、不自动刷新
   /* 压缩包出 Demo：解压 → Auto Level → 混音 → 新建项目上传（算法 /chefdao/preset/engine.js，流程 demo.js） */
   const lib = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => no(new Error('组件没加载出来，换个网络再试')); document.head.appendChild(sc); });
-  const needDemo = async () => { if (!window.AL) await lib('/chefdao/preset/engine.js?v=20261218a'); if (!window.cuDemo) await lib('demo.js?v=20261218b'); };
-  function demoOpen(file, client) {
+  const needDemo = async () => { if (!window.AL) await lib('/chefdao/preset/engine.js?v=20261218a'); if (!window.cuDemo) await lib('demo.js?v=20261218c'); };
+  async function demoOpen(file, client) {
     if (UPING) return;
-    const el = modal('demo', '<div class="up-h">压缩包出 Demo<button id="dmX">关闭</button></div><div id="dmB"></div>'), B = el.querySelector('#dmB'), $e = q => el.querySelector(q);
-    $e('#dmX').onclick = () => { if (!UPING) el.remove(); };
-    el.onclick = e => { if (e.target === el && !UPING) el.remove(); };
-    const fail = (m, again) => { UPING = false; B.innerHTML = `<div class="dm-err">${esc(m)}</div><button class="go2" id="dmR">${again || '重新选一个'}</button>`; $e('#dmR').onclick = () => pickZip(); };
-    function pickZip() {
-      B.innerHTML = '<button class="dm-pick" id="dmP">点这里选，或者直接拖进来<br><span class="dm-s">分轨 zip 必选；客户发了他自己的 demo（mp3 / wav / m4a）就一起选，会当 V1「客户 demo」，干声 demo 当 V2</span></button>';
-      $e('#dmP').onclick = () => { const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = '.zip,application/zip,audio/*,.mp3,.wav,.m4a,.aif,.aiff'; inp.hidden = true; document.body.appendChild(inp);
-        inp.onchange = () => { const fs = [...inp.files]; inp.remove(); const z = fs.find(x => /\.zip$/i.test(x.name)); if (!fs.length) return; if (!z) return fail('没选到 zip 压缩包（分轨要打成 zip）'); load1(z, fs.find(x => x !== z && /\.(mp3|wav|m4a|aif|aiff)$/i.test(x.name))); }; inp.click(); };
-    }
-    async function load1(f, cl) {
-      B.innerHTML = '<div class="dm-s">正在解压…</div>';
-      let z; try { await needDemo(); z = await cuDemo.open(f, cl); } catch (e) { return fail(e.message || '读不了这个压缩包'); }
-      z.tracks.forEach(t => { t.skip = false; });
-      const unk = () => z.tracks.filter(t => !t.role && !t.skip).length;
-      const paint = () => { B.innerHTML = `<div><div class="dm-t">${esc(z.title)}</div><div class="dm-s">${z.tracks.length} 条分轨 · 项目名用压缩包名${z.client ? ' · 客户 demo：' + esc(z.client.name) : ' · 没带客户 demo，只出干声 demo'}</div></div>
-        <div class="dm-rows">${z.tracks.map((t, i) => `<div class="dm-r" style="animation-delay:${Math.min(i, 12) * 30}ms"><span>${esc(t.name)}</span><button data-i="${i}" class="${t.skip ? 'x' : t.role ? '' : 'q'}">${t.skip ? '不用' : t.role || '? 点选'}</button></div>`).join('')}</div>
-        ${unk() ? `<div class="dm-s">有 ${unk()} 条认不出角色，点标签选 LV（主人声）/ BV（和声）/ INST（伴奏）</div>` : ''}<button class="go2" id="dmG"${unk() ? ' disabled' : ''}>出 Demo</button>`;
-        B.querySelectorAll('.dm-r button').forEach(b => b.onclick = () => { const t = z.tracks[+b.dataset.i], n = t.skip ? 'LV' : t.role === 'LV' ? 'BV' : t.role === 'BV' ? 'INST' : t.role === 'INST' ? 'SKIP' : 'LV'; t.skip = n === 'SKIP'; t.role = t.skip ? '' : n; paint(); });
-        $e('#dmG').onclick = go; };
-      async function go() {
-        z.tracks.forEach(t => { if (t.skip) t.role = ''; });
-        UPING = true; B.innerHTML = `<div class="dm-t">${esc(z.title)}</div><div class="dm-s" id="dmT">准备中…</div><div class="dm-bar"><b id="dmBar"></b></div><div class="dm-s">别关页面，约 1–2 分钟</div>`;
-        try { const r = await cuDemo.run(z, { api: API, tok, step: t => { const x = $e('#dmT'); if (x) x.textContent = t; }, bar: p => { const x = $e('#dmBar'); if (x) x.style.width = Math.round(p * 100) + '%'; } });
-          UPING = false; B.innerHTML = `<div class="dm-ok">✓</div><div class="dm-t">《${esc(r.title)}》Demo 已上传</div><div class="dm-s">已建成新项目：${r.client ? 'V1 客户 demo + V2 干声 demo' : 'V1 干声 demo'}（${r.tracks} 条分轨混成），刀大厨的 Insights 里同步出现。</div><button class="go2" id="dmO">打开项目</button>`;
-          $e('#dmO').onclick = async () => { el.remove(); await load(); const p = D && D.projects.find(x => x.tracks.some(t => t.slug === r.slug)); if (p) sheet(p.slug); };
-          load();
-        } catch (e) { console.error(e); fail(/[\u4e00-\u9fa5]/.test(e.message || '') ? e.message : '没做成，换个网络再试一次', '重新选一个'); } }
-      if (unk()) paint(); else { paint(); go(); }
-    }
-    if (file) load1(file, client); else pickZip();
+    try { await needDemo(); } catch (e) { alert(e.message); return; }
+    cuDemo.ui({ file, client, api: API, tok, onBusy: b => { UPING = b; }, onOpen: async r => { await load(); const p = D && D.projects.find(x => x.tracks.some(y => y.slug === r.slug)); if (p) sheet(p.slug); } });
+    load();
   }
   { let dn = 0; const isZ = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
     addEventListener('dragenter', e => { if (isZ(e)) { dn++; document.body.classList.add('dzon'); } });
     addEventListener('dragleave', () => { if (--dn <= 0) { dn = 0; document.body.classList.remove('dzon'); } });
     addEventListener('dragover', e => { if (isZ(e)) e.preventDefault(); });
     addEventListener('drop', e => { dn = 0; document.body.classList.remove('dzon'); const fs = [...(e.dataTransfer ? e.dataTransfer.files : [])], f = fs.find(x => /\.zip$/i.test(x.name)); if (!f) return; e.preventDefault();
-      const m = document.getElementById('demo'); if (m && m.querySelector('#dmP')) m.remove(); if (!document.getElementById('demo')) demoOpen(f, fs.find(x => x !== f && /\.(mp3|wav|m4a|aif|aiff)$/i.test(x.name))); }); }
+      if (!document.querySelector('.cdm')) demoOpen(f, fs.find(x => x !== f && /\.(mp3|wav|m4a|aif|aiff)$/i.test(x.name))); }); }
   let UPING = false;
   const needUp = () => window.cuUpload ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../upload.js?v=20261218a'; s.onload = ok; s.onerror = () => no(new Error('没加载上上传工具，刷新再试')); document.head.appendChild(s); });
   async function upload(slug, ver, file, note) {

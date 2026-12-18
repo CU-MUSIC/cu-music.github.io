@@ -179,7 +179,7 @@ async function cuUpload(o) {
   // 项目里新建的曲目带上项目的歌手名（不填的话审听页会显示 CU MUSIC）；没存上不影响上传结果
   if (!o.slug && o.artist) await api('/radm/meta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: prep.slug, artist: o.artist }) }).catch(() => {});
   bar(1);
-  return { slug: prep.slug, title: prep.title, pass: prep.pass, ver, url: res.url, next: prep.next, at: res.at || 0 };
+  return { slug: prep.slug, title: prep.title, pass: prep.pass, ver, url: res.url, next: prep.next, at: res.at || 0, project: res.project || '' };
 }
 window.cuUpload = cuUpload; window.cuNameInfo = cuNameInfo; window.cuStage = cuStage;
 window.cuEnc = { toM4A, aacOk, wavRate, loadLib };   // 参考库（reflib.js）复用同一套转码
