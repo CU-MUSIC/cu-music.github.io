@@ -106,7 +106,7 @@ async function run(z, o) {
     let slug = nj && nj.slug, pass = nj && nj.pass, r, project = '';
     for (let k = 0; k < jobs.length; k++) {
       const who = slug ? { slug } : { title: z.title, pass: String(1000 + Math.floor(Math.random() * 9000)) };
-      r = await window.cuUpload({ api: o.api, key: o.owner ? o.key : 'hp_' + o.tok, ...who, ver: 'V' + (k + 1), tag: jobs[k][1], at: 0,
+      r = await window.cuUpload({ api: o.api, key: o.owner ? o.key : 'hp_' + o.tok, ...who, file: jobs[k][0], ver: 'V' + (k + 1), tag: jobs[k][1], at: 0,
         step: t => step((jobs.length > 1 ? jobs[k][1] + '：' : '') + t), bar: p => bar(.65 + (k + p) / jobs.length * .35) });
       slug = r.slug; pass = r.pass; project = r.project || project;
     }
