@@ -166,7 +166,7 @@ const LESSONS = [
       {type:'listen',audio:'오늘 날씨가 추워요',q:'今天天气怎么样？',ch:['很热','很暖','很冷','多云'],a:2},
       {type:'listen',audio:'봄',q:'你听到了哪个季节？',ch:['春','夏','秋','冬'],a:0},
     ]},
-  { id:'transport', title:'交通出行', subtitle:'地铁·公交·出租车·换乘', icon:'🚇', color:'#f2f2f4', level:L2, xp:25,
+  { id:'transport', title:'交通出行', subtitle:'地铁·公交·出租车·换乘', icon:'🚇', color:'#e6f4ee', level:L2, xp:25,
     exercises:[
       {type:'vocab',k:'지하철 / 버스 / 택시',r:'ji-ha-cheol / beo-seu / taek-si',m:'地铁 / 公交车 / 出租车',ex:'지하철로 30분이에요.'},
       {type:'vocab',k:'갈아타다 / 내리다',r:'ga-ra-ta-da / nae-ri-da',m:'换乘 / 下车',ex:'2호선으로 갈아타세요. 다음 역에서 내리세요.'},
@@ -248,7 +248,7 @@ const LESSONS = [
       {type:'listen',audio:'환경 문제',q:'你听到了什么话题？',ch:['教育问题','经济问题','环境问题','人口问题'],a:2},
       {type:'listen',audio:'경제성장률이 낮아요',q:'这句话说的是什么？',ch:['经济增长率低','失业率高','物价上涨','人口减少'],a:0},
     ]},
-  { id:'grammar3', title:'TOPIK 3 高级语法', subtitle:'越…越·根据·相比·不仅', icon:'🎓', color:'#f2f2f4', level:L3, xp:35,
+  { id:'grammar3', title:'TOPIK 3 高级语法', subtitle:'越…越·根据·相比·不仅', icon:'🎓', color:'#e6f3f1', level:L3, xp:35,
     exercises:[
       {type:'vocab',k:'-(으)ㄹ수록',r:'-(eu)l-su-rok',m:'越…越…',ex:'공부할수록 재미있어요. = 越学越有趣。'},
       {type:'vocab',k:'-에 따르면',r:'-e da-reu-myeon',m:'根据…',ex:'뉴스에 따르면 기온이 올랐대요. = 据新闻，气温上升了。'},
