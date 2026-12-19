@@ -562,6 +562,9 @@ function lineChart(rows, key, opt) {   // 简单折线：x = 日期，y = 数值
     <text x="${X(pts.length - 1)}" y="${Y(vs[vs.length - 1]) - 9}" text-anchor="middle" font-size="12" font-weight="900" fill="${opt.color}">${vs[vs.length - 1]}</text>
     ${lab.map(i => `<text x="${X(i)}" y="${H - 3}" text-anchor="${i === pts.length - 1 && pts.length > 1 ? 'end' : i === 0 && pts.length > 1 ? 'start' : 'middle'}" class="ax">${pts[i].d.slice(5).replace('-', '/')}</text>`).join('')}</svg>`;
 }
+function drainCQ() {   // 通勤听力小测的结果（commute 页攒在 koCommute.abq 里）并入预测分
+  try { const c = JSON.parse(localStorage.getItem('koCommute') || '{}'); if (!c.abq || !c.abq.length) return false; ST.ab = ST.ab || {}; c.abq.forEach(([k, v]) => { ST.ab[k] = (ST.ab[k] || []).concat(v).slice(-30); }); c.abq = []; localStorage.setItem('koCommute', JSON.stringify(c)); return true; } catch (e) { return false; }
+}
 function abAdd(id, ok) { const q = TBY[id]; if (!q || q.sec === 'W') return; ST.ab = ST.ab || {}; const k = q.sec + Math.min(4, lvOf(q)); ST.ab[k] = (ST.ab[k] || []).concat(ok ? 1 : 0).slice(-30); }
 function predMark() { const p = predict(); dayMark(); if (!p) return; const t = today(); ST.pred = (ST.pred || []).filter(x => x.d !== t).concat({ d: t, v: p.II }).slice(-60); }
 function spark(arr) {
@@ -2128,8 +2131,9 @@ function finish() {
 if (!ST.capInit) { ST.cap = 2; ST.capInit = 1; if ((ST.tier || 1) > 2) ST.tier = 2; try { localStorage.setItem('ko:st', JSON.stringify(ST)); } catch (e) {} }   // 不改 ts，免得盖过云端   // 11-26：先把初级做熟
 if (!ST.regFix) { ST.topikReg = 0; ST.regFix = 1; try { localStorage.setItem('ko:st', JSON.stringify(ST)); } catch (e) {} }   // 11/25 误点「我已报名」，清掉一次
 if (ST.predV !== 2) { ST.predV = 2; ST.pred = []; }   // 11-26 预测分换成保守版，旧的曲线作废
-predMark(); try { localStorage.setItem('ko:st', JSON.stringify(ST)); } catch (e) {}
-renderHome(); pull().then(() => { if (pending.length) push(); });
+drainCQ(); predMark(); try { localStorage.setItem('ko:st', JSON.stringify(ST)); } catch (e) {}
+renderHome();
+addEventListener('visibilitychange', () => { if (!document.hidden && drainCQ()) { predMark(); save(); renderHome(); push(); } }); pull().then(() => { if (pending.length) push(); });
 window.addEventListener('keydown', e => { e._sc = (document.querySelector('.screen.on') || {}).id; }, true);
 // 全键盘：首页 回车 = 开始下一步、数字 = 选第几步；完成页 回车 = 主按钮、Esc = 回首页（各页自己的快捷键先处理）
 document.addEventListener('keydown', e => {

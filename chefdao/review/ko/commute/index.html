@@ -169,7 +169,7 @@ function load(n, t) {
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${i + 1}. ${ep.t} ${ep.k}`, artist: '韩语通勤听力', artwork: [{ src: 'cover-bw.png', sizes: '1400x1400', type: 'image/png' }] });
 }
 function mark() { document.querySelectorAll('.ep').forEach((e, n) => { e.classList.toggle('cur', n === i); e.classList.toggle('done', !!st.done[n]);
-  const b = e.querySelector('.qb'); if (b) { const a = QZ.filter(q => q.ep === n + 1), d = a.filter(q => st.res[q.id]); b.classList.toggle('todo', d.length < a.length); b.textContent = d.length < a.length ? '测 ' + a.length + ' 题' : d.filter(q => st.res[q.id] === 1).length + '/' + a.length; } }); }
+  const b = e.querySelector('.qb'); if (b) { const a = QZ.filter(q => q.ep === n + 1), d = a.filter(q => st.res[q.id]); b.classList.toggle('todo', d.length < a.length); b.textContent = d.length < a.length ? '测 ' + (a.length - d.length) + ' 题' : d.filter(q => st.res[q.id] === 1).length + '/' + a.length; } }); }
 function toggle() { au.paused ? au.play() : au.pause(); }
 function paint() {
   const d = au.duration || (DUR[i] || [0])[0], c = au.currentTime;
@@ -251,7 +251,7 @@ function level() { replay(); const S = stat(), [a, b] = verdict(S); $('lv').inne
 
 const qa = new Audio(); let T = null;
 function quiz(n) {
-  au.pause(); T = { n, qs: QZ.filter(q => q.ep === n + 1), k: 0, log: [], t0: Date.now() };
+  au.pause(); T = { n, qs: (a => a.some(q => !st.res[q.id]) ? a.filter(q => !st.res[q.id]) : a)(QZ.filter(q => q.ep === n + 1)), k: 0, log: [], t0: Date.now() };
   $('qw').innerHTML = `<div class="qt"><button id="qc" aria-label="关闭">✕</button><i><b id="qb"></b></i></div><div id="qq"></div>`;
   $('qc').onclick = shut; $('qz').classList.add('on'); $('qz').scrollTop = 0; document.body.style.overflow = 'hidden';
   $('qq').innerHTML = `<div class="qc"><h2>${esc(EPS[n].t)} · ${T.qs.length} 题</h2><p>同样的场景，换了说法和答案。先只听一遍再选，听不出就点「没听出来」。</p><button class="qg" id="qs">开始</button></div>`;
@@ -272,7 +272,7 @@ function ask() {
   const done = (c, el) => {
     if (over) return; over = true; n = Math.max(1, n);
     const ok = !!(c && c.ok), one = ok && n === 1;
-    if (!st.res[q.id]) st.res[q.id] = one ? 1 : 2;
+    if (!st.res[q.id]) { st.res[q.id] = one ? 1 : 2; (st.abq = st.abq || []).push([q.lv === 1 ? 'L1' : 'L2', ok && n <= 2 ? 1 : 0]); }   // 第一次做才算进预测分：考试每题放两遍，听 ≤2 遍答对算对；3 级题词汇仍是 1–2 级，记在 L2
     T.log.push({ id: 'CQ:' + q.id, t: 'cq', k: q.l.map(x => x[1]).join(' / ').slice(0, 118), ok: ok ? 1 : 0, a: `听${n}遍 · ${c ? c.t : '没听出来'}`, one }); save();
     document.querySelectorAll('.qo').forEach((b, k) => b.classList.add(ch[k].ok ? 'ok' : b === el ? 'no' : 'dim'));
     $('qn').style.visibility = 'hidden'; $('qb').style.width = (T.k + 1) / T.qs.length * 100 + '%';
