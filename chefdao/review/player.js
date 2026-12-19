@@ -2214,19 +2214,21 @@ const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no)
       tidyBusy.delete(k); cfbRender(); };
     cfbRender = () => {
     const box = $('#cfl'); box.innerHTML = '';
-    const done = o => { const r = mine.get(rk(o.ver, o.t, o.m)); return !!(r && r.done); };
+    const kOf = o => rk(o.ver, o.t == null ? 0 : o.t, o.mk || o.m), done = o => { const r = mine.get(kOf(o)); return !!(r && r.done); };
     // 默认按时间点排、处理完的沉底；点「按歌手」就按人分组，每组里再按时间点排
     const CATS = CATS_ALL, catOf = o => (mine.get(rk(o.ver, o.t == null ? 0 : o.t, o.mk || o.m)) || {}).cat || '';
-    const ver = list.filter(o => o.ver === cur.ver); if (catF && !ver.some(o => catOf(o) === catF || catF === '未分类' && !catOf(o))) catF = '';
+    // 其他版本里还没做完的评论：换到哪一版都固定显示在最上面，标「已完成」才消失；分到「人声制作」的单独一栏
+    const carry = list.filter(o => o.ver !== cur.ver && !o.del && (!done(o) || justDone.has(kOf(o))));
+    const ver = list.filter(o => o.ver === cur.ver).concat(carry); if (catF && !ver.some(o => catOf(o) === catF || catF === '未分类' && !catOf(o))) catF = '';
     { const cb = $('#cfcat'), cnt = c => ver.filter(o => !o.del && c === '' ? true : c === '未分类' ? !catOf(o) : catOf(o) === c).length;
       cb.hidden = !ver.some(catOf);   // 一条都没分类时不占地方
       cb.innerHTML = ['', ...CATS, '未分类'].filter(c => c === '' || cnt(c)).map(c => '<button class="press' + (catF === c ? ' on' : '') + '" data-c="' + c + '">' + (c || '全部') + ' ' + cnt(c) + '</button>').join('');
       cb.querySelectorAll('button').forEach(b => b.onclick = () => { catF = b.dataset.c; cfbRender(); }); }
-    const grp = store.get('review:cfbgroup') === '1', all = ver.filter(o => !catF || (catF === '未分类' ? !catOf(o) : catOf(o) === catF));
+    const grp = store.get('review:cfbgroup') === '1', inF = o => !catF || (catF === '未分类' ? !catOf(o) : catOf(o) === catF), all = ver.filter(o => o.ver === cur.ver && inF(o));
     let here = grp ? [...all].sort((x, y) => x.who.localeCompare(y.who, 'zh') || done(x) - done(y) || (x.t ?? 1e9) - (y.t ?? 1e9))
       : all.filter(o => !o.del && !done(o)).concat(all.filter(o => !o.del && done(o)), all.filter(o => o.del));
     // 隐藏已完成：已处理的和客户删掉的评论默认收起来，点按钮再展开（默认收起）
-    const hideDone = store.get('review:cfbhide') !== '0', kOf = o => rk(o.ver, o.t == null ? 0 : o.t, o.mk || o.m);
+    const hideDone = store.get('review:cfbhide') !== '0';
     const nHid = all.filter(o => o.del || done(o)).length;
     if (hideDone) here = here.filter(o => !(o.del || done(o)) || justDone.has(kOf(o)));
     { const hb = $('#chd'); hb.hidden = !nHid; hb.textContent = hideDone ? '显示已完成 · ' + nHid : '隐藏已完成'; hb.setAttribute('aria-pressed', !hideDone);
@@ -2237,16 +2239,19 @@ const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no)
     const isUn = x => { const r = mine.get(x.k); return !(r && (r.read || r.done)); };
     const updAll = () => { const n = unread.filter(isUn).length, b = $('#call'); b.hidden = !n; b.textContent = '全部已读 · ' + n; };
     $('#call').onclick = ev => { ev.stopPropagation(); unread.filter(isUn).forEach(x => x.mark()); };
-    here.forEach(o => {
-      if (grp && o.who !== lastWho) { lastWho = o.who; const h = document.createElement('div'); h.className = 'cgh'; h.textContent = o.who + ' · ' + here.filter(x => x.who === o.who).length + ' 条'; box.appendChild(h); }
-      if (!grp && !sep && done(o)) { sep = true; box.appendChild(doneSep()); }
+    const cvs = carry.filter(inF), byT = (x, y) => (x.t ?? -1) - (y.t ?? -1);
+    const addRow = (o, box, cv) => {
+      if (!cv && grp && o.who !== lastWho) { lastWho = o.who; const h = document.createElement('div'); h.className = 'cgh'; h.textContent = o.who + ' · ' + here.filter(x => x.who === o.who).length + ' 条'; box.appendChild(h); }
+      if (!cv && !grp && !sep && done(o)) { sep = true; box.appendChild(doneSep()); }
       const row = document.createElement('div'); row.className = 'row'; row.dataset.k = rk(o.ver, o.t == null ? 0 : o.t, o.mk || o.m);
       row.innerHTML = '<button class="t press"></button><div class="m"></div>';
       const tb = row.querySelector('.t');
       tb.textContent = o.t == null ? '整体' : fmtR(o);
-      if (o.t == null) tb.disabled = true; else tb.onclick = () => jumpTo(o.ver, o.t);
+      if (o.t == null) tb.disabled = true; else tb.onclick = () => jumpTo(cv ? cur.ver : o.ver, o.t);   // 别的版本带过来的：在正在听的这一版里跳到同一时间
       row.querySelector('.m').textContent = o.m;
       const wb = document.createElement('div'); wb.className = 'cwho'; wb.textContent = o.who + (o.at ? ' · ' + tstr(o.at) : ''); row.querySelector('.m').prepend(wb);   // 谁写的 · 什么时候
+      if (cv) { const ov = V.find(v => v.ver === o.ver), vb = document.createElement('button'); vb.className = 'cvv press'; vb.type = 'button'; vb.textContent = ov ? vname(ov) : o.ver + '（已删）';
+        if (ov) { vb.title = '回到这一版听'; vb.onclick = ev => { ev.stopPropagation(); jumpTo(o.ver, o.t || 0); }; } else vb.disabled = true; wb.prepend(vb); }
       if (o.v && !o.del) row.querySelector('.m').appendChild(clipView(o.v));
       if (o.del) { row.classList.add('delc'); wb.textContent += ' · 客户已删除'; box.appendChild(row); return; }   // 客户删掉的评论：划线留底，不能再操作
       {
@@ -2274,7 +2279,7 @@ const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no)
             if (!lazy) cfbRender(); else if (row.isConnected) try { sync(); updAll(); } catch (x) {}   // 已经滑到新位置重画过的，旧行不用再更新
           } catch (e) { if (lazy) { if (before) mine.set(k, before); else mine.delete(k); if (moved) cfbFlip(); else { sync(); updAll(); } } alert('没存上，检查网络再试'); }
         };
-        if (!o.del) unread.push({ k, mark: () => save({ read: true }, true) });
+        if (!o.del && !cv) unread.push({ k, mark: () => save({ read: true }, true) });
         acts.querySelector('[data-a=reply]').onclick = async () => {
           const v = await replyBox({ quote: o.m }).catch(() => prompt('回复这条评论：\n「' + o.m + '」', '')); if (!v || !v.trim()) return;
           try { const r = await fetch(API + '/cm', { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: S.slug, ver: o.ver, t: kt, m: km, text: v.trim() }) });
@@ -2305,14 +2310,25 @@ const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no)
               cb.parentNode.classList.toggle('tk', cb.checked); const allD = nx.every(x => x.d), r = mine.get(k) || {};
               save({ tidy: nx, ...(allD && !r.done ? { read: true, done: true } : !allD && r.done ? { done: false } : {}) }, true); items.splice(0, items.length, ...nx); });
             mt.after(ul);
-          } else if (!items && !tidyTried.has(k) && o.m.length >= 50 && !done(o)) runTidy(o, kt, km, k);   // 长评论第一次出现：自动整理
+          } else if (!cv && !items && !tidyTried.has(k) && o.m.length >= 50 && !done(o)) runTidy(o, kt, km, k);   // 长评论第一次出现：自动整理
         }
         row.querySelector('.m').after(acts);
         if (row.querySelector('.tdl')) row.querySelector('.tdl').after(acts);
         rows.push(sync);
       }
       box.appendChild(row);
+    };
+    [['vocal', '人声制作', o => catOf(o) === '人声制作'], ['rest', '其他没做完的', o => catOf(o) !== '人声制作']].forEach(([id, name, f]) => {
+      const L = cvs.filter(f).sort(byT); if (!L.length) return;
+      const sk = 'review:fold:cv-' + id, w = document.createElement('div'); w.className = 'cvw' + (store.get(sk) === '1' ? ' fold' : '');
+      w.innerHTML = '<button class="cvh press" type="button"><b></b><span></span></button><div class="cvb"><div></div></div>';
+      const h = w.querySelector('.cvh'), bd = w.querySelector('.cvb'), fold = () => { const c = w.classList.contains('fold'); h.setAttribute('aria-expanded', !c); bd.inert = c; };
+      h.querySelector('b').textContent = name; h.querySelector('span').textContent = '来自其他版本 · ' + L.filter(o => !done(o)).length; fold();
+      h.onclick = () => { store.set(sk, w.classList.toggle('fold') ? '1' : '0'); fold(); };
+      box.appendChild(w); L.forEach(o => addRow(o, bd.firstChild, true));
     });
+    if (cvs.length && here.length) { const h = document.createElement('div'); h.className = 'cgh cvn'; h.textContent = '这一版 · ' + vname(cur); box.appendChild(h); }
+    here.forEach(o => addRow(o, box));
     rows.forEach(f => f()); updAll();
     { const lv = here.filter(x => !x.del); $('#cfn').textContent = lv.length ? lv.length + ' 条 · ' + [...new Set(lv.map(x => x.who))].join('、') : nHid ? '都已处理' : '这一版还没有'; }
     $('#cfb').hidden = false;

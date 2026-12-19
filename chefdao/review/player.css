@@ -1381,3 +1381,15 @@ html.tune-on{overflow:hidden}
 .urge .urgeb{position:static}
 .urgeb:disabled{color:var(--text-3);cursor:default}
 @keyframes urgeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* 其他版本没做完的评论：固定在评论区最上面，点标题收起 */
+.cvw{border-bottom:.5px solid var(--hair)}
+.cvh{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:10px 16px;background:none;border:0;font:inherit;font-size:13px;color:var(--text);text-align:left;cursor:pointer}
+.cvh span{color:var(--text-3)}
+.cvh::after{content:'▾';margin-left:auto;color:var(--text-3);font-size:11px;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.cvw.fold .cvh::after{transform:rotate(-90deg)}
+.cvb{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.cvb>div{overflow:hidden;min-height:0}
+.cvw.fold .cvb{grid-template-rows:0fr;opacity:0}
+#cfl.grouped .cvw .cwho{display:block}
+.cvv{font:inherit;font-size:12px;padding:2px 8px;margin-right:6px;border:0;border-radius:999px;background:var(--fill-3);color:var(--text);cursor:pointer}
+@media (prefers-reduced-motion:reduce){.cvb,.cvh::after{transition:none}}
