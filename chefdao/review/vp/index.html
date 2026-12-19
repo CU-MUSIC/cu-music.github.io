@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e0e0f">
+<title>人声制作单</title>
+<link rel="icon" href="/chefdao/assets/cu.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/chefdao/assets/cu-180.png">
+<!-- 样稿（2026-12-20）：只有存了看板钥匙的设备打得开；所有内容只存本机，不写服务器。网址 vp/#歌码 -->
+<style>
+:root{--bg:#0e0e0f;--card:#171718;--fill:rgba(236,234,230,.07);--fill2:rgba(236,234,230,.14);--hair:rgba(236,234,230,.1);--text:#e8e6e2;--t2:#a9a7a3;--t3:#85837f;--pearl:#ebe9e5;--ink:#121213;--ease:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{color:var(--text);font:17px/1.7 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:0}
+button{cursor:pointer;padding:0;touch-action:manipulation;transition:transform .12s ease-out,background-color .2s,color .2s,opacity .2s}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--pearl);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:680px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(150px + env(safe-area-inset-bottom));transition:padding-bottom .4s var(--ease)}
+.sheeton .wrap{padding-bottom:calc(var(--sh,420px) + 60px)}
+.boot{position:fixed;inset:0;display:grid;place-items:center;color:var(--t3);background:var(--bg);z-index:30;transition:opacity .4s;text-align:center;padding:24px}
+.boot.off{opacity:0;pointer-events:none}
+.top{display:flex;align-items:flex-start;gap:12px}
+.top>div{flex:1;min-width:0}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;font-weight:700}
+.sub{color:var(--t2);font-size:15px;margin-top:4px}
+.tagx{flex:none;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--fill);color:var(--t2);margin-top:4px}
+/* 执行向 / 创意向 */
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:14px;padding:3px;margin-top:20px}
+.seg::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:11px;background:var(--pearl);transition:transform .35s var(--ease)}
+.seg.b::before{transform:translateX(100%)}
+.seg button{position:relative;padding:8px 4px;line-height:1.35;color:var(--t2);font-size:16px;font-weight:600}
+.seg button small{display:block;font-size:13px;font-weight:400}
+.seg button[aria-pressed=true]{color:var(--ink)}
+h2{font-size:17px;font-weight:600;margin:28px 0 10px;display:flex;align-items:baseline;gap:8px}
+h2 span{font-size:14px;font-weight:400;color:var(--t3)}
+/* 参考 */
+.refs{display:flex;flex-direction:column;gap:8px}
+.ref{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:10px 12px}
+.ref b{flex:none;min-width:26px;height:26px;border-radius:13px;background:var(--pearl);color:var(--ink);font-size:14px;display:grid;place-items:center}
+.ref .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;text-align:left}
+.ref video{flex:1 1 100%;max-height:46vh;border-radius:10px;background:#000}
+.x{flex:none;width:36px;height:36px;border-radius:50%;color:var(--t3);font-size:20px;line-height:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.add{min-height:48px;border-radius:14px;background:var(--fill);font-size:16px;font-weight:500}
+.songin{display:flex;gap:8px;margin-top:8px}
+.songin input{flex:1;min-width:0;background:var(--card);border-radius:14px;padding:11px 14px;font-size:16px}
+.pill{background:var(--pearl);color:var(--ink);font-weight:600;font-size:16px;border-radius:14px;padding:0 18px;min-height:46px}
+.pill:disabled{opacity:.35}
+/* 时间轴 */
+.tl{position:sticky;top:0;z-index:5;margin:22px -16px 0;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px;background:rgba(14,14,15,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.pl{flex:none;width:46px;height:46px;border-radius:50%;background:var(--pearl);color:var(--ink);display:grid;place-items:center}
+.pl svg{width:20px;height:20px;fill:currentColor}
+.pl.ld{opacity:.5}
+.tl canvas{flex:1;min-width:0;height:54px;display:block;cursor:pointer}
+.tl time{flex:none;font-size:13px;color:var(--t2);font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+/* 歌词 */
+.ly{margin-top:8px;user-select:none;-webkit-user-select:none}
+.ln{display:flex;align-items:flex-start;gap:6px}
+.ck{flex:none;width:40px;height:44px;display:grid;place-items:center}
+.ck i{width:21px;height:21px;border-radius:50%;border:1.5px solid var(--t3);display:grid;place-items:center;transition:background-color .2s,border-color .2s}
+.ck i::after{content:"";width:9px;height:5px;border:solid var(--ink);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg) scale(0);transition:transform .25s var(--ease)}
+.ln.on .ck i{background:var(--pearl);border-color:var(--pearl)}
+.ln.on .ck i::after{transform:translateY(-1px) rotate(-45deg) scale(1)}
+.tx{flex:1;min-width:0;padding:6px 0;font-size:20px;line-height:32px;letter-spacing:.005em;color:#bdbbb7;transition:color .25s;overflow-wrap:anywhere}
+.ln.now .tx{color:#fff}
+.w{cursor:pointer;padding:3px 0;transition:background-color .15s,color .15s,box-shadow .2s}
+.w.mk{box-shadow:inset 0 -2px 0 var(--pearl);color:var(--text)}
+.w.s{background:var(--pearl);color:var(--ink);box-shadow:none}
+.w.s0{border-radius:6px 0 0 6px}.w.s1{border-radius:0 6px 6px 0}.w.s0.s1{border-radius:6px}
+.hd{padding:18px 0 4px 46px;color:var(--t3);font-size:14px}
+.it{display:grid;grid-template-rows:1fr;margin-left:46px;transition:grid-template-rows .32s var(--ease),opacity .25s}
+.it.in{animation:in .4s var(--ease)}
+@keyframes in{from{grid-template-rows:0fr;opacity:0}}
+.it.out{grid-template-rows:0fr;opacity:0}
+.it>div{overflow:hidden;min-height:0}
+.itb{display:flex;align-items:flex-start;gap:4px;background:var(--card);border-radius:14px;margin:2px 0 10px;padding:8px 4px 8px 12px}
+.itb button.e{flex:1;min-width:0;text-align:left;line-height:1.6;font-size:16px}
+.itb em{font-style:normal;color:var(--t2);display:block;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.k{display:inline-block;font-size:14px;line-height:24px;padding:0 10px;border-radius:99px;background:var(--fill2);margin:1px 5px 3px 0}
+.k.r{background:none;box-shadow:inset 0 0 0 1px var(--t3);color:var(--t2)}
+/* 选中后的面板 */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;max-width:720px;margin:0 auto;max-height:72vh;overflow:auto;-webkit-overflow-scrolling:touch;background:rgba(30,30,31,.94);-webkit-backdrop-filter:blur(28px) saturate(1.4);backdrop-filter:blur(28px) saturate(1.4);border-radius:22px 22px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -12px 50px rgba(0,0,0,.5),inset 0 .5px 0 rgba(255,255,255,.16);transform:translateY(105%);visibility:hidden;transition:transform .42s var(--ease),visibility 0s .42s}
+.sheet.up{transform:none;visibility:visible;transition:transform .42s var(--ease)}
+.sq{display:flex;align-items:center;gap:10px}
+.sq p{flex:1;min-width:0;font-size:17px;font-weight:600;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sq p small{display:block;font-size:13px;font-weight:400;color:var(--t2)}
+.lp{flex:none;min-height:40px;padding:0 14px;border-radius:99px;background:var(--fill2);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:40px;padding:0 14px;border-radius:99px;background:var(--fill2);font-size:16px}
+.chips button[aria-pressed=true]{background:var(--pearl);color:var(--ink);font-weight:600}
+.chips.rf button{background:none;box-shadow:inset 0 0 0 1px var(--t3);font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips.rf button[aria-pressed=true]{background:var(--pearl);box-shadow:none}
+.row2{display:flex;gap:8px;align-items:flex-end;margin-top:12px}
+.row2 textarea{flex:1;min-width:0;height:48px;max-height:140px;resize:none;background:var(--fill);border-radius:14px;padding:11px 14px;font-size:16px;line-height:26px}
+::placeholder{color:var(--t3)}
+/* 底部提交 */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(14,14,15,.88);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);padding:12px 16px calc(12px + env(safe-area-inset-bottom));transition:transform .35s var(--ease)}
+.bar>div{max-width:648px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar p{flex:1;line-height:1.4;font-size:16px;font-weight:600}.bar p small{display:block;font-weight:400;font-size:14px;color:var(--t2)}
+.sheeton .bar{transform:translateY(105%)}
+.plans{display:grid;gap:8px;margin-top:12px}
+.plans div{background:var(--card);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between}.plans span{color:var(--t3);font-size:15px}
+.done .ck,.done .x,.done .two,.done .songin{display:none!important}.done .hd{padding-left:0}.done .it{margin-left:0}.done .w,.done .itb button.e{cursor:default}.done .seg{pointer-events:none;opacity:.6}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));z-index:25;background:var(--pearl);color:var(--ink);border-radius:99px;padding:8px 8px 8px 18px;font-size:15px;display:flex;gap:10px;align-items:center;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.3s var(--ease);white-space:nowrap}
+.toast.up{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{font-weight:700;padding:4px 12px;border-radius:99px;background:rgba(0,0,0,.1)}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="boot" id="boot">正在载入…</div>
+<main class="wrap" id="wrap">
+  <div class="top"><div><h1>人声制作单</h1><div class="sub" id="sub"></div></div><span class="tagx">样稿</span></div>
+  <div class="seg" id="seg" role="group" aria-label="制作方式"><button data-m="a">执行向<small>1 个方案</small></button><button data-m="b">创意向<small>3 个方案选 1</small></button></div>
+  <section id="plans" hidden><h2>方案</h2><div class="plans"><div>方案 1<span>制作中</span></div><div>方案 2<span>制作中</span></div><div>方案 3<span>制作中</span></div></div></section>
+  <h2>参考 <span>录屏或歌名</span></h2>
+  <div class="refs" id="refs"></div>
+  <div class="two"><button class="add" id="addV">＋ 录屏（可多选）</button><button class="add" id="addS">＋ 歌名 / 链接</button></div>
+  <form class="songin" id="songF" hidden><input id="songI" placeholder="歌手 - 歌名，第几秒" maxlength="200" aria-label="参考歌名或链接"><button class="pill">加入</button></form>
+  <input type="file" id="file" accept="video/*" multiple hidden>
+  <div class="tl"><button class="pl" id="play" aria-label="播放"></button><canvas id="cv"></canvas><time id="tm">0:00</time></div>
+  <div class="ly" id="ly"></div>
+</main>
+<div class="bar" id="bar"><div><p id="cnt"></p><button class="pill" id="send">提交</button></div></div>
+<section class="sheet" id="sheet" aria-label="选择效果">
+  <div class="sq"><p id="sqT"></p><button class="lp" id="loop">听这段</button><button class="x" id="sx" aria-label="取消选择">×</button></div>
+  <div class="chips" id="fx"></div>
+  <div class="chips rf" id="rf"></div>
+  <div class="row2"><textarea id="nt" placeholder="补充说明" maxlength="500" aria-label="补充说明"></textarea><button class="pill" id="ok">加入</button></div>
+</section>
+<div class="toast" id="toast"><span></span><button>撤销</button></div>
+<audio id="au" preload="none"></audio>
+<script src="vp.js?v=1"></script>
+</body>
+</html>
