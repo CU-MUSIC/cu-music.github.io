@@ -92,6 +92,7 @@ input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--g);height:28px}
 .big{font-size:52px;font-weight:800;line-height:1.2;margin:0}
 #kin{width:100%;padding:12px 14px;border:2px solid var(--bd);border-radius:12px;font-size:16px;margin:8px 0 10px;background:var(--card);color:var(--tx)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.rq{padding:14px 16px}.rq h3{margin:0 0 8px;font-size:16px}.rq button{display:flex;justify-content:space-between;width:100%;margin-top:8px;padding:12px 14px;border:0;border-radius:12px;background:rgba(127,127,127,.14);color:inherit;font:inherit;font-size:16px;cursor:pointer;transition:transform .15s,background .2s}.rq button:active{transform:scale(.98)}.rq small{opacity:.65}
 </style>
 </head>
 <body>
@@ -115,6 +116,7 @@ input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--g);height:28px}
   </div>
 
   <div class="card lv" id="lv"></div>
+  <div class="card rq" id="rq"></div>
 
   <div class="sec">全部 <span id="cnt"></span> 集 · 放完自动接下一集</div>
   <div id="list"></div>
@@ -240,7 +242,12 @@ function verdict(S) {
 }
 const bars = S => S.map(x => `<div class="br"><div>${LVN[x.v]}<span>${x.n ? `一遍听懂 ${x.ok}/${x.n}` : '还没测'}</span></div><i><b data-w="${x.n ? x.ok / x.n * 100 : 0}"></b></i></div>`).join('');
 const grow = e => requestAnimationFrame(() => requestAnimationFrame(() => e.querySelectorAll('[data-w]').forEach(b => b.style.width = b.dataset.w + '%')));
-function level() { const S = stat(), [a, b] = verdict(S); $('lv').innerHTML = `<h2>${a}</h2><p>${b}</p>${bars(S)}`; grow($('lv')); }
+function replay() {   // 复听队列：小测里没一遍听懂的集，错得多的排前面，最多 3 集
+  const L = EPS.map((ep, n) => ({ n, ep, bad: QZ.filter(q => q.ep === n + 1 && st.res[q.id] === 2).length })).filter(x => x.bad).sort((a, b) => b.bad - a.bad || a.n - b.n).slice(0, 3);
+  $('rq').innerHTML = L.length ? `<h3>先复听这几集</h3>` + L.map(x => `<button data-n="${x.n}"><span>第 ${x.n + 1} 集 · ${esc(x.ep.t)}</span><small>${x.bad} 题没一遍听懂</small></button>`).join('') : `<h3>没有要复听的</h3><small>小测都一遍听懂了，直接听新集</small>`;
+  $('rq').querySelectorAll('button').forEach(b => b.onclick = () => { load(+b.dataset.n, 0); au.play(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+}
+function level() { replay(); const S = stat(), [a, b] = verdict(S); $('lv').innerHTML = `<h2>${a}</h2><p>${b}</p>${bars(S)}`; grow($('lv')); }
 
 const qa = new Audio(); let T = null;
 function quiz(n) {
