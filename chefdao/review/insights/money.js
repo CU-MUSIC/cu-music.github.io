@@ -167,7 +167,7 @@
     return `<div class="mn-top mn-earn"><div class="k">${mo} 月 · 工作赚了</div><div class="n">${yen(sp.work)}</div>
       <div class="mn-st"><div><span>日常花了</span><b>${yen(sp.daily)}</b></div><div><span>日常结余</span><b class="${self >= 0 ? 'ok' : 'warn'}">${sg(self)}</b></div><div><span>日均花</span><b>${yen(avg)}</b></div></div>
       <div class="d">按这个速度，月底日常共花 ${yen(proj)}${cmp}</div>
-      <div class="d">日常结余 = 工作赚的 − 日常支出；房租交通和家里给的互相抵消，没算；一次性大额另算</div></div>`;
+      <div class="d">日常结余 = 工作赚的 − 日常支出；房租和家里给的互相抵消，没算（交通费记在「生活杂类」，算日常）；一次性大额另算</div></div>`;
   }
   function progCard(p) {
     if (!p) return '';
