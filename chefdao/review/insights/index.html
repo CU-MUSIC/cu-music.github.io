@@ -533,7 +533,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261219.0300';
+const BUILD = '261219.1420';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1955,7 +1955,7 @@ function openProject(slug) {
       <div class="pjf"><label>项目名<input type="text" id="pjT" value="${esc(p.title)}"></label><label>歌手<input type="text" id="pjA" value="${esc(p.artist || '')}" placeholder="多位用逗号分开，例如：阿杰, Uin"></label>
       <div class="row"><label>类型<select id="pjK">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}"${p.kind === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
       <label>密码<input type="tel" id="pjP" maxlength="4" value="${esc(p.pass)}" placeholder="不设密码"></label></div>
-      <label>审听方式<select id="pjM"><option value="pass"${p.mode === 'approve' ? '' : ' selected'}>密码（默认）</option><option value="approve"${p.mode === 'approve' ? ' selected' : ''}>申请制：客户填 ID，你批准</option></select></label></div></div>
+      <label>审听方式<select id="pjM"><option value="once"${p.mode !== 'approve' && p.once !== 0 ? ' selected' : ''}>密码 · 首位设备锁定（默认）：第一个输对密码的放行，之后转申请制</option><option value="pass"${p.mode !== 'approve' && p.once === 0 ? ' selected' : ''}>密码：谁输对都能进</option><option value="approve"${p.mode === 'approve' ? ' selected' : ''}>申请制：客户填 ID，你批准</option></select></label></div></div>
     <button type="button" class="ghost" id="pjEm">用苹果 emoji 做封面</button>
     <input type="file" id="pjFile" accept="image/*" hidden>
     <div class="pjlink"><code>${esc(p.url.replace('https://', ''))}</code><button type="button" id="pjCopy">复制链接和密码</button><a href="${esc(p.url)}" target="_blank" rel="noopener">打开</a></div>

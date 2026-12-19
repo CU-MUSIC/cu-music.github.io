@@ -247,7 +247,7 @@ const SHOW_THIRD_FEE = false;   // 第三方试听加收 20% 的说明：先不�
 function approvalGate(info) {
   const name0 = ls.get('review:name') || ls.get('review:ap:name') || '', st = info.state;   // 之前自己填过艺名的，直接带入
   const cover = ' style="background-image:url(/chefdao/assets/dao-cover.png);filter:blur(10px) brightness(.7);transform:scale(.96)"';   // 没批准：只显示公司封面并模糊，不露项目
-  const avgTxt = info.avg ? (() => { const m = Math.max(1, Math.round(info.avg / 6e4)); return '平均 ' + (m < 60 ? m + ' 分钟' : m < 1440 ? Math.round(m / 60) + ' 小时' : Math.round(m / 1440) + ' 天') + '内通过'; })() : '';   // 最近几次申请从提交到批准的平均用时
+  const avgTxt = info.avg ? (() => { const m = Math.max(1, Math.round(info.avg / 6e4)); return '通常 ' + (m < 60 ? m + ' 分钟' : m < 1440 ? Math.round(m / 60) + ' 小时' : Math.round(m / 1440) + ' 天') + '内通过'; })() : '';   // 最近几次申请从提交到批准的平均用时
   const avgLine = avgTxt ? '<div style="margin:10px auto 0;font-size:13px;color:var(--text-3)">' + avgTxt + '</div>' : '';
   const stage = (st === 'pending') ? ['申请已提交', '批准后这个页面会自动打开，请保持页面开启，或稍后再回来。']
     : (st === 'denied' || st === 'revoked') ? ['申请未通过', '如有疑问，请联系发送方。'] : null;
@@ -766,7 +766,7 @@ pin.addEventListener('input', async () => {
   ask.classList.remove('err'); ask.textContent = '输入密码收听';
   if (pin.value.length < 4) return;
   const pw = pin.value; pin.blur();
-  const key = await ok(pw); if (key) return open(pw, key);
+  const key = await ok(pw); if (key) { try { const ik = ls.get('insights:key'); fetch(API + '/ap/claim', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(ik ? { Authorization: 'Bearer ' + ik } : {}) }, body: JSON.stringify({ project: slug, tok, pass: pw, name: ls.get('review:name') || '', lid: ls.get('review:lid') || '', device: apDevice() }) }).catch(() => {}); } catch (x) {} return open(pw, key); }   // 首位设备锁定：第一个输对密码的设备放行，之后项目转申请制
   ask.textContent = '密码不对，再试一次'; ask.classList.add('err');
   const d = document.getElementById('dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
   setTimeout(() => { pin.value = ''; dots.forEach(x => x.classList.remove('on')); focus(); }, 420);
