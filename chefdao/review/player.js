@@ -472,7 +472,7 @@ function renderFee() {
 function feeCanvas(qr) {
   // 黑底米白细字、发丝线、中英双语，只用薄荷绿一个强调色；还有钱没付时下面带收款码
   const W = 1080, P = 80, R = W - P, F = 'Inter,-apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif', M = '"IBM Plex Mono","SF Mono",Menlo,"PingFang SC",monospace';
-  const C = { bg: '#0e0e0f', fg: '#eeede9', dim: 'rgba(238,237,233,.6)', faint: 'rgba(238,237,233,.4)', line: 'rgba(238,237,233,.16)', mint: '#bfbfbf', ink: '#141414' };
+  const C = { bg: '#0e0e0f', fg: '#eeede9', dim: 'rgba(238,237,233,.6)', faint: 'rgba(238,237,233,.4)', line: 'rgba(238,237,233,.16)', mint: '#9cc9b2', ink: '#0e1a14' };
   const cv = document.createElement('canvas'), x = cv.getContext('2d');
   const font = (s, w, fam) => { x.font = (w || 300) + ' ' + s + 'px ' + (fam || F); };
   const text = (t, px, py, s, w, col, o) => { o = o || {}; font(s, w, o.mono ? M : F); x.fillStyle = col; if ('letterSpacing' in x) x.letterSpacing = (o.ls || 0) + 'px';
@@ -919,7 +919,7 @@ function draw(now) {
   // 评论标记
   ctx.fillStyle = 'rgba(236,234,230,.95)';
   notes.forEach(o => { if (o.nt) return; const x = o.t / dur() * w; ctx.beginPath(); ctx.arc(x, h - 2.5, 2.5, 0, 7); ctx.fill(); });
-  if (!IS_OWNER && ONOTES.length) { ctx.fillStyle = '#7c7c7c'; ONOTES.forEach(o => { if (o.ver !== cur.ver) return; const x = o.t / dur() * w; ctx.beginPath(); ctx.arc(x, h - 2.5, 3, 0, 7); ctx.fill(); }); }
+  if (!IS_OWNER && ONOTES.length) { ctx.fillStyle = '#3f8a68'; ONOTES.forEach(o => { if (o.ver !== cur.ver) return; const x = o.t / dur() * w; ctx.beginPath(); ctx.arc(x, h - 2.5, 3, 0, 7); ctx.fill(); }); }
   // 播放头
   if (tt > 0 || !a.paused) { ctx.fillStyle = '#ebe9e5'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px - 1, 2, 2, h - 10, 1) : ctx.rect(px - 1, 2, 2, h - 10); ctx.fill(); }
 
@@ -1705,7 +1705,7 @@ function ownerTools() {
       const lj = await fetch(live.api + '/lib', { headers: { Authorization: 'Bearer ' + key } }).then(r => r.json());
       const pj = lj.ok && lj.projects.find(x => x.tracks.some(t => t.slug === S.slug));
       const slugs = pj ? pj.tracks.map(t => t.slug) : [S.slug], title = pj && pj.tracks.length > 1 ? pj.title : S.title;
-      await new Promise((ok, no) => { if (window.cuListenStats) return ok(); const sc = document.createElement('script'); sc.src = '../ownstats.js?v=20261217a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+      await new Promise((ok, no) => { if (window.cuListenStats) return ok(); const sc = document.createElement('script'); sc.src = '../ownstats.js?v=20261219a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
       window.cuListenStats({ api: live.api, key, slugs, current: S.slug, side: true, tracks: pj ? pj.tracks : [{ slug: S.slug, artist: S.artist }], title, vers: V.map(v => ({ ver: v.ver, name: vname(v) })), ver: () => cur.ver, mount: el => own.after(el) });
     } catch (e) {}
   })();
@@ -3631,7 +3631,7 @@ function playFull() {
     }
     const dot = (t, col, r) => { const x = w / 2 + (t - tt) * PPS; if (x < -4 || x > w + 4) return; g.fillStyle = col; g.beginPath(); g.arc(x, h - 3, r, 0, 7); g.fill(); };
     notes.forEach(o => { if (!o.nt) dot(o.t, 'rgba(236,235,232,.9)', 2.5); });
-    if (!IS_OWNER && ONOTES.length) ONOTES.forEach(o => { if (o.ver === cur.ver) dot(o.t, '#7c7c7c', 3); });
+    if (!IS_OWNER && ONOTES.length) ONOTES.forEach(o => { if (o.ver === cur.ver) dot(o.t, '#3f8a68', 3); });
     g.fillStyle = '#fff'; g.fillRect(w / 2 - 1, 0, 2, h - 9); g.beginPath(); g.arc(w / 2, 3, 3.5, 0, 7); g.fill();
     const tx = fmt(tt); if (f._t !== tx) { f._t = tx; f.querySelector('.pc').textContent = tx; f.querySelector('.pr').textContent = '-' + fmt(d - tt); $('#pcm').textContent = '在 ' + tx + ' 写评论'; }
     const ll = /wav|flac|alac/.test(cur.mime || ''), pk = partAt(tt), mt = ll ? '<svg viewBox="0 0 16 12"><path d="M1 6h1.5M4 3.5v5M6.5 1v10M9 3v6M11.5 4.5v3M14 6h1"/></svg>Lossless' + (WFMT[vi] ? '<i>' + WFMT[vi].bits + '-bit · ' + (WFMT[vi].rate / 1000).toFixed(WFMT[vi].rate % 1000 ? 1 : 0) + ' kHz</i>' : '') : pk >= 0 ? esc(PARTS[pk].n) : '';

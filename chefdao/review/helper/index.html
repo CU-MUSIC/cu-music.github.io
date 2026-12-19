@@ -16,7 +16,7 @@
 /* 助理工作台：和 Insights 的 Library 同一套样子（封面网格 → 点开项目看曲目），只放共享给他的歌，不含价格、下载、听众 */
 :root{
   --bg:#0e0e0f;--fill:rgba(236,234,230,.05);--fill-2:rgba(236,234,230,.085);--fill-3:rgba(236,234,230,.14);--hair:rgba(236,234,230,.09);
-  --text:#e8e6e2;--text-2:#a3a19d;--text-3:#74726f;--ink:#121213;--pearl:#ebe9e5;--green:#b2b2b2;--warm:#e8c98a;
+  --text:#e8e6e2;--text-2:#a3a19d;--text-3:#74726f;--ink:#121213;--pearl:#ebe9e5;--green:#9fb8a6;--warm:#e8c98a;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;color-scheme:dark}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
@@ -80,7 +80,7 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 .trh b{display:block;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trh small{display:block;font-size:13px;color:var(--text-3)}
 .go{font-size:14px;font-weight:600;text-decoration:none;background:var(--pearl);color:var(--ink);border-radius:999px;padding:6px 14px;white-space:nowrap}
-.st{display:inline-block;font-size:12px;border-radius:999px;padding:0 8px;margin-right:6px;background:rgba(178,178,178,.14);color:var(--green)}.st.w{background:rgba(232,201,138,.12);color:var(--warm)}
+.st{display:inline-block;font-size:12px;border-radius:999px;padding:0 8px;margin-right:6px;background:rgba(159,184,166,.14);color:var(--green)}.st.w{background:rgba(232,201,138,.12);color:var(--warm)}
 .vers{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:2px 20px;scrollbar-width:none}.vers::-webkit-scrollbar{display:none}
 .ver{flex:none;width:132px;padding:8px 10px;border-radius:12px;background:var(--fill);text-decoration:none;display:flex;flex-direction:column;gap:4px}
 .ver.cur{box-shadow:0 0 0 1px var(--fill-3) inset}
@@ -126,10 +126,10 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 .ver b em.nw{color:var(--ink);background:var(--warm);border-radius:999px;padding:0 5px;font-weight:700}
 .nh{font-size:13px;color:var(--text-3);margin-top:4px}
 .ddl{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:600;padding:1px 9px;border-radius:999px;background:rgba(232,201,138,.12);color:var(--warm)}
-.ddl.hot{background:rgba(233,161,154,.15);color:#e9a19a}.ddl.ok{background:rgba(178,178,178,.14);color:var(--green)}
+.ddl.hot{background:rgba(233,161,154,.15);color:#e9a19a}.ddl.ok{background:rgba(159,184,166,.14);color:var(--green)}
 .card.hot{box-shadow:0 0 0 1px rgba(233,161,154,.35) inset}.card.hot .n{color:#e9a19a}
 .trow em.hot{background:rgba(233,161,154,.15);color:#e9a19a}
-.it.on{background:rgba(178,178,178,.08)}.it.on.nw{box-shadow:0 0 0 1px rgba(232,201,138,.4) inset}
+.it.on{background:rgba(159,184,166,.08)}.it.on.nw{box-shadow:0 0 0 1px rgba(232,201,138,.4) inset}
 .paste{display:flex;flex-direction:column;gap:12px;padding-top:40px}.paste b{font-size:24px;font-weight:700}
 .paste,.empty{animation:stIn .3s ease both}@keyframes stIn{from{opacity:0;transform:translateY(8px)}}
 .paste input{background:var(--fill-2);border:0;border-radius:10px;padding:12px;font:inherit;font-size:16px;color:var(--text);width:100%}
