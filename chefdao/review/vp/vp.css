@@ -1,0 +1,71 @@
+/* 制作单：长在全屏歌词（.plfs）里。打开时封面 / 波形 / 按钮淡出，歌词变成可勾选的清单 */
+.plfs>.fhd,.plfs>.pbody{transition:opacity .3s var(--ios),transform .4s var(--ios)}
+.plfs.vping>.fhd,.plfs.vping>.pbody{opacity:0;pointer-events:none;transform:scale(.985)}
+.plfs>.vpm.vpm{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;color:#ecebe8;opacity:0;transform:translateY(16px);transition:opacity .3s var(--ios),transform .42s var(--ios)}
+.plfs>.vpm.in.in{opacity:1;transform:none}
+.vpm [hidden]{display:none!important}
+.vpm button{touch-action:manipulation}
+.vpm button:focus-visible,.vpm input:focus-visible,.vpm textarea:focus-visible{outline:2px solid #ecebe8;outline-offset:2px}
+.vp-hd{flex:none;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;width:100%;max-width:760px;margin:0 auto}
+.vp-hd>div{flex:1;min-width:0}.vp-hd b{display:block;font-size:17px;line-height:1.3}.vp-hd small{display:block;font-size:14px;color:rgba(236,235,232,.65)}
+.vp-ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12)}
+.vp-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vp-go{flex:none;min-height:44px;padding:0 18px;border-radius:99px;background:#ecebe8;color:#141518;font-size:16px;font-weight:600;transition:opacity .2s}
+.vp-go:disabled{opacity:.35}
+.vp-sc{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.vp-in{max-width:760px;margin:0 auto;padding:8px 16px 48px}
+.vp-refs{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.vp-ref{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:12px;padding:4px 4px 4px 12px}
+.vp-ref>i{font-style:normal;flex:none;font-size:14px;color:rgba(236,235,232,.65)}
+.vp-ref .n{flex:1;min-width:0;min-height:40px;text-align:left;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vp-ref video{flex:1 1 100%;max-height:44vh;border-radius:10px;background:#000;margin:0 8px 8px 0}
+.vpm .x{flex:none;width:40px;height:40px;font-size:20px;line-height:1;color:rgba(236,235,232,.6)}
+.vp-ln{display:flex;align-items:flex-start;gap:4px}
+.vp-ck{flex:none;width:42px;height:48px;display:grid;place-items:center}
+.vp-ck i{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(236,235,232,.45);display:grid;place-items:center;transition:background-color .2s,border-color .2s}
+.vp-ck i::after{content:"";width:9px;height:5px;border:solid #141518;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg) scale(0);transition:transform .25s var(--ios)}
+.vp-ln.on .vp-ck i{background:#ecebe8;border-color:#ecebe8}
+.vp-ln.on .vp-ck i::after{transform:translateY(-1px) rotate(-45deg) scale(1)}
+.vp-tx{flex:1;min-width:0;padding:6px 0;font-size:22px;line-height:36px;font-weight:600;color:rgba(236,235,232,.6);transition:color .25s;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none}
+.vp-ln.now .vp-tx{color:#fff}
+.vp-w{cursor:pointer;padding:3px 0;transition:background-color .15s,color .15s,box-shadow .2s}
+.vp-w.mk{box-shadow:inset 0 -2px 0 #ecebe8;color:#ecebe8}
+.vp-w.s{background:#ecebe8;color:#141518;box-shadow:none}
+.vp-w.s0{border-radius:6px 0 0 6px}.vp-w.s1{border-radius:0 6px 6px 0}.vp-w.s0.s1{border-radius:6px}
+.vp-gap{height:22px}
+.vp-sec{padding:16px 0 4px 46px;font-size:14px;color:rgba(236,235,232,.6)}
+.vp-it{display:grid;grid-template-rows:1fr;margin-left:46px;transition:grid-template-rows .32s var(--ios),opacity .25s}
+.vp-it.in{animation:vpIn .4s var(--ios)}
+@keyframes vpIn{from{grid-template-rows:0fr;opacity:0}}
+.vp-it.out{grid-template-rows:0fr;opacity:0}
+.vp-it>div{overflow:hidden;min-height:0}
+.vp-itb{display:flex;align-items:flex-start;gap:4px;background:rgba(255,255,255,.1);border-radius:12px;margin:2px 0 10px;padding:8px 0 8px 12px}
+.vp-itb .e{flex:1;min-width:0;text-align:left;font-size:16px;line-height:1.6;min-height:40px}
+.vp-itb p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.vp-k{display:inline-block;font-size:14px;line-height:24px;padding:0 10px;border-radius:99px;background:rgba(255,255,255,.14);margin:2px 5px 2px 0}
+.vp-k.r{background:none;box-shadow:inset 0 0 0 1px rgba(236,235,232,.4)}
+/* 底部：平时是播放条，选中歌词后换成填写框 */
+.vp-ft{flex:none;background:rgba(22,22,24,.82);-webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3);box-shadow:inset 0 .5px 0 rgba(255,255,255,.14)}
+.vp-ft>div{max-width:760px;margin:0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.vp-ft>div:not([hidden]){animation:vpUp .34s var(--ios)}
+@keyframes vpUp{from{opacity:0;transform:translateY(18px)}}
+.vp-pl{display:flex;align-items:center;gap:12px}
+.vp-pb{flex:none;width:48px;height:48px;border-radius:50%;background:#ecebe8;color:#141518;display:grid;place-items:center}
+.vp-pb svg{width:22px;height:22px;fill:currentColor}
+.vp-pl canvas{flex:1;min-width:0;height:54px;cursor:pointer}
+.vp-pl time{flex:none;min-width:36px;text-align:right;font-size:14px;color:rgba(236,235,232,.65);font-variant-numeric:tabular-nums}
+.vp-sq{display:flex;align-items:center;gap:8px}
+.vp-sq p{flex:1;min-width:0;margin:0;font-size:16px;font-weight:600;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vp-sq small{display:block;font-size:14px;font-weight:400;color:rgba(236,235,232,.6)}
+.vp-lp{flex:none;min-height:40px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.14);font-size:15px}
+.vp-r{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+.vp-r textarea,.vp-sg input{flex:1;min-width:0;font:inherit;font-size:17px;line-height:26px;color:inherit;background:rgba(255,255,255,.1);border:0;border-radius:14px;padding:12px 14px;resize:none}
+.vp-r textarea{height:76px;max-height:160px}
+.vpm ::placeholder{color:rgba(236,235,232,.5)}
+.vp-cs{display:flex;gap:8px;margin:10px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none}.vp-cs::-webkit-scrollbar{display:none}
+.vp-cs button{flex:none;min-height:38px;padding:0 13px;border-radius:99px;font-size:15px;color:rgba(236,235,232,.8);box-shadow:inset 0 0 0 1px rgba(236,235,232,.25);max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background-color .2s,color .2s}
+.vp-cs button[aria-pressed=true]{background:#ecebe8;color:#141518;font-weight:600;box-shadow:none}
+.vp-cs .ad{background:rgba(255,255,255,.14);box-shadow:none;color:#ecebe8}
+.vp-sg{display:flex;gap:8px;margin-top:10px;animation:vpUp .3s var(--ios)}
+.vpm.sent .vp-ck,.vpm.sent .x{display:none}.vpm.sent .vp-it,.vpm.sent .vp-sec{margin-left:0;padding-left:0}
+@media (prefers-reduced-motion:reduce){.vpm,.vpm *,.plfs>.fhd,.plfs>.pbody{transition-duration:.01s!important;animation-duration:.01s!important}}

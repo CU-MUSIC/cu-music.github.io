@@ -3355,7 +3355,8 @@ async function lyrInit(key) {
   if (!S.lyrics) return lyrDraw();
   try { LYR = JSON.parse(new TextDecoder().decode(await open(key, ub64(S.lyrics)))); } catch (e) { LYR = null; }
   lyrDraw();
-  if (FS_BACK) { FS_BACK = false; playFull(); }   // 从全屏歌词里切过来的：接着全屏
+  if (FS_BACK) { FS_BACK = false; playFull(); }
+  try { if (IS_OWNER && sessionStorage.getItem('vp:open')) { sessionStorage.removeItem('vp:open'); if (miniHasLyr()) { playFull(); vpOpen($('#plfs')); } } } catch (e) {}   // 从旧的制作单网址转过来：直接打开   // 从全屏歌词里切过来的：接着全屏
 }
 // 段落（Verse / Hook / 歌手名）插在歌词里：每段标在它开始后的第一句前面，点段名 = 跳到这一段
 // 歌词里自己写了「削面」「Cam」这种歌手 / 段落名的一行：和上面的段名重复，藏起来
@@ -3579,6 +3580,14 @@ function lyrFullOld() {
   requestAnimationFrame(() => { f.classList.add('in'); lyrIdx = -2; });
   setTimeout(() => { if ($('#lyfs') === f) document.documentElement.classList.add('lyfs-done'); }, 380);   // 全屏铺满后把背后的页面藏起来，手机少合成一整页
 }
+const VPV = '20261220b';   // 改了 vp/vp.js 或 vp.css 就换
+async function vpOpen(f) {
+  if (f.querySelector('.vpm')) return;
+  if (!window.cuVP) try { await Promise.all([['link', { rel: 'stylesheet', href: '../vp/vp.css?v=' + VPV }], ['script', { src: '../vp/vp.js?v=' + VPV }]].map(([t, o]) => new Promise((ok, no) => { const n = Object.assign(document.createElement(t), o); n.onload = ok; n.onerror = no; document.head.appendChild(n); }))); } catch (e) { hud('没打开，检查网络再试'); return; }
+  if (!f.isConnected || f.querySelector('.vpm')) return;
+  const setLoop = r => { LOOP = r ? { a: r[0], b: r[1] } : { a: null, b: null }; loopUi(); }; setLoop(null);
+  window.cuVP({ host: f, slug: S.slug, title: S.title, lines: LYR.lines, off: lyrOff(), dur: dur(), peaks: P, audio: a, seek, time: curTime, setLoop, toggle, play: () => { if (a.paused && !$('#play').disabled) a.play().catch(() => {}); } });
+}
 // 全屏播放（照 Samply）：大封面 + 版本切换 + 滚动波形（播放头固定在中间，左右拖动找位置）+ Lossless + 「在 0:41 写评论」
 // 审听页里点封面或底部悬浮条进来；⌄ 或往下滑回到审听页，播放不中断
 function playFull() {
@@ -3603,6 +3612,8 @@ function playFull() {
     <button class="pcm press" id="pcm">写评论</button></div></div>`;
   document.body.appendChild(f); document.documentElement.classList.add('lyfs-on');
   if (LL && LL.some(x => x.w)) { const tb = document.createElement('button'); tb.className = 'ptu press'; tb.textContent = '修音'; tb.setAttribute('aria-label', '修音模式：点歌词里的字标出问题'); const hd = f.querySelector('.fhd'), py = hd.querySelector('.ply'); hd.insertBefore(tb, py); tb.onclick = () => { if (!a.paused) a.pause(); tuneOpen(); }; }
+  // 制作单（样稿，只有你的设备看得到）：全屏歌词里直接勾歌词写效果，代码在 vp/，点了才下载
+  if (LL && IS_OWNER && !CV) { const vb = document.createElement('button'); vb.className = 'pcm pvp press'; vb.textContent = '制作单'; const pc = f.querySelector('#pcm'), rw = document.createElement('div'); rw.className = 'pcr'; pc.before(rw); rw.append(vb, pc); vb.onclick = () => vpOpen(f); }
   if (LL) { lyrBind(f, LL); const ply = $('#ply'), lyUi = () => { ply.textContent = f.classList.contains('showly') ? '封面' : '歌词'; };
     lyUi(); ply.onclick = () => { f.classList.toggle('showly'); store.set('review:plly', f.classList.contains('showly') ? '1' : '0'); lyrIdx = -2; lyrStep(true); lyUi(); }; }
   // 版本：当前阶段的版本一排（并列备选显示成 12A 12B），点了直接切，接着原位置播
@@ -3617,7 +3628,7 @@ function playFull() {
   f.querySelector('.pbk').onclick = () => seek(curTime() - 5);
   f.querySelector('.pfw').onclick = () => seek(curTime() + 5);
   // 写评论：暂停、把时间点锁在现在，回到审听页的评论框
-  f.querySelector('.pcm').onclick = () => {
+  f.querySelector('#pcm').onclick = () => {
     if (!a.paused) a.pause(); const t = Math.floor(curTime());
     if (noTime) { noTime = false; $('#stamp').classList.remove('off'); }
     locked = t; lockedE = t; ePin = false; $('#stamp').classList.add('locked'); endUi();
