@@ -582,7 +582,9 @@ let SIDE = SIDE0, SIDEK = [];
 let SFOLD = store.get('insights:sidefold') !== '0';
 // 使用记录（只存在这台设备）：每页打开次数 + 实际停留秒数（窗口在前台、2 分钟内有操作才算），铃铛里看
 const USE = (() => { try { const u = JSON.parse(store.get('insights:use')); if (u && u.t) return u; } catch (e) {} return { since: Date.now(), t: {}, n: {} }; })();
-const useSave = () => store.set('insights:use', JSON.stringify(USE));
+let useT = 0;
+const useSave = () => { clearTimeout(useT); useT = setTimeout(() => store.set('insights:use', JSON.stringify(USE)), 3000); };   // 12-19：延后写，点按钮那一下不再同步写本机存储
+addEventListener('pagehide', () => { if (useT) { clearTimeout(useT); useT = 0; store.set('insights:use', JSON.stringify(USE)); } });
 // 2026-12-18：再记每个按钮点了几次（底栏 / 左栏 / 小切换 / 顶部按钮），键 = 手机m或电脑d : 位置 : 名字；每 6 小时传一份到 Worker（/radm/use），每周复盘看
 USE.c = USE.c || {};
 const USE_DEV = (() => { let d = store.get('insights:dev'); if (!d) { d = Math.random().toString(36).slice(2, 10); store.set('insights:dev', d); } return d; })();
