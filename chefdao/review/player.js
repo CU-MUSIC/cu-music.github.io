@@ -674,9 +674,11 @@ function enterApp(quick) {
   if (!hasCv) from.style.borderRadius = (14 / k) + 'px';   // 封面：圆角按比例（19.7%）缩下来正好≈页头 14px，不动画圆角（圆角动画每帧重绘，会卡）
   $('#app').classList.add('in');
   if (from.classList.contains('lmark') && !hasCv) { to.style.transition = 'opacity .45s ease'; setTimeout(() => { to.style.opacity = ''; }, 380); }
-  // 等缩放真正走完那一帧再换成页头封面（定时器会早一两帧，看起来像顿一下）
+  // 等缩放真正走完再交接：页头封面先在飞过来的封面底下显出来（图片有时间解码），再把上面那张淡掉；瞬间换会闪（全屏图标、阴影、圆角同一帧跳变）
   let swapped = false; const swap = () => { if (swapped) return; swapped = true; to.style.transition = 'none'; to.style.opacity = ''; requestAnimationFrame(() => { L.remove(); to.style.transition = ''; }); };
-  if (hasCv) { from.addEventListener('transitionend', e => { if (e.target === from && e.propertyName === 'transform') swap(); }); setTimeout(swap, 900); }
+  const land = () => { if (swapped) return; swapped = true; to.style.transition = 'opacity .16s linear'; to.style.opacity = '';
+    setTimeout(() => { from.style.transition = 'opacity .3s ease'; from.style.opacity = 0; setTimeout(() => { L.remove(); to.style.transition = ''; }, 340); }, 180); };
+  if (hasCv) { from.addEventListener('transitionend', e => { if (e.target === from && e.propertyName === 'transform') land(); }); setTimeout(land, 900); }
   else setTimeout(swap, 700);
   markSeg(); updateCta();
 }
