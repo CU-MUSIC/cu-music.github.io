@@ -356,7 +356,7 @@ body.dropping::after{content:"松开，上传为新版本";position:fixed;inset:
 .cumark.dao .do{fill:rgba(236,234,230,.16)}
 .lmark .cumark.dao{width:160%;margin-left:-30%}
 .wave .loading.prog .cumark.dao{width:96px;height:27px}
-.lmark.intro .dao .dl1,.lmark.intro .dao .do{animation:dao-in .8s cubic-bezier(.22,.8,.25,1) .1s both}
+.lmark.intro .dao .dl1,.lmark.intro .dao .do{animation:dao-in .8s cubic-bezier(.22,.8,.25,1) .1s backwards}
 .lmark.intro .dao .dl2{animation-delay:.2s}
 .lmark.intro .dao .do{animation-delay:.3s}
 @keyframes dao-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -371,6 +371,19 @@ body.dropping::after{content:"松开，上传为新版本";position:fixed;inset:
 .lmark.cv .lcv{opacity:1;transform:none;filter:blur(0)}
 .lmark .lcv.set{filter:none;will-change:auto;transition:none}
 .lock.leaving .art.lmark.cv{opacity:1;transition:transform .7s var(--ios);will-change:transform}
+/* 自己的设备：O 填满后移到正中并放大，封面从 O 的圈里撑开成方形；D、A 往左退场。O 和封面用同一条曲线，始终同心 */
+.lmark.daoart .cumark{transition:none}
+.lmark.daoart.cv .cumark{opacity:1;transform:none}
+.lmark.daoart .dao .dl1{transition:opacity .24s ease,transform .5s var(--ios)}
+.lmark.daoart .dao .do,.lmark.daoart .dao g{transform-box:fill-box;transform-origin:center;transition:transform .8s var(--o2c),opacity .2s ease .42s}
+.lmark.daoart{--o2c:cubic-bezier(.5,0,.15,1)}
+.lmark.daoart.cv .dao .dl1{opacity:0;transform:translateX(-16px)}
+.lmark.daoart.cv .dao .dl2{transition-delay:.04s}
+.lmark.daoart.cv .dao .do,.lmark.daoart.cv .dao g{opacity:0;transform:translateX(-87.1px) scale(1.9)}
+.lmark.daoart .lcv{filter:none;border-radius:50%;transform:translateX(43.8%) scale(.12);transition:opacity .2s ease .06s,transform .8s var(--o2c),border-radius .5s cubic-bezier(.4,0,.2,1) .3s}
+.lmark.daoart.cv .lcv{transform:none;border-radius:19.7%}
+.lmark.daoart .lcv.set{transition:none}
+@media (prefers-reduced-motion:reduce){.lmark.daoart .lcv{transform:none;border-radius:19.7%;transition:opacity .4s ease}.lmark.daoart.cv .dao .dl1,.lmark.daoart.cv .dao .do,.lmark.daoart.cv .dao g{transform:none}}
 .lock .lbg{position:absolute;left:50%;top:42%;width:34vmax;height:34vmax;margin:-17vmax 0 0 -17vmax;z-index:-1;background:center/cover no-repeat;filter:blur(22px) saturate(1.25);will-change:opacity,transform;opacity:0;pointer-events:none;
   transform:scale(3.3);transition:opacity 1.6s cubic-bezier(.22,.8,.25,1),transform 2.4s cubic-bezier(.22,.8,.25,1)}
 .lock.hascv .lbg{opacity:.24;transform:scale(3.2)}

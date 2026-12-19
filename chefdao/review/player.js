@@ -161,7 +161,7 @@ function runMark(box, state) {
     const step = now => {
       const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
       const cap = state.done ? 1 : OWN_MARK ? Math.min(.98, state.p) : Math.min(.92, state.p + .12);   // O 进度环照实显示，不跑在下载前面
-      const room = cap - u, base = dt / TL * (state.fast ? 2 : 1);
+      const room = cap - u, base = dt / TL * (state.fast ? 2 : OWN_MARK && state.done ? 1.8 : 1);   // DAO 后面还有封面撑开那一段，下载完就收快一点，总时长和以前差不多
       u = Math.min(cap, u + base * Math.max(.06, Math.min(1, room * 5)));
       paintMark(box, u);
       if (u >= 1) return done();
@@ -172,7 +172,7 @@ function runMark(box, state) {
 }
 document.body.innerHTML = `
 <div class="lock" id="lock">
-  <div class="art lmark intro">${MARK}</div>
+  <div class="art lmark intro${OWN_MARK ? ' daoart' : ''}">${MARK}</div>
   <h1 id="lt" class="scr" aria-label="CU MUSIC"></h1>
   <div class="by" id="by">CU MUSIC</div>
   <div class="ask" id="ask">输入密码收听</div>
@@ -345,15 +345,23 @@ const pin = $('#pin'), dots = [...document.querySelectorAll('#dots i')];
 const focusPin = () => pin.focus({ preventScroll: true });
 $('#dots').onclick = focusPin; $('#lock').onclick = focusPin;
 // 欢迎页封面：有封面就在 C 标上淡入（图片解码好才开始，不会半张半张地出），背后铺一层很淡的封面模糊光；没封面保持原样
+// 自己的设备：先只铺背后的光，封面等 O 填满后从 O 的圆心里长出来（coverIn，和歌名解码同时走，不多等）
+let coverIn = async () => {};
 if (S.cover) (() => {
   const L = $('#lock'), art = L.querySelector('.art'), cv = document.createElement('div'), bg = document.createElement('div');
   cv.className = 'lcv'; bg.className = 'lbg'; art.appendChild(cv); L.prepend(bg);
   const im = new Image(); im.decoding = 'async'; im.src = API_BASE + S.cover;
-  (im.decode ? im.decode() : new Promise((ok, no) => { im.onload = ok; im.onerror = no; })).then(() => {
+  const ready = (im.decode ? im.decode() : new Promise((ok, no) => { im.onload = ok; im.onerror = no; })).then(() => {
     if (!L.isConnected || L.classList.contains('leaving')) return;
     const u = 'url("' + im.src + '")'; cv.style.backgroundImage = u; bg.style.backgroundImage = u;
+    if (OWN_MARK) { next(() => next(() => L.classList.add('hascv'))); return true; }
     next(() => next(() => { art.classList.add('cv'); L.classList.add('hascv'); setTimeout(() => cv.classList.add('set'), 1250); }));   // 淡入完就去掉模糊层，之后缩放只剩纯位移
   }).catch(() => {});
+  if (OWN_MARK) coverIn = async () => {
+    const ok = await Promise.race([ready, new Promise(r => setTimeout(r, 600))]);   // 封面还没下好最多等 0.6 秒，等不到就按没封面进
+    if (!ok || !L.isConnected) return;
+    void cv.offsetWidth; art.classList.add('cv'); await new Promise(r => setTimeout(r, 830)); cv.classList.add('set');
+  };
 })();
 // 手机键盘弹出时，iOS 不会缩小 fixed 的解锁页，密码点会被键盘挡住：跟着可见区域缩，内容整体上移
 if (window.visualViewport) {
@@ -390,7 +398,7 @@ async function tryUnlock(pw, typed) {
     if (S.artist) { const by = $('#by'); by.classList.add('hi'); by.textContent = '欢迎，' + S.artist; }
     const minWait = new Promise(r => setTimeout(r, typed ? 900 : 650));
     await Promise.all([loadAudio(key), minWait]);
-    await scr.decode();   // 进入前一刻才解出歌名，解完马上进
+    await Promise.all([scr.decode(), coverIn()]);   // 进入前一刻才解出歌名，解完马上进
     enterApp();
     clientFb();
     ownerTools();
