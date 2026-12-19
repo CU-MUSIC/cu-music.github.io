@@ -351,6 +351,15 @@ body.dropping::after{content:"松开，上传为新版本";position:fixed;inset:
 .lmark.intro .r0b{animation-delay:.55s}
 @keyframes cu-draw{from{stroke-dashoffset:1;opacity:0}8%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
 @media (prefers-reduced-motion:reduce){.lmark.intro .r0{animation:none}}
+/* 自己的设备：DAO 字标。底下一层细线轮廓，上面一层实心字用柔边遮罩从左扫到右（--s 由 paintMark 写） */
+.cumark.dao{position:relative;display:block}
+.cumark.dao svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cumark.dao .r0{stroke-width:1.1;stroke-linejoin:round;stroke-dasharray:1}
+.cumark.dao .df{--s:0%;-webkit-mask-image:linear-gradient(100deg,#000 calc(var(--s) - 30%),transparent var(--s));mask-image:linear-gradient(100deg,#000 calc(var(--s) - 30%),transparent var(--s))}
+.cumark.dao .df path{fill:var(--text);stroke:none}
+.lmark .cumark.dao{width:160%;margin-left:-30%}
+.lmark .cumark.dao .r0{stroke:rgba(236,234,230,.34)}
+.wave .loading.prog .cumark.dao{width:96px;height:27px}
 .lock.leaving .art.lmark{transition:transform .7s var(--ios),opacity .5s ease .2s;opacity:0}
 /* 欢迎页封面：C 标收起、封面从轻微模糊 + 略小淡入；只动 opacity / transform / filter，不改布局 */
 .lmark .cumark{transition:opacity .5s ease,transform .9s cubic-bezier(.22,.8,.25,1)}
