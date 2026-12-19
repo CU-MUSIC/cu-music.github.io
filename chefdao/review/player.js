@@ -229,7 +229,7 @@ document.body.innerHTML = `
   <div class="fdue" id="fdue" hidden></div>
   <div class="finbar" id="finBar" hidden></div>
   <div class="okbar" id="okbar" hidden></div>
-  <div class="pnotice" id="pnotice" hidden></div><button class="pnedit press" id="pnedit" hidden></button>
+  <div class="pnotice" id="pnotice" hidden></div><button class="pnedit press" id="pnedit" hidden></button><button class="vpent press" id="vpEnt" hidden></button>
   <section class="lyr" id="lyr" hidden></section>
   <div class="sect">评论<button class="mename press" id="meName"></button><span class="r" id="tipline">听到想改的地方，直接写</span></div>
   <div class="vfocus" id="vfocus" hidden></div>
@@ -1168,26 +1168,32 @@ function clipUi() {
 }
 const putPart = (url, blob, onp) => new Promise((ok, no) => { const x = new XMLHttpRequest(); if (CLIP) CLIP.xhr = x; x.open('PUT', url); x.upload.onprogress = e => onp(e.loaded);
   x.onload = () => { try { const j = JSON.parse(x.responseText); j.ok ? ok(j) : no(new Error('part')); } catch (e) { no(e); } }; x.onerror = x.onabort = () => no(new Error('net')); x.send(blob); });
+const clipErr = e => e.message === 'big' ? '录屏超过 400MB，剪短一点再传' : e.message === 'full' ? '录屏空间暂时满了，可以先发到微信' : '录屏没传上，检查网络再试';
+// 分块传一个录屏，onp(百分比)；返回 { id, size }。评论和制作单共用
+async function clipSend(file, onp) {
+  const jp = (u, o) => fetch(API_BASE + u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: WK, ...o }) }).then(r => r.json());
+  const st = await jp('/clip/start', { slug: S.slug, lid, size: file.size, mime: file.type || 'video/mp4' });
+  if (!st.ok) throw new Error(st.e || 'start');
+  const parts = []; let sent = 0;
+  for (let n = 1, off = 0; off < file.size; n++, off += st.part) {
+    const blob = file.slice(off, off + st.part);
+    const j = await putPart(API_BASE + '/clip/part?id=' + st.id + '&u=' + encodeURIComponent(st.uploadId) + '&n=' + n + '&k=' + encodeURIComponent(WK), blob, l => { try { onp(Math.min(99, Math.floor((sent + l) / file.size * 100))); } catch (e) {} });
+    sent += blob.size; parts.push({ partNumber: n, etag: j.etag }); onp(Math.min(99, Math.floor(sent / file.size * 100)));
+  }
+  const d = await jp('/clip/done', { id: st.id, uploadId: st.uploadId, parts });
+  if (!d.ok) throw new Error(d.e || 'done');
+  return { id: st.id, size: d.size };
+}
 async function clipUp(file) {
   if (!file) return; if (!WK) { alert('这个页面暂时传不了录屏'); return; }
   if (file.size > 400 * 1048576) { alert('录屏超过 400MB，剪短一点或降低画质再传'); return; }
   const me = CLIP = { name: file.name || '录屏', size: file.size, pct: 0 }; clipUi();
   try {
-    const st = await (await fetch(API_BASE + '/clip/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: WK, slug: S.slug, lid, size: file.size, mime: file.type || 'video/mp4' }) })).json();
-    if (!st.ok) throw new Error(st.e || 'start');
-    const parts = []; let sent = 0;
-    for (let n = 1, off = 0; off < file.size; n++, off += st.part) {
-      const blob = file.slice(off, off + st.part);
-      const j = await putPart(API_BASE + '/clip/part?id=' + st.id + '&u=' + encodeURIComponent(st.uploadId) + '&n=' + n + '&k=' + encodeURIComponent(WK), blob,
-        l => { if (CLIP === me) { me.pct = Math.min(99, Math.floor((sent + l) / file.size * 100)); clipUi(); } });
-      sent += blob.size; parts.push({ partNumber: n, etag: j.etag }); if (CLIP !== me) throw new Error('cancel');
-    }
-    const d = await (await fetch(API_BASE + '/clip/done', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: WK, id: st.id, uploadId: st.uploadId, parts }) })).json();
-    if (!d.ok) throw new Error(d.e || 'done');
-    if (CLIP === me) { me.id = st.id; me.size = d.size; clipUi(); }
+    const d = await clipSend(file, p => { if (CLIP !== me) throw new Error('cancel'); me.pct = p; clipUi(); });
+    if (CLIP === me) { me.id = d.id; me.size = d.size; clipUi(); }
   } catch (e) {
     if (CLIP !== me || e.message === 'cancel') return;
-    CLIP = null; clipUi(); alert(e.message === 'big' ? '录屏超过 400MB，剪短一点再传' : e.message === 'full' ? '录屏空间暂时满了，可以先发到微信' : '录屏没传上，检查网络再试');
+    CLIP = null; clipUi(); alert(clipErr(e));
   }
 }
 $('#clipB').onclick = () => { try { store.set('review:cliptip', '9'); } catch (e) {} $('#clipTip').hidden = true; $('#clipF').click(); };
@@ -1227,6 +1233,16 @@ function decorate(row, r) {
   }
 }
 // 单曲公告：你在这首歌页面上写的留言，不是评论、没有时间点，显示在评论区上方；只有你的设备能编辑
+// 人声制作单：你在单子里打开「客户可见」后，客户才看到入口；你自己一直看得到。VP = { open, sent, n }
+let VP = null;
+const vpCan = () => miniHasLyr() && !S.helper && (IS_OWNER || !!(VP && VP.open));
+function vpUi() {
+  const b = $('#vpEnt'); if (!b) return; const on = vpCan(); b.hidden = !on; if (!on) return;
+  const v = VP || {}, n = v.n || 0;
+  b.innerHTML = `<b>人声制作单</b><span>${v.sent ? '已提交 · ' + n + ' 处' : n ? '已标 ' + n + ' 处 · 未提交' : '勾选歌词，写下想要的效果'}${IS_OWNER && !v.open ? ' · 客户不可见' : ''}</span>`;
+  b.onclick = () => { playFull(); vpOpen($('#plfs')); };
+  try { if (sessionStorage.getItem('vp:open') === S.slug) { sessionStorage.removeItem('vp:open'); b.onclick(); } } catch (e) {}   // 从 vp/#歌码 链接进来的：直接打开
+}
 let NOTICE = '';
 function drawNotice() {
   const pn = $('#pnotice'), eb = $('#pnedit'); if (!pn || !eb) return;
@@ -1251,7 +1267,7 @@ async function loadReplies() {
     ONOTES = j.onotes || [];
     OTHERS = j.others || [];
     MSGS = j.msgs || [];
-    NOTICE = (j.notice && j.notice.text) || ''; drawNotice();
+    NOTICE = (j.notice && j.notice.text) || ''; drawNotice(); VP = j.vp || VP; vpUi();
     verCheck(); newsCheck();
     render();
   } catch (e) {}
@@ -3356,7 +3372,7 @@ async function lyrInit(key) {
   try { LYR = JSON.parse(new TextDecoder().decode(await open(key, ub64(S.lyrics)))); } catch (e) { LYR = null; }
   lyrDraw();
   if (FS_BACK) { FS_BACK = false; playFull(); }
-  try { if (IS_OWNER && sessionStorage.getItem('vp:open')) { sessionStorage.removeItem('vp:open'); if (miniHasLyr()) { playFull(); vpOpen($('#plfs')); } } } catch (e) {}   // 从旧的制作单网址转过来：直接打开   // 从全屏歌词里切过来的：接着全屏
+  vpUi();
 }
 // 段落（Verse / Hook / 歌手名）插在歌词里：每段标在它开始后的第一句前面，点段名 = 跳到这一段
 // 歌词里自己写了「削面」「Cam」这种歌手 / 段落名的一行：和上面的段名重复，藏起来
@@ -3580,13 +3596,16 @@ function lyrFullOld() {
   requestAnimationFrame(() => { f.classList.add('in'); lyrIdx = -2; });
   setTimeout(() => { if ($('#lyfs') === f) document.documentElement.classList.add('lyfs-done'); }, 380);   // 全屏铺满后把背后的页面藏起来，手机少合成一整页
 }
-const VPV = '20261220b';   // 改了 vp/vp.js 或 vp.css 就换
+const VPV = '20261220c';   // 改了 vp/vp.js 或 vp.css 就换
 async function vpOpen(f) {
-  if (f.querySelector('.vpm')) return;
+  if (!f || f.querySelector('.vpm')) return;
   if (!window.cuVP) try { await Promise.all([['link', { rel: 'stylesheet', href: '../vp/vp.css?v=' + VPV }], ['script', { src: '../vp/vp.js?v=' + VPV }]].map(([t, o]) => new Promise((ok, no) => { const n = Object.assign(document.createElement(t), o); n.onload = ok; n.onerror = no; document.head.appendChild(n); }))); } catch (e) { hud('没打开，检查网络再试'); return; }
   if (!f.isConnected || f.querySelector('.vpm')) return;
   const setLoop = r => { LOOP = r ? { a: r[0], b: r[1] } : { a: null, b: null }; loopUi(); }; setLoop(null);
-  window.cuVP({ host: f, slug: S.slug, title: S.title, lines: LYR.lines, off: lyrOff(), dur: dur(), peaks: P, audio: a, seek, time: curTime, setLoop, toggle, play: () => { if (a.paused && !$('#play').disabled) a.play().catch(() => {}); } });
+  const hd = { 'Content-Type': 'application/json', ...(IS_OWNER ? { Authorization: 'Bearer ' + store.get('insights:key') } : {}) };
+  // 接口：4xx 也有 { ok:false, e } ，网络断了 / 服务端出错才抛
+  const call = async (u, o) => { const r = await (o ? fetch(API_BASE + u, { method: 'POST', headers: hd, body: JSON.stringify({ slug: S.slug, k: WK, lid, ...o }) }) : fetch(API_BASE + u + '?s=' + S.slug + '&k=' + encodeURIComponent(WK), { headers: IS_OWNER ? { Authorization: hd.Authorization } : {}, cache: 'no-store' })); if (r.status >= 500 || r.status === 429) throw new Error('net'); return r.json(); };
+  window.cuVP({ owner: IS_OWNER, call, upload: clipSend, clipErr, clipUrl: id => API_BASE + '/clip?id=' + id, hud, onstate: v => { VP = v; vpUi(); }, host: f, slug: S.slug, title: S.title, lines: LYR.lines, off: lyrOff(), dur: dur(), peaks: P, audio: a, seek, time: curTime, setLoop, toggle, play: () => { if (a.paused && !$('#play').disabled) a.play().catch(() => {}); } });
 }
 // 全屏播放（照 Samply）：大封面 + 版本切换 + 滚动波形（播放头固定在中间，左右拖动找位置）+ Lossless + 「在 0:41 写评论」
 // 审听页里点封面或底部悬浮条进来；⌄ 或往下滑回到审听页，播放不中断
@@ -3612,8 +3631,8 @@ function playFull() {
     <button class="pcm press" id="pcm">写评论</button></div></div>`;
   document.body.appendChild(f); document.documentElement.classList.add('lyfs-on');
   if (LL && LL.some(x => x.w)) { const tb = document.createElement('button'); tb.className = 'ptu press'; tb.textContent = '修音'; tb.setAttribute('aria-label', '修音模式：点歌词里的字标出问题'); const hd = f.querySelector('.fhd'), py = hd.querySelector('.ply'); hd.insertBefore(tb, py); tb.onclick = () => { if (!a.paused) a.pause(); tuneOpen(); }; }
-  // 制作单（样稿，只有你的设备看得到）：全屏歌词里直接勾歌词写效果，代码在 vp/，点了才下载
-  if (LL && IS_OWNER && !CV) { const vb = document.createElement('button'); vb.className = 'pcm pvp press'; vb.textContent = '制作单'; const pc = f.querySelector('#pcm'), rw = document.createElement('div'); rw.className = 'pcr'; pc.before(rw); rw.append(vb, pc); vb.onclick = () => vpOpen(f); }
+  // 人声制作单：全屏歌词里直接勾歌词写效果，代码在 vp/，点了才下载
+  if (LL && vpCan()) { const vb = document.createElement('button'); vb.className = 'pcm pvp press'; vb.textContent = '制作单'; const pc = f.querySelector('#pcm'), rw = document.createElement('div'); rw.className = 'pcr'; pc.before(rw); rw.append(vb, pc); vb.onclick = () => vpOpen(f); }
   if (LL) { lyrBind(f, LL); const ply = $('#ply'), lyUi = () => { ply.textContent = f.classList.contains('showly') ? '封面' : '歌词'; };
     lyUi(); ply.onclick = () => { f.classList.toggle('showly'); store.set('review:plly', f.classList.contains('showly') ? '1' : '0'); lyrIdx = -2; lyrStep(true); lyUi(); }; }
   // 版本：当前阶段的版本一排（并列备选显示成 12A 12B），点了直接切，接着原位置播

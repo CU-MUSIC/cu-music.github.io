@@ -1,7 +1,8 @@
 // 制作单：长在全屏歌词里。勾歌词 → 写想要的效果（自定义优先，常用效果只是快捷键）→ 挂参考。
-// 单子跟着歌走、不跟版本。还是样稿：只有自己的设备看得到，只存本机（localStorage vp:歌码），录屏只在当前页里
-// 由 player.js 调用：cuVP({ host, slug, title, lines, off, dur, peaks, audio, seek, time, setLoop, toggle, play, onclose })
-window.cuVP = C => {
+// 单子跟着歌走、不跟版本，存服务端（/vp）。客户：没提交能改，提交后锁定；你：能开关客户可见、重新打开、标做完
+// 存法：本地这份和服务端上次那份逐条比，只传有变化的几条，别人同时加的不会被盖掉；没传上的记在本机，下次接着传
+// 由 player.js 调用：cuVP({ owner, call, upload, clipUrl, host, slug, title, lines, off, dur, peaks, audio, seek, time, setLoop, toggle, play, onstate })
+window.cuVP = async C => {
   const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
   const FX = ['升调', '降调', '卡顿', '电话音', '失真', '反转'];
@@ -12,15 +13,13 @@ window.cuVP = C => {
     const tok = x.w && x.w.map(u => u[0]).join('') === x.x ? x.w.map(u => ({ x: u[0], s: t + u[1], e: t + u[1] + Math.max(.12, u[2]) })) : (txt.match(/[A-Za-z0-9'’\-]+\s*|\s+|[^\sA-Za-z0-9]/g) || []).map((c, j, a) => ({ x: c, s: t == null ? null : t + (e - t) * j / a.length, e: t == null ? null : t + (e - t) * (j + 1) / a.length }));
     return { txt, t, e, tok, hd: GAP.test(txt) || /^[\[【(（].*[\]】)）]$/.test(txt) };
   });
-  const KEY = 'vp:' + C.slug, files = window.__vpFiles = window.__vpFiles || new Map(), uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-  let D = { refs: [], items: [], sent: 0 }; try { D = { ...D, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
-  // 歌词改过、位置对不上的条目不画（不删数据）
-  const okAt = t => { const a = L[t.a[0]], b = L[t.b[0]]; return a && b && a.tok[t.a[1]] && b.tok[t.b[1]]; }, items = () => D.items.filter(okAt);
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
+  const KEY = 'vpq:' + C.slug, uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  let D = { refs: [], items: [], sent: 0, open: 0 }, ready = false;
+  const items = () => D.items.filter(t => !t.lost), up = new Map();   // up：正在传的录屏 参考 id → 百分比
 
-  const el = document.createElement('div'); el.className = 'vpm'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '制作单');
-  el.innerHTML = `<header class="vp-hd"><button class="vp-ic press" data-a="close" aria-label="返回歌词">${ic('M15 5l-7 7 7 7')}</button><div><b>制作单</b><small></small></div><button class="vp-go press" data-a="send">提交</button></header>
-    <div class="vp-sc"><div class="vp-in"><div class="vp-refs"></div><div class="vp-ly"></div></div></div>
+  const el = document.createElement('div'); el.className = 'vpm'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '人声制作单');
+  el.innerHTML = `<header class="vp-hd"><button class="vp-ic press" data-a="close" aria-label="返回歌词">${ic('M15 5l-7 7 7 7')}</button><div><b>人声制作单</b><small></small></div><button class="vp-go press" data-a="send">提交</button></header>
+    <div class="vp-sc"><div class="vp-in"><div class="vp-own"${C.owner ? '' : ' hidden'}><button class="press" data-a="open" aria-pressed="false"></button><button class="press" data-a="link">复制链接</button></div><div class="vp-refs"></div><div class="vp-ly"></div></div></div>
     <footer class="vp-ft"><div class="vp-pl"><button class="vp-pb press" data-a="play"></button><canvas></canvas><time>0:00</time></div>
       <div class="vp-ed" hidden><div class="vp-sq"><p></p><button class="vp-lp press" data-a="loop">听这段</button><button class="x" data-a="clear" aria-label="取消选择">×</button></div>
         <div class="vp-r"><textarea maxlength="500" placeholder="想要的效果或感觉" aria-label="想要的效果或感觉"></textarea><button class="vp-go press" data-a="add">加入</button></div>
@@ -33,19 +32,49 @@ window.cuVP = C => {
   const cmp = (p, q) => p[0] - q[0] || p[1] - q[1], inR = (p, r) => cmp(p, r.a) >= 0 && cmp(p, r.b) <= 0, last = i => [i, L[i].tok.length - 1];
   const quote = r => { const o = []; for (let i = r.a[0]; i <= r.b[0]; i++) if (!L[i].hd) o.push(L[i].tok.filter((_, j) => inR([i, j], r)).map(x => x.x).join('').trim()); return o.join(' / '); };
   const span = r => { const a = L[r.a[0]].tok[r.a[1]], b = L[r.b[0]].tok[r.b[1]]; return a && b && a.s != null && b.e != null ? [a.s, b.e] : null; };
+  // 歌词后来改过：按勾选时的原文重新找位置；找不到的放最上面，只显示原文
+  const bare = s => String(s).replace(/[\s/]+/g, ''), flat = []; L.forEach((l, i) => { if (!l.hd) l.tok.forEach((k, j) => [...bare(k.x)].forEach(c => flat.push([c, i, j]))); });
+  const flatS = flat.map(x => x[0]).join('').length === flat.length ? flat.map(x => x[0]).join('') : '';
+  function place(t) { const a = L[t.a[0]], b = L[t.b[0]], q = bare(t.q || ''); t.lost = false;
+    if (a && b && a.tok[t.a[1]] && b.tok[t.b[1]] && (!q || bare(quote(t)) === q)) return t;
+    let best = -1; if (q && flatS) for (let k = flatS.indexOf(q); k >= 0; k = flatS.indexOf(q, k + 1)) if (best < 0 || Math.abs(flat[k][1] - t.a[0]) < Math.abs(flat[best][1] - t.a[0])) best = k;
+    if (best < 0) { t.lost = true; return t; }
+    t.a = flat[best].slice(1); t.b = flat[best + q.length - 1].slice(1); return t; }
+
+  /* 存服务端 */
+  const srv = new Map(); let saving = false, st = 0, bad = false;
+  const pack = () => { const m = new Map(); D.refs.forEach(r => { if (!up.has(r.id)) m.set(r.id, JSON.stringify({ id: r.id, k: 'r', name: r.name, v: r.v || '' })); });
+    D.items.forEach(t => { const s = !t.lost && span(t); m.set(t.id, JSON.stringify({ id: t.id, k: 'i', a: t.a, b: t.b, q: t.lost ? t.q : quote(t), ...(s ? { t0: s[0], t1: s[1] } : {}), note: t.note || '', fx: t.fx, refs: t.refs })); }); return m; };
+  const diff = () => { const m = pack(), put = [], del = []; m.forEach((v, k) => { if (srv.get(k) !== v) put.push(JSON.parse(v)); }); srv.forEach((v, k) => { if (!m.has(k) && !up.has(k)) del.push(k); }); return { put, del, m }; };
+  const keep = d => { try { d.put.length || d.del.length ? localStorage.setItem(KEY, JSON.stringify({ put: d.put, del: d.del })) : localStorage.removeItem(KEY); } catch (e) {} };
+  function save() { if (!ready) return; const d = diff(); keep(d); clearTimeout(st); if (d.put.length || d.del.length) st = setTimeout(flush, 500); }
+  async function flush() {
+    clearTimeout(st); if (saving) { st = setTimeout(flush, 400); return false; }
+    const d = diff(); if (!d.put.length && !d.del.length) { keep(d); return true; } saving = true; const put = d.put.slice(0, 80), del = d.del.slice(0, 80);
+    try { const j = await C.call('/vp', { put, del });
+      if (!j.ok) { if (j.e === 'sent' || j.e === 'off') { try { localStorage.removeItem(KEY); } catch (e) {} C.hud(j.e === 'sent' ? '制作单已提交，不能再改' : '制作单已关闭'); await pull(); draw(); return false; } if (j.e === 'full') C.hud('这份制作单已经满了'); throw 0; }
+      put.forEach(x => srv.set(x.id, d.m.get(x.id))); del.forEach(x => srv.delete(x)); bad = false; keep(diff());
+    } catch (e) { bad = true; st = setTimeout(flush, 5000); } finally { saving = false; head(); }
+    if (bad) return false; const more = diff(); return more.put.length || more.del.length ? flush() : true;
+  }
+  async function pull() { const j = await C.call('/vp'); if (!j.ok) throw 0; load(j); }
+  function load(j) { D.open = j.open; D.sent = j.sent; srv.clear(); const it = j.items.map(x => ({ ...x }));
+    D.refs = it.filter(x => x.k === 'r').map(x => ({ id: x.id, name: x.name, v: x.v || '' })); D.items = it.filter(x => x.k === 'i').map(x => place({ id: x.id, a: x.a, b: x.b, q: x.q, note: x.note || '', fx: x.fx || [], refs: (x.refs || []).filter(r => D.refs.some(y => y.id === r)), done: x.done }));
+    sort(); pack().forEach((v, k) => srv.set(k, v)); }
+  const sort = () => D.items.sort((x, y) => cmp(x.a, y.a));
   const refNo = id => D.refs.findIndex(x => x.id === id) + 1, lineEl = i => $(`.vp-ln[data-i="${i}"]`);
 
   function drawRefs() {
-    $('.vp-refs').innerHTML = D.refs.map((r, i) => `<div class="vp-ref" data-id="${r.id}"><i>参考 ${i + 1}</i><button class="n">${esc(r.name)}</button><button class="x" aria-label="删除参考 ${i + 1}">×</button></div>`).join('');
+    $('.vp-refs').innerHTML = D.refs.map((r, i) => `<div class="vp-ref" data-id="${r.id}"><i>参考 ${i + 1}</i><button class="n">${esc(r.name)}</button>${up.has(r.id) ? `<i class="pc">${up.get(r.id)}%</i>` : r.v ? '<i>▶</i>' : ''}<button class="x" aria-label="删除参考 ${i + 1}">×</button></div>`).join('');
     $$('.vp-ref').forEach(d => { const r = D.refs.find(x => x.id === d.dataset.id);
-      d.querySelector('.n').onclick = () => { if (/^https?:\/\//.test(r.name)) return window.open(r.name, '_blank', 'noopener'); const v = d.querySelector('video'), f = files.get(r.id); if (v) return v.remove(); if (!f) return;
-        au.pause(); const n = document.createElement('video'); n.controls = true; n.playsInline = true; n.src = f; d.appendChild(n); n.play().catch(() => {}); };
-      d.querySelector('.x').onclick = () => { const bk = JSON.stringify(D); D.refs = D.refs.filter(x => x !== r); D.items.forEach(t => t.refs = t.refs.filter(x => x !== r.id)); D.items = D.items.filter(t => t.fx.length || t.refs.length || t.note); rf.delete(r.id); draw(); undo('已删除参考', bk); }; });
+      d.querySelector('.n').onclick = () => { if (/^https?:\/\//.test(r.name)) return window.open(r.name, '_blank', 'noopener'); const v = d.querySelector('video'); if (v) return v.remove(); if (!r.v) return;
+        au.pause(); const n = document.createElement('video'); n.controls = true; n.playsInline = true; n.src = C.clipUrl(r.v); n.onerror = () => { n.remove(); C.hud('这个录屏打不开'); }; d.appendChild(n); n.play().catch(() => {}); };
+      d.querySelector('.x').onclick = () => { const bk = JSON.stringify(D); D.refs = D.refs.filter(x => x !== r); D.items.forEach(t => t.refs = t.refs.filter(x => x !== r.id)); D.items = D.items.filter(t => t.fx.length || t.refs.length || t.note); rf.delete(r.id); const u = up.delete(r.id); draw(); if (!u) undo('已删除参考', bk); }; });
   }
-  const itemHtml = t => `<div class="vp-it${fresh === t.id ? ' in' : ''}" data-id="${t.id}"><div><div class="vp-itb"><button class="e">${t.note ? `<p>${esc(t.note)}</p>` : ''}${t.fx.map(f => `<span class="vp-k">${esc(f)}</span>`).join('')}${t.refs.map(r => `<span class="vp-k r">参考 ${refNo(r)}</span>`).join('')}</button><button class="x" aria-label="删除这条">×</button></div></div></div>`;
+  const itemHtml = t => `<div class="vp-it${fresh === t.id ? ' in' : ''}${t.done ? ' dn' : ''}" data-id="${t.id}"><div><div class="vp-itb">${C.owner && D.sent ? `<button class="vp-dn press" aria-pressed="${!!t.done}" aria-label="标记做完"><i></i></button>` : ''}<button class="e">${t.lost ? `<p class="lq">「${esc(t.q || '')}」</p>` : ''}${t.note ? `<p>${esc(t.note)}</p>` : ''}${t.fx.map(f => `<span class="vp-k">${esc(f)}</span>`).join('')}${t.refs.map(r => `<span class="vp-k r">参考 ${refNo(r)}</span>`).join('')}</button><button class="x" aria-label="删除这条">×</button></div></div></div>`;
   function drawLy() {
     const I = items();
-    $('.vp-ly').innerHTML = L.map((l, i) => l.hd ? (GAP.test(l.txt) ? '<div class="vp-gap"></div>' : `<div class="vp-sec">${esc(l.txt)}</div>`)
+    $('.vp-ly').innerHTML = D.items.filter(t => t.lost).map(itemHtml).join('') + L.map((l, i) => l.hd ? (GAP.test(l.txt) ? '<div class="vp-gap"></div>' : `<div class="vp-sec">${esc(l.txt)}</div>`)
       : `<div class="vp-ln" data-i="${i}"><button class="vp-ck" aria-label="选整句：${esc(l.txt)}"><i></i></button><div class="vp-tx">${l.tok.map((k, j) => `<span class="vp-w${I.some(t => inR([i, j], t)) ? ' mk' : ''}" data-j="${j}">${esc(k.x)}</span>`).join('')}</div></div>` + I.filter(t => t.b[0] === i).map(itemHtml).join('')).join('');
     fresh = null; at = -2; paint(); follow(false);
   }
@@ -63,7 +92,10 @@ window.cuVP = C => {
   }
   function drawEd() { const up = !!sel && !D.sent; if (ed.hidden === up) { ed.hidden = !up; $('.vp-pl').hidden = up; } if (!up) return;
     const sp = span(sel); $('.vp-sq p').innerHTML = esc(quote(sel)) + (sp ? `<small>${fmt(sp[0])}–${fmt(sp[1])}</small>` : ''); $('[data-a=loop]').hidden = !sp; playUi(); drawChips(); okUi(); }
-  function head() { const n = items().length; $('.vp-hd small').textContent = C.title + (D.sent ? ' · 已提交 ' : ' · 已标 ') + n + ' 处'; const b = $('[data-a=send]'); b.textContent = D.sent ? '重新打开' : '提交'; b.disabled = !n; el.classList.toggle('sent', !!D.sent); }
+  let sure = 0;
+  function head() { const n = D.items.length, dn = D.items.filter(t => t.done).length; $('.vp-hd small').textContent = bad ? '没存上，正在重试' : sure ? '提交后不能再修改' : C.title + (D.sent ? ' · 已提交 ' + n + ' 处' + (dn ? ' · 完成 ' + dn : '') : ' · 已标 ' + n + ' 处');
+    const b = $('[data-a=send]'); b.hidden = !!D.sent && !C.owner; b.textContent = D.sent ? '重新打开' : up.size ? '上传中' : sure ? '确定提交' : '提交'; b.disabled = !n || !!up.size || !ready; el.classList.toggle('sent', !!D.sent);
+    const o = $('[data-a=open]'); o.textContent = '客户可见：' + (D.open ? '开' : '关'); o.setAttribute('aria-pressed', !!D.open); C.onstate({ open: D.open, sent: D.sent, n }); }
   function draw() { save(); drawRefs(); drawLy(); drawEd(); head(); wave(); }
   function stopLoop() { if (loop) { loop = false; C.setLoop(null); au.pause(); } }
   function setSel(s) { const was = !!sel; sel = s; if (!s) { edit = null; fx = new Set(); rf = new Set(); ta.value = ''; $('.vp-sg').hidden = true; stopLoop(); } else if (loop) { const p = span(s); p ? C.setLoop(p) : stopLoop(); }
@@ -80,23 +112,39 @@ window.cuVP = C => {
     const w = e.target.closest('.vp-w'), ck = e.target.closest('.vp-ck'), it = e.target.closest('.vp-it');
     if (ck) { const i = +ck.parentNode.dataset.i; return tap([i, 0], last(i)); }
     if (w) { const p = pos(w); if (D.sent) { const t = L[p[0]].tok[p[1]].s; if (t != null) { C.seek(t); C.play(); } return; } return tap(p, p); }
+    if (it && e.target.closest('.vp-dn')) { const t = D.items.find(x => x.id === it.dataset.id), v = t.done ? 0 : 1, show = () => { it.classList.toggle('dn', !!t.done); it.querySelector('.vp-dn').setAttribute('aria-pressed', !!t.done); head(); };
+      t.done = v; show(); C.call('/vp', { done: { id: t.id, v } }).then(j => { if (!j.ok) throw 0; }).catch(() => { t.done = v ? 0 : 1; show(); C.hud('没存上，再点一次'); }); return; }
     if (!it || D.sent) return; const t = D.items.find(x => x.id === it.dataset.id);
     if (e.target.closest('.x')) { const bk = JSON.stringify(D); it.classList.add('out'); setTimeout(() => { D.items = D.items.filter(x => x !== t); if (edit === t.id) setSel(null); draw(); undo('已删除', bk); }, 300); return; }
+    if (t.lost) return;
     setSel(null); edit = t.id; fx = new Set(t.fx); rf = new Set(t.refs); ta.value = t.note || ''; setSel({ a: t.a, b: t.b });
   };
   function addRefs(list) { list.forEach(r => { D.refs.push(r); rf.add(r.id); }); save(); drawRefs(); drawEd(); }   // 在选中歌词时加的参考，直接挂到这一处
   function undo(m, bk) { let t = el.querySelector('.vp-ud'); if (t) t.remove(); t = document.createElement('div'); t.className = 'vp-ud vp-ref'; t.style.cssText = 'position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:#ecebe8;color:#141518;padding:4px 6px 4px 16px;border-radius:99px;font-size:15px;white-space:nowrap;flex-wrap:nowrap;animation:cuIn .3s both'; t.innerHTML = `<span>${m}</span><button class="press" style="min-height:36px;padding:0 14px;border-radius:99px;background:rgba(0,0,0,.1);font-weight:700">撤销</button>`;
-    t.querySelector('button').onclick = () => { D = JSON.parse(bk); t.remove(); draw(); }; el.appendChild(t); clearTimeout(ut); ut = setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = 0; setTimeout(() => t.remove(), 300); }, 5000); }
+    t.querySelector('button').onclick = () => { const o = JSON.parse(bk); D.refs = o.refs; D.items = o.items; t.remove(); draw(); }; el.appendChild(t); clearTimeout(ut); ut = setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = 0; setTimeout(() => t.remove(), 300); }, 5000); }
   const acts = {
     close, clear: () => setSel(null), play: () => { if (loop) { loop = false; C.setLoop(null); } C.toggle(); },
     loop: () => { if (loop && !au.paused) return stopLoop(), playUi(); const p = span(sel); loop = true; C.setLoop(p); C.seek(p[0]); C.play(); },
     vid: () => fi.click(), song: () => { const f = $('.vp-sg'); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('input').focus(); },
-    send: () => { setSel(null); D.sent = D.sent ? 0 : Date.now(); draw(); sc.scrollTo({ top: 0, behavior: 'smooth' }); },
+    send: async () => { setSel(null); const b = $('[data-a=send]');
+      if (!D.sent && !sure) { sure = setTimeout(() => { sure = 0; head(); }, 5000); head(); return; }   // 提交会锁定：再点一次才真的交
+      clearTimeout(sure); sure = 0; b.disabled = true; b.textContent = D.sent ? '打开中' : '提交中';
+      try { if (!D.sent && !await flush()) throw 0; const j = await C.call('/vp/send', { on: D.sent ? 0 : 1 }); if (!j.ok) throw 0; D.sent = j.sent; if (D.sent) C.hud('已提交'); } catch (e) { head(); C.hud('没提交上，检查网络再试'); return; }
+      draw(); sc.scrollTo({ top: 0, behavior: 'smooth' }); },
+    open: async () => { const b = $('[data-a=open]'); b.disabled = true; try { const j = await C.call('/vp/open', { on: D.open ? 0 : 1 }); if (!j.ok) throw 0; D.open = j.open; C.hud(D.open ? '已开，客户看得到了' : '已关，客户看不到'); } catch (e) { C.hud('没改成，再点一次'); } b.disabled = false; head(); },
+    link: async () => { const u = 'https://cumusic.work/chefdao/review/vp/#' + C.slug; try { await navigator.clipboard.writeText(u); C.hud(D.open ? '链接已复制' : '链接已复制，客户可见还没开'); } catch (e) { prompt('复制链接', u); } },
     add: () => { const v = { a: sel.a, b: sel.b, note: ta.value.trim(), fx: [...fx], refs: [...rf] }, o = edit && D.items.find(x => x.id === edit); let f = null;
-      if (o) Object.assign(o, v); else { v.id = f = uid(); D.items.push(v); } D.items.sort((x, y) => cmp(x.a, y.a)); ta.blur(); setSel(null); fresh = f; draw(); } };
+      if (o) Object.assign(o, v); else { v.id = f = uid(); D.items.push(v); } v.q = quote(v); if (o) o.q = v.q; sort(); ta.blur(); setSel(null); fresh = f; draw(); } };
   el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) acts[b.dataset.a](); });
   ta.oninput = okUi; ta.onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !$('[data-a=add]').disabled) { e.preventDefault(); acts.add(); } };
-  fi.onchange = () => { const l = [...fi.files].map(f => { const id = uid(); files.set(id, URL.createObjectURL(f)); return { id, name: f.name || '录屏' }; }); fi.value = ''; addRefs(l); };
+  // 录屏一个一个传；传的时候可以接着勾歌词
+  let q = Promise.resolve();
+  fi.onchange = () => { const fs = [...fi.files].filter(f => f.size <= 400 * 1048576 || (C.hud('「' + (f.name || '录屏') + '」超过 400MB，剪短一点再传'), false)), l = fs.map(f => ({ id: uid(), name: (f.name || '录屏').slice(0, 200) })); fi.value = ''; if (!l.length) return; l.forEach(r => up.set(r.id, 0)); addRefs(l); head();
+    l.forEach((r, i) => { q = q.then(async () => { if (!up.has(r.id)) return;
+      try { const d = await C.upload(fs[i], p => { if (!up.has(r.id)) throw new Error('cancel'); up.set(r.id, p); const x = $(`.vp-ref[data-id="${r.id}"] .pc`); if (x) x.textContent = p + '%'; });
+        if (!up.has(r.id)) return; const x = D.refs.find(y => y.id === r.id); if (x) x.v = d.id; up.delete(r.id);
+      } catch (e) { const c = !up.has(r.id); up.delete(r.id); if (c) return; D.refs = D.refs.filter(y => y.id !== r.id); rf.delete(r.id); D.items.forEach(t => t.refs = t.refs.filter(y => y !== r.id)); D.items = D.items.filter(t => t.fx.length || t.refs.length || t.note); C.hud(C.clipErr(e)); drawLy(); }
+      save(); drawRefs(); if (sel) { drawChips(); okUi(); } head(); }); }); };
   $('.vp-sg').onsubmit = e => { e.preventDefault(); const i = $('.vp-sg input'), v = i.value.trim(); if (!v) return; i.value = ''; i.blur(); $('.vp-sg').hidden = true; addRefs([{ id: uid(), name: v }]); };
 
   /* 播放：用审听页自己的播放器，这里只画 */
@@ -114,7 +162,13 @@ window.cuVP = C => {
   const onK = e => { if (e.key !== 'Escape') return; e.stopImmediatePropagation(); sel ? setSel(null) : close(); };
   au.addEventListener('play', playUi); au.addEventListener('pause', playUi); document.addEventListener('keydown', onK, true); addEventListener('resize', wave);
   function close() { cancelAnimationFrame(raf); clearTimeout(ut); stopLoop(); au.removeEventListener('play', playUi); au.removeEventListener('pause', playUi); document.removeEventListener('keydown', onK, true); removeEventListener('resize', wave);
-    el.classList.remove('in'); C.host.classList.remove('vping'); setTimeout(() => el.remove(), 420); if (C.onclose) C.onclose(items().length); }
-  draw(); playUi(); tick(); { const d = lineEl(at); if (d && C.time() > 1) center(d, 'auto'); }
-  return { close };
+    el.classList.remove('in'); C.host.classList.remove('vping'); setTimeout(() => el.remove(), 420); if (ready) flush(); }
+  draw(); playUi(); tick();
+  // 先把歌词摆出来，单子从服务端取回来再画上；上次没传上的几条接着传
+  const wait = document.createElement('div'); wait.className = 'vp-wait'; wait.textContent = '正在载入…'; el.appendChild(wait); sc.inert = true;
+  for (let n = 0; !ready && el.isConnected; n++) try { await pull(); ready = true; } catch (e) { wait.textContent = '网络不稳，正在重试…'; await new Promise(r => setTimeout(r, Math.min(6000, 1500 * (n + 1)))); }
+  wait.remove(); sc.inert = false; if (!el.isConnected) return;
+  if (!D.sent) try { const p = JSON.parse(localStorage.getItem(KEY) || 'null'); if (p) { (p.del || []).forEach(id => { D.refs = D.refs.filter(x => x.id !== id); D.items = D.items.filter(x => x.id !== id); });
+    (p.put || []).forEach(x => { if (x.k === 'r') { D.refs = D.refs.filter(y => y.id !== x.id); D.refs.push({ id: x.id, name: x.name, v: x.v || '' }); } else { D.items = D.items.filter(y => y.id !== x.id); D.items.push(place({ ...x })); } }); sort(); } } catch (e) {}
+  draw(); { const d = lineEl(at); if (d && C.time() > 1) center(d, 'auto'); }
 };

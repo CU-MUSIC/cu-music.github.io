@@ -1396,3 +1396,5 @@ html.tune-on{overflow:hidden}
 .plfs .pcr{display:flex;gap:10px;justify-content:center}.plfs .pcr .pcm{padding:0 22px;white-space:nowrap}
 .plfs .fhd .ptu,.plfs .fhd .ply{flex:none;white-space:nowrap}
 @media (max-width:480px){.plfs .fhd .fup b{display:none}}
+.vpent{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:16px 0 0;padding:14px 16px;border-radius:14px;background:var(--fill);border:.5px solid var(--hair);text-align:left;animation:cuIn .36s cubic-bezier(.2,.8,.2,1) both}
+.vpent[hidden]{display:none}.vpent b{font-size:17px;font-weight:600}.vpent span{font-size:15px;color:var(--text-2)}
