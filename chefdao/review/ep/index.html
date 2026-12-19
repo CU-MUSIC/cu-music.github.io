@@ -266,10 +266,12 @@ function approvalGate(info) {
   f.onsubmit = async ev => {
     ev.preventDefault();
     const n = document.getElementById('apn').value.trim(), err = document.getElementById('ape'); if (!n) { err.textContent = '请填写本人 ID'; return; }
-    ls.set('review:ap:name', n); if (!ls.get('review:name')) ls.set('review:name', n.slice(0, 30)); err.textContent = '';   // 申请时填的 ID 就是名字，进去以后不再问第二遍
+    err.textContent = '';   // 申请时填的 ID 就是名字，进去以后不再问第二遍
     try {
       const r = await fetch(API + '/ap/req', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project: slug, tok, name: n, device: apDevice(), lid: ls.get('review:lid') || '' }) });
       const j = await r.json();
+      if (j.e === 'ispass') { err.textContent = '这是项目密码，请填写本人 ID（艺名或微信号）'; return; }
+      ls.set('review:ap:name', n); if (!ls.get('review:name')) ls.set('review:name', n.slice(0, 30));   // 提交通过后才记下 ID
       if (!j.ok) { err.textContent = r.status === 429 ? '提交太频繁，请稍后再试' : '提交失败，请检查网络后重试'; return; }
       if (j.state === 'approved') return location.reload();
       approvalGate({ ...info, state: j.state });
