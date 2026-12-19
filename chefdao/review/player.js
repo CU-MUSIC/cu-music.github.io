@@ -123,31 +123,14 @@ const multiStage = new Set(V.map(stageOf)).size > 1;
 let vi = V.length - 1, cur = V[vi];                       // 当前版本，默认最新
 const dataKey = i => 'review:' + S.slug + ':' + V[i].ver.toLowerCase();
 
-// CU MUSIC 双圆标志（和官网首页同一个）：下载进度 0→60% 画外圈，40→100% 画内圈
-const CU_MARK = '<svg class="cumark" viewBox="272 164 456 456" aria-hidden="true"><path class="r0" pathLength="1" d="M 592.06,203.25 A 210,210 0 1 1 407.94,203.25"/><path class="r0 r0b" pathLength="1" d="M 619.61,478.90 A 147.84,147.84 0 1 1 619.61,305.10"/>'
-  + '<path class="r1" pathLength="1" d="M 592.06,203.25 A 210,210 0 1 1 407.94,203.25"/><path class="r2" pathLength="1" d="M 619.61,478.90 A 147.84,147.84 0 1 1 619.61,305.10"/></svg>';
-// 你自己的设备（从 Insights 点进来）：换成 DAO 字标（Archivo Expanded Black 的字形轮廓），D、A 常亮，O 就是进度环，从 12 点顺时针填满；客户和客户视角仍是双圆
+// DAO 字标（Archivo Expanded Black 的字形轮廓）：D、A 常亮，O 就是下载进度环，从 12 点顺时针填满。你和客户都用这个（2026-12-19 起，之前客户页是 CU 双圆）
 const DAO = ["M7.4 72L7.4 3.2L47.4 3.2Q60.2 3.2 69.5 7.2Q78.8 11.2 83.8 18.9Q88.8 26.6 88.8 37.6Q88.8 48.6 83.8 56.3Q78.8 64 69.5 68Q60.2 72 47.4 72ZM32.1 54.9L45.9 54.9Q50 54.9 53.2 53.7Q56.4 52.5 58.7 50.3Q61 48.2 62.2 45.2Q63.4 42.3 63.4 38.7L63.4 36.3Q63.4 32.7 62.2 29.8Q61 26.9 58.7 24.8Q56.4 22.6 53.2 21.4Q50 20.3 45.9 20.3L32.1 20.3Z", "M88.1 72L121.4 3.2L148.6 3.2L181.9 72L155.4 72L151.3 62.9L117.6 62.9L113.6 72ZM125.1 45.8L143.8 45.8L139 34.2Q138.7 33.4 138.2 32Q137.7 30.7 137.1 29Q136.5 27.3 136 25.6Q135.4 23.9 134.9 22.5L134.2 22.5Q133.6 24.2 132.8 26.4Q132 28.6 131.2 30.7Q130.5 32.8 129.9 34.2Z", "M227.1 73.2Q213 73.2 202.7 68.9Q192.4 64.6 186.8 56.6Q181.2 48.7 181.2 37.6Q181.2 26.5 186.8 18.5Q192.4 10.5 202.7 6.2Q213 2 227.1 2Q241.3 2 251.6 6.2Q261.8 10.5 267.4 18.5Q273 26.5 273 37.6Q273 48.7 267.4 56.6Q261.8 64.6 251.6 68.9Q241.3 73.2 227.1 73.2ZM227.1 56.1Q231.8 56.1 235.6 54.8Q239.4 53.6 242.1 51.2Q244.8 48.9 246.2 45.7Q247.6 42.5 247.6 38.7L247.6 36.3Q247.6 32.5 246.2 29.3Q244.8 26.2 242.1 23.9Q239.4 21.6 235.6 20.3Q231.8 19.1 227.1 19.1Q222.4 19.1 218.6 20.3Q214.8 21.6 212.1 23.9Q209.4 26.2 208 29.3Q206.6 32.5 206.6 36.3L206.6 38.7Q206.6 42.5 208 45.7Q209.4 48.9 212.1 51.2Q214.8 53.6 218.6 54.8Q222.4 56.1 227.1 56.1Z"];
-const OWN_MARK = !!store.get('insights:key');
-const DAO_MARK = '<svg class="cumark dao" viewBox="5 0 270 75" aria-hidden="true"><defs><clipPath id="daoO"><path d="' + DAO[2] + '"/></clipPath></defs><path class="dl1" d="' + DAO[0] + '"/><path class="dl1 dl2" d="' + DAO[1] + '"/><path class="do" d="' + DAO[2] + '"/><g clip-path="url(#daoO)"><path class="dp" d=""/></g></svg>';
-const MARK = OWN_MARK ? DAO_MARK : CU_MARK;
+const MARK = '<svg class="cumark dao" viewBox="5 0 270 75" aria-hidden="true"><defs><clipPath id="daoO"><path d="' + DAO[2] + '"/></clipPath></defs><path class="dl1" d="' + DAO[0] + '"/><path class="dl1 dl2" d="' + DAO[1] + '"/><path class="do" d="' + DAO[2] + '"/><g clip-path="url(#daoO)"><path class="dp" d=""/></g></svg>';
 // 以 O 的中心画一块从 12 点起、占 u 圈的扇形，再被 O 的字形裁掉，露出来的就是进度
 const pie = u => { if (u <= 0) return ''; const a = Math.min(u, .9999) * Math.PI * 2; return 'M227.1 37.6V-42.4A80 80 0 ' + (a > Math.PI ? 1 : 0) + ' 1 ' + (227.1 + 80 * Math.sin(a)).toFixed(2) + ' ' + (37.6 - 80 * Math.cos(a)).toFixed(2) + 'Z'; };
-const clamp01 = x => Math.max(0, Math.min(1, x));
 const mb = n => (n / 1048576).toFixed(1);
-// 官网同款节奏：外圈 0.1s 起、内圈 0.5s 起，各画 1.9s，曲线 cubic-bezier(.45,.05,.15,1)
-function bez(x1, y1, x2, y2) {
-  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
-  const X = t => ((ax * t + bx) * t + cx) * t, Y = t => ((ay * t + by) * t + cy) * t, dX = t => (3 * ax * t + 2 * bx) * t + cx;
-  return x => { let t = x; for (let i = 0; i < 6; i++) { const d = dX(t); if (Math.abs(d) < 1e-6) break; t -= (X(t) - x) / d; } return Y(Math.max(0, Math.min(1, t))); };
-}
-const EASE = bez(.45, .05, .15, 1), TL = 2.4;
-function paintMark(box, u) {
-  const tt = u * TL;
-  const dp = box.querySelector('.dp'); if (dp) { dp.setAttribute('d', pie(u)); return; }
-  box.querySelector('.r1').style.strokeDashoffset = 1 - EASE(clamp01((tt - .1) / 1.9));
-  box.querySelector('.r2').style.strokeDashoffset = 1 - EASE(clamp01((tt - .5) / 1.9));
-}
+const TL = 2.4;
+function paintMark(box, u) { box.querySelector('.dp').setAttribute('d', pie(u)); }
 // 按固定时值画；下载跟不上时平滑减速、停在下载进度前面一点等它；下载完再按原速画完。返回画完的 Promise
 // 下一帧：正常用 requestAnimationFrame；页面在后台、帧不来时 60ms 后用定时器补上，解锁不会卡住
 function next(cb) {
@@ -160,8 +143,8 @@ function runMark(box, state) {
   return new Promise(done => {
     const step = now => {
       const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
-      const cap = state.done ? 1 : OWN_MARK ? Math.min(.98, state.p) : Math.min(.92, state.p + .12);   // O 进度环照实显示，不跑在下载前面
-      const room = cap - u, base = dt / TL * (state.fast ? 2 : OWN_MARK && state.done ? 1.8 : 1);   // DAO 后面还有封面撑开那一段，下载完就收快一点，总时长和以前差不多
+      const cap = state.done ? 1 : Math.min(.98, state.p);   // O 进度环照实显示，不跑在下载前面
+      const room = cap - u, base = dt / TL * (state.fast ? 2 : state.done ? 1.8 : 1);   // DAO 后面还有封面撑开那一段，下载完就收快一点，总时长和以前差不多
       u = Math.min(cap, u + base * Math.max(.06, Math.min(1, room * 5)));
       paintMark(box, u);
       if (u >= 1) return done();
@@ -172,7 +155,7 @@ function runMark(box, state) {
 }
 document.body.innerHTML = `
 <div class="lock" id="lock">
-  <div class="art lmark intro${OWN_MARK ? ' daoart' : ''}">${MARK}</div>
+  <div class="art lmark intro daoart">${MARK}</div>
   <h1 id="lt" class="scr" aria-label="CU MUSIC"></h1>
   <div class="by" id="by">CU MUSIC</div>
   <div class="ask" id="ask">输入密码收听</div>
@@ -345,7 +328,7 @@ const pin = $('#pin'), dots = [...document.querySelectorAll('#dots i')];
 const focusPin = () => pin.focus({ preventScroll: true });
 $('#dots').onclick = focusPin; $('#lock').onclick = focusPin;
 // 欢迎页封面：有封面就在 C 标上淡入（图片解码好才开始，不会半张半张地出），背后铺一层很淡的封面模糊光；没封面保持原样
-// 自己的设备：先只铺背后的光，封面等 O 填满后从 O 的圆心里长出来（coverIn，和歌名解码同时走，不多等）
+// 先只铺背后的光，封面等 O 填满后从 O 的圆心里长出来（coverIn，和歌名解码同时走，不多等）
 let coverIn = async () => {};
 if (S.cover) (() => {
   const L = $('#lock'), art = L.querySelector('.art'), cv = document.createElement('div'), bg = document.createElement('div');
@@ -354,10 +337,9 @@ if (S.cover) (() => {
   const ready = (im.decode ? im.decode() : new Promise((ok, no) => { im.onload = ok; im.onerror = no; })).then(() => {
     if (!L.isConnected || L.classList.contains('leaving')) return;
     const u = 'url("' + im.src + '")'; cv.style.backgroundImage = u; bg.style.backgroundImage = u;
-    if (OWN_MARK) { next(() => next(() => L.classList.add('hascv'))); return true; }
-    next(() => next(() => { art.classList.add('cv'); L.classList.add('hascv'); setTimeout(() => cv.classList.add('set'), 1250); }));   // 淡入完就去掉模糊层，之后缩放只剩纯位移
+    next(() => next(() => L.classList.add('hascv'))); return true;
   }).catch(() => {});
-  if (OWN_MARK) coverIn = async () => {
+  coverIn = async () => {
     const ok = await Promise.race([ready, new Promise(r => setTimeout(r, 600))]);   // 封面还没下好最多等 0.6 秒，等不到就按没封面进
     if (!ok || !L.isConnected) return;
     void cv.offsetWidth; art.classList.add('cv'); await new Promise(r => setTimeout(r, 830)); cv.classList.add('set');

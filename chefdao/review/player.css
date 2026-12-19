@@ -331,27 +331,18 @@ body.dropping::after{content:"松开，上传为新版本";position:fixed;inset:
 .row.done .m{font-size:14px}
 .row.done:hover{opacity:.8}
 
-/* 下载进度：CU MUSIC 双圆标志随进度画出来 */
+/* 下载进度：DAO 字标，O 随进度填满 */
 .cumark{display:block;width:56px;height:56px;overflow:visible}
-.cumark path{fill:none;stroke-width:36;stroke-linecap:round}
-.cumark .r0{stroke:var(--fill-2)}
-.cumark .r1,.cumark .r2{stroke:var(--text);stroke-dasharray:1;stroke-dashoffset:1}
 .dl{display:none;flex-direction:column;align-items:center;gap:12px;margin-top:30px;opacity:0;transition:opacity .4s}
 .lock.splash.dl-on .dl{display:flex;opacity:1}
 .dlt{font-size:13px;color:var(--text-2);font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .wave .loading.prog{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}
 .wave .loading.prog .cumark{width:36px;height:36px}
 
-/* 解锁页：CU MUSIC 双圆标志。进来时暗色轮廓按官网节奏画出；输对密码后亮环再画一遍，同时下载音频 */
+/* 解锁页：DAO 字标。输对密码后 O 随音频下载进度填满 */
 .lock .art.lmark{background:none;box-shadow:none;border-radius:0;width:112px;height:112px}
 .lmark .cumark{width:100%;height:100%}
-.lmark .r0{stroke:rgba(236,234,230,.2);stroke-dasharray:1;stroke-dashoffset:0}
-.lmark .r1,.lmark .r2{transition:none}
-.lmark.intro .r0{animation:cu-draw 1.9s cubic-bezier(.45,.05,.15,1) .15s both}
-.lmark.intro .r0b{animation-delay:.55s}
-@keyframes cu-draw{from{stroke-dashoffset:1;opacity:0}8%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
-@media (prefers-reduced-motion:reduce){.lmark.intro .r0{animation:none}}
-/* 自己的设备：DAO 字标，O 是进度环（扇形由 paintMark 写） */
+/* DAO 字标，O 是进度环（扇形由 paintMark 写） */
 .cumark.dao path{stroke:none;fill:var(--text)}
 .cumark.dao .do{fill:rgba(236,234,230,.16)}
 .lmark .cumark.dao{width:160%;margin-left:-30%}
@@ -371,7 +362,7 @@ body.dropping::after{content:"松开，上传为新版本";position:fixed;inset:
 .lmark.cv .lcv{opacity:1;transform:none;filter:blur(0)}
 .lmark .lcv.set{filter:none;will-change:auto;transition:none}
 .lock.leaving .art.lmark.cv{opacity:1;transition:transform .7s var(--ios);will-change:transform}
-/* 自己的设备：O 填满后移到正中并放大，封面从 O 的圈里撑开成方形；D、A 往左退场。O 和封面用同一条曲线，始终同心 */
+/* O 填满后移到正中并放大，封面从 O 的圈里撑开成方形；D、A 往左退场。O 和封面用同一条曲线，始终同心 */
 .lmark.daoart .cumark{transition:none}
 .lmark.daoart.cv .cumark{opacity:1;transform:none}
 .lmark.daoart .dao .dl1{transition:opacity .24s ease,transform .5s var(--ios)}
