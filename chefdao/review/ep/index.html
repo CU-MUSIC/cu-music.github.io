@@ -243,6 +243,7 @@ function pjErr(k) {
 }
 // 申请制项目：客户填 ID 提交申请，等你批准；批准后这页自动进入（每 6 秒问一次）
 const apDevice = () => { const x = navigator.userAgent; return (/iPhone|iPad/.test(x) ? 'iPhone' : /Android/.test(x) ? '安卓' : /Mac/.test(x) ? 'Mac' : /Windows/.test(x) ? 'Windows' : '设备') + (/MicroMessenger/i.test(x) ? ' · 微信' : /xhsdiscover|XiaoHongShu/i.test(x) ? ' · 小红书' : /aweme|douyin/i.test(x) ? ' · 抖音' : ''); };
+const SHOW_THIRD_FEE = false;   // 第三方试听加收 20% 的说明：先不显示，要显示时改成 true
 function approvalGate(info) {
   const name0 = ls.get('review:name') || ls.get('review:ap:name') || '', st = info.state;   // 之前自己填过艺名的，直接带入
   const cover = ' style="background-image:url(' + (info.project.cover ? API + info.project.cover : '/chefdao/assets/dao-cover.png') + ')"';
@@ -255,7 +256,7 @@ function approvalGate(info) {
       ? '<div class="ask" style="margin-top:28px">' + stage[0] + '</div><div style="margin:10px auto 0;max-width:300px;font-size:14px;line-height:1.7;color:var(--text-3)">' + stage[1] + '</div>' + (st === 'pending' ? avgLine : '')
       : '<div class="ask" style="margin-top:28px">检测到疑似链接泄露</div><div style="margin:10px auto 0;max-width:300px;font-size:14px;line-height:1.7;color:var(--text-3)">为保护项目安全，请填写本人 ID 后申请查看。</div>'
         + '<form id="apf" style="margin:18px auto 0;max-width:300px;display:flex;flex-direction:column;gap:12px"><input id="apn" maxlength="40" autocomplete="off" placeholder="本人 ID（艺名或微信号）" value="' + esc(name0) + '" style="padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:16px;text-align:center">'
-        + '<button style="padding:13px;border-radius:12px;border:0;background:#eeeee6;color:#0e0e0f;font:inherit;font-weight:600;font-size:16px;cursor:pointer">申请查看</button><div id="ape" style="min-height:18px;font-size:13px;color:#e8a89a"></div></form><div style="margin:14px auto 0;max-width:300px;font-size:12px;line-height:1.7;color:var(--text-3)">仅限项目双方试听。如需第三方（朋友、制作人等）参与意见，订单金额另加收 20%；该歌曲的制作人且级别高于歌手的，不在此列。</div>' + avgLine);
+        + '<button style="padding:13px;border-radius:12px;border:0;background:#eeeee6;color:#0e0e0f;font:inherit;font-weight:600;font-size:16px;cursor:pointer">申请查看</button><div id="ape" style="min-height:18px;font-size:13px;color:#e8a89a"></div></form>' + (SHOW_THIRD_FEE ? '<div style="margin:14px auto 0;max-width:300px;font-size:12px;line-height:1.7;color:var(--text-3)">仅限项目双方试听。第三方（朋友、制作人等）的意见不一定与双方一致，会增加额外沟通和修改工作量，如需第三方参与，订单金额另加收 20%；该歌曲的制作人且级别高于歌手的，不在此列。</div>' : '') + avgLine);
   const poll = () => fetch(API + '/pj?s=' + slug + '&tok=' + tok, { cache: 'no-store' }).then(r => r.json()).then(j => { if (j.ok) location.reload(); else if (j.state === 'denied' || j.state === 'revoked') approvalGate(j); }).catch(() => {});
   if (st === 'pending') setInterval(poll, 6000);
   const f = document.getElementById('apf'); if (!f) return;
