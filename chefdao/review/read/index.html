@@ -90,6 +90,7 @@ function sentences(root, a) {
   const paint = () => { const m = new Set(mks(a)); root.querySelectorAll('.s').forEach(x => x.classList.toggle('mk', m.has(txt(x.dataset.s)))); };
   const pick = k => { root.querySelectorAll('.pk').forEach(x => x.classList.remove('pk')); cur = k; if (k == null) return pl.classList.remove('on'); of(k).forEach(x => x.classList.add('pk')); pl.textContent = mks(a).includes(txt(k)) ? '取消标记' : '标记这句'; pl.classList.add('on'); };
   root.onclick = e => { const s = e.target.closest('.s'); if (e.target.closest('a,summary')) return; pick(s && s.dataset.s !== cur ? s.dataset.s : null); };
+  app.onclick = e => { if (!e.target.closest('.art,#pill') && pl.isConnected) pick(null); };   // 点正文以外就收起
   pl.onclick = async () => { const t = txt(cur), m = mks(a), d = m.includes(t) ? m.filter(x => x !== t) : m.concat(t); pl.disabled = true; try { await post(a, { marks: d }); paint(); pick(null); } catch (e) { pl.textContent = '没连上网络，再点一次'; } pl.disabled = false; };
   paint();
 }
