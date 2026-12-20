@@ -3604,7 +3604,7 @@ function lyrFullOld() {
   requestAnimationFrame(() => { f.classList.add('in'); lyrIdx = -2; });
   setTimeout(() => { if ($('#lyfs') === f) document.documentElement.classList.add('lyfs-done'); }, 380);   // 全屏铺满后把背后的页面藏起来，手机少合成一整页
 }
-const VPV = '20261220e';   // 改了 vp/vp.js 或 vp.css 就换
+const VPV = '20261220f';   // 改了 vp/vp.js 或 vp.css 就换
 async function vpOpen(f, tell) {
   if (!f || f._vpl) return; f._vpl = true;   // f._vpl：正在装或已经装上
   if (!window.cuVP) try { await Promise.all([['link', { rel: 'stylesheet', href: '../vp/vp.css?v=' + VPV }], ['script', { src: '../vp/vp.js?v=' + VPV }]].map(([t, o]) => new Promise((ok, no) => { const n = Object.assign(document.createElement(t), o); n.onload = ok; n.onerror = no; document.head.appendChild(n); }))); } catch (e) { f._vpl = false; if (tell) hud('没打开，检查网络再试'); return; }
