@@ -1233,7 +1233,7 @@ function decorate(row, r) {
   }
 }
 // 单曲公告：你在这首歌页面上写的留言，不是评论、没有时间点，显示在评论区上方；只有你的设备能编辑
-// 人声制作单：你在单子里打开「客户可见」后，客户才看到入口；你自己一直看得到。VP = { open, sent, n }
+// 人声制作单：你在单子里打开「客户可见」后，客户才看到入口；你自己一直看得到。VP = { open, sent, dirty, n }
 let VP = null;
 const vpCan = () => miniHasLyr() && !S.helper && (IS_OWNER || !!(VP && VP.open));
 const vpAuto = () => vpCan() && !!VP && !!(VP.open || VP.n || VP.sent);   // 有单子：全屏歌词自己就带着它，不用再点进去
@@ -1241,7 +1241,7 @@ function vpUi() {
   { const f = $('#plfs'); if (f && vpAuto()) vpOpen(f); }
   const b = $('#vpEnt'); if (!b) return; const on = vpCan(); b.hidden = !on; if (!on) return;
   const v = VP || {}, n = v.n || 0;
-  b.innerHTML = `<b>人声制作单</b><span>${v.sent ? '已提交 · ' + n + ' 处' : n ? '已标 ' + n + ' 处 · 未提交' : '在歌词里写想要的效果'}${IS_OWNER && !v.open ? ' · 客户不可见' : ''}</span>`;
+  b.innerHTML = `<b>人声制作单</b><span>${v.sent && v.dirty ? n + ' 处 · 有改动未提交' : v.sent ? '已提交 · ' + n + ' 处' : n ? '已标 ' + n + ' 处 · 未提交' : '在歌词里写想要的效果'}${IS_OWNER && !v.open ? ' · 客户不可见' : ''}</span>`;
   b.onclick = () => { store.set('review:plly', '1'); playFull(); vpOpen($('#plfs'), true); };
   try { if (sessionStorage.getItem('vp:open') === S.slug) { sessionStorage.removeItem('vp:open'); b.onclick(); } } catch (e) {}   // 从 vp/#歌码 链接进来的：直接打开
 }
@@ -3604,7 +3604,7 @@ function lyrFullOld() {
   requestAnimationFrame(() => { f.classList.add('in'); lyrIdx = -2; });
   setTimeout(() => { if ($('#lyfs') === f) document.documentElement.classList.add('lyfs-done'); }, 380);   // 全屏铺满后把背后的页面藏起来，手机少合成一整页
 }
-const VPV = '20261220d';   // 改了 vp/vp.js 或 vp.css 就换
+const VPV = '20261220e';   // 改了 vp/vp.js 或 vp.css 就换
 async function vpOpen(f, tell) {
   if (!f || f._vpl) return; f._vpl = true;   // f._vpl：正在装或已经装上
   if (!window.cuVP) try { await Promise.all([['link', { rel: 'stylesheet', href: '../vp/vp.css?v=' + VPV }], ['script', { src: '../vp/vp.js?v=' + VPV }]].map(([t, o]) => new Promise((ok, no) => { const n = Object.assign(document.createElement(t), o); n.onload = ok; n.onerror = no; document.head.appendChild(n); }))); } catch (e) { f._vpl = false; if (tell) hud('没打开，检查网络再试'); return; }
