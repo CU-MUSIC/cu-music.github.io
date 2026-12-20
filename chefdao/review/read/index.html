@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#1a1c20">
+<title>信息库</title>
+<link rel="icon" href="/chefdao/assets/cu.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/chefdao/assets/insights-180.png">
+<meta name="apple-mobile-web-app-title" content="信息库"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#1a1c20;--card:#25282d;--line:#3a3e45;--t:#d6d3cd;--t2:#a5a199;--hi:#f5f1e9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--t);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+#app{max-width:36em;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 72px)}
+button,input,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer}
+a{color:var(--hi)}
+.bar{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-bottom:8px}
+.bar a,.bar button{min-height:44px;min-width:44px;display:inline-flex;align-items:center;color:var(--t2);text-decoration:none}.bar button{justify-content:flex-end}.bar button.on{color:var(--hi)}
+h1{font-size:28px;line-height:1.35;margin:4px 0 8px;color:var(--hi);letter-spacing:-.01em}
+h2{font-size:20px;line-height:1.4;margin:40px 0 8px;color:var(--hi)}
+p{margin:12px 0}.art b{color:var(--hi);font-weight:650}
+.meta{font-size:16px;color:var(--t2);margin:0}
+.art details,.art .box,.ask{background:var(--card);border-radius:14px;padding:14px 18px;margin:16px 0}
+summary{cursor:pointer;color:var(--hi);font-weight:600;min-height:32px}
+details[open]>*:not(summary){animation:in .3s ease both}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:16px;line-height:1.6;table-layout:fixed}
+th,td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{color:var(--t2);font-weight:500}td.hit{background:#34373d}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:4px;margin:14px 0 18px}.seg button{flex:1;min-height:40px;border-radius:9px;color:var(--t2);transition:background .2s,color .2s}.seg button.on{background:var(--line);color:var(--hi)}
+.it{display:block;width:100%;text-align:left;background:var(--card);border-radius:16px;padding:16px 18px;margin:0 0 12px;transition:transform .15s,opacity .2s}.it:active{transform:scale(.985)}
+.it b{display:block;font-size:19px;line-height:1.45;color:var(--hi);font-weight:650;margin-bottom:4px}.it span{display:block;font-size:16px;line-height:1.6;color:var(--t2)}.it.rd b{color:var(--t2);font-weight:500}
+.q{width:100%;min-height:48px;background:var(--card);border:1px solid transparent;border-radius:12px;padding:0 16px;outline:0}.q:focus,textarea:focus{border-color:var(--t2)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}.chips button,.lv button{min-height:40px;padding:0 14px;border-radius:99px;background:var(--card);color:var(--t2);font-size:16px;transition:background .2s,color .2s}.chips .on,.lv .on{background:var(--hi);color:#1a1c20}
+.end{text-align:center;color:var(--t2);padding:28px 0}
+.ask h2{margin:0 0 8px}textarea{display:block;width:100%;min-height:104px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:0;resize:vertical}
+.go{display:block;width:100%;min-height:48px;border-radius:12px;background:var(--hi);color:#1a1c20;font-weight:600;margin-top:12px;transition:opacity .2s}.go.s{background:var(--line);color:var(--hi)}.go:disabled{opacity:.5}
+.lv{display:flex;gap:8px;margin:8px 0 4px}.lv button{flex:1;background:var(--bg)}.lv .on{background:var(--hi)}
+.rp{border-top:1px solid var(--line);margin-top:16px;padding-top:4px;white-space:pre-wrap}
+.msg{min-height:28px;color:var(--t2);font-size:16px;margin:8px 0 0}
+.v{animation:in .32s ease both}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div id="app"></div>
+<script>
+const API = 'https://stats.cumusic.work', PER = 3, $ = s => document.querySelector(s), app = $('#app');
+const ls = { g(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, s(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+{ const m = /[#&]k=([\w-]+)/.exec(location.hash); if (m) { ls.s('insights:key', m[1]); history.replaceState(null, '', location.pathname); } }
+let KEY = ls.g('insights:key'), L = [], view = 'today', topic = '', q = '', hits = null, body = {}, top0 = 0;
+try { L = JSON.parse(ls.g('rd:list') || '[]'); body = JSON.parse(ls.g('rd:body') || '{}'); } catch (e) {}
+const call = async (p, b) => { const r = await fetch(API + p, { method: b ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + KEY, ...(b ? { 'Content-Type': 'application/json' } : {}) }, body: b && JSON.stringify(b), cache: 'no-store' }); if (r.status === 401) { const e = new Error('key'); e.key = 1; throw e; } const j = await r.json(); if (!j.ok) throw new Error('fail'); return j; };
+const day = t => new Date(t).toDateString(), tp = a => (a.topics || '').split(/[,，]/).map(s => s.trim()).filter(Boolean);
+const save = () => { ls.s('rd:list', JSON.stringify(L)); const keep = new Set(L.slice(0, 20).map(a => a.id).concat(queue().map(a => a.id))); for (const k in body) if (!keep.has(k)) delete body[k]; ls.s('rd:body', JSON.stringify(body)); };
+// 今天：最新一篇在前，其余从早到晚补；一天最多 3 篇，读完就到底
+function queue() { const done = L.filter(a => a.read_at && day(a.read_at) === day(Date.now())).length, un = L.filter(a => !a.read_at).sort((a, b) => a.no - b.no); if (un.length > 1) un.unshift(un.pop()); return un.slice(0, Math.max(0, PER - done)); }
+const item = a => `<button class="it${a.read_at ? ' rd' : ''}" data-id="${esc(a.id)}"><b>${esc(a.title)}</b><span>${esc(a.concept)}</span><span>${esc(tp(a).join(' · '))} · ${a.mins} 分钟${a.ans ? ' · 已回答' : a.read_at ? ' · 已读' : ''}${a.star ? ' · 收藏' : ''}</span></button>`;
+function rows() {
+  if (view === 'today') { const u = queue(); return u.length ? u.map(item).join('') + '<div class="end">今天就这些</div>' : `<div class="end">${L.length ? '今天的读完了' : '还没有文章'}</div>`; }
+  const s = q.toLowerCase(), r = L.filter(a => (!topic || (topic === '★' ? a.star : tp(a).includes(topic))) && (!s || (a.title + a.topics + a.concept).toLowerCase().includes(s) || (hits && hits.has(a.id))));
+  return r.map(item).join('') || '<div class="end">没找到</div>';
+}
+function home() {
+  const c = {}; L.forEach(a => tp(a).forEach(t => c[t] = (c[t] || 0) + 1)); const ts = Object.keys(c).sort((a, b) => c[b] - c[a]);
+  app.innerHTML = `<div class="v"><div class="bar"><a href="../insights/">‹ Insights</a></div><h1>信息库</h1><p class="meta">${L.length} 篇 · 已读 ${L.filter(a => a.read_at).length}</p>
+  <div class="seg"><button data-v="today" class="${view === 'today' ? 'on' : ''}">今天</button><button data-v="all" class="${view === 'all' ? 'on' : ''}">全部</button></div>
+  ${view === 'all' ? `<input class="q" type="search" placeholder="搜标题或正文" value="${esc(q)}" aria-label="搜索"><div class="chips">${[''].concat(ts, L.some(a => a.star) ? ['★'] : []).map(t => `<button data-t="${esc(t)}" class="${t === topic ? 'on' : ''}">${t === '★' ? '收藏' : t ? esc(t) + ' ' + c[t] : '全部'}</button>`).join('')}</div>` : ''}<div id="rows">${rows()}</div></div>`;
+  app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; home(); });
+  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { topic = b.dataset.t; app.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); fill(); });
+  const i = $('.q'); let tm; if (i) i.oninput = () => { q = i.value.trim(); hits = null; fill(); clearTimeout(tm); if (q) tm = setTimeout(async () => { const me = q; try { const j = await call('/rd?q=' + encodeURIComponent(me)); if (me === q) { hits = new Set(j.ids); fill(); } } catch (e) {} }, 350); };
+  bind();
+}
+const fill = () => { const r = $('#rows'); if (!r) return; r.innerHTML = rows(); r.classList.remove('v'); void r.offsetWidth; r.classList.add('v'); bind(); };
+const bind = () => app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { top0 = scrollY; location.hash = b.dataset.id; });
+async function post(a, d) { await call('/rd', { id: a.id, ...d }); if ('read' in d) a.read_at = d.read ? Date.now() : null; if ('star' in d) a.star = d.star; if ('lv' in d) a.lv = d.lv; if ('ans' in d) { a.ans = d.ans; a.ans_at = Date.now(); a.read_at = a.read_at || Date.now(); } save(); }
+async function art(id) {
+  const a = L.find(x => x.id === id); if (!a) { location.hash = ''; return; }
+  if (!body[id]) { app.innerHTML = '<div class="end">载入中</div>'; try { body[id] = (await call('/rd?id=' + id)).a.html; save(); } catch (e) { if (e.key) return gate(); app.innerHTML = '<div class="end">没连上网络<button class="go s" onclick="route()">再试一次</button></div>'; return; } if (location.hash.slice(1) !== id) return; }
+  app.innerHTML = `<div class="v"><div class="bar"><a href="#">‹ 信息库</a><button id="st" class="${a.star ? 'on' : ''}">${a.star ? '已收藏' : '收藏'}</button></div>
+  <p class="meta">第 ${a.no} 篇 · ${esc(tp(a).join(' · '))} · ${a.mins} 分钟</p><h1>${esc(a.title)}</h1><div class="art">${body[id]}</div>
+  <div class="ask"><h2>我的回答</h2><textarea id="an" placeholder="一两句就行，卡住就写「卡」" aria-label="我的回答">${esc(ls.g('rd:d:' + id) || a.ans || '')}</textarea>
+  <p class="meta" style="margin-top:14px">难度</p><div class="lv">${['太浅', '刚好', '太难'].map((t, i) => `<button data-l="${i + 1}" class="${a.lv === i + 1 ? 'on' : ''}">${t}</button>`).join('')}</div>
+  <button class="go" id="ok">${a.ans ? '更新回答' : '提交回答'}</button><p class="msg" id="ms" role="status"></p>${a.reply ? `<div class="rp"><b>回复</b>\n${esc(a.reply)}</div>` : ''}</div>
+  <button class="go s" id="nx">${a.read_at ? '标为未读' : '读完了'}</button></div>`;
+  app.querySelectorAll('.art a').forEach(x => { x.target = '_blank'; x.rel = 'noopener'; });
+  const ms = t => { $('#ms').textContent = t; }, go = async (d, then) => { try { await post(a, d); then && then(); } catch (e) { ms(e.key ? '钥匙失效，回 Insights 重新登录' : '没连上网络，稍后再点一次'); $('#ms').scrollIntoView({ block: 'center' }); } };
+  $('#an').oninput = e => ls.s('rd:d:' + id, e.target.value || null);
+  $('#st').onclick = () => go({ star: a.star ? 0 : 1 }, () => { $('#st').textContent = a.star ? '已收藏' : '收藏'; $('#st').classList.toggle('on', !!a.star); });
+  app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => go({ lv: +b.dataset.l }, () => app.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === b))));
+  $('#ok').onclick = async () => { const v = $('#an').value.trim(); if (!v) { ms('还没写内容'); return; } $('#ok').disabled = true; await go({ ans: v }, () => { ls.s('rd:d:' + id, null); ms('已保存'); $('#ok').textContent = '更新回答'; $('#nx').textContent = '标为未读'; }); $('#ok').disabled = false; };
+  $('#nx').onclick = () => go({ read: a.read_at ? 0 : 1 }, () => { if (a.read_at) { view = 'today'; top0 = 0; location.hash = ''; } else $('#nx').textContent = '读完了'; });
+  scrollTo(0, 0);
+}
+function gate() { app.innerHTML = '<div class="v"><h1>信息库</h1><p>需要 Insights 的钥匙。</p><input class="q" id="ky" type="password" placeholder="钥匙" aria-label="钥匙" autocomplete="off"><button class="go" id="kg">打开</button><p class="msg" id="km"></p></div>'; $('#kg').onclick = async () => { KEY = $('#ky').value.trim(); if (!KEY) return; try { await pull(); ls.s('insights:key', KEY); route(); } catch (e) { $('#km').textContent = e.key ? '钥匙不对' : '没连上网络'; } }; }
+async function pull() { L = (await call('/rd')).list; save(); }
+function route() { const id = location.hash.slice(1); if (id) art(id); else { home(); scrollTo(0, top0); } }
+addEventListener('hashchange', route);
+(async () => {
+  if (!KEY) return gate(); if (L.length) route();
+  const had = L.length, sig = JSON.stringify(L);
+  try { await pull(); if (!had || (!location.hash.slice(1) && sig !== JSON.stringify(L))) route(); for (const a of queue()) if (!body[a.id]) { body[a.id] = (await call('/rd?id=' + a.id)).a.html; save(); } }
+  catch (e) { if (e.key) gate(); else if (!had) app.innerHTML = '<div class="end">没连上网络<button class="go s" onclick="location.reload()">再试一次</button></div>'; }
+})();
+</script></body></html>
