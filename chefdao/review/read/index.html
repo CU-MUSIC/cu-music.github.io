@@ -35,6 +35,9 @@ th,td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:t
 .go{display:block;width:100%;min-height:48px;border-radius:12px;background:var(--hi);color:#1a1c20;font-weight:600;margin-top:12px;transition:opacity .2s}.go.s{background:var(--line);color:var(--hi)}.go:disabled{opacity:.5}
 .lv{display:flex;gap:8px;margin:8px 0 4px}.lv button{flex:1;background:var(--bg)}.lv .on{background:var(--hi)}
 .rp{border-top:1px solid var(--line);margin-top:16px;padding-top:4px;white-space:pre-wrap}
+.s{transition:background .2s;border-radius:3px}.s.pk{background:rgba(245,241,233,.14)}.s.mk{background:rgba(245,241,233,.2);box-shadow:0 2px 0 var(--hi)}
+.pill{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);min-height:48px;padding:0 24px;border-radius:99px;background:var(--hi);color:#1a1c20;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.4);transform:translate(-50%,90px);opacity:0;pointer-events:none;transition:transform .25s,opacity .25s}.pill.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.sen{border-left:3px solid var(--hi);padding-left:14px;margin:0 0 18px}.sen button{color:var(--t2);font-size:16px;min-height:40px;text-align:left}
 .msg{min-height:28px;color:var(--t2);font-size:16px;margin:8px 0 0}
 .v{animation:in .32s ease both}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -47,6 +50,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.ch
 let KEY = ls.g('insights:key'), L = [], view = 'today', topic = '', q = '', hits = null, body = {}, top0 = 0;
 try { L = JSON.parse(ls.g('rd:list') || '[]'); body = JSON.parse(ls.g('rd:body') || '{}'); } catch (e) {}
 const call = async (p, b) => { const r = await fetch(API + p, { method: b ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + KEY, ...(b ? { 'Content-Type': 'application/json' } : {}) }, body: b && JSON.stringify(b), cache: 'no-store' }); if (r.status === 401) { const e = new Error('key'); e.key = 1; throw e; } const j = await r.json(); if (!j.ok) throw new Error('fail'); return j; };
+const spd = a => a.read_at && a.secs >= 20 ? Math.round(a.chars / a.secs * 60) : 0, mks = a => { try { return JSON.parse(a.marks || '[]'); } catch (e) { return []; } }, avg = () => { const r = L.filter(a => spd(a) && spd(a) <= 1200), c = r.reduce((n, a) => n + a.chars, 0), s = r.reduce((n, a) => n + a.secs, 0); return s ? Math.round(c / s * 60) : 0; };
 const day = t => new Date(t).toDateString(), tp = a => (a.topics || '').split(/[,，]/).map(s => s.trim()).filter(Boolean);
 const save = () => { ls.s('rd:list', JSON.stringify(L)); const keep = new Set(L.slice(0, 20).map(a => a.id).concat(queue().map(a => a.id))); for (const k in body) if (!keep.has(k)) delete body[k]; ls.s('rd:body', JSON.stringify(body)); };
 // 今天：最新一篇在前，其余从早到晚补；一天最多 3 篇，读完就到底
@@ -54,13 +58,14 @@ function queue() { const done = L.filter(a => a.read_at && day(a.read_at) === da
 const item = a => `<button class="it${a.read_at ? ' rd' : ''}" data-id="${esc(a.id)}"><b>${esc(a.title)}</b><span>${esc(a.concept)}</span><span>${esc(tp(a).join(' · '))} · ${a.mins} 分钟${a.ans ? ' · 已回答' : a.read_at ? ' · 已读' : ''}${a.star ? ' · 收藏' : ''}</span></button>`;
 function rows() {
   if (view === 'today') { const u = queue(); return u.length ? u.map(item).join('') + '<div class="end">今天就这些</div>' : `<div class="end">${L.length ? '今天的读完了' : '还没有文章'}</div>`; }
+  if (view === 'sen') return L.filter(a => mks(a).length).map(a => mks(a).map(t => `<div class="sen">${esc(t)}<br><button data-id="${esc(a.id)}">${esc(a.title)}</button></div>`).join('')).join('') || '<div class="end">读文章时点一下句子，就能标记</div>';
   const s = q.toLowerCase(), r = L.filter(a => (!topic || (topic === '★' ? a.star : tp(a).includes(topic))) && (!s || (a.title + a.topics + a.concept).toLowerCase().includes(s) || (hits && hits.has(a.id))));
   return r.map(item).join('') || '<div class="end">没找到</div>';
 }
 function home() {
   const c = {}; L.forEach(a => tp(a).forEach(t => c[t] = (c[t] || 0) + 1)); const ts = Object.keys(c).sort((a, b) => c[b] - c[a]);
-  app.innerHTML = `<div class="v"><div class="bar"><a href="../insights/">‹ Insights</a></div><h1>信息库</h1><p class="meta">${L.length} 篇 · 已读 ${L.filter(a => a.read_at).length}</p>
-  <div class="seg"><button data-v="today" class="${view === 'today' ? 'on' : ''}">今天</button><button data-v="all" class="${view === 'all' ? 'on' : ''}">全部</button></div>
+  app.innerHTML = `<div class="v"><div class="bar"><a href="../insights/">‹ Insights</a></div><h1>信息库</h1><p class="meta">${L.length} 篇 · 已读 ${L.filter(a => a.read_at).length}${avg() ? ' · 平均每分钟 ' + avg() + ' 字' : ''}</p>
+  <div class="seg"><button data-v="today" class="${view === 'today' ? 'on' : ''}">今天</button><button data-v="all" class="${view === 'all' ? 'on' : ''}">全部</button><button data-v="sen" class="${view === 'sen' ? 'on' : ''}">句子</button></div>
   ${view === 'all' ? `<input class="q" type="search" placeholder="搜标题或正文" value="${esc(q)}" aria-label="搜索"><div class="chips">${[''].concat(ts, L.some(a => a.star) ? ['★'] : []).map(t => `<button data-t="${esc(t)}" class="${t === topic ? 'on' : ''}">${t === '★' ? '收藏' : t ? esc(t) + ' ' + c[t] : '全部'}</button>`).join('')}</div>` : ''}<div id="rows">${rows()}</div></div>`;
   app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; home(); });
   app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { topic = b.dataset.t; app.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); fill(); });
@@ -69,7 +74,25 @@ function home() {
 }
 const fill = () => { const r = $('#rows'); if (!r) return; r.innerHTML = rows(); r.classList.remove('v'); void r.offsetWidth; r.classList.add('v'); bind(); };
 const bind = () => app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { top0 = scrollY; location.hash = b.dataset.id; });
-async function post(a, d) { await call('/rd', { id: a.id, ...d }); if ('read' in d) a.read_at = d.read ? Date.now() : null; if ('star' in d) a.star = d.star; if ('lv' in d) a.lv = d.lv; if ('ans' in d) { a.ans = d.ans; a.ans_at = Date.now(); a.read_at = a.read_at || Date.now(); } save(); }
+async function post(a, d) { await call('/rd', { id: a.id, ...d }); if ('secs' in d) a.secs = d.secs; if ('marks' in d) a.marks = JSON.stringify(d.marks); if ('read' in d) a.read_at = d.read ? Date.now() : null; if ('star' in d) a.star = d.star; if ('lv' in d) a.lv = d.lv; if ('ans' in d) { a.ans = d.ans; a.ans_at = Date.now(); a.read_at = a.read_at || Date.now(); } save(); }
+// 计时：页面在前台、文章开着、最近 60 秒动过、没在写回答，才算在读；读完那一刻定格
+let RD = null, last = 0; const touch = () => { last = Date.now(); };
+['scroll', 'touchstart', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, touch, { passive: true }));
+setInterval(() => { if (!RD || document.hidden || Date.now() - last > 60000 || (document.activeElement && document.activeElement.id === 'an')) return; RD.n++; if (RD.n % 5 === 0) ls.s('rd:t:' + RD.id, RD.n); }, 1000);
+// 把正文切成句子（跨加粗也算同一句），点一下句子 → 底部出「标记这句」
+function sentences(root, a) {
+  let n = 0; root.querySelectorAll('p,td,th,div.box').forEach(el => {
+    if (el.querySelector('p,table,div') || el.classList.contains('meta')) return; n++;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), ts = []; while (w.nextNode()) ts.push(w.currentNode);
+    ts.forEach(t => { if (!t.data.trim()) return; const f = document.createDocumentFragment(); (t.data.match(/[^。！？]*[。！？]+[」”）]*|[^。！？]+/g) || []).forEach(x => { const s = document.createElement('span'); s.className = 's'; s.dataset.s = n; s.textContent = x; f.append(s); if (/[。！？][」”）]*\s*$/.test(x)) n++; }); t.replaceWith(f); });
+  });
+  const of = k => [...root.querySelectorAll(`[data-s="${k}"]`)], txt = k => of(k).map(x => x.textContent).join('').trim(), pl = $('#pill'); let cur = null;
+  const paint = () => { const m = new Set(mks(a)); root.querySelectorAll('.s').forEach(x => x.classList.toggle('mk', m.has(txt(x.dataset.s)))); };
+  const pick = k => { root.querySelectorAll('.pk').forEach(x => x.classList.remove('pk')); cur = k; if (k == null) return pl.classList.remove('on'); of(k).forEach(x => x.classList.add('pk')); pl.textContent = mks(a).includes(txt(k)) ? '取消标记' : '标记这句'; pl.classList.add('on'); };
+  root.onclick = e => { const s = e.target.closest('.s'); if (e.target.closest('a,summary')) return; pick(s && s.dataset.s !== cur ? s.dataset.s : null); };
+  pl.onclick = async () => { const t = txt(cur), m = mks(a), d = m.includes(t) ? m.filter(x => x !== t) : m.concat(t); pl.disabled = true; try { await post(a, { marks: d }); paint(); pick(null); } catch (e) { pl.textContent = '没连上网络，再点一次'; } pl.disabled = false; };
+  paint();
+}
 async function art(id) {
   const a = L.find(x => x.id === id); if (!a) { location.hash = ''; return; }
   if (!body[id]) { app.innerHTML = '<div class="end">载入中</div>'; try { body[id] = (await call('/rd?id=' + id)).a.html; save(); } catch (e) { if (e.key) return gate(); app.innerHTML = '<div class="end">没连上网络<button class="go s" onclick="route()">再试一次</button></div>'; return; } if (location.hash.slice(1) !== id) return; }
@@ -78,19 +101,22 @@ async function art(id) {
   <div class="ask"><h2>我的回答</h2><textarea id="an" placeholder="一两句就行，卡住就写「卡」" aria-label="我的回答">${esc(ls.g('rd:d:' + id) || a.ans || '')}</textarea>
   <p class="meta" style="margin-top:14px">难度</p><div class="lv">${['太浅', '刚好', '太难'].map((t, i) => `<button data-l="${i + 1}" class="${a.lv === i + 1 ? 'on' : ''}">${t}</button>`).join('')}</div>
   <button class="go" id="ok">${a.ans ? '更新回答' : '提交回答'}</button><p class="msg" id="ms" role="status"></p>${a.reply ? `<div class="rp"><b>回复</b>\n${esc(a.reply)}</div>` : ''}</div>
-  <button class="go s" id="nx">${a.read_at ? '标为未读' : '读完了'}</button></div>`;
+  <button class="go s" id="nx">${a.read_at ? '标为未读' : '读完了'}</button><p class="msg" id="sp" style="text-align:center"></p></div><button class="pill" id="pill"></button>`;
+  touch(); RD = a.read_at ? null : { id, n: +ls.g('rd:t:' + id) || 0 };
+  const fin = () => { const n = RD && RD.id === id ? RD.n : null; return n != null && !a.read_at ? { secs: n } : {}; }, shown = () => { if (a.read_at) { RD = null; ls.s('rd:t:' + id, null); } $('#sp').textContent = spd(a) ? '用时 ' + (a.secs < 60 ? a.secs + ' 秒' : Math.round(a.secs / 60) + ' 分钟') + '，每分钟 ' + spd(a) + ' 字' + (spd(a) > 1200 ? '（略读，不计入平均）' : '') : ''; };
+  shown(); sentences($('.art'), a);
   app.querySelectorAll('.art a').forEach(x => { x.target = '_blank'; x.rel = 'noopener'; });
   const ms = t => { $('#ms').textContent = t; }, go = async (d, then) => { try { await post(a, d); then && then(); } catch (e) { ms(e.key ? '钥匙失效，回 Insights 重新登录' : '没连上网络，稍后再点一次'); $('#ms').scrollIntoView({ block: 'center' }); } };
   $('#an').oninput = e => ls.s('rd:d:' + id, e.target.value || null);
   $('#st').onclick = () => go({ star: a.star ? 0 : 1 }, () => { $('#st').textContent = a.star ? '已收藏' : '收藏'; $('#st').classList.toggle('on', !!a.star); });
   app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => go({ lv: +b.dataset.l }, () => app.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === b))));
-  $('#ok').onclick = async () => { const v = $('#an').value.trim(); if (!v) { ms('还没写内容'); return; } $('#ok').disabled = true; await go({ ans: v }, () => { ls.s('rd:d:' + id, null); ms('已保存'); $('#ok').textContent = '更新回答'; $('#nx').textContent = '标为未读'; }); $('#ok').disabled = false; };
-  $('#nx').onclick = () => go({ read: a.read_at ? 0 : 1 }, () => { if (a.read_at) { view = 'today'; top0 = 0; location.hash = ''; } else $('#nx').textContent = '读完了'; });
+  $('#ok').onclick = async () => { const v = $('#an').value.trim(); if (!v) { ms('还没写内容'); return; } $('#ok').disabled = true; await go({ ans: v, ...fin() }, () => { shown(); ls.s('rd:d:' + id, null); ms('已保存'); $('#ok').textContent = '更新回答'; $('#nx').textContent = '标为未读'; }); $('#ok').disabled = false; };
+  $('#nx').onclick = () => go({ read: a.read_at ? 0 : 1, ...fin() }, () => { shown(); if (a.read_at) { $('#nx').textContent = '下一篇'; $('#nx').onclick = () => { view = 'today'; top0 = 0; location.hash = ''; }; } else { RD = { id, n: 0 }; $('#nx').textContent = '读完了'; } });
   scrollTo(0, 0);
 }
 function gate() { app.innerHTML = '<div class="v"><h1>信息库</h1><p>需要 Insights 的钥匙。</p><input class="q" id="ky" type="password" placeholder="钥匙" aria-label="钥匙" autocomplete="off"><button class="go" id="kg">打开</button><p class="msg" id="km"></p></div>'; $('#kg').onclick = async () => { KEY = $('#ky').value.trim(); if (!KEY) return; try { await pull(); ls.s('insights:key', KEY); route(); } catch (e) { $('#km').textContent = e.key ? '钥匙不对' : '没连上网络'; } }; }
 async function pull() { L = (await call('/rd')).list; save(); }
-function route() { const id = location.hash.slice(1); if (id) art(id); else { home(); scrollTo(0, top0); } }
+function route() { RD = null; const id = location.hash.slice(1); if (id) art(id); else { home(); scrollTo(0, top0); } }
 addEventListener('hashchange', route);
 (async () => {
   if (!KEY) return gate(); if (L.length) route();
