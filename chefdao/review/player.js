@@ -1236,11 +1236,13 @@ function decorate(row, r) {
 // 人声制作单：你在单子里打开「客户可见」后，客户才看到入口；你自己一直看得到。VP = { open, sent, n }
 let VP = null;
 const vpCan = () => miniHasLyr() && !S.helper && (IS_OWNER || !!(VP && VP.open));
+const vpAuto = () => vpCan() && !!VP && !!(VP.open || VP.n || VP.sent);   // 有单子：全屏歌词自己就带着它，不用再点进去
 function vpUi() {
+  { const f = $('#plfs'); if (f && vpAuto()) vpOpen(f); }
   const b = $('#vpEnt'); if (!b) return; const on = vpCan(); b.hidden = !on; if (!on) return;
   const v = VP || {}, n = v.n || 0;
-  b.innerHTML = `<b>人声制作单</b><span>${v.sent ? '已提交 · ' + n + ' 处' : n ? '已标 ' + n + ' 处 · 未提交' : '勾选歌词，写下想要的效果'}${IS_OWNER && !v.open ? ' · 客户不可见' : ''}</span>`;
-  b.onclick = () => { playFull(); vpOpen($('#plfs')); };
+  b.innerHTML = `<b>人声制作单</b><span>${v.sent ? '已提交 · ' + n + ' 处' : n ? '已标 ' + n + ' 处 · 未提交' : '在歌词里写想要的效果'}${IS_OWNER && !v.open ? ' · 客户不可见' : ''}</span>`;
+  b.onclick = () => { store.set('review:plly', '1'); playFull(); vpOpen($('#plfs'), true); };
   try { if (sessionStorage.getItem('vp:open') === S.slug) { sessionStorage.removeItem('vp:open'); b.onclick(); } } catch (e) {}   // 从 vp/#歌码 链接进来的：直接打开
 }
 let NOTICE = '';
@@ -3416,14 +3418,18 @@ function miniLine(force) {
 }
 const curLine = () => { const L = LYR && LYR.lines, x = L && lyrIdx >= 0 && L[lyrIdx] ? String(L[lyrIdx].x || '').trim() : ''; return x && !/^[-–—·.。…\s]+$/.test(x) ? x : ''; };
 // 点一句跳过去；「评论」对这一句写意见（全屏里点评论会先退出全屏）
+// 对这一句写评论：时间点锁在这句开头，引用这句歌词
+function lyrNote(x) {
+  const t = Math.max(0, x.t + lyrOff());
+  lyrFullClose(); { const pf = $('#plfs'); if (pf && pf._close) { if (!a.paused) a.pause(); pf._close(); } } seek(t); locked = Math.floor(t); lockedE = locked; ePin = false; $('#stamp').classList.add('locked'); endUi();
+  const q = '「' + x.x.slice(0, 30) + '」'; if (!txt.value.startsWith(q)) txt.value = q + ' ' + txt.value; txt.focus(); txt.setSelectionRange(txt.value.length, txt.value.length); grow(txt);
+  txt.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
 function lyrBind(el, L) {
   el.querySelectorAll('.lph').forEach(d => d.onclick = () => { const p = PARTS[+d.dataset.p]; if (!p) return; seek(p.t); if (a.paused && !$('#play').disabled) a.play(); });
   el.querySelectorAll('.ln').forEach(d => d.onclick = e => {
     const x = L[+d.dataset.i]; if (x.t == null) return; const t = Math.max(0, x.t + lyrOff());
-    if (e.target.closest('.lc')) {   // 对这一句写评论：时间点锁在这句开头，引用这句歌词
-      lyrFullClose(); { const pf = $('#plfs'); if (pf && pf._close) { if (!a.paused) a.pause(); pf._close(); } } seek(t); locked = Math.floor(t); lockedE = locked; ePin = false; $('#stamp').classList.add('locked'); endUi();
-      const q = '「' + x.x.slice(0, 30) + '」'; if (!txt.value.startsWith(q)) txt.value = q + ' ' + txt.value; txt.focus(); txt.setSelectionRange(txt.value.length, txt.value.length); grow(txt);
-      txt.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    if (e.target.closest('.lc')) return lyrNote(x);
     seek(t); if (a.paused && !$('#play').disabled) a.play();
   });
 }
@@ -3598,16 +3604,17 @@ function lyrFullOld() {
   requestAnimationFrame(() => { f.classList.add('in'); lyrIdx = -2; });
   setTimeout(() => { if ($('#lyfs') === f) document.documentElement.classList.add('lyfs-done'); }, 380);   // 全屏铺满后把背后的页面藏起来，手机少合成一整页
 }
-const VPV = '20261220c';   // 改了 vp/vp.js 或 vp.css 就换
-async function vpOpen(f) {
-  if (!f || f.querySelector('.vpm')) return;
-  if (!window.cuVP) try { await Promise.all([['link', { rel: 'stylesheet', href: '../vp/vp.css?v=' + VPV }], ['script', { src: '../vp/vp.js?v=' + VPV }]].map(([t, o]) => new Promise((ok, no) => { const n = Object.assign(document.createElement(t), o); n.onload = ok; n.onerror = no; document.head.appendChild(n); }))); } catch (e) { hud('没打开，检查网络再试'); return; }
-  if (!f.isConnected || f.querySelector('.vpm')) return;
-  const setLoop = r => { LOOP = r ? { a: r[0], b: r[1] } : { a: null, b: null }; loopUi(); }; setLoop(null);
+const VPV = '20261220d';   // 改了 vp/vp.js 或 vp.css 就换
+async function vpOpen(f, tell) {
+  if (!f || f._vpl) return; f._vpl = true;   // f._vpl：正在装或已经装上
+  if (!window.cuVP) try { await Promise.all([['link', { rel: 'stylesheet', href: '../vp/vp.css?v=' + VPV }], ['script', { src: '../vp/vp.js?v=' + VPV }]].map(([t, o]) => new Promise((ok, no) => { const n = Object.assign(document.createElement(t), o); n.onload = ok; n.onerror = no; document.head.appendChild(n); }))); } catch (e) { f._vpl = false; if (tell) hud('没打开，检查网络再试'); return; }
+  if (!f.isConnected || !f.classList.contains('lyfs')) return;
+  const setLoop = r => { LOOP = r ? { a: r[0], b: r[1] } : { a: null, b: null }; loopUi(); };
   const hd = { 'Content-Type': 'application/json', ...(IS_OWNER ? { Authorization: 'Bearer ' + store.get('insights:key') } : {}) };
   // 接口：4xx 也有 { ok:false, e } ，网络断了 / 服务端出错才抛
   const call = async (u, o) => { const r = await (o ? fetch(API_BASE + u, { method: 'POST', headers: hd, body: JSON.stringify({ slug: S.slug, k: WK, lid, ...o }) }) : fetch(API_BASE + u + '?s=' + S.slug + '&k=' + encodeURIComponent(WK), { headers: IS_OWNER ? { Authorization: hd.Authorization } : {}, cache: 'no-store' })); if (r.status >= 500 || r.status === 429) throw new Error('net'); return r.json(); };
-  window.cuVP({ owner: IS_OWNER, call, upload: clipSend, clipErr, clipUrl: id => API_BASE + '/clip?id=' + id, hud, onstate: v => { VP = v; vpUi(); }, host: f, slug: S.slug, title: S.title, lines: LYR.lines, off: lyrOff(), dur: dur(), peaks: P, audio: a, seek, time: curTime, setLoop, toggle, play: () => { if (a.paused && !$('#play').disabled) a.play().catch(() => {}); } });
+  const box = f.querySelector('.plyrs'); if (!box) return; const vb = f.querySelector('.pvp'); if (vb) vb.remove();
+  f._vp = window.cuVP({ owner: IS_OWNER, call, upload: clipSend, clipErr, clipUrl: id => API_BASE + '/clip?id=' + id, hud, onstate: v => { VP = v; vpUi(); }, host: f, box, slug: S.slug, lines: LYR.lines, off: lyrOff, dur, audio: a, seek, time: curTime, setLoop, comment: i => lyrNote(LYR.lines[i]), play: () => { if (a.paused && !$('#play').disabled) a.play().catch(() => {}); } });
 }
 // 全屏播放（照 Samply）：大封面 + 版本切换 + 滚动波形（播放头固定在中间，左右拖动找位置）+ Lossless + 「在 0:41 写评论」
 // 审听页里点封面或底部悬浮条进来；⌄ 或往下滑回到审听页，播放不中断
@@ -3633,10 +3640,10 @@ function playFull() {
     <button class="pcm press" id="pcm">写评论</button></div></div>`;
   document.body.appendChild(f); document.documentElement.classList.add('lyfs-on');
   if (LL && LL.some(x => x.w)) { const tb = document.createElement('button'); tb.className = 'ptu press'; tb.textContent = '修音'; tb.setAttribute('aria-label', '修音模式：点歌词里的字标出问题'); const hd = f.querySelector('.fhd'), py = hd.querySelector('.ply'); hd.insertBefore(tb, py); tb.onclick = () => { if (!a.paused) a.pause(); tuneOpen(); }; }
-  // 人声制作单：全屏歌词里直接勾歌词写效果，代码在 vp/，点了才下载
-  if (LL && vpCan()) { const vb = document.createElement('button'); vb.className = 'pcm pvp press'; vb.textContent = '制作单'; const pc = f.querySelector('#pcm'), rw = document.createElement('div'); rw.className = 'pcr'; pc.before(rw); rw.append(vb, pc); vb.onclick = () => vpOpen(f); }
+  // 人声制作单：有单子就直接长在歌词里；还没有单子时，只有你的设备多一个「制作单」按钮用来开始
+  if (LL && vpCan() && !vpAuto()) { const vb = document.createElement('button'); vb.className = 'pcm pvp press'; vb.textContent = '制作单'; const pc = f.querySelector('#pcm'), rw = document.createElement('div'); rw.className = 'pcr'; pc.before(rw); rw.append(vb, pc); vb.onclick = () => { if (!f.classList.contains('showly')) $('#ply').click(); vpOpen(f, true); }; }
   if (LL) { lyrBind(f, LL); const ply = $('#ply'), lyUi = () => { ply.textContent = f.classList.contains('showly') ? '封面' : '歌词'; };
-    lyUi(); ply.onclick = () => { f.classList.toggle('showly'); store.set('review:plly', f.classList.contains('showly') ? '1' : '0'); lyrIdx = -2; lyrStep(true); lyUi(); }; }
+    lyUi(); ply.onclick = () => { f.classList.toggle('showly'); store.set('review:plly', f.classList.contains('showly') ? '1' : '0'); lyrIdx = -2; lyrStep(true); lyUi(); if (f._vp) f._vp.show(); }; if (vpAuto()) vpOpen(f); }
   // 版本：当前阶段的版本一排（并列备选显示成 12A 12B），点了直接切，接着原位置播
   const vers = () => { const st = stageOf(cur), list = V.map((v, i) => i).filter(i => stageOf(V[i]) === st).slice(-6);
     $('#pvs').innerHTML = (STAGE[st] ? '<span>' + STAGE[st] + '</span>' : '') + list.map(i => `<button class="press${i === vi ? ' on' : ''}" data-i="${i}">${esc(vlab(V[i]))}</button>`).join(''); };
@@ -3678,6 +3685,7 @@ function playFull() {
       g.fillStyle = t <= tt ? '#ecebe8' : 'rgba(236,235,232,.32)'; g.beginPath(); g.roundRect ? g.roundRect(x - bw / 2, mid - bh / 2, bw, bh, bw / 2) : g.rect(x - bw / 2, mid - bh / 2, bw, bh); g.fill();
     }
     const dot = (t, col, r) => { const x = w / 2 + (t - tt) * PPS; if (x < -4 || x > w + 4) return; g.fillStyle = col; g.beginPath(); g.arc(x, h - 3, r, 0, 7); g.fill(); };
+    (f._vpt || []).forEach(r => { const x1 = w / 2 + (r[0] - tt) * PPS, x2 = w / 2 + (r[1] - tt) * PPS; if (x2 < 0 || x1 > w) return; g.fillStyle = 'rgba(236,235,232,.6)'; g.fillRect(x1, h - 4, Math.max(3, x2 - x1), 2); });   // 制作单标过的段落
     notes.forEach(o => { if (!o.nt) dot(o.t, 'rgba(236,235,232,.9)', 2.5); });
     if (!IS_OWNER && ONOTES.length) ONOTES.forEach(o => { if (o.ver === cur.ver) dot(o.t, '#3f8a68', 3); });
     g.fillStyle = '#fff'; g.fillRect(w / 2 - 1, 0, 2, h - 9); g.beginPath(); g.arc(w / 2, 3, 3.5, 0, 7); g.fill();
@@ -3687,7 +3695,7 @@ function playFull() {
     const pl = !a.paused; if (f._p !== pl) { f._p = pl; f.classList.toggle('playing', pl); }
     raf = requestAnimationFrame(frame);
   };
-  const close = () => { cancelAnimationFrame(raf); removeEventListener('cu-ver', onVer); document.removeEventListener('keydown', f._key);
+  const close = () => { if (f._vp) f._vp.close(); cancelAnimationFrame(raf); removeEventListener('cu-ver', onVer); document.removeEventListener('keydown', f._key);
     f.classList.remove('in'); document.documentElement.classList.remove('lyfs-on', 'lyfs-done'); setTimeout(() => f.remove(), 450); };
   f.querySelector('.fx').onclick = close; f._close = close;
   f._key = e => { if (e.key === 'Escape') close(); }; document.addEventListener('keydown', f._key);

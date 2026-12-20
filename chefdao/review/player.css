@@ -857,6 +857,7 @@ html.lyfs-on,html.lyfs-on body{overflow:hidden}
 .head .art.canfs{cursor:pointer;position:relative}
 .head .art.canfs::after{content:'';position:absolute;right:5px;bottom:5px;width:20px;height:20px;border-radius:6px;background:rgba(20,21,24,.62) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ecebe8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M10 20H4v-6M20 4l-6 6M4 20l6-6'/%3E%3C/svg%3E") center/12px no-repeat}
 .plfs .pbody{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;gap:56px;width:100%;max-width:1160px;margin:0 auto;padding:6px 24px max(22px,env(safe-area-inset-bottom));box-sizing:border-box;overflow-y:auto}
+.plfs .pbody{scrollbar-width:none}.plfs .pbody::-webkit-scrollbar{display:none}
 .plfs .pcol{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:480px;min-width:0}
 .plfs .fhd .ply{margin-left:auto;height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.12);color:#ecebe8;font-size:14px;font-weight:600}
 .plfs .plyrs{display:none;width:100%;height:min(46vh,400px);flex:none;max-width:none;margin:0;padding:16vh 4px;box-sizing:border-box}
