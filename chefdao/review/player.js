@@ -2233,8 +2233,10 @@ const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no)
     const kOf = o => rk(o.ver, o.t == null ? 0 : o.t, o.mk || o.m), done = o => { const r = mine.get(kOf(o)); return !!(r && r.done); };
     // 默认按时间点排、处理完的沉底；点「按歌手」就按人分组，每组里再按时间点排
     const CATS = CATS_ALL, catOf = o => (mine.get(rk(o.ver, o.t == null ? 0 : o.t, o.mk || o.m)) || {}).cat || '';
-    // 其他版本里还没做完的评论：换到哪一版都固定显示在最上面，标「已完成」才消失；分到「人声制作」的单独一栏
-    const carry = list.filter(o => o.ver !== cur.ver && !o.del && (!done(o) || justDone.has(kOf(o))));
+    // 老版本里还没做完的评论：带到后面的新版本，固定在最上面，标「已完成」才消失；新版本的不会回到老版本。分到「人声制作」的单独一栏
+    const vAt = k => V.findIndex(v => v.ver === k), vNo = k => +(/\d+/.exec(k) || [0])[0];
+    const older = k => { const i = vAt(k), c = vAt(cur.ver); return i >= 0 && c >= 0 ? i < c : vNo(k) < vNo(cur.ver); };   // 那一版已经删了：按版本号比
+    const carry = list.filter(o => o.ver !== cur.ver && older(o.ver) && !o.del && (!done(o) || justDone.has(kOf(o))));
     const ver = list.filter(o => o.ver === cur.ver).concat(carry); if (catF && !ver.some(o => catOf(o) === catF || catF === '未分类' && !catOf(o))) catF = '';
     { const cb = $('#cfcat'), cnt = c => ver.filter(o => !o.del && c === '' ? true : c === '未分类' ? !catOf(o) : catOf(o) === c).length;
       cb.hidden = !ver.some(catOf);   // 一条都没分类时不占地方
@@ -2339,7 +2341,7 @@ const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no)
       const sk = 'review:fold:cv-' + id, w = document.createElement('div'); w.className = 'cvw' + (store.get(sk) === '1' ? ' fold' : '');
       w.innerHTML = '<button class="cvh press" type="button"><b></b><span></span></button><div class="cvb"><div></div></div>';
       const h = w.querySelector('.cvh'), bd = w.querySelector('.cvb'), fold = () => { const c = w.classList.contains('fold'); h.setAttribute('aria-expanded', !c); bd.inert = c; };
-      h.querySelector('b').textContent = name; h.querySelector('span').textContent = '来自其他版本 · ' + L.filter(o => !done(o)).length; fold();
+      h.querySelector('b').textContent = name; h.querySelector('span').textContent = '来自老版本 · ' + L.filter(o => !done(o)).length; fold();
       h.onclick = () => { store.set(sk, w.classList.toggle('fold') ? '1' : '0'); fold(); };
       box.appendChild(w); L.forEach(o => addRow(o, bd.firstChild, true));
     });
