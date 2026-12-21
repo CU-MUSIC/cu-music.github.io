@@ -50,7 +50,8 @@ main{max-width:400px;margin:0 auto}
 .hero .mark{width:clamp(136px,40vw,184px);height:clamp(136px,40vw,184px);margin:0 auto;will-change:transform;backface-visibility:hidden}
 .hero .mark svg{transition:transform .9s var(--spring)}
 body.intro{overflow:hidden}
-body:not(.ready) .notice{visibility:hidden}   /* 开场动画还没走完时不露出「你有 N 条反馈」，不然会压在居中的标下面 */
+body:not(.ready) :is(.notice,.find){visibility:hidden}
+.ready .find{animation:boxin .6s var(--ease) both}   /* 开场动画还没走完时不露出「你有 N 条反馈」，不然会压在居中的标下面 */
 .hero .mark.pop svg{transform:scale(1.08)}
 .hero h1{position:relative;z-index:3;margin-top:calc(34px - .2em);padding-top:.2em;padding-bottom:.12em;font-size:clamp(28px,8.2vw,54px);line-height:1;font-weight:600;letter-spacing:-.028em;white-space:nowrap}
 .hero h1 .it{font-family:"Instrument Serif","Times New Roman",serif;font-style:italic;font-weight:400;font-size:1.3em;line-height:.8;letter-spacing:-.005em;margin-right:.03em;color:#797979}
@@ -137,9 +138,9 @@ body:not(.ready) .notice{visibility:hidden}   /* 开场动画还没走完时不�
 .link button{flex:none;font-size:13px;font-weight:600;color:var(--cta-fg);background:var(--cta-bg);border-radius:10px;padding:8px 14px;transition:background .3s}
 .link button.ok{background:var(--green-soft)}
 .again{margin-top:20px;font-size:14px;color:var(--text-2)}
-.find{display:block;margin:22px auto 0;font-size:13px;color:var(--text-3);transition:color .2s}
+.find{display:block;margin:0 auto 18px;padding:6px 10px;font-size:13px;color:var(--text-3);transition:color .2s}
 .find:hover{color:var(--text)}
-.fbox{margin-top:16px}
+.fbox{margin:0 0 26px}
 .fbox:not([hidden]){animation:boxin .45s var(--ease) both}
 .fbox.closing{animation:boxout .25s var(--ease) both}
 @keyframes boxin{from{opacity:0;transform:translateY(-8px)}}
@@ -232,6 +233,15 @@ button.chip.ok[aria-expanded=true]::after{transform:rotate(-135deg) translate(-1
 
 <main>
   <button class="notice" id="notice" type="button" hidden></button>
+  <button class="find" id="findBtn" type="button">已经投递过？查看反馈</button>
+  <div class="fbox" id="fbox" hidden>
+    <div class="group">
+      <div class="row"><label class="fl"><input id="fn" maxlength="20" placeholder=" "><span>投递时的艺名</span></label></div>
+      <div class="row"><label class="fl"><input id="ft" maxlength="60" placeholder=" "><span>投递时的歌名</span></label></div>
+    </div>
+    <button class="go" id="fgo" type="button" style="opacity:1">查看反馈</button>
+    <div class="err" id="ferr" role="alert"></div>
+  </div>
   <form id="form" autocomplete="off" novalidate>
     <div class="group">
       <div class="row" style="--k:0"><label class="fl"><input id="n" maxlength="20" placeholder=" "><span>艺名</span></label></div>
@@ -246,15 +256,6 @@ button.chip.ok[aria-expanded=true]::after{transform:rotate(-135deg) translate(-1
     </div>
     <button class="go idle" id="go" type="submit" style="--k:7">投递</button>
     <div class="err" id="err" role="alert"></div>
-    <button class="find" id="findBtn" type="button">已经投递过？查看反馈</button>
-    <div class="fbox" id="fbox" hidden>
-      <div class="group">
-        <div class="row"><label class="fl"><input id="fn" maxlength="20" placeholder=" "><span>投递时的艺名</span></label></div>
-        <div class="row"><label class="fl"><input id="ft" maxlength="60" placeholder=" "><span>投递时的歌名</span></label></div>
-      </div>
-      <button class="go" id="fgo" type="button" style="opacity:1">查看反馈</button>
-      <div class="err" id="ferr" role="alert"></div>
-    </div>
   </form>
 
   <div class="done" id="ok" hidden>
