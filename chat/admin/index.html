@@ -149,7 +149,7 @@ button.send:active{transform:scale(.88)}
 </section>
 <script src="/chat/typing.js?v=1"></script>
 <script src="/chat/tapback.js?v=1"></script>
-<script src="/chat/fx.js?v=4"></script>
+<script src="/chat/fx.js?v=5"></script>
 <script>
 (function () {
   // iPhone 键盘弹出时：页面高度跟着可见区域缩、滚动归零，不让 Safari 把整页往上推（推上去会把标题和对话顶出屏幕，只剩输入框和一片白）
@@ -336,9 +336,9 @@ button.send:active{transform:scale(.88)}
       var rc = tx.getBoundingClientRect(); tx.value = ''; fit();
       post(ChatFx.INK + text, { left: rc.left, top: rc.top - 1 }, text);
     });
-    item('💌 发送刀门邀请卡', '系统样式卡片，点了直接发出', function () {
+    if (!(ChatFx.CLOSE && new Date() >= ChatFx.CLOSE)) item('💌 发送刀门邀请卡', '系统样式卡片，点了直接发出', function () {
       if (confirm('向当前会话发送刀门邀请卡？')) post(ChatFx.INVITE, null, '');
-    });
+    });   // 刀门入会关闭后不再出现
   }
 
   // ── 快捷回复：常见问题的标准回答（和访客页按钮同一份，Worker 里改），后面数字 = 访客点过几次 ──

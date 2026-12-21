@@ -160,6 +160,7 @@
   }
 
   window.ChatFx = {
+    CLOSE: CLOSE,
     INK: INK, INVITE: INV + URL_,
     render: function (b, text, linkify) {
       text = String(text);
