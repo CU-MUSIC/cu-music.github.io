@@ -534,7 +534,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261222.0045';
+const BUILD = '261222.0615';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -590,10 +590,22 @@ addEventListener('pagehide', () => { if (useT) { clearTimeout(useT); useT = 0; s
 // 2026-12-18：再记每个按钮点了几次（底栏 / 左栏 / 小切换 / 顶部按钮），键 = 手机m或电脑d : 位置 : 名字；每 6 小时传一份到 Worker（/radm/use），每周复盘看
 USE.c = USE.c || {};
 const USE_DEV = (() => { let d = store.get('insights:dev'); if (!d) { d = Math.random().toString(36).slice(2, 10); store.set('insights:dev', d); } return d; })();
+// 名字要固定（2026-12-22）：不带数量、状态、日期、歌名人名，同一个按钮只有一个键；认不出的把数字去掉
+const USE_NM = [['.msi', '错过的通知'], ['[data-ln]', '写备注'], ['[data-l=""]', '所有听众'], ['[data-l]', '某听众'], ['.lcard', '项目卡片'], ['.wk-row', '工作条目'], ['[data-wd]', '某天'],
+  ['[data-s=""]', '全部'], ['[data-s2=""]', '全部曲目'], ['[data-v=""]', '全部版本'], ['[data-s],[data-s2]', '某首歌'], ['[data-v]', '某版本'], ['[data-rqo]', '选开放曲目'], ['[data-d^="20"]', '排期日期'], ['[data-n]:not([data-n="0"]):not([data-n="1"])', '候选名字']];
+const useName = b => {
+  if (b.dataset.t || b.dataset.t2) return b.dataset.t || b.dataset.t2;
+  const h = USE_NM.find(x => b.matches(x[0])); if (h) return h[1];
+  if (b.id) return b.id;
+  const x = (b.getAttribute('aria-label') || b.textContent || '').replace(/\s+/g, ' ').trim();
+  if (/^\d+ (天|个月)$/.test(x)) return x;   // 7 / 30 / 90 天、3 个月：数字就是选项本身
+  if (/^\d+ 月$/.test(x)) return '某月';
+  return (b.dataset.wk ? x.replace(/\s*\d.*$/, '') : x.replace(/\d+([.,:]\d+)*/g, '#').replace(/[\s#]+$/, '')).slice(0, 16) || '#';
+};
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('button,a'); if (!b || !document.getElementById('root') || !document.getElementById('root').contains(b)) return;
   const where = b.closest('#tabs') ? 'bar' : b.closest('#side') ? 'side' : b.closest('.subseg') ? 'sub' : b.closest('.top') ? 'top' : 'in-' + tab;   // in-页面名 = 页面里面的按钮
-  const name = b.dataset.t || b.dataset.t2 || b.dataset.s || b.id || (b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 16);
+  const name = useName(b);
   const k = (matchMedia('(max-width:760px)').matches ? 'm' : 'd') + ':' + where + ':' + name;
   if (!(k in USE.c) && Object.keys(USE.c).length > 600) return;   // 防止无限长
   USE.c[k] = (USE.c[k] || 0) + 1; useSave();
