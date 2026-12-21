@@ -340,6 +340,7 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 /* 弹层：遮罩淡入、面板上移；关闭反着来（upShut）；项目弹窗刷新重建时不重播（noin） */
 .up{animation:upFade .22s ease-out}.up>.up-s{animation:upRise .34s cubic-bezier(.22,.8,.25,1)}.up.noin,.up.noin>.up-s{animation:none}
 .up.out{animation:upFadeOut .18s ease-in forwards;pointer-events:none}.up.out>.up-s{animation:upSink .18s ease-in forwards}
+@keyframes fiUp{from{opacity:0;transform:translateY(10px)}}.fi{animation:fiUp .35s cubic-bezier(.2,.8,.2,1) both}.fchips button{font-variant-numeric:tabular-nums}
 @keyframes upFade{from{opacity:0}}@keyframes upFadeOut{to{opacity:0}}@keyframes upRise{from{opacity:0;transform:translateY(28px)}}@keyframes upSink{to{opacity:0;transform:translateY(20px)}}
 @media (prefers-reduced-motion:reduce){.up,.up>.up-s{animation-duration:.01s!important}}
 .up-h{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:700}
@@ -533,7 +534,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261220.1600';
+const BUILD = '261221.1800';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -562,7 +563,7 @@ else if (/#money/.test(location.hash)) { store.set('insights:tab', 'money'); his
 else if (/#work/.test(location.hash)) { store.set('insights:tab', 'work'); history.replaceState(null, '', location.pathname); }   // 日报 / 周报推送点开直接到工作页
 let KEY = store.get('insights:key');
 let days = +store.get('insights:days') || 30, song = '', proj = '', ver = '', lis = '', data = null, pdata = null;
-let tab = store.get('insights:tab') || 'listen', ofilter = '';
+let tab = store.get('insights:tab') || 'feed', ofilter = '';
 let oedit = 0, pmOpen = false; const odraft = {};   // 改单表单的草稿；优惠码默认折叠，展开状态记在内存里，刷新重画时保持
 let NOPEN = false;   // 通知设置收在铃铛里
 // 手机底部标签栏的图标（电脑上不显示）
@@ -571,13 +572,14 @@ const TICON = { money: TI('<rect x="3.5" y="6" width="17" height="13" rx="3"/><p
   listen: TI('<path d="M4.5 15v-3a7.5 7.5 0 0 1 15 0v3"/><rect x="3.5" y="14" width="4" height="6" rx="1.6"/><rect x="16.5" y="14" width="4" height="6" rx="1.6"/>'),
   rlib: TI('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/>'),
   home: TI('<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.4 2.3 3.5 5 3.5 8s-1.1 5.7-3.5 8c-2.4-2.3-3.5-5-3.5-8s1.1-5.7 3.5-8"/>'),
+  feed: TI('<path d="M3.5 12h4l2.5-6.5 4 13 2.5-6.5h4"/>'),
   orders: TI('<path d="M6.5 3.5h11v17l-2.75-1.6L12 20.5l-2.75-1.6L6.5 20.5z"/><path d="M9.5 8.5h5M9.5 12h5"/>') };
-const TABS = [['work', '工作'], ['rec', '录音档期'], ['orders', '订单'], ['lib', 'Library'], ['listen', '审听'], ['rlib', '参考库'], ['money', '记账'], ['home', '主页'], ['price', '价格页'], ['beat', '伴奏'], ['survey', '问卷']];
+const TABS = [['feed', '动态'], ['work', '工作'], ['rec', '录音档期'], ['orders', '订单'], ['lib', 'Library'], ['listen', '审听'], ['rlib', '参考库'], ['money', '记账'], ['home', '主页'], ['price', '价格页'], ['beat', '伴奏'], ['survey', '问卷']];
 // 底部只放 5 个：工作 · 记账 · 项目 · 订单 · 网站；项目和网站点进去再用上面的小切换（记住上次停在哪个）
 const GROUPS = { work: ['work', 'rec'], lib: ['lib', 'listen', 'rlib'], home: ['home', 'price', 'beat', 'survey', 'orders'] }, GNAME = { work: '工作', lib: '项目', home: '网站' };
 // 左侧导航的分组（电脑宽屏）：顺序即数字键 1–9
 // 常用在最上面（数字键 1–5），偶尔用的在中间，网站数据默认收起
-const SIDE0 = [['常用', ['work', 'lib', 'listen', 'money']], ['更多', ['rec', 'rlib', 'home', 'orders', 'price', 'beat', 'survey'], 1]];   // 不常用的都收进「更多」，默认隐藏
+const SIDE0 = [['常用', ['feed', 'work', 'lib', 'listen', 'money']], ['更多', ['rec', 'rlib', 'home', 'orders', 'price', 'beat', 'survey'], 1]];   // 不常用的都收进「更多」，默认隐藏
 let SIDE = SIDE0, SIDEK = [];
 let SFOLD = store.get('insights:sidefold') !== '0';
 // 使用记录（只存在这台设备）：每页打开次数 + 实际停留秒数（窗口在前台、2 分钟内有操作才算），铃铛里看
@@ -851,6 +853,7 @@ async function load() {
     if (!window.__pushInit) { window.__pushInit = 1; setTimeout(setupPush, 300); }
     if (tab === 'beat') loadBeat();
     if (tab === 'survey') loadSurvey();
+    if (tab === 'feed') { FEED = FEED || null; loadFeed(); }
   } catch (e) { if (!data) root.innerHTML = '<div class="msg">读不到数据，检查网络后下拉刷新</div>'; }
 }
 
@@ -981,10 +984,10 @@ function render() {
   const TTL = Object.fromEntries(TABS), GR = groupOf(tab);
   if (KEY && tab !== useLast) { useLast = tab; USE.n[tab] = (USE.n[tab] || 0) + 1; useSave(); }
   const head = `<div class="top"><div class="ttl"><div class="eyebrow"><span class="ebw">Insights</span> <span class="bv" title="页面版本号">v${BUILD}</span></div><h1>${TTL[tab] || 'Insights'}</h1></div><a class="rfb kofb" href="../read/" aria-label="信息库" title="信息库">文</a><a class="rfb kofb" href="../ko/" aria-label="韩语学习" title="韩语学习">한</a><button class="rfb nfb${NOPEN ? ' on' : ''}" id="nfb" aria-label="通知设置" title="通知设置"><svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i></i></button><button class="rfb ofb${OFF ? ' on' : ''}" id="ofb" aria-label="离线保存" title="${OFF ? '已离线保存在这台设备' : '离线保存：数据和封面存在这台设备，打开秒开'}"><svg viewBox="0 0 24 24"><path d="M12 4v10M7.5 9.5 12 14l4.5-4.5"/><path d="M5 17.5c0 1.4 1.1 2.5 2.5 2.5h9c1.4 0 2.5-1.1 2.5-2.5"/></svg></button><button class="rfb" id="rfb" aria-label="刷新" title="刷新"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></button>
-    ${tab === 'orders' || tab === 'lib' || tab === 'rlib' || tab === 'work' || tab === 'rec' || tab === 'money' ? '' : `<div class="seg" id="seg">${[7, 30, 90].map(d => `<button data-d="${d}" class="${d === days ? 'on' : ''}">${d} 天</button>`).join('')}</div>`}</div>
+    ${tab === 'feed' || tab === 'orders' || tab === 'lib' || tab === 'rlib' || tab === 'work' || tab === 'rec' || tab === 'money' ? '' : `<div class="seg" id="seg">${[7, 30, 90].map(d => `<button data-d="${d}" class="${d === days ? 'on' : ''}">${d} 天</button>`).join('')}</div>`}</div>
     <div class="nbar${NOPEN ? ' open' : ''}" id="nbar" hidden></div><div class="lout${NOPEN ? ' open' : ''}" id="lout"><button id="loutb">退出这台设备</button><span>清掉钥匙和本机缓存，下次要重新输钥匙</span>${useHtml()}</div><div class="missed" id="missed" hidden></div>
     <nav class="tabs" id="tabs">${TABS.filter(([k]) => !groupOf(k) || GROUPS[k]).map(([k, t]) => `<button data-t="${k}" class="${GROUPS[k] ? (GR === k ? 'on' : '') : tab === k ? 'on' : ''}">${TICON[k] || ''}<span class="tl">${GNAME[k] || t}</span>${(k === 'home' || k === 'orders') && nNew ? '<span class="dot">' + nNew + '</span>' : ''}</button>`).join('')}</nav><nav class="side" id="side">${SIDE.map(([g, ks, f], gi) => `<div class="sgp p${Math.min(gi, 1)}">` + (f ? `<button class="sg sgf" id="sgf">${g}<i>${SFOLD && !ks.includes(tab) ? '展开' : '收起'}</i></button>` : `<div class="sg">${g}</div>`) + (f && SFOLD && !ks.includes(tab) ? [] : ks).map(k => { const i = SIDEK.indexOf(k); return `<button data-t2="${k}" class="${tab === k ? 'on' : ''}">${TTL[k] === '工作' ? '工作日历' : TTL[k]}${k === 'orders' && nNew ? '<span class="dot">' + nNew + '</span>' : ''}${i >= 0 ? '<span class="k">' + (i + 1) + '</span>' : ''}</button>`; }).join('') + '</div>').join('')}</nav>${GR ? `<div class="seg subseg">${GROUPS[GR].map(k => `<button data-t2="${k}" class="${tab === k ? 'on' : ''}">${TTL[k]}${k === 'orders' && nNew ? ' <span class="dot" style="position:static;display:inline-block;vertical-align:middle">' + nNew + '</span>' : ''}</button>`).join('')}</div>` : ''}`;
-  root.innerHTML = head + (tab === 'money' ? renderMoney() : tab === 'rec' ? renderRec() : tab === 'work' ? renderWork() : tab === 'lib' ? renderLib() : tab === 'rlib' ? renderRlib() : tab === 'beat' ? renderBeat() : tab === 'survey' ? renderSurvey() : tab === 'price' ? renderPrice() : tab === 'home' ? renderHome() : tab === 'orders' ? renderOrders() : renderSongs() + '<button class="upbtn" id="upOpen">＋ 上传审听版本</button>' + renderListen());
+  root.innerHTML = head + (tab === 'feed' ? renderFeed() : tab === 'money' ? renderMoney() : tab === 'rec' ? renderRec() : tab === 'work' ? renderWork() : tab === 'lib' ? renderLib() : tab === 'rlib' ? renderRlib() : tab === 'beat' ? renderBeat() : tab === 'survey' ? renderSurvey() : tab === 'price' ? renderPrice() : tab === 'home' ? renderHome() : tab === 'orders' ? renderOrders() : renderSongs() + '<button class="upbtn" id="upOpen">＋ 上传审听版本</button>' + renderListen());
   const uo = document.getElementById('upOpen'); if (uo) uo.onclick = openUpload;
   if (window.__pushDraw) window.__pushDraw();
   drawMissed();
@@ -1003,6 +1006,8 @@ function render() {
   if (tc) tc.onclick = e => { if (e.target.dataset.s2 !== undefined) { song = e.target.dataset.s2; ver = ''; render(); } };
   const vc = document.getElementById('vchips');
   if (vc) vc.onclick = e => { if (e.target.dataset.v !== undefined) { ver = e.target.dataset.v; render(); } };
+  const fc = document.getElementById('fchips'); if (fc) fc.onclick = e => { const b = e.target.closest('button[data-fk]'); if (b) { FK = b.dataset.fk; store.set('insights:fk', FK); render(); } };
+  const fm = document.getElementById('fmore'); if (fm) fm.onclick = () => { fm.textContent = '读取中…'; loadFeed(true); };
   const lc = document.getElementById('lchips');
   if (lc) lc.onclick = e => { if (e.target.dataset.l !== undefined) { lis = e.target.dataset.l; render(); } };
   root.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => promoAct(b.dataset.pm, b.dataset.code, b));
@@ -1074,6 +1079,74 @@ function render() {
   if (tab === 'rec') bindRec();
 }
 
+function listenItem(f, now) {
+    if (f.ev) { const a = f.ev, v = String(a.ver || ''), vn = x => vnm(a.slug, x), [ic, tx] = a.kind === 'dlreq' ? ['⬇', '申请下载'] : a.kind === 'paid' ? ['💰', '点了已付款（核对到账）'] : a.kind === 'dlget' ? ['⬇', '下载了 ' + (v === 'FINAL' ? '最终文件' : vn(v))] : v.startsWith('fb:') ? ['📝', vn(v.slice(3)) + ' 反馈完毕'] : v.startsWith('ext:') ? ['⏳', vn(v.slice(4)) + ' 延长 24 小时'] : ['✅', '确认 ' + vn(v) + ' 没有问题'];
+      return `<div class="item"><button class="av" data-ln="${esc(a.lid)}" title="写备注">${esc(a.lid)}</button><div class="body">
+      <div class="who">${who(a.lid, '歌手')}<time>${when(a.ts, now)}</time></div>
+      <div class="acc v act k-${a.kind === 'ok' ? (v.startsWith('fb:') ? 'fb' : v.startsWith('ext:') ? 'ext' : 'ok') : 'dl'}"><span>${ic}</span><b>《${esc(a.title)}》</b><em>${esc(tx)}</em></div></div></div>`; }
+    if (f.acc) { const a = f.acc;
+      return `<div class="item"><button class="av" data-ln="${esc(a.lid)}" title="写备注">${esc(a.lid)}</button><div class="body">
+      <div class="who">${who(a.lid, '访客')}<time>${when(a.updated, now)}</time></div>
+      <div class="dev">${esc(a.device || '设备')}${a.visit > 1 ? ' · 第 ' + a.visit + ' 次打开' : ''}${place(a.sid, '') ? ' · ' + esc(place(a.sid, '')) : ''}</div>
+      <div class="acc${a.state ? ' v' : ''}"><span>${a.kind === 'ep' ? '项目' : '曲目'}</span><b>《${esc(a.title)}》</b><em>${a.state ? '查看了 · 输了密码' : '打开了 · 没输密码'}</em></div></div></div>`; }
+    const g = f.g, x = g[0], last = f.at;
+    return `<div class="item"><button class="av" data-ln="${esc(x.lid)}" title="写备注">${esc(x.lid)}</button><div class="body">
+      <div class="who">${who(x.lid, '听众')}<time>${when(last, now)}</time></div>
+      <div class="dev">${esc(x.device || '设备')}${x.visit > 1 ? ' · 第 ' + x.visit + ' 次打开' : ''}${place(x.sid, x.country) ? ' · ' + esc(place(x.sid, x.country)) : ''}</div>
+      ${feedBlocks(g)}</div></div>`;
+  }
+
+// ── 动态：所有来源的访问 / 互动合成一条时间流（审听在前端现算，其余来自 Worker /radm/feed）──
+const KN = { listen: '审听', price: '价格页', home: '主页', order: '下单', chat: '聊天', beat: '伴奏', demo: 'Demo', inbox: 'inbox', survey: '问卷', promo: '优惠码', preset: '预设' };
+const KSTRONG = new Set(['order', 'chat', 'demo', 'inbox', 'survey', 'promo']);
+let FEED = null, FK = store.get('insights:fk') || '', FMORE = false, FBUSY = false;
+async function loadFeed(more) {
+  if (!KEY || FBUSY) return; FBUSY = true;
+  try {
+    const before = more && FEED && FEED.length ? FEED[FEED.length - 1].ts : 0;
+    const j = await api('/radm/feed?limit=80' + (before ? '&before=' + before : ''));
+    const got = j.items || [];
+    FEED = more ? (FEED || []).concat(got) : got; FMORE = !!j.more;
+  } catch (e) { if (!FEED) FEED = []; }
+  FBUSY = false; if (tab === 'feed') render();
+}
+function feedListen() {   // 审听的收听 / 访问 / 歌手操作，不看项目、歌曲筛选，只按听众
+  if (!data) return [];
+  const rows = data.rows, nameOf = l => { const n = lnote(l); return (n && (n.name || n.self)) || l; }, keyOf = l => nameOf(l).trim().toLowerCase();
+  const groups = new Map(); rows.filter(x => !lis || keyOf(x.lid) === lis).forEach(x => { if (!groups.has(x.sid)) groups.set(x.sid, []); groups.get(x.sid).push(x); });
+  const acc = (data.access || []).filter(a => !groups.has(a.sid) && (!lis || keyOf(a.lid) === lis)).map(a => ({ acc: a, at: a.updated }));
+  const evs = (data.acts || []).filter(a => !lis || keyOf(a.lid) === lis).map(a => ({ ev: a, at: a.ts }));
+  return [...groups.values()].map(g => g.sort((p, q) => p.started - q.started)).map(g => ({ g, at: Math.max(...g.map(x => x.updated)) })).concat(acc, evs).map(f => ({ k: 'listen', ts: f.at, f }));
+}
+function feedItem(x, now) {
+  if (x.k === 'listen') return listenItem(x.f, now);
+  const lab = KN[x.k] || x.k, sub = [x.d, x.g].filter(Boolean).join(' · ');
+  const av = x.lid ? `<button class="av" data-ln="${esc(x.lid)}" title="写备注">${esc(x.lid)}</button>` : `<div class="av">${esc(lab.slice(0, 2))}</div>`;
+  return `<div class="item">${av}<div class="body"><div class="who">${x.lid ? who(x.lid, '访客') : '<b>' + esc(lab) + '</b>'}<time>${when(x.ts, now)}</time></div>${sub ? `<div class="dev">${esc(sub)}</div>` : ''}
+    <div class="acc${KSTRONG.has(x.k) ? ' v' : ''}"><span>${esc(lab)}</span><b>${esc(x.t)}</b>${x.s ? `<em>${esc(x.s)}</em>` : ''}</div></div></div>`;
+}
+function renderFeed() {
+  if (!data && FEED === null) return '<div class="msg">正在读取…</div>';
+  if (FEED === null) { loadFeed(); return '<div class="msg">正在读取…</div>'; }
+  const now = Date.now();
+  const horizon = FMORE && FEED.length ? FEED[FEED.length - 1].ts : 0;   // 其他来源还没翻到更早，审听也只给到这里，免得时间线断档
+  const all = feedListen().filter(x => x.ts >= horizon).concat(FEED).sort((p, q) => q.ts - p.ts);
+  const cnt = {}; all.forEach(x => { cnt[x.k] = (cnt[x.k] || 0) + 1; });
+  const ks = Object.keys(KN).filter(k => cnt[k]);
+  if (FK && !cnt[FK]) FK = '';
+  const list = FK ? all.filter(x => x.k === FK) : all;
+  let people = [];
+  if (FK === 'listen' && data) {
+    const nameOf = l => { const n = lnote(l); return (n && (n.name || n.self)) || l; }, keyOf = l => nameOf(l).trim().toLowerCase();
+    people = [...new Map([...data.rows].sort((p, q) => q.updated - p.updated).map(x => [keyOf(x.lid), nameOf(x.lid)])).entries()];
+    if (lis && !people.some(([k]) => k === lis)) lis = '';
+  }
+  return `<div class="chips fchips" id="fchips"><button data-fk="" class="${FK ? '' : 'on'}">全部 ${all.length}</button>${ks.map(k => `<button data-fk="${k}" class="${FK === k ? 'on' : ''}">${KN[k]} ${cnt[k]}</button>`).join('')}</div>
+  ${people.length > 1 ? `<div class="chips" id="lchips"><button data-l="" class="${lis ? '' : 'on'}">所有听众</button>${people.map(([k, n]) => `<button data-l="${esc(k)}" class="${lis === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>` : ''}
+  <div class="feed ffeed">${list.length ? list.map((x, i) => feedItem(x, now).replace('<div class="item">', `<div class="item fi" style="animation-delay:${Math.min(i, 12) * 30}ms">`)).join('') : '<div class="empty">这段时间还没有动态</div>'}</div>
+  ${FMORE ? `<button class="upbtn" id="fmore">${FBUSY ? '读取中…' : '加载更早的动态'}</button>` : ''}`;
+}
+
 function renderListen() {
   const now = data.now, since = now - days * 864e5;
   const all = data.rows.filter(x => x.started >= since);
@@ -1113,7 +1186,7 @@ function renderListen() {
   const feed = [...groups.values()].map(g => g.sort((p, q) => p.started - q.started)).map(g => ({ g, at: Math.max(...g.map(x => x.updated)) }))
     .concat(acc, evs).sort((p, q) => q.at - p.at).filter((f, i) => i < 60 || (f.ev && i < 160));   // 歌手的操作不被打开记录挤掉
 
-  return `
+  return `<details class="wk-fold" data-hf="lfeed"${store.get('insights:hf:lfeed') === '1' ? ' open' : ''}><summary><i>收听数据与最近动态</i><span>${feed.length ? '共 ' + (groups.size + acc.length) + ' 次打开' : ''}</span></summary><div class="wk-in">
   ${songs.length > 1 ? `<div class="chips" id="chips"><button data-s="" class="${song || proj ? '' : 'on'}">全部</button>${songs.map(([k, t]) =>
     `<button data-s="${esc(k)}" class="${(k === 'p:' + proj && proj) || (!proj && song === k) ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>` : ''}
   ${pjTracks.length > 1 ? `<div class="chips" id="tchips"><button data-s2="" class="${song ? '' : 'on'}">全部曲目</button>${pjTracks.map(([k, t]) =>
@@ -1128,22 +1201,7 @@ function renderListen() {
   <div class="sect">最近动态<span>${feed.length ? '共 ' + (groups.size + acc.length) + ' 次打开' : ''}</span></div>
   ${people.length > 1 ? `<div class="chips" id="lchips"><button data-l="" class="${lis ? '' : 'on'}">所有听众</button>${people.map(([k, n]) =>
     `<button data-l="${esc(k)}" class="${lis === k ? 'on' : ''}${arts.size ? (arts.has(k) ? ' mem' : ' dim') : ''}">${esc(n)}</button>`).join('')}</div>` : ''}
-  <div class="feed">${feed.length ? feed.map(f => {
-    if (f.ev) { const a = f.ev, v = String(a.ver || ''), vn = x => vnm(a.slug, x), [ic, tx] = a.kind === 'dlreq' ? ['⬇', '申请下载'] : a.kind === 'paid' ? ['💰', '点了已付款（核对到账）'] : a.kind === 'dlget' ? ['⬇', '下载了 ' + (v === 'FINAL' ? '最终文件' : vn(v))] : v.startsWith('fb:') ? ['📝', vn(v.slice(3)) + ' 反馈完毕'] : v.startsWith('ext:') ? ['⏳', vn(v.slice(4)) + ' 延长 24 小时'] : ['✅', '确认 ' + vn(v) + ' 没有问题'];
-      return `<div class="item"><button class="av" data-ln="${esc(a.lid)}" title="写备注">${esc(a.lid)}</button><div class="body">
-      <div class="who">${who(a.lid, '歌手')}<time>${when(a.ts, now)}</time></div>
-      <div class="acc v act k-${a.kind === 'ok' ? (v.startsWith('fb:') ? 'fb' : v.startsWith('ext:') ? 'ext' : 'ok') : 'dl'}"><span>${ic}</span><b>《${esc(a.title)}》</b><em>${esc(tx)}</em></div></div></div>`; }
-    if (f.acc) { const a = f.acc;
-      return `<div class="item"><button class="av" data-ln="${esc(a.lid)}" title="写备注">${esc(a.lid)}</button><div class="body">
-      <div class="who">${who(a.lid, '访客')}<time>${when(a.updated, now)}</time></div>
-      <div class="dev">${esc(a.device || '设备')}${a.visit > 1 ? ' · 第 ' + a.visit + ' 次打开' : ''}${place(a.sid, '') ? ' · ' + esc(place(a.sid, '')) : ''}</div>
-      <div class="acc${a.state ? ' v' : ''}"><span>${a.kind === 'ep' ? '项目' : '曲目'}</span><b>《${esc(a.title)}》</b><em>${a.state ? '查看了 · 输了密码' : '打开了 · 没输密码'}</em></div></div></div>`; }
-    const g = f.g, x = g[0], last = f.at;
-    return `<div class="item"><button class="av" data-ln="${esc(x.lid)}" title="写备注">${esc(x.lid)}</button><div class="body">
-      <div class="who">${who(x.lid, '听众')}<time>${when(last, now)}</time></div>
-      <div class="dev">${esc(x.device || '设备')}${x.visit > 1 ? ' · 第 ' + x.visit + ' 次打开' : ''}${place(x.sid, x.country) ? ' · ' + esc(place(x.sid, x.country)) : ''}</div>
-      ${feedBlocks(g)}</div></div>`;
-  }).join('') : '<div class="empty">这段时间还没人听</div>'}</div>`;
+  <div class="feed">${feed.length ? feed.map(f => listenItem(f, now)).join('') : '<div class="empty">这段时间还没人听</div>'}</div></div></details>`;
 }
 
 // ── 价格页 ──────────────────────────────────────────────
