@@ -431,6 +431,7 @@ button,.tabs,.seg,.chips{-webkit-user-select:none;user-select:none;-webkit-touch
 .tag.hot{background:var(--pearl);color:var(--ink)}
 .order{padding:16px 0;border-top:.5px solid var(--hair)}
 .order .who{align-items:baseline}
+.order .nth{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:6px;background:var(--fill-2);color:var(--text-2);font-size:12px;font-weight:500;white-space:nowrap}
 .order .wx{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:15px;color:var(--text-2)}
 .order .wx button{font-size:13px;padding:2px 9px;border-radius:7px;background:var(--fill-2);color:var(--text)}
 .order .plan{margin-top:8px;background:var(--fill);border-radius:12px;padding:10px 12px;font-size:15px}
@@ -534,7 +535,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261222.0615';
+const BUILD = '261222.0640';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1865,7 +1866,8 @@ const stgGroups = (ps, lv, card) => { const shut = stgShut(); const order = [...
   return `<div class="stg${shut.has(n) ? ' shut' : ''}" data-sg="${n}" style="--c:${STGC[n]}"><div class="sgh"><button type="button" class="sgt" aria-expanded="${!shut.has(n)}"><i></i>${n}<span>${g.length}</span></button><button type="button" class="sgo">只看</button></div><div class="sgb"><div><div class="lgrid ${lv}">${g.map(p => card(p, false)).join('')}</div></div></div></div>`; }).join(''); };
 function bindStg() {
   const all = [...document.querySelectorAll('.stg')];
-  const save = () => { store.set('insights:stgshut', JSON.stringify(all.filter(x => x.classList.contains('shut')).map(x => x.dataset.sg))); all.forEach(x => { x.querySelector('.sgt').setAttribute('aria-expanded', !x.classList.contains('shut')); x.querySelector('.sgo').textContent = isOnly(x) ? '全部展开' : '只看'; }); };
+  // 这次页面上没有的分组（暂时没歌，或被类型 / 歌手筛掉了）保留原来的折叠状态，不然再出现时又变回展开
+  const save = () => { const gone = [...stgShut()].filter(n => !all.some(x => x.dataset.sg === n)); store.set('insights:stgshut', JSON.stringify([...gone, ...all.filter(x => x.classList.contains('shut')).map(x => x.dataset.sg)])); all.forEach(x => { x.querySelector('.sgt').setAttribute('aria-expanded', !x.classList.contains('shut')); x.querySelector('.sgo').textContent = isOnly(x) ? '全部展开' : '只看'; }); };
   const isOnly = g => all.length > 1 && all.every(x => (x === g) !== x.classList.contains('shut'));
   all.forEach(g => { g.querySelector('.sgt').onclick = () => { g.classList.toggle('shut'); save(); };
     g.querySelector('.sgo').onclick = () => { const back = isOnly(g); all.forEach(x => x.classList.toggle('shut', !back && x !== g)); save(); }; });
@@ -2589,13 +2591,15 @@ function renderOrders() {
   const now = pdata.now, all = pdata.orders;
   const f = OFILTERS.find(x => x[0] === ofilter);
   const list = f ? all.filter(f[2]) : all;
+  // 第几单：按微信号归并，没填微信就按访客编号；两个都没有不显示。只算网站上的单，已取消的不算
+  const nth = {}, cnt = {}; all.filter(o => !o.cancelled).sort((a, b) => a.created - b.created).forEach(o => { const w = String(o.wechat || '').replace(/\s/g, '').toLowerCase(), who = w ? 'w:' + w : o.lid ? 'l:' + o.lid : ''; if (who) nth[o.id] = cnt[who] = (cnt[who] || 0) + 1; });
   return promoBox() + `<div class="chips" id="ochips"><button data-f="" class="${f ? '' : 'on'}">全部 ${all.length}</button>${OFILTERS.map(([k, t, fn]) =>
       `<button data-f="${k}" class="${ofilter === k ? 'on' : ''}">${t} ${all.filter(fn).length}</button>`).join('')}</div>
   <div class="feed">${list.length ? list.map(o => {
     const st = stepsOf(o), L = st.length - 1, k = Math.min(o.stage || 0, L), url = o.code ? TRACK + o.code : '', dt = datesOf(o);
     const due = dt.done && !o.cancelled && k < L ? Math.round((new Date(dt.done + 'T00:00:00') - new Date(new Date().toDateString())) / 864e5) : null;
     return `<div class="order${o.cancelled ? ' cxl' : ''}">
-    <div class="who"><b>#${o.id} ${esc(o.name)}${o.song ? ' ·《' + esc(o.song) + '》' : ''}</b><time>${when(o.created, now)}</time></div>
+    <div class="who"><b>#${o.id} ${esc(o.name)}${o.song ? ' ·《' + esc(o.song) + '》' : ''}${nth[o.id] ? ` <span class="nth">${nth[o.id] === 1 ? '网站首单' : '网站第 ' + nth[o.id] + ' 单'}</span>` : ''}</b><time>${when(o.created, now)}</time></div>
     ${place('o' + o.sid) || place(o.sid) ? `<div class="wx">下单地点 <b>${esc(place('o' + o.sid) || place(o.sid))}</b></div>` : ''}
     <div class="wx">${o.wechat ? `微信 <b>${esc(o.wechat)}</b><button data-copy="${esc(o.wechat)}">复制</button>` : '微信没填（客户说已经加过你）'}</div>
     <div class="plan"><b>${esc(o.plan || '—')}</b>${o.total != null ? ' · <b>' + money(o.total, o.cur) + '</b>' : ''}</div>
@@ -2754,11 +2758,13 @@ async function openUpload(opt) {
 }
 
 load();
-// 自动刷新省 D1 读取额度：页面在前台、且最近 10 分钟有人动过才刷新；切回来距上次刷新满 1 分钟才重新拉
+// 自动刷新省 D1 读取额度：页面在前台、且最近 10 分钟有人动过才刷新；切回来（含电脑上从 Logic 等窗口点回来）距上次刷新满 30 秒才重新拉，别再调低；正在打字、弹窗开着、在播参考曲时不刷
 { let act = Date.now(), at = Date.now(); const touch = () => { act = Date.now(); };
   ['pointerdown', 'keydown', 'wheel', 'touchstart', 'focus'].forEach(e => addEventListener(e, touch, { passive: true }));
   const re = () => { at = Date.now(); load(); };
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && KEY) { touch(); if (Date.now() - at > 60000) re(); } });
+  const busy = () => typing() || document.querySelector('.up, .rp, #latm') || (rlAudio && !rlAudio.paused);
+  const back = () => { if (document.visibilityState === 'visible' && KEY) { touch(); if (Date.now() - at > 30000 && !busy()) re(); } };
+  document.addEventListener('visibilitychange', back); addEventListener('focus', back);
   setInterval(() => { if (document.visibilityState === 'visible' && KEY && data && Date.now() - act < 6e5) re(); }, 300000); }
 })();
 </script>
