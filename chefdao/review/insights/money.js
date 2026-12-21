@@ -21,7 +21,7 @@
 .mn-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 8px}.mn-st>div{background:var(--fill);border-radius:12px;padding:8px 10px;min-width:0}
 .mn-st span{display:block;font-size:13px;margin-bottom:2px;color:var(--text-3)}.mn-st b{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}.mn-st b.ok{color:#7fb894}.mn-st b.warn{color:var(--red)}
 .mn-cmp .mn-h b{font-weight:600}.mn-cmp .mn-h b.ok{color:#7fb894}.mn-cmp .mn-h b.warn{color:var(--red)}
-.mn-mon .n.neg{color:var(--red)}.mn-mon .d b{font-weight:600}.mn-mon .d b.ok{color:#7fb894}.mn-mon .d b.warn{color:var(--red)}
+.mn-mon .n.neg,.mn-pc .n.neg{color:var(--red)}.mn-mon .d b{font-weight:600}.mn-mon .d b.ok{color:#7fb894}.mn-mon .d b.warn{color:var(--red)}
 .mn-earn .n{font-size:34px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.mn-big{margin:0 0 14px}.mn-big .mn-bigd{font-size:14px;line-height:1.7;color:var(--text-3);margin:0 2px 10px}
 .mn-dv{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}.mn-dv.ok{color:#7fb894}.mn-dv.warn{color:var(--red)}
 .mn-cmp{background:var(--fill);border-radius:14px;padding:12px 14px;margin:12px 0 4px}.mn-mv{display:flex;justify-content:space-between;font-size:15px;padding:3px 0;font-variant-numeric:tabular-nums}
@@ -49,6 +49,8 @@
 .mn-dnt>div span{font-size:12px;margin-bottom:2px;color:var(--text-3)}.mn-dnt>div b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
 .mn-lg{display:flex;flex-direction:column;gap:10px;min-width:0}.mn-lg div{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}
 .mn-lg i{width:10px;height:10px;border-radius:3px}.mn-lg span{color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mn-lg b{font-weight:600}.mn-lg small{display:inline-block;min-width:34px;text-align:right;color:var(--text-3);font-size:13px;font-weight:400;margin-left:6px}
+.mn-ly{margin-top:14px}.mn-lyh{display:flex;justify-content:space-between;font-size:16px;font-weight:600}.mn-lyh b{font-variant-numeric:tabular-nums}.mn-lyb{display:block;height:4px;border-radius:2px;background:var(--hair);margin:6px 0 4px;overflow:hidden}.mn-lyb i{display:block;height:100%;background:var(--text-2);border-radius:2px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.mn-lys{font-size:13px;color:var(--text-3);margin:2px 0 4px}.mn-lys b{font-weight:500}.mn-lys b.ok{color:#7fb894}.mn-lys b.warn{color:var(--red)}.mn-li{display:flex;justify-content:space-between;gap:12px;padding:5px 2px;font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums}.mn-li span{color:var(--text-2);min-width:0}.mn-li b{font-weight:500;white-space:nowrap}.mn-oi em{font-style:normal;color:var(--text-3);margin-right:8px}.mn-uin{margin-top:12px;padding-top:12px;border-top:.5px solid var(--hair)}.mn-uin span{color:var(--text-3)}.mn-rec{margin-top:16px}.mn-rec .d{margin:0 2px 12px}
 .mn-fl{margin-top:16px}.mn-fl+.mn-fl{padding-top:16px;border-top:.5px solid var(--hair)}.mn-fl .mn-pie{margin-top:8px}
 .mn-pc .k b{font-weight:600}.mn-pc .k b.ok{color:#7fb894}.mn-pc .k b.warn{color:var(--red)}.mn-pc .mn-rg{margin-top:8px}
 .mn-seg{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:6;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:3px;margin:4px 0 6px;border-radius:12px;background:var(--fill-3);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
@@ -135,39 +137,74 @@
   // 资产实际变化（Worker 算：本月最后一条 − 上月最后一条，含基金涨跌）和「收入 − 支出」差多少；差 ¥100 以内算对上
   const gapLine = net => { const dv = MD && MD.prog && MD.prog.delta && MD.prog.delta[PM]; if (dv == null) return '';
     const g = net - dv; return `<div class="d">攒下 = 月底资产 − 上月底资产（含基金涨跌）<br>账单算的收入 − 支出 ${net >= 0 ? '+' : '−'}${yen(Math.abs(net))}${Math.abs(g) < 100 ? '，对上了' : `，差 ${yen(Math.abs(g))}${g > 0 ? '（有支出没记上）' : '（有收入没记上）'}`}</div>`; };
+  // 支出分四层（2026-12-21）：固定必须 / 日常生活 / 工作成本 / 大额一次性；补交保险按备注归进固定必须，Uin 往来不算支出
+  const LY_LIFE = ['伙食支出', '支出·社交娱乐', '支出·生活杂类'], LY_WORK = ['支出·设备订阅', '工资支出'], INS = /保险/;
+  function layers(ym) {
+    const m = MD && MD.prog && MD.prog.mon && MD.prog.mon[ym]; if (!m) return null;
+    const v = k => Number(m[k]) || 0, lb = k => k.replace(/^收入·|^支出·/, '').replace(/支出$/, '');
+    let ol = ((MD.prog.once || {})[ym] || []).map(x => ({ ...x, v: Number(x.v) || 0 }));
+    const ot = v('一次性支出'), os = ol.reduce((s, x) => s + x.v, 0);
+    if (Math.abs(ot - os) >= 1) ol.push({ d: '', v: ot - os, note: '' });   // 明细对不上总数：差额单列，总数不丢
+    const ins = ol.filter(x => INS.test(x.note || '')), big = ol.filter(x => !INS.test(x.note || ''));
+    const row = (n, x) => ({ n, v: x });
+    const fix = [row('房租交通', v('支出·房租交通')), ...ins.map(x => row('保险' + (x.d ? ' · ' + +x.d.slice(5, 7) + '/' + +x.d.slice(8) + ' 补交' : ''), x.v))].filter(x => x.v);
+    const life = LY_LIFE.map(k => row(lb(k), v(k))).filter(x => x.v), work = LY_WORK.map(k => row(lb(k) === '工资' ? '工资（外包）' : lb(k), v(k))).filter(x => x.v);
+    const sum = a => a.reduce((s, x) => s + x.v, 0);
+    const inc = Object.keys(m).filter(k => k.startsWith('收入') && k !== '收入·家里').reduce((s, k) => s + v(k), 0);
+    return { fix, life, work, big, sum, F: sum(fix), L: sum(life), W: sum(work), B: sum(big), uin: v('支出·Uin往来'), inc, fam: v('收入·家里') };
+  }
+  // 备注常常一长串（账单补记｜…），只挑出和这笔有关的一小段：先找带这个金额的，再找机票、保险这类词，都没有就取第一段
+  const oneLabel = (note, v) => { const ps = String(note || '').split(/[｜|]/).flatMap(x => x.replace(/^[^：:]{0,8}补记[：:]/, '').split(/[、，,；;]/)).map(x => x.trim()).filter(Boolean);
+    const n = String(Math.floor(Math.abs(v))), h = ps.find(x => n.length > 2 && x.includes(n)) || ps.find(x => /机票|保险|押金|学费|签证|房租|医院|手术/.test(x)) || ps[0] || '';
+    return h.length > 26 ? h.slice(0, 25) + '…' : h; };
+  const mdays = ym => { const [y, mo] = ym.split('-').map(Number), dim = new Date(Date.UTC(y, mo, 0)).getUTCDate(), t = MD && MD.today || ''; return t.startsWith(ym) ? Math.max(1, +t.slice(8, 10)) : dim; };
   function flowPies() {
     const mon = MD && MD.prog && MD.prog.mon; if (!mon) return '';
     const ms = Object.keys(mon).filter(m => Object.keys(mon[m]).length).sort().slice(-4); if (!ms.length) return '';
     if (!ms.includes(PM)) PM = ms[ms.length - 1];
-    const m = mon[PM], lb = k => k.replace(/^收入·|^支出·/, '').replace(/支出$/, '');
-    const fm = Number(m['收入·家里']) || 0;   // 家里给的不算收入，单独一行写在下面
+    const m = mon[PM], lb = k => k.replace(/^收入·|^支出·/, '').replace(/支出$/, ''), Y = layers(PM);
+    const fm = Y.fam;   // 家里给的不算收入，单独一行写在下面
     const inc = Object.keys(m).filter(k => k.startsWith('收入') && k !== '收入·家里').map((k, i) => ({ n: lb(k), v: m[k], c: PAL[i % 8] })).sort((x, y) => y.v - x.v);
-    const exp = Object.keys(m).filter(k => !k.startsWith('收入') && k !== '零散支出').map(k => ({ n: lb(k), v: m[k] })).sort((x, y) => y.v - x.v).map((x, i) => ({ ...x, c: PAL[(i + 4) % 8] }));
-    const ti = inc.reduce((s, x) => s + x.v, 0), te = exp.reduce((s, x) => s + x.v, 0);
+    const ti = Y.inc, te = Y.F + Y.L + Y.W + Y.B, net = ti + fm - te, sg = x => (x >= 0 ? '+' : '−') + yen(Math.abs(x));
     const chips = ms.length > 1 ? `<div class="mn-rg" role="group" aria-label="月份">${ms.map(k => `<button type="button" data-pm="${k}" class="${k === PM ? 'on' : ''}" aria-pressed="${k === PM}">${+k.slice(5)} 月</button>`).join('')}</div>` : '';
-    const dv = MD.prog.delta && MD.prog.delta[PM], sv = dv != null ? dv : ti + fm - te;   // 结余 = 资产实际变化（月底 − 上月底）；没有资产记录才退回收入 − 支出
-    return `<div class="mn-top mn-pc"><div class="k">${+PM.slice(5)} 月收支 · ${dv != null ? '攒下' : '结余'} <b class="${sv >= 0 ? 'ok' : 'warn'}">${sv >= 0 ? '+' : '−'}${yen(Math.abs(sv))}</b></div>${chips}
-      <div class="mn-fl"><h4>收入 <b>${yen(ti)}</b></h4><div class="mn-pie">${donut(inc)}${legend(inc, ti)}</div></div><div class="mn-fl"><h4>支出 <b>${yen(te)}</b></h4><div class="mn-pie">${donut(exp)}${legend(exp, te)}</div></div>
-      ${fm ? `<div class="d">另有家里给的 ${yen(fm)}，不算进收入；${dv != null ? '攒下' : '结余'}里含它</div>` : ''}${gapLine(ti + fm - te)}</div>`;
+    const pi = ms.indexOf(PM), P = pi > 0 ? layers(ms[pi - 1]) : null, dn = mdays(PM), avg = Y.L / dn, pavg = P ? P.L / mdays(ms[pi - 1]) : null;
+    const items = a => a.map(x => `<div class="mn-li"><span>${G.esc(x.n)}</span><b>${yen(x.v)}</b></div>`).join('');
+    const bar = x => `<i class="mn-lyb"><i style="width:${te > 0 ? Math.max(0, Math.min(100, x / te * 100)).toFixed(1) : 0}%"></i></i>`;
+    const ly = (t, tot, body, sub) => `<div class="mn-ly"><div class="mn-lyh"><span>${t}</span><b>${yen(tot)}</b></div>${bar(tot)}${sub ? `<div class="mn-lys">${sub}</div>` : ''}${body}</div>`;
+    const bigL = Y.big.length ? Y.big.map(x => `<div class="mn-li mn-oi"><span><em>${x.d ? +x.d.slice(5, 7) + '/' + +x.d.slice(8) : '—'}</em>${G.esc(oneLabel(x.note, x.v) || '没写备注')}</span><b>${yen(x.v)}</b></div>`).join('') : '<div class="mn-li"><span>本月没有</span></div>';
+    const cmp = pavg == null ? '' : ` · 上月 ${yen(pavg)}/天，<b class="${avg <= pavg ? 'ok' : 'warn'}">${avg <= pavg ? '省' : '多花'} ${yen(Math.abs(avg - pavg))}/天</b>`;
+    const dv = MD.prog.delta && MD.prog.delta[PM];
+    const rec = gapLine(net) ? `<details class="mn-fold mn-rec"><summary>对账<span>${dv != null ? '资产实际 ' + sg(dv) : ''}</span></summary>${gapLine(net)}</details>` : '';
+    return `<div class="mn-top mn-pc"><div class="k">${+PM.slice(5)} 月 · 本月净</div><div class="n ${net >= 0 ? '' : 'neg'}">${sg(net)}</div>
+      <div class="d">收入 ${yen(ti)}${fm ? ' + 家里给的 ' + yen(fm) : ''} − 支出 ${yen(te)}</div>${chips}
+      <div class="mn-fl"><h4>支出 <b>${yen(te)}</b></h4>
+        ${ly('日常生活', Y.L, items(Y.life), `日均 ${yen(avg)}${cmp}`)}
+        ${ly('大额一次性', Y.B, bigL)}
+        ${ly('固定必须', Y.F, items(Y.fix))}
+        ${ly('工作成本', Y.W, items(Y.work))}
+        ${Y.uin ? `<div class="mn-li mn-uin"><span>Uin 往来（不算支出）</span><b>${Y.uin < 0 ? '−' : ''}${yen(Math.abs(Y.uin))}</b></div>` : ''}</div>
+      <div class="mn-fl"><h4>收入 <b>${yen(ti)}</b></h4><div class="mn-pie">${donut(inc)}${legend(inc, ti)}</div></div>
+      ${fm ? `<div class="d">另有家里给的 ${yen(fm)}，不算进收入，本月净里含它</div>` : ''}${rec}</div>`;
   }
   // 一个月的收支拆成：工作收入 / 家里给的 / 日常支出 / 一次性支出（零散支出是公式推出来的，不算）
   function splitMonth(ym) {
     const m = MD && MD.prog && MD.prog.mon && MD.prog.mon[ym]; if (!m) return null;
-    const r = { work: 0, fam: 0, rent: 0, daily: 0, once: 0 };   // 房租交通和家里给的互相抵消：都不进日常
+    const r = { work: 0, fam: 0, rent: 0, daily: 0, once: 0, wcost: 0 };   // 房租交通和家里给的互相抵消：都不进日常
     Object.keys(m).forEach(k => { const v = Number(m[k]) || 0;
       if (k === '收入·家里') r.fam += v; else if (k.startsWith('收入')) r.work += v;
-      else if (k === '一次性支出') r.once += v; else if (k === '支出·房租交通') r.rent += v; else if (k !== '零散支出') r.daily += v; });
+      else if (k === '一次性支出') r.once += v; else if (k === '支出·房租交通') r.rent += v; else if (LY_WORK.includes(k)) r.wcost += v; else if (k !== '零散支出' && k !== '支出·Uin往来') r.daily += v; });   // 日常 = 收支页的「日常生活」，工作成本另算
+    const ins = ((MD.prog.once || {})[ym] || []).filter(x => INS.test(x.note || '')).reduce((s, x) => s + (Number(x.v) || 0), 0); r.once -= ins; r.rent += ins;   // 补交保险是固定开销，不算一次性
     return r;
   }
   function earnCard(sp, mo, day, dim, psp, pdim) {
     if (!sp) return '';
-    const self = sp.work - sp.daily, sg = v => (v >= 0 ? '+' : '−') + yen(Math.abs(v));
+    const self = sp.work - sp.daily - sp.wcost, sg = v => (v >= 0 ? '+' : '−') + yen(Math.abs(v));
     const avg = sp.daily / Math.max(1, day), proj = avg * dim, pavg = psp ? psp.daily / pdim : null;
     const cmp = pavg == null ? '' : ` · 上月日均 ${yen(pavg)}，<b class="${avg <= pavg ? 'ok' : 'warn'}">${avg <= pavg ? '这月更省' : '这月多花'} ${yen(Math.abs(avg - pavg))}/天</b>`;
     return `<div class="mn-top mn-earn"><div class="k">${mo} 月 · 工作赚了</div><div class="n">${yen(sp.work)}</div>
       <div class="mn-st"><div><span>日常花了</span><b>${yen(sp.daily)}</b></div><div><span>日常结余</span><b class="${self >= 0 ? 'ok' : 'warn'}">${sg(self)}</b></div><div><span>日均花</span><b>${yen(avg)}</b></div></div>
       <div class="d">按这个速度，月底日常共花 ${yen(proj)}${cmp}</div>
-      <div class="d">日常结余 = 工作赚的 − 日常支出；房租和家里给的互相抵消，没算（交通费记在「生活杂类」，算日常）；一次性大额另算</div></div>`;
+      <div class="d">日常结余 = 工作赚的 − 日常生活 − 工作成本（设备订阅、外包 ${yen(sp.wcost)}）；房租和家里给的互相抵消，没算（交通费记在「生活杂类」，算日常）；一次性大额另算</div></div>`;
   }
   function progCard(p) {
     if (!p) return '';
@@ -189,9 +226,9 @@
     const month = `<div class="mn-top mn-mon"><div class="k">${m0} 月已攒</div><div class="n ${mSaved >= 0 ? '' : 'neg'}">${mSaved >= 0 ? '' : '−'}${yen(Math.abs(mSaved))}<small> / 本月目标 ${yen(mTarget)}</small></div>
       <div class="mn-bar"><i style="width:${mPct}%"></i></div>
       <div class="d">${mGap > 0 ? `还差 <b class="warn">${yen(mGap)}</b> · 离月底 ${mLeft} 天${mLeft ? '，平均每天 ' + yen(mGap / mLeft) : ''}` : `<b class="ok">本月目标已达成，多攒了 ${yen(-mGap)}</b>`} · 从 ${base ? base.d.slice(5).replace('-', '/') : '月初'} 的 ${base ? yen(base.s) : '—'} 算起</div></div>`;
-    // 2026-12-13：第一眼只看「工作赚了」和「日常结余」；一次性大额（机票、补交保险）和资产实际变化折叠在「大额另算」里
+    // 2026-12-13：第一眼只看「工作赚了」和「日常结余」；一次性大额（机票）和资产实际变化折叠在「大额另算」里
     const sp = splitMonth(ym), big = sp ? `<details class="mn-fold mn-big" id="mnBig"${ls.get('insights:mnbig') === '1' ? ' open' : ''}><summary>大额另算<span>${sp.once ? '一次性 ' + yen(sp.once) : '本月没有'}</span></summary>
-      <div class="d mn-bigd">机票、补交保险这类一年几次的钱，不算进日常结余。下面是含这些大额、含基金涨跌的资产实际变化。</div>${month}</details>` : month;
+      <div class="d mn-bigd">机票这类一年几次的大额，不算进日常结余（补交保险算固定开销）。下面是含这些大额、含基金涨跌的资产实际变化。</div>${month}</details>` : month;
     const dim = new Date(Date.UTC(y0, m0, 0)).getUTCDate(), pd = new Date(Date.UTC(y0, m0 - 2, 1)), pym = pd.toISOString().slice(0, 7), pdim = new Date(Date.UTC(pd.getUTCFullYear(), pd.getUTCMonth() + 1, 0)).getUTCDate();
     return earnCard(sp, m0, +p.asOf.slice(8, 10), dim, splitMonth(pym), pdim) + big + `<div class="mn-top mn-prog"><div class="k">已存 · 截至 ${a ? stamp(a) : md}</div><div class="n">${yen(p.saved)}<small> / ${yen(p.goal)}</small></div>
       ${dv != null ? `<div class="mn-dv ${dv >= 0 ? 'ok' : 'warn'}">比上一条（${stamp(b)}）${dv >= 0 ? '+' : '−'}¥${fmt(Math.abs(dv))}</div>` : ''}
