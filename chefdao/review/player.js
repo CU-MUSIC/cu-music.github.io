@@ -2066,7 +2066,8 @@ function ownerTools() {
   // 改类别和序号：类别 1 编辑 2 混音 3 母带 0 无；序号 = 在这个类别里排第几（别的版本自动顺延）
   const editVer = async v => {
     const names = { edit: 1, mix: 2, master: 3, demo: 4 }, cs = stageOf(v);
-    const a = prompt('《' + S.title + '》' + vname(v) + ' 的类别\n1 编辑　2 混音　3 母带　4 Demo　0 不分类\n5 Rough Mix（先定方向，不占混音序号）', String(isRough(v) ? 5 : names[cs] || 0)); if (a === null) return;
+    const cur0 = isRough(v) ? '5' : String(names[cs] || 0);
+    const a = await pickCat('《' + S.title + '》' + vname(v) + ' 的类别', [['4', 'Demo'], ['1', '编辑'], ['2', '混音'], ['5', 'Rough Mix（先定方向，不占混音序号）'], ['3', '母带'], ['0', '不分类']], cur0); if (a === null) return;
     if (a.trim() === '5') {   // Rough Mix 排在混音最前面（已有的 Rough 后面，保持上传先后）；并列 A/B/C 关系不动
       const mixes = V.filter(x => stageOf(x) === 'mix' || x === v), rs = mixes.filter(x => isRough(x) || x === v), rest = mixes.filter(x => !rs.includes(x));
       try { busy('正在保存…'); await post('/radm/ver', { slug: S.slug, set: rs.concat(rest).map((x, i) => x === v ? { ver: x.ver, stage: 'mix', rough: 1, fin: 0, ord: i + 1 } : { ver: x.ver, ord: i + 1 }) }); softReload(); }
@@ -2075,7 +2076,8 @@ function ownerTools() {
     const st = { 0: 'none', 1: 'edit', 2: 'mix', 3: 'master', 4: 'demo' }[a.trim()]; if (!st) { busy('类别只能填 0 到 5'); return; }
     const inStage = V.filter(x => x !== v && stageOf(x) === (st === 'none' ? '' : st));
     const cur = cs === (st === 'none' ? '' : st) ? V.filter(x => stageOf(x) === cs).indexOf(v) + 1 : inStage.length + 1;
-    const b = prompt('在「' + (st === 'none' ? '不分类' : STAGE[st]) + '」里的序号\n填 3 = 第 3 个大版本；填 2.1 = 第 2 个的小修（接在 2 后面）；填 2B = 和 2 并列给客户选（原来的 2 变 2A）', cs === (st === 'none' ? '' : st) ? vlab(v) : String(cur)); if (b === null) return;
+    if (!(cs === (st === 'none' ? '' : st))) { var b = String(cur); } else
+    var b = prompt('在「' + (st === 'none' ? '不分类' : STAGE[st]) + '」里的序号\n填 3 = 第 3 个大版本；填 2.1 = 第 2 个的小修（接在 2 后面）；填 2B = 和 2 并列给客户选（原来的 2 变 2A）', cs === (st === 'none' ? '' : st) ? vlab(v) : String(cur)); if (b === null) return;
     const mm = /^\s*(\d+)(?:\.(\d+))?([a-z])?\s*$/i.exec(b); if (!mm) { busy('序号填 3、2.1 或 2B 这样的'); return; }
     const alt = !!mm[3] && mm[3].toUpperCase() !== 'A', minor = alt ? 2 : mm[2] ? 1 : 0;
     let pos;
@@ -3239,6 +3241,20 @@ $('#meName').onclick = () => {
   if (WK) fetch(API_BASE + '/lself', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: WK, slug: S.slug, lid, name: myName }) }).catch(() => {});
 };
 // 多歌手的项目：进来先填艺名，不填不能往下；你自己的设备不受影响
+// 选类别：按钮选一个，不用填数字
+function pickCat(title, opts, cur) {
+  return new Promise(ok => {
+    const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)';
+    const box = document.createElement('div'); box.style.cssText = 'width:100%;max-width:340px;background:#1c1e22;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px;color:#e6e4e0;font:inherit';
+    box.innerHTML = '<div style="font-size:15px;margin-bottom:14px;line-height:1.5">' + title.replace(/</g, '&lt;') + '</div>';
+    const done = v => { ov.remove(); ok(v); };
+    opts.forEach(([k, t]) => { const b = document.createElement('button'); b.textContent = t;
+      b.style.cssText = 'display:block;width:100%;margin-top:8px;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:' + (k === cur ? '#e6e4e0' : 'rgba(255,255,255,.06)') + ';color:' + (k === cur ? '#15171a' : '#e6e4e0') + ';font:inherit;font-size:15px;cursor:pointer';
+      b.onclick = () => done(k); box.appendChild(b); });
+    const c = document.createElement('button'); c.textContent = '取消'; c.style.cssText = 'display:block;width:100%;margin-top:12px;padding:8px;border:0;background:none;color:#8b8f96;font:inherit;cursor:pointer'; c.onclick = () => done(null); box.appendChild(c);
+    ov.onclick = e => { if (e.target === ov) done(null); }; ov.appendChild(box); document.body.appendChild(ov);
+  });
+}
 function askName(multi) {
   if (!multi || myName || ME || store.get('insights:key') || document.getElementById('nameGate')) return;
   const ov = document.createElement('div'); ov.id = 'nameGate';
