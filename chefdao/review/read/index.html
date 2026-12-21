@@ -22,7 +22,14 @@ a{color:var(--hi)}
 .bar.ab{position:sticky;top:0;z-index:5;background:var(--bg);margin:calc(-14px - env(safe-area-inset-top)) -20px 8px;padding:calc(env(safe-area-inset-top) + 6px) 20px 0;transition:transform .28s ease,background .3s}.bar.ab.hd{transform:translateY(-110%)}
 #rem{font-size:14px;color:var(--t2);font-variant-numeric:tabular-nums;flex:1;text-align:center}
 #pg{position:fixed;left:0;top:0;right:0;height:3px;background:var(--hi);transform:scaleX(0);transform-origin:left;z-index:9;opacity:.75}
-.art{font-size:calc(var(--fs,18) * 1px)}html.sf .art{font-family:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif}
+.art{font-size:calc(var(--fs,18) * 1px)}.art{font-weight:400;letter-spacing:.025em;line-height:1.95;text-wrap:pretty;line-break:strict;-webkit-font-smoothing:antialiased}.art p{margin:1.05em 0}
+.art h2{font-size:1.18em;line-height:1.45;margin:2.4em 0 .5em;padding-left:.7em;border-left:3px solid var(--hi)}
+html.fh .art{font-family:"Hiragino Sans GB","PingFang SC","Noto Sans CJK SC",sans-serif}html.fk .art{font-family:"Kaiti SC","STKaiti","KaiTi",serif;letter-spacing:.04em}
+.art [data-b]{border-radius:6px;transition:background .3s}.art [data-b][style*="--h"]{background:color-mix(in srgb,var(--mk) calc(var(--h) * 1%),transparent);box-shadow:-6px 0 0 color-mix(in srgb,var(--mk) calc(var(--h) * 1%),transparent),6px 0 0 color-mix(in srgb,var(--mk) calc(var(--h) * 1%),transparent)}.art h2[data-b]{border-radius:0 6px 6px 0}
+#rem{min-height:44px;cursor:pointer}#rem::after{content:' ▾';font-size:11px}
+.dw{margin:28px 0 8px;padding:16px 18px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line)}.dw h2{margin:0 0 6px;font-size:17px}.dw p{margin:4px 0 10px;font-size:14px;color:var(--t2);line-height:1.6}
+.dw button{display:block;width:100%;text-align:left;padding:10px 0;border-top:.5px solid var(--line);font-size:16px;line-height:1.55}.dw button b{color:var(--hi);font-variant-numeric:tabular-nums;margin-right:8px}
+.toc button{display:block;width:100%;text-align:left;min-height:46px;padding:10px 4px;border-top:.5px solid var(--line);font-size:17px;line-height:1.5;color:var(--t)}.toc button:first-of-type{border-top:0}.toc button.cur{color:var(--hi);font-weight:650}
 .bar a,.bar button{min-height:44px;min-width:44px;display:inline-flex;align-items:center;color:var(--t2);text-decoration:none}.bar button{justify-content:flex-end}.bar button.on{color:var(--hi)}
 h1{font-size:28px;line-height:1.35;margin:4px 0 8px;color:var(--hi);letter-spacing:-.01em}
 h2{font-size:20px;line-height:1.4;margin:40px 0 8px;color:var(--hi)}
@@ -67,7 +74,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.ch
 { const m = /[#&]k=([\w-]+)/.exec(location.hash); if (m) { ls.s('insights:key', m[1]); history.replaceState(null, '', location.pathname); } }
 // 主题 p 纸色 / g 护眼绿 / n 夜间；字号、字体记在本机（「Aa」面板里调）
 const TH = () => ls.g('rd:theme') || (ls.g('rd:night') === '1' ? 'n' : 'p'), NT = () => TH() === 'n', FS = () => Math.min(26, Math.max(15, +ls.g('rd:fs') || (innerWidth >= 800 ? 20 : 18)));
-const skin = () => { const r = document.documentElement; r.classList.toggle('n', TH() === 'n'); r.classList.toggle('g', TH() === 'g'); r.classList.toggle('sf', ls.g('rd:ff') === 's'); r.style.setProperty('--fs', FS()); $('meta[name=theme-color]').content = { p: '#f8f4eb', g: '#e2ecd5', n: '#24262b' }[TH()]; }, NB = () => `<button class="nt">${NT() ? '日间' : '夜间'}</button>`; skin();
+const skin = () => { const r = document.documentElement; r.classList.toggle('n', TH() === 'n'); r.classList.toggle('g', TH() === 'g'); const ff = ls.g('rd:ff'); r.classList.toggle('fh', ff === 'h'); r.classList.toggle('fk', ff === 'k'); r.style.setProperty('--fs', FS()); $('meta[name=theme-color]').content = { p: '#f8f4eb', g: '#e2ecd5', n: '#24262b' }[TH()]; }, NB = () => `<button class="nt">${NT() ? '日间' : '夜间'}</button>`; skin();
 addEventListener('click', e => { const b = e.target.closest && e.target.closest('.nt'); if (!b) return; ls.s('rd:theme', NT() ? 'p' : 'n'); skin(); b.textContent = NT() ? '日间' : '夜间'; });
 let KEY = ls.g('insights:key'), L = [], view = 'today', topic = '', q = '', hits = null, body = {}, top0 = 0;
 try { L = JSON.parse(ls.g('rd:list') || '[]'); body = JSON.parse(ls.g('rd:body') || '{}'); } catch (e) {}
@@ -96,11 +103,19 @@ function home() {
 }
 const fill = () => { const r = $('#rows'); if (!r) return; r.innerHTML = rows(); r.classList.remove('v'); void r.offsetWidth; r.classList.add('v'); bind(); };
 const bind = () => app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { top0 = scrollY; location.hash = b.dataset.id; });
-async function post(a, d) { await call('/rd', { id: a.id, ...d }); if ('secs' in d) a.secs = d.secs; if ('marks' in d) a.marks = JSON.stringify(d.marks); if ('read' in d) a.read_at = d.read ? Date.now() : null; if ('star' in d) a.star = d.star; if ('lv' in d) a.lv = d.lv; if ('ans' in d) { a.ans = d.ans; a.ans_at = Date.now(); a.read_at = a.read_at || Date.now(); } save(); }
+async function post(a, d) { await call('/rd', { id: a.id, ...d }); if ('secs' in d) a.secs = d.secs; if ('marks' in d) a.marks = JSON.stringify(d.marks); if ('read' in d) a.read_at = d.read ? Date.now() : null; if ('star' in d) a.star = d.star; if ('lv' in d) a.lv = d.lv; if ('dwell' in d) a.dwell = JSON.stringify(d.dwell); if ('ans' in d) { a.ans = d.ans; a.ans_at = Date.now(); a.read_at = a.read_at || Date.now(); } save(); }
 // 计时：页面在前台、文章开着、最近 60 秒动过、没在写回答，才算在读；读完那一刻定格
 let RD = null, last = 0; const touch = () => { last = Date.now(); };
 ['scroll', 'touchstart', 'pointerdown', 'keydown'].forEach(e => addEventListener(e, touch, { passive: true }));
-setInterval(() => { if (!RD || document.hidden || Date.now() - last > 60000 || (document.activeElement && document.activeElement.id === 'an')) return; RD.n++; if (RD.n % 5 === 0) ls.s('rd:t:' + RD.id, RD.n); }, 1000);
+// 停留：每秒看一次「眼睛大概落在哪」（屏幕上方 40% 处）是哪一段，给那一段 +1 秒；和读文章计时用同一个「在读」判断
+let DW = null; const dwSave = () => { if (DW) ls.s('rd:dw:' + DW.id, JSON.stringify(DW.m)); };
+const dwFlush = () => { const d = DW; if (!d || !d.dirty || !KEY) return; d.dirty = 0; call('/rd', { id: d.id, dwell: d.m }).catch(() => { d.dirty = 1; }); };
+setInterval(() => {
+  if (document.hidden || Date.now() - last > 60000 || (document.activeElement && document.activeElement.id === 'an')) return;
+  if (RD) { RD.n++; if (RD.n % 5 === 0) ls.s('rd:t:' + RD.id, RD.n); }
+  if (DW) { const el = document.elementFromPoint(innerWidth / 2, innerHeight * 0.4), b = el && el.closest && el.closest('[data-b]'); if (b) { DW.m[b.dataset.k] = (DW.m[b.dataset.k] || 0) + 1; DW.dirty = 1; if (++DW.n % 5 === 0) dwSave(); } }
+}, 1000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { dwSave(); dwFlush(); } });
 // 把正文切成句子（跨加粗也算同一句），点一下句子 → 底部出「标记这句」
 function sentences(root, a) {
   let n = 0; root.querySelectorAll('p,td,th,div.box').forEach(el => {
@@ -119,12 +134,12 @@ function sentences(root, a) {
 async function art(id) {
   const a = L.find(x => x.id === id); if (!a) { location.hash = ''; return; }
   if (!body[id]) { app.innerHTML = '<div class="end">载入中</div>'; try { body[id] = (await call('/rd?id=' + id)).a.html; save(); } catch (e) { if (e.key) return gate(); app.innerHTML = '<div class="end">没连上网络<button class="go s" onclick="route()">再试一次</button></div>'; return; } if (location.hash.slice(1) !== id) return; }
-  app.innerHTML = `<div id="pg"></div><div class="v"><div class="bar ab"><a href="#">‹ 信息库</a><span id="rem"></span><span style="display:flex;gap:14px"><button id="aa" aria-label="字号与背景" style="font-weight:600">Aa</button><button id="st" class="${a.star ? 'on' : ''}">${a.star ? '已收藏' : '收藏'}</button></span></div>
+  app.innerHTML = `<div id="pg"></div><div class="v"><div class="bar ab"><a href="#">‹ 信息库</a><button id="rem" aria-label="目录"></button><span style="display:flex;gap:14px"><button id="aa" aria-label="字号与背景" style="font-weight:600">Aa</button><button id="st" class="${a.star ? 'on' : ''}">${a.star ? '已收藏' : '收藏'}</button></span></div>
   <p class="meta">第 ${a.no} 篇 · ${esc(tp(a).join(' · '))} · ${a.mins} 分钟</p><h1>${esc(a.title)}</h1><div class="art">${body[id]}</div>
-  <div class="ask"><h2>我的回答</h2><textarea id="an" placeholder="一两句就行，卡住就写「卡」" aria-label="我的回答">${esc(ls.g('rd:d:' + id) || a.ans || '')}</textarea>
+  <div class="dw" id="dw" hidden></div><div class="ask"><h2>我的回答</h2><textarea id="an" placeholder="一两句就行，卡住就写「卡」" aria-label="我的回答">${esc(ls.g('rd:d:' + id) || a.ans || '')}</textarea>
   <p class="meta" style="margin-top:14px">难度</p><div class="lv">${['太浅', '刚好', '太难'].map((t, i) => `<button data-l="${i + 1}" class="${a.lv === i + 1 ? 'on' : ''}">${t}</button>`).join('')}</div>
   <button class="go" id="ok">${a.ans ? '更新回答' : '提交回答'}</button><p class="msg" id="ms" role="status"></p>${a.reply ? `<div class="rp"><b>回复</b>\n${esc(a.reply)}</div>` : ''}</div>
-  <button class="go s" id="nx">${a.read_at || a.ans ? '下一篇' : '读完了'}</button><p class="msg" id="sp" style="text-align:center"></p></div><button class="pill" id="pill"></button><div class="sheet" id="sheet"></div>`;
+  <button class="go s" id="nx">${a.read_at || a.ans ? '下一篇' : '读完了'}</button><p class="msg" id="sp" style="text-align:center"></p></div><button class="pill" id="pill"></button><div class="sheet" id="sheet"></div><div class="sheet toc" id="toc"></div>`;
   touch(); RD = a.read_at ? null : { id, n: +ls.g('rd:t:' + id) || 0 };
   const fin = () => { const n = RD && RD.id === id ? RD.n : null; return n != null && !a.read_at ? { secs: n } : {}; }, shown = () => { if (a.read_at) { RD = null; ls.s('rd:t:' + id, null); } $('#sp').textContent = spd(a) ? '用时 ' + (a.secs < 60 ? a.secs + ' 秒' : Math.round(a.secs / 60) + ' 分钟') + '，每分钟 ' + spd(a) + ' 字' + (spd(a) > 1200 ? '（略读，不计入平均）' : '') : ''; };
   shown(); sentences($('.art'), a);
@@ -133,21 +148,34 @@ async function art(id) {
   $('#an').oninput = e => ls.s('rd:d:' + id, e.target.value || null);
   $('#st').onclick = () => go({ star: a.star ? 0 : 1 }, () => { $('#st').textContent = a.star ? '已收藏' : '收藏'; $('#st').classList.toggle('on', !!a.star); });
   app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => go({ lv: +b.dataset.l }, () => app.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === b))));
-  $('#ok').onclick = async () => { const v = $('#an').value.trim(); if (!v) { ms('还没写内容'); return; } $('#ok').disabled = true; await go({ ans: v, ...fin() }, () => { shown(); ls.s('rd:d:' + id, null); ms('已保存'); $('#ok').textContent = '更新回答'; $('#nx').textContent = '下一篇'; }); $('#ok').disabled = false; };
-  $('#nx').onclick = () => { if (a.read_at || a.ans) { const n = queue()[0]; view = 'today'; top0 = 0; location.hash = n ? n.id : ''; } else go({ read: 1, ...fin() }, () => { shown(); $('#nx').textContent = '下一篇'; }); };
+  $('#ok').onclick = async () => { const v = $('#an').value.trim(); if (!v) { ms('还没写内容'); return; } $('#ok').disabled = true; await go({ ans: v, ...fin() }, () => { dwSave(); dwFlush(); DW && DW.card(); shown(); ls.s('rd:d:' + id, null); ms('已保存'); $('#ok').textContent = '更新回答'; $('#nx').textContent = '下一篇'; }); $('#ok').disabled = false; };
+  $('#nx').onclick = () => { if (a.read_at || a.ans) { const n = queue()[0]; view = 'today'; top0 = 0; location.hash = n ? n.id : ''; } else go({ read: 1, ...fin() }, () => { dwSave(); dwFlush(); DW && DW.card(); shown(); $('#nx').textContent = '下一篇'; }); };
+  // 段落标记：每个叶子段落记下开头 24 字当钥匙，停留秒数按它存（和正文哪一版无关）
+  const blocks = [...$('.art').querySelectorAll('p,td,th,div.box,h2,summary')].filter(el => !el.querySelector('p,table,div') && !el.classList.contains('meta') && el.textContent.trim().length > 6);
+  blocks.forEach((el, i) => { el.dataset.b = i; el.dataset.k = el.textContent.trim().replace(/\s+/g, ' ').slice(0, 24); });
+  let sv = {}; try { sv = JSON.parse(a.dwell || '{}'); } catch (e) {} let lc = {}; try { lc = JSON.parse(ls.g('rd:dw:' + id) || '{}'); } catch (e) {}
+  const m0 = {}; for (const k of new Set([...Object.keys(sv), ...Object.keys(lc)])) m0[k] = Math.max(sv[k] || 0, lc[k] || 0);
+  DW = { id, m: m0, n: 0, dirty: 0 };
+  const heat = () => { const on = ls.g('rd:heat') === '1', mx = Math.max(1, ...blocks.map(b => DW.m[b.dataset.k] || 0)); blocks.forEach(b => { const t = DW.m[b.dataset.k] || 0; if (on && t >= 3) b.style.setProperty('--h', Math.round(10 + 40 * t / mx)); else b.style.removeProperty('--h'); }); };
+  const dwCard = () => { const box = $('#dw'), tot = Object.values(DW.m).reduce((x, y) => x + y, 0), top = blocks.map(b => [b, DW.m[b.dataset.k] || 0]).filter(x => x[1] >= 5).sort((x, y) => y[1] - x[1]).slice(0, 3); if (tot < 30 || !top.length) { box.hidden = true; return; } box.hidden = false; box.innerHTML = `<h2>你停留最久的几段</h2><p>按眼睛大概落在的位置算，共 ${tot >= 60 ? Math.round(tot / 60) + ' 分钟' : tot + ' 秒'}。点一下回到那一段。</p>` + top.map(([b, t], i) => `<button data-j="${b.dataset.b}"><b>${t >= 60 ? Math.floor(t / 60) + '′' + String(t % 60).padStart(2, '0') + '″' : t + '″'}</b>${esc(b.textContent.trim().slice(0, 34))}${b.textContent.trim().length > 34 ? '…' : ''}</button>`).join(''); box.querySelectorAll('[data-j]').forEach(x => x.onclick = () => blocks[+x.dataset.j].scrollIntoView({ block: 'center', behavior: 'smooth' })); };
   const bar = $('.bar'), pg = $('#pg'), rem = $('#rem'), pos = a.read_at ? 0 : +ls.g('rd:pos:' + id) || 0; let ly = 0;
   const upd = () => { const h = document.documentElement.scrollHeight - innerHeight, p = h > 0 ? Math.min(1, Math.max(0, scrollY / h)) : 0, d = scrollY - ly; pg.style.transform = `scaleX(${p})`; rem.textContent = p > .98 ? '读完了' : '还剩约 ' + Math.max(1, Math.ceil(a.mins * (1 - p))) + ' 分钟'; if (Math.abs(d) > 6) { bar.classList.toggle('hd', d > 0 && scrollY > 90); ly = scrollY; } if (!a.read_at) ls.s('rd:pos:' + id, p > .02 && p < .98 ? p.toFixed(3) : null); };
   let tk = 0; SC = () => { if (!tk) tk = requestAnimationFrame(() => { tk = 0; upd(); }); }; addEventListener('scroll', SC, { passive: true });
-  const sh = $('#sheet'), chk = () => { const f = FS(); sh.innerHTML = `<div class="r"><i>字号</i><div><button data-f="-1" aria-label="缩小">A−</button><span class="fv">${f}</span><button data-f="1" aria-label="放大">A＋</button></div></div><div class="r"><i>字体</i><div><button data-ff="" class="${ls.g('rd:ff') === 's' ? '' : 'on'}">黑体</button><button data-ff="s" class="${ls.g('rd:ff') === 's' ? 'on' : ''}" style="font-family:'Songti SC',serif">宋体</button></div></div><div class="r"><i>背景</i><div>${[['p', '纸色', '#f8f4eb'], ['g', '护眼', '#e2ecd5'], ['n', '夜间', '#24262b']].map(([k, t, c]) => `<button data-th="${k}" class="sw ${TH() === k ? 'on' : ''}"><s style="background:${c}"></s>${t}</button>`).join('')}</div></div>`; };
-  sh.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) ls.s('rd:fs', FS() + +b.dataset.f); else if ('ff' in b.dataset) ls.s('rd:ff', b.dataset.ff || null); else if (b.dataset.th) ls.s('rd:theme', b.dataset.th); skin(); chk(); upd(); };
-  $('#aa').onclick = () => { chk(); sh.classList.toggle('on'); bar.classList.remove('hd'); };
-  SH = e => { if (sh.classList.contains('on') && !e.target.closest('#sheet,#aa')) sh.classList.remove('on'); }; addEventListener('click', SH, true);
+  const sh = $('#sheet'), chk = () => { const f = FS(); sh.innerHTML = `<div class="r"><i>字号</i><div><button data-f="-1" aria-label="缩小">A−</button><span class="fv">${f}</span><button data-f="1" aria-label="放大">A＋</button></div></div><div class="r"><i>字体</i><div>${[['', '苹方', ''], ['h', '冬青', "font-family:'Hiragino Sans GB',sans-serif"], ['k', '楷体', "font-family:'Kaiti SC',serif"]].map(([k, t, st]) => `<button data-ff="${k}" class="${(['h', 'k'].includes(ls.g('rd:ff')) ? ls.g('rd:ff') : '') === k ? 'on' : ''}" style="${st}">${t}</button>`).join('')}</div></div><div class="r"><i>热图</i><div><button data-hm="0" class="${ls.g('rd:heat') === '1' ? '' : 'on'}">关</button><button data-hm="1" class="${ls.g('rd:heat') === '1' ? 'on' : ''}">显示我的停留</button></div></div><div class="r"><i>背景</i><div>${[['p', '纸色', '#f8f4eb'], ['g', '护眼', '#e2ecd5'], ['n', '夜间', '#24262b']].map(([k, t, c]) => `<button data-th="${k}" class="sw ${TH() === k ? 'on' : ''}"><s style="background:${c}"></s>${t}</button>`).join('')}</div></div>`; };
+  sh.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) ls.s('rd:fs', FS() + +b.dataset.f); else if ('ff' in b.dataset) ls.s('rd:ff', b.dataset.ff || null); else if ('hm' in b.dataset) { ls.s('rd:heat', b.dataset.hm === '1' ? '1' : null); heat(); } else if (b.dataset.th) ls.s('rd:theme', b.dataset.th); skin(); chk(); upd(); };
+  const tc = $('#toc'), hs = blocks.filter(b => b.tagName === 'H2');
+  const tocFill = () => { let cur = -1; hs.forEach((h, i) => { if (h.getBoundingClientRect().top < innerHeight * 0.4) cur = i; }); tc.innerHTML = hs.map((h, i) => `<button data-h="${i}" class="${i === cur ? 'cur' : ''}">${esc(h.textContent.trim())}</button>`).join('') || '<p class="meta">这篇没有小标题</p>'; };
+  tc.onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; tc.classList.remove('on'); hs[+b.dataset.h].scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  rem.onclick = () => { sh.classList.remove('on'); tocFill(); tc.classList.toggle('on'); bar.classList.remove('hd'); };
+  $('#aa').onclick = () => { tc.classList.remove('on'); chk(); sh.classList.toggle('on'); bar.classList.remove('hd'); };
+  SH = e => { if (!e.target.closest('#sheet,#toc,#aa,#rem')) { sh.classList.remove('on'); tc.classList.remove('on'); } }; addEventListener('click', SH, true);
+  heat(); dwCard(); DW.card = dwCard;
   scrollTo(0, 0); if (pos) requestAnimationFrame(() => { scrollTo(0, pos * (document.documentElement.scrollHeight - innerHeight)); ly = scrollY; upd(); }); else upd();
 }
 function gate() { app.innerHTML = '<div class="v"><h1>信息库</h1><p>需要 Insights 的钥匙。</p><input class="q" id="ky" type="password" placeholder="钥匙" aria-label="钥匙" autocomplete="off"><button class="go" id="kg">打开</button><p class="msg" id="km"></p></div>'; $('#kg').onclick = async () => { KEY = $('#ky').value.trim(); if (!KEY) return; try { await pull(); ls.s('insights:key', KEY); route(); } catch (e) { $('#km').textContent = e.key ? '钥匙不对' : '没连上网络'; } }; }
 async function pull() { L = (await call('/rd')).list; save(); }
 let SC = null, SH = null;
-function route() { RD = null; if (SC) removeEventListener('scroll', SC); if (SH) removeEventListener('click', SH, true); SC = SH = null; const id = location.hash.slice(1); if (id) art(id); else { home(); scrollTo(0, top0); } }
+function route() { dwSave(); dwFlush(); DW = null; RD = null; if (SC) removeEventListener('scroll', SC); if (SH) removeEventListener('click', SH, true); SC = SH = null; const id = location.hash.slice(1); if (id) art(id); else { home(); scrollTo(0, top0); } }
 addEventListener('hashchange', route);
 (async () => {
   if (!KEY) return gate(); if (L.length) route();
