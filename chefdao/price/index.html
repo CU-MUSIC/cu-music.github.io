@@ -131,7 +131,7 @@
 		@media (hover: hover) { .gate-card:hover { transform: translateY(-3px); } }
 		.gate-card:active { transform: translateY(-1px); }
 		.gate-card-title { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); }
-		.gate-card-desc { font-size: 12.5px; color: var(--text-secondary); line-height: 1.55; flex-grow: 1; }
+		.gate-card-desc { font-size: 12.5px; color: var(--text-secondary); line-height: 1.55; flex-grow: 1; text-wrap: balance; }
 		.gate-arrow { font-size: 14px; color: var(--text-secondary); transition: transform 0.3s var(--ease); }
 		@media (hover: hover) { .gate-card:hover .gate-arrow { transform: translateX(4px); } }
 
@@ -442,8 +442,8 @@
 		.qb-note { font-size: 12px; color: var(--text-dim); margin-top: 11px; line-height: 1.7; }
 		.book-cta { display: block; width: 100%; margin-top: 16px; background: var(--cta-bg); color: var(--cta-fg); border: none; border-radius: 10px; padding: 15px; font-size: 13.5px; font-weight: 600; letter-spacing: 0.04em; cursor: pointer; font-family: var(--font); transition: transform 0.2s var(--ease), opacity 0.2s; }
 		.book-cta:hover { opacity: 0.92; } .book-cta:active { transform: scale(0.99); }
-		.qb-cta { display: block; width: 100%; margin-top: 16px; background: var(--cta-bg); color: var(--cta-fg); border: none; border-radius: 10px; padding: 15px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; cursor: pointer; font-family: var(--font); transition: background 0.2s, transform 0.15s; }
-		.qb-cta:hover { background: var(--pure); }
+		.qb-cta { display: block; width: 100%; margin-top: 16px; background: var(--cta-bg); color: var(--cta-fg); border: none; border-radius: 10px; padding: 15px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; cursor: pointer; font-family: var(--font); transition: opacity 0.2s, transform 0.15s; }
+		.qb-cta:hover { opacity: 0.92; }
 		.qb-cta:active { transform: scale(0.985); }
 		.qb-addon-note { font-size: 12px; color: var(--text-dim); margin-top: 14px; line-height: 1.7; }
 		/* member toggle */
@@ -1870,6 +1870,7 @@ var I18N = {
 			{
 				id: "daomen", type: "membership", step: "C / U Music", title: "刀门 Daomen", groupHead: "会员 Membership",
 				intro: "它<strong>不是一个粉丝群</strong>，而是认真做音乐的人彼此成就的地方。加入刀门，你的问题会被认真对待：录音、混音、母带、职业方向，长期而稳定的陪伴与指导。",
+				introClosed: "它<strong>不是一个粉丝群</strong>，而是认真做音乐的人彼此成就的地方。在这里，问题会被认真对待：录音、混音、母带、职业方向，长期而稳定的陪伴与指导。",
 				joinLabel: "加入方式",
 				joins: [
 					{ num: "01", main: "¥99 / 人", sub: "加入刀门" }
@@ -1928,7 +1929,7 @@ var I18N = {
 			{
 				q: "一首歌大概多久？",
 				a: "通常：",
-				list: ["简单项目：1–3 天", "正常单曲：3–7 天", "深度制作项目：视复杂度而定"]
+				list: ["标准交付：10–12 个工作日（周日休）", "创始会员：6–9 个工作日", "具体日期以报价单日历为准；加急在日历上选日期"]
 			},
 			{
 				q: "修改次数有限制吗？",
@@ -2033,7 +2034,7 @@ var I18N = {
 					"专辑走「基础项目费用 + 额外调整费用」：基础费用用于方向建立、风格统一与项目管理，超出常规的深度调整按额外费用结算",
 					"不想走专辑模式，也可以按单曲形式推进：做专辑内容，但「一首完成、一首交付」",
 					"没有定金的专辑项目不再接收",
-					"金额较大时统一走刀门会员 8 折，不叠加其他折扣"
+					{ open: "金额较大时统一走刀门会员 8 折，不叠加其他折扣", closed: "创始会员沿用混音 8 折，不叠加其他折扣" }
 				]
 			},
 			{
@@ -2466,6 +2467,7 @@ var I18N = {
 			{
 				id: "daomen", type: "membership", step: "C / U Music", title: "Daomen Membership", groupHead: "Membership",
 				intro: "It's <strong>not a fan club</strong> — it's where people serious about music help each other level up. Join Daomen and your questions get real answers: recording, mixing, mastering, career direction, with long-term, steady guidance.",
+				introClosed: "It's <strong>not a fan club</strong> — it's where people serious about music help each other level up. Questions get real answers here: recording, mixing, mastering, career direction, with long-term, steady guidance.",
 				joinLabel: "How to join",
 				joins: [
 					{ num: "01", main: "$15 / person", sub: "Join Daomen" }
@@ -2521,7 +2523,7 @@ var I18N = {
 			{
 				q: "How long does a track take?",
 				a: "Typically:",
-				list: ["Simple project: 1–3 days", "Standard single: 3–7 days", "Deep production: depends on complexity"]
+				list: ["Standard delivery: 10–12 working days (closed Sundays)", "Founding members: 6–9 working days", "Exact dates follow the calendar in the quote; pick an earlier date there for rush delivery"]
 			},
 			{
 				q: "Is there a revision limit?",
@@ -2625,7 +2627,7 @@ var I18N = {
 					"Albums run on a \"base project fee + additional adjustment fee\" model: the base covers direction-setting, style unification, and project management; deep changes beyond normal scope are billed as extras",
 					"Prefer not to run it as an album project? We can go single by single — album content, but \"one finished, one delivered\"",
 					"Album projects without a deposit are no longer accepted",
-					"For larger totals, the Daomen 20% member rate applies — no other discounts stack"
+					{ open: "For larger totals, the Daomen 20% member rate applies — no other discounts stack", closed: "Founding members keep 20% off mixing — no other discounts stack" }
 				]
 			},
 			{
@@ -3058,6 +3060,7 @@ var I18N = {
 			{
 				id: "daomen", type: "membership", step: "C / U Music", title: "刀门 Daomen 멤버십", groupHead: "멤버십 Membership",
 				intro: "<strong>팬클럽이 아닙니다</strong> — 진지하게 음악을 만드는 사람들이 서로 성장하는 곳입니다. 刀门에 가입하면 레코딩, 믹싱, 마스터링, 커리어 방향까지 장기적이고 안정적인 가이드를 받을 수 있습니다.",
+				introClosed: "<strong>팬클럽이 아닙니다</strong> — 진지하게 음악을 만드는 사람들이 서로 성장하는 곳입니다. 이곳에서는 레코딩, 믹싱, 마스터링, 커리어 방향까지 장기적이고 안정적인 가이드를 받을 수 있습니다.",
 				joinLabel: "가입 방법",
 				joins: [
 					{ num: "01", main: "₩20,000 / 1인", sub: "刀门 가입" }
@@ -3113,7 +3116,7 @@ var I18N = {
 			{
 				q: "곡 작업에 얼마나 걸리나요?",
 				a: "보통:",
-				list: ["간단한 프로젝트: 1–3일", "일반 싱글: 3–7일", "심층 제작: 복잡도에 따라 상이"]
+				list: ["표준 납기: 영업일 10–12일 (일요일 휴무)", "창립 회원: 영업일 6–9일", "정확한 날짜는 견적 캘린더 기준이며, 급행은 캘린더에서 날짜를 선택"]
 			},
 			{
 				q: "수정 횟수에 제한이 있나요?",
@@ -3217,7 +3220,7 @@ var I18N = {
 					"앨범은 '기본 프로젝트 비용 + 추가 조정 비용' 방식: 기본 비용은 방향 설정·스타일 통일·프로젝트 관리에 쓰이고, 일반 범위를 넘는 심층 조정은 추가 비용으로 정산됩니다",
 					"앨범 방식이 싫으시면 싱글 방식으로도 가능 — 앨범 콘텐츠를 '한 곡 완성, 한 곡 납품'으로 진행",
 					"계약금 없는 앨범 프로젝트는 더 이상 받지 않습니다",
-					"금액이 큰 경우 刀门 회원 20% 할인만 적용되며, 다른 할인은 중복되지 않습니다"
+					{ open: "금액이 큰 경우 刀门 회원 20% 할인만 적용되며, 다른 할인은 중복되지 않습니다", closed: "창립 회원은 믹싱 20% 할인이 유지되며, 다른 할인은 중복되지 않습니다" }
 				]
 			},
 			{
@@ -5299,7 +5302,7 @@ function renderMembership(svc) {
 		perks += '<div class="perk"><div class="perk-title">' + svc.perks[p].t + '</div><div class="perk-desc">' + svc.perks[p].d + '</div></div>';
 	}
 	return '<div class="member-card">'
-		+ '<div class="member-intro">' + svc.intro + '</div>'
+		+ '<div class="member-intro">' + (open ? svc.intro : svc.introClosed) + '</div>'
 		+ '<div class="mj-label">' + label + '</div>' + joins
 		+ '<div class="mj-label" style="margin-top:26px">' + svc.perksLabel + '</div>'
 		+ '<div class="perk-list">' + perks + '</div>'
@@ -5490,7 +5493,10 @@ function qbFaqItem(item, i, seq) {
 		if (item.a) bodyHtml += "<p>" + item.a + "</p>";
 		if (item.list && item.list.length) {
 			bodyHtml += "<ul>";
-			for (var j = 0; j < item.list.length; j++) bodyHtml += "<li>" + item.list[j] + "</li>";
+			for (var j = 0; j < item.list.length; j++) {
+				var li = item.list[j]; // {open, closed}：随刀门入会通道开关换说法
+				bodyHtml += "<li>" + (typeof li === "string" ? li : (qbJoinOpen() ? li.open : li.closed)) + "</li>";
+			}
 			bodyHtml += "</ul>";
 		}
 		return '<div class="faq-item" id="faq-item-' + i + '">'
@@ -5947,7 +5953,7 @@ setInterval(function () { if (document.visibilityState === "visible") { qbs.dirt
 var QBO_T = {
 	zh: { btn: "确认下单", title: "正式下单", sub: "提交后立刻生成你的专属进度链接。付款在微信里进行，我确认收款后开工。也可以直接复制报价加我微信 {w}。",
 		name: "怎么称呼你", namePh: "例如：小王", wechat: "你的微信号（选填）", wechatPh: "已经加过我微信可以不填", song: "歌名", songPh: "还没定可以不填",
-		plan: "所选方案与估价", note: "备注", notePh: "想要的风格、参考曲、交付时间……", send: "提交订单", sending: "提交中…", cancel: "取消",
+		plan: "所选方案与估价", note: "备注", notePh: "参考曲 + 喜欢的那一段（如 1:05）；人声偏干净自然、复古染色，还是修音明显", send: "提交订单", sending: "提交中…", cancel: "取消",
 		ok: "下单成功", okSub: "我会尽快加你微信。如果着急，可以直接加我：{w}", close: "好的",
 		okTrack: "这是你的专属进度链接：付款、开工、交付都会在这里更新。我会尽快加你微信确认付款。", copyLink: "复制链接", copied: "已复制 ✓", openLink: "打开进度页 →",
 		promo: "优惠码（选填）", promoPh: "有就填，没有可以不填", promoApply: "使用", promoOk: "已优惠 {off}，应付 {final}", promoErr: "优惠码暂时验证不了，稍后再试",
@@ -5955,7 +5961,7 @@ var QBO_T = {
 		errName: "请填写称呼", errWechat: "请填写正确的微信号（5–40 位字母、数字或 _ -）", errNet: "没提交上，检查网络再试一次；或直接加微信 {w}", errRate: "提交太频繁了，稍后再试；或直接加微信 {w}" },
 	en: { btn: "Place order", title: "Place your order", sub: "You'll get a private progress link right away. Payment happens on WeChat; work starts once I confirm it. You can also add me on WeChat: {w}.",
 		name: "Your name", namePh: "e.g. Alex", wechat: "WeChat ID / email (optional)", wechatPh: "Skip if we're already connected", song: "Song title", songPh: "Optional",
-		plan: "Selected plan & estimate", note: "Notes", notePh: "Style, references, deadline…", send: "Place order", sending: "Sending…", cancel: "Cancel",
+		plan: "Selected plan & estimate", note: "Notes", notePh: "Reference track + the part you like (e.g. 1:05); vocals: clean, vintage, or obvious tuning", send: "Place order", sending: "Sending…", cancel: "Cancel",
 		ok: "Order placed", okSub: "I'll be in touch soon. In a hurry? Add me on WeChat: {w}", close: "OK",
 		okTrack: "This is your private progress link: payment, work and delivery all update here. I'll add you on WeChat to confirm payment.", copyLink: "Copy link", copied: "Copied ✓", openLink: "Open progress page →",
 		promo: "Promo code (optional)", promoPh: "Enter it if you have one", promoApply: "Apply", promoOk: "Discount {off}, you pay {final}", promoErr: "Couldn't verify the code, try again later",
@@ -5963,7 +5969,7 @@ var QBO_T = {
 		errName: "Please enter your name", errWechat: "Please enter a valid WeChat ID / email (5–40 characters)", errNet: "Couldn't send. Check your connection, or add WeChat {w}", errRate: "Too many attempts, try again later, or add WeChat {w}" },
 	ko: { btn: "주문하기", title: "주문하기", sub: "제출하면 바로 전용 진행 링크가 생성됩니다. 결제는 위챗으로 진행되며 입금 확인 후 작업을 시작합니다. 위챗 {w} 로 바로 추가하셔도 됩니다.",
 		name: "이름", namePh: "예: 민수", wechat: "위챗 ID / 이메일 (선택)", wechatPh: "이미 연락 중이면 비워 두셔도 됩니다", song: "곡 제목", songPh: "선택 사항",
-		plan: "선택한 구성과 예상 견적", note: "메모", notePh: "원하는 스타일, 레퍼런스, 납기…", send: "주문하기", sending: "보내는 중…", cancel: "취소",
+		plan: "선택한 구성과 예상 견적", note: "메모", notePh: "레퍼런스 곡 + 좋아하는 구간 (예: 1:05), 보컬은 자연스럽게 / 빈티지 / 튠 강하게", send: "주문하기", sending: "보내는 중…", cancel: "취소",
 		ok: "주문 완료", okSub: "곧 연락드리겠습니다. 급하시면 위챗 {w} 로 추가해 주세요.", close: "확인",
 		okTrack: "전용 진행 링크입니다. 결제, 작업, 납품 상황이 여기에서 업데이트됩니다. 위챗으로 결제 확인 연락드리겠습니다.", copyLink: "링크 복사", copied: "복사됨 ✓", openLink: "진행 페이지 열기 →",
 		promo: "프로모션 코드 (선택)", promoPh: "있으면 입력해 주세요", promoApply: "적용", promoOk: "{off} 할인, 결제 금액 {final}", promoErr: "코드를 확인할 수 없습니다. 잠시 후 다시 시도해 주세요",
