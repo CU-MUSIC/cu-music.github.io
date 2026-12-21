@@ -340,7 +340,7 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 /* 弹层：遮罩淡入、面板上移；关闭反着来（upShut）；项目弹窗刷新重建时不重播（noin） */
 .up{animation:upFade .22s ease-out}.up>.up-s{animation:upRise .34s cubic-bezier(.22,.8,.25,1)}.up.noin,.up.noin>.up-s{animation:none}
 .up.out{animation:upFadeOut .18s ease-in forwards;pointer-events:none}.up.out>.up-s{animation:upSink .18s ease-in forwards}
-@keyframes fiUp{from{opacity:0;transform:translateY(10px)}}.fi{animation:fiUp .35s cubic-bezier(.2,.8,.2,1) both}.fchips button{font-variant-numeric:tabular-nums}
+@keyframes fiUp{from{opacity:0;transform:translateY(10px)}}.fi{animation:fiUp .35s cubic-bezier(.2,.8,.2,1) both}.ffeed .av{overflow:hidden;font-size:11px}.fchips button{font-variant-numeric:tabular-nums}
 @keyframes upFade{from{opacity:0}}@keyframes upFadeOut{to{opacity:0}}@keyframes upRise{from{opacity:0;transform:translateY(28px)}}@keyframes upSink{to{opacity:0;transform:translateY(20px)}}
 @media (prefers-reduced-motion:reduce){.up,.up>.up-s{animation-duration:.01s!important}}
 .up-h{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:700}
@@ -534,7 +534,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261221.1800';
+const BUILD = '261221.1830';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -618,6 +618,7 @@ function sideOrder() {
     store.set('insights:sideorder', JSON.stringify(o));
   }
   const ALL = SIDE0.flatMap(g => g[1]);
+  if (o && o.top && o.top.length) o = { ...o, top: ['feed', ...o.top.filter(k => k !== 'feed').slice(0, 4)] };   // 动态永远排第一
   SIDE = o && o.top && o.top.length ? [['常用', o.top], ['更多', ALL.filter(k => !o.top.includes(k)), 1]] : SIDE0;
   SIDEK = SIDE.filter(g => !g[2]).flatMap(g => g[1]);
 }
