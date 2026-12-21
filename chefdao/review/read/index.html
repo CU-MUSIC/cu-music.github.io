@@ -27,6 +27,10 @@ a{color:var(--hi)}
 html.fh .art{font-family:"Hiragino Sans GB","PingFang SC","Noto Sans CJK SC",sans-serif}html.fk .art{font-family:"Kaiti SC","STKaiti","KaiTi",serif;letter-spacing:.04em}
 .art [data-b]{border-radius:6px;transition:background .3s}.art [data-b][style*="--h"]{background:color-mix(in srgb,var(--mk) calc(var(--h) * 1%),transparent);box-shadow:-6px 0 0 color-mix(in srgb,var(--mk) calc(var(--h) * 1%),transparent),6px 0 0 color-mix(in srgb,var(--mk) calc(var(--h) * 1%),transparent)}.art h2[data-b]{border-radius:0 6px 6px 0}
 #rem{min-height:44px;cursor:pointer}#rem::after{content:' ▾';font-size:11px}
+.pick{margin:20px 0}.pick .pq{font-size:14px;color:var(--t2);margin:0 0 10px;letter-spacing:0}
+.pick button{display:block;width:100%;text-align:left;min-height:50px;padding:12px 16px;margin:0 0 9px;border-radius:14px;background:var(--card);box-shadow:0 0 0 1px var(--line);font-size:.95em;line-height:1.6;transition:background .2s,color .2s,transform .12s}.pick button:active{transform:scale(.985)}
+.pick button.on{background:var(--hi);color:var(--bg);box-shadow:none}.pick button.oth{background:transparent;box-shadow:0 0 0 1px var(--line) inset;color:var(--t2);border-style:dashed}
+.pick.tick button::before{content:'☐  ';opacity:.7}.pick.tick button.on::before{content:'☑  ';opacity:1}
 .dw{margin:28px 0 8px;padding:16px 18px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line)}.dw h2{margin:0 0 6px;font-size:17px}.dw p{margin:4px 0 10px;font-size:14px;color:var(--t2);line-height:1.6}
 .dw button{display:block;width:100%;text-align:left;padding:10px 0;border-top:.5px solid var(--line);font-size:16px;line-height:1.55}.dw button b{color:var(--hi);font-variant-numeric:tabular-nums;margin-right:8px}
 .toc button{display:block;width:100%;text-align:left;min-height:46px;padding:10px 4px;border-top:.5px solid var(--line);font-size:17px;line-height:1.5;color:var(--t)}.toc button:first-of-type{border-top:0}.toc button.cur{color:var(--hi);font-weight:650}
@@ -80,6 +84,7 @@ let KEY = ls.g('insights:key'), L = [], view = 'today', topic = '', rf = ls.g('r
 try { L = JSON.parse(ls.g('rd:list') || '[]'); body = JSON.parse(ls.g('rd:body') || '{}'); } catch (e) {}
 const call = async (p, b) => { const r = await fetch(API + p, { method: b ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + KEY, ...(b ? { 'Content-Type': 'application/json' } : {}) }, body: b && JSON.stringify(b), cache: 'no-store' }); if (r.status === 401) { const e = new Error('key'); e.key = 1; throw e; } const j = await r.json(); if (!j.ok) throw new Error('fail'); return j; };
 const spd = a => a.read_at && a.secs >= 20 ? Math.round(a.chars / a.secs * 60) : 0, mks = a => { try { return JSON.parse(a.marks || '[]'); } catch (e) { return []; } }, avg = () => { const r = L.filter(a => spd(a) && spd(a) <= 1200), c = r.reduce((n, a) => n + a.chars, 0), s = r.reduce((n, a) => n + a.secs, 0); return s ? Math.round(c / s * 60) : 0; };
+const typedOf = t => { const x = String(t || ''), i = x.indexOf('｜'); return /^(选|做了)：/.test(x) ? (i < 0 ? '' : x.slice(i + 1)) : x; };
 const day = t => new Date(t).toDateString(), tp = a => (a.topics || '').split(/[,，]/).map(s => s.trim()).filter(Boolean);
 const save = () => { ls.s('rd:list', JSON.stringify(L)); const keep = new Set(L.slice(0, 20).map(a => a.id).concat(queue().map(a => a.id))); for (const k in body) if (!keep.has(k)) delete body[k]; ls.s('rd:body', JSON.stringify(body)); };
 // 今天：最新一篇在前，其余从早到晚补；一天最多 3 篇，读完就到底
@@ -137,7 +142,7 @@ async function art(id) {
   if (!body[id]) { app.innerHTML = '<div class="end">载入中</div>'; try { body[id] = (await call('/rd?id=' + id)).a.html; save(); } catch (e) { if (e.key) return gate(); app.innerHTML = '<div class="end">没连上网络<button class="go s" onclick="route()">再试一次</button></div>'; return; } if (location.hash.slice(1) !== id) return; }
   app.innerHTML = `<div id="pg"></div><div class="v"><div class="bar ab"><a href="#">‹ 信息库</a><button id="rem" aria-label="目录"></button><span style="display:flex;gap:14px"><button id="aa" aria-label="字号与背景" style="font-weight:600">Aa</button><button id="st" class="${a.star ? 'on' : ''}">${a.star ? '已收藏' : '收藏'}</button></span></div>
   <p class="meta">第 ${a.no} 篇 · ${esc(tp(a).join(' · '))} · ${a.mins} 分钟</p><h1>${esc(a.title)}</h1><div class="art">${body[id]}</div>
-  <div class="dw" id="dw" hidden></div><div class="ask"><h2>我的回答</h2><textarea id="an" placeholder="一两句就行，卡住就写「卡」" aria-label="我的回答">${esc(ls.g('rd:d:' + id) || a.ans || '')}</textarea>
+  <div class="dw" id="dw" hidden></div><div class="ask"><h2>我的回答</h2><textarea id="an" placeholder="想补一句再写，不写也行" aria-label="我的回答">${esc(ls.g('rd:d:' + id) || typedOf(a.ans))}</textarea>
   <p class="meta" style="margin-top:14px">难度</p><div class="lv">${['太浅', '刚好', '太难'].map((t, i) => `<button data-l="${i + 1}" class="${a.lv === i + 1 ? 'on' : ''}">${t}</button>`).join('')}</div>
   <button class="go" id="ok">${a.ans ? '更新回答' : '提交回答'}</button><p class="msg" id="ms" role="status"></p>${a.reply ? `<div class="rp"><b>回复</b>\n${esc(a.reply)}</div>` : ''}</div>
   <button class="go s" id="nx">${a.read_at || a.ans ? '下一篇' : '读完了'}</button><p class="msg" id="sp" style="text-align:center"></p></div><button class="pill" id="pill"></button><div class="sheet" id="sheet"></div><div class="sheet toc" id="toc"></div>`;
@@ -149,8 +154,17 @@ async function art(id) {
   $('#an').oninput = e => ls.s('rd:d:' + id, e.target.value || null);
   $('#st').onclick = () => go({ star: a.star ? 0 : 1 }, () => { $('#st').textContent = a.star ? '已收藏' : '收藏'; $('#st').classList.toggle('on', !!a.star); });
   app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => go({ lv: +b.dataset.l }, () => app.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === b))));
-  $('#ok').onclick = async () => { const v = $('#an').value.trim(); if (!v) { ms('还没写内容'); return; } $('#ok').disabled = true; await go({ ans: v, ...fin() }, () => { dwSave(); dwFlush(); DW && DW.card(); shown(); ls.s('rd:d:' + id, null); ms('已保存'); $('#ok').textContent = '更新回答'; $('#nx').textContent = '下一篇'; }); $('#ok').disabled = false; };
+  $('#ok').onclick = async () => { const v = composed(); if (!v) { ms('还没写内容'); return; } $('#ok').disabled = true; await go({ ans: v, ...fin() }, () => { dwSave(); dwFlush(); DW && DW.card(); shown(); ls.s('rd:d:' + id, null); ms('已保存'); $('#ok').textContent = '更新回答'; $('#nx').textContent = '下一篇'; }); $('#ok').disabled = false; };
   $('#nx').onclick = () => { if (a.read_at || a.ans) { const n = queue()[0]; view = 'today'; top0 = 0; location.hash = n ? n.id : ''; } else go({ read: 1, ...fin() }, () => { dwSave(); dwFlush(); DW && DW.card(); shown(); $('#nx').textContent = '下一篇'; }); };
+  // 点选：文章里的 .pick（今天的问题）和 .pick.tick（10 分钟实验）变成大按钮，点一下就记下并保存，不用打字
+  const picks = () => { const o = []; app.querySelectorAll('.pick').forEach(g => { const on = [...g.querySelectorAll('button.on')].map(b => b.dataset.t); if (on.length) o.push((g.classList.contains('tick') ? '做了：' : '选：') + on.join('、')); }); return o.join('；'); };
+  const composed = () => { const p = picks(), t = ($('#an').value || '').trim(); return p && t ? p + '｜' + t : p || t; };
+  window.composed = composed; let ptm;
+  app.querySelectorAll('.art .pick').forEach(g => {
+    const tick = g.classList.contains('tick'), opts = [...g.querySelectorAll(':scope > span')].map(x => x.textContent.trim()).filter(Boolean), q = g.querySelector(':scope > .pq');
+    g.innerHTML = (q ? `<p class="pq">${esc(q.textContent.trim())}</p>` : `<p class="pq">${tick ? '做完一步就点一下' : '点选你的答案，可多选'}</p>`) + opts.map(t => `<button data-t="${esc(t)}" class="${a.ans && a.ans.includes(t) && /^(选|做了)：/.test(a.ans) ? 'on' : ''}">${esc(t)}</button>`).join('') + (tick ? '' : '<button class="oth">都不对，我想说别的</button>');
+    g.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('oth')) { const t = $('#an'); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => t.focus(), 350); return; } b.classList.toggle('on'); clearTimeout(ptm); ptm = setTimeout(() => { const v = composed(); if (v) go({ ans: v, ...fin() }, () => { shown(); ms('已记录'); $('#ok').textContent = '更新回答'; $('#nx').textContent = '下一篇'; }); }, 700); };
+  });
   // 段落标记：每个叶子段落记下开头 24 字当钥匙，停留秒数按它存（和正文哪一版无关）
   const blocks = [...$('.art').querySelectorAll('p,td,th,div.box,h2,summary')].filter(el => !el.querySelector('p,table,div') && !el.classList.contains('meta') && el.textContent.trim().length > 6);
   blocks.forEach((el, i) => { el.dataset.b = i; el.dataset.k = el.textContent.trim().replace(/\s+/g, ' ').slice(0, 24); });
