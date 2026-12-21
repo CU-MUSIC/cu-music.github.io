@@ -114,11 +114,12 @@ const vlabs = list => { let M = 0, k = 0, L = 0, b = -1; const out = []; list.fo
   if (t === 2 && M) { if (!L) { L = 1; out[b] += 'A'; } L++; out[i] = out[b].slice(0, -1) + String.fromCharCode(64 + L); }
   else { if (t === 1 && M) k++; else { M++; k = 0; } L = 0; b = i; out[i] = k ? M + '.' + k : String(M); } }); return out; };
 const isRough = v => !!(v.rough && stageOf(v) === 'mix');   // Rough Mix：先定方向的混音版，不占混音序号
-const vnum = v => { const st = stageOf(v), list = V.filter(x => stageOf(x) === st && !isRough(x)), i = list.indexOf(v); return i < 0 ? '' : vlabs(list)[i]; };
+const isCli = v => !!(v.cli && stageOf(v) === 'demo');   // 客户 Demo：客户发来的 demo，你传上来对比；自己一套序号
+const vnum = v => { const st = stageOf(v), list = V.filter(x => stageOf(x) === st && !isRough(x) && isCli(x) === isCli(v)), i = list.indexOf(v); return i < 0 ? '' : vlabs(list)[i]; };
 // Rough 自己一套序号：只有一版叫 Rough；并列 1A/1B/1C 叫 Rough A/B/C；第二轮 Rough 2（和 worker verDisplay 同规则）
 const roughSuf = v => { const rl = V.filter(isRough); if (rl.length < 2) return ''; const l = vlabs(rl)[rl.indexOf(v)] || ''; return l.replace(/^1(?=[A-Z])/, ''); };
-const vlab = v => { if (v.tag) return v.tag; const st = stageOf(v); if (!STAGE[st]) return v.ver; if (v.fin) return 'Final'; if (isRough(v)) return ('Rough ' + roughSuf(v)).trim(); const n = v.dn && v.dn.startsWith(STAGE[st] + ' ') ? v.dn.slice(STAGE[st].length + 1) : ''; return n || vnum(v); };   // 服务端按完整列表给的序号优先：客户那边隐藏了几版，序号也和你的一样
-const vname = v => v.tag ? v.tag : v.fin && STAGE[stageOf(v)] ? (stageOf(v) === 'master' ? 'Final Master' : 'Final Mix') : isRough(v) ? ('Rough Mix ' + roughSuf(v)).trim() : (STAGE[stageOf(v)] ? STAGE[stageOf(v)] + ' ' : '') + vlab(v);   // 定稿叫 Final Mix（行业说法），按钮上只写 Final
+const vlab = v => { if (v.tag) return v.tag; const st = stageOf(v); if (isCli(v)) return vnum(v); if (!STAGE[st]) return v.ver; if (v.fin) return 'Final'; if (isRough(v)) return ('Rough ' + roughSuf(v)).trim(); const n = v.dn && v.dn.startsWith(STAGE[st] + ' ') ? v.dn.slice(STAGE[st].length + 1) : ''; return n || vnum(v); };   // 服务端按完整列表给的序号优先：客户那边隐藏了几版，序号也和你的一样
+const vname = v => v.tag ? v.tag : isCli(v) ? ('客户 Demo ' + (V.filter(isCli).length > 1 ? vnum(v) : '')).trim() : v.fin && STAGE[stageOf(v)] ? (stageOf(v) === 'master' ? 'Final Master' : 'Final Mix') : isRough(v) ? ('Rough Mix ' + roughSuf(v)).trim() : (STAGE[stageOf(v)] ? STAGE[stageOf(v)] + ' ' : '') + vlab(v);   // 定稿叫 Final Mix（行业说法），按钮上只写 Final
 const multiStage = new Set(V.map(stageOf)).size > 1;
 let vi = V.length - 1, cur = V[vi];                       // 当前版本，默认最新
 const dataKey = i => 'review:' + S.slug + ':' + V[i].ver.toLowerCase();
@@ -2066,14 +2067,19 @@ function ownerTools() {
   // 改类别和序号：类别 1 编辑 2 混音 3 母带 0 无；序号 = 在这个类别里排第几（别的版本自动顺延）
   const editVer = async v => {
     const names = { edit: 1, mix: 2, master: 3, demo: 4 }, cs = stageOf(v);
-    const cur0 = isRough(v) ? '5' : String(names[cs] || 0);
-    const a = await pickCat('《' + S.title + '》' + vname(v) + ' 的类别', [['4', 'Demo'], ['1', '编辑'], ['2', '混音'], ['5', 'Rough Mix（先定方向，不占混音序号）'], ['3', '母带'], ['0', '不分类']], cur0); if (a === null) return;
-    if (a.trim() === '5') {   // Rough Mix 排在混音最前面（已有的 Rough 后面，保持上传先后）；并列 A/B/C 关系不动
-      const mixes = V.filter(x => stageOf(x) === 'mix' || x === v), rs = mixes.filter(x => isRough(x) || x === v), rest = mixes.filter(x => !rs.includes(x));
-      try { busy('正在保存…'); await post('/radm/ver', { slug: S.slug, set: rs.concat(rest).map((x, i) => x === v ? { ver: x.ver, stage: 'mix', rough: 1, fin: 0, ord: i + 1 } : { ver: x.ver, ord: i + 1 }) }); softReload(); }
+    const cur0 = isCli(v) ? '6' : isRough(v) ? '5' : String(names[cs] || 0);
+    const a = await pickCat('《' + S.title + '》' + vname(v) + ' 的类别', [['4', 'Demo（我的）'], ['6', '客户 Demo（客户发来的）'], ['1', '编辑'], ['2', '混音'], ['5', 'Rough Mix（先定方向，不占混音序号）'], ['3', '母带'], ['0', '不分类']], cur0); if (a === null) return;
+    if (a.trim() === '6') {   // 客户 Demo：留在 Demo 类别，打上客户标记，排在最后
+      const n = V.filter(x => x !== v && stageOf(x) === 'demo').length + 1;
+      try { busy('正在保存…'); await post('/radm/ver', { slug: S.slug, set: [{ ver: v.ver, stage: 'demo', cli: 1, rough: 0, fin: 0, ord: n }] }); softReload(); }
       catch (err) { busy('没保存上，检查网络再试'); } return;
     }
-    const st = { 0: 'none', 1: 'edit', 2: 'mix', 3: 'master', 4: 'demo' }[a.trim()]; if (!st) { busy('类别只能填 0 到 5'); return; }
+    if (a.trim() === '5') {   // Rough Mix 排在混音最前面（已有的 Rough 后面，保持上传先后）；并列 A/B/C 关系不动
+      const mixes = V.filter(x => stageOf(x) === 'mix' || x === v), rs = mixes.filter(x => isRough(x) || x === v), rest = mixes.filter(x => !rs.includes(x));
+      try { busy('正在保存…'); await post('/radm/ver', { slug: S.slug, set: rs.concat(rest).map((x, i) => x === v ? { ver: x.ver, stage: 'mix', rough: 1, cli: 0, fin: 0, ord: i + 1 } : { ver: x.ver, ord: i + 1 }) }); softReload(); }
+      catch (err) { busy('没保存上，检查网络再试'); } return;
+    }
+    const st = { 0: 'none', 1: 'edit', 2: 'mix', 3: 'master', 4: 'demo' }[a.trim()]; if (!st) { busy('类别没选对'); return; }
     const inStage = V.filter(x => x !== v && stageOf(x) === (st === 'none' ? '' : st));
     const cur = cs === (st === 'none' ? '' : st) ? V.filter(x => stageOf(x) === cs).indexOf(v) + 1 : inStage.length + 1;
     if (!(cs === (st === 'none' ? '' : st))) { var b = String(cur); } else
@@ -2088,7 +2094,7 @@ function ownerTools() {
       if (end < 0) { busy('「' + STAGE[st] + ' ' + base + '」不存在'); return; } pos = end + 2;
     } else pos = Math.max(1, Math.min(inStage.length + 1, Math.round(+mm[1]) || cur));
     inStage.splice(pos - 1, 0, v);
-    try { busy('正在保存…'); await post('/radm/ver', { slug: S.slug, set: inStage.map((x, i) => ({ ver: x.ver, stage: x === v ? st : undefined, minor: x === v ? minor : undefined, rough: x === v ? 0 : undefined, ord: i + 1 })) }); softReload(); }
+    try { busy('正在保存…'); await post('/radm/ver', { slug: S.slug, set: inStage.map((x, i) => ({ ver: x.ver, stage: x === v ? st : undefined, minor: x === v ? minor : undefined, rough: x === v ? 0 : undefined, cli: x === v ? 0 : undefined, ord: i + 1 })) }); softReload(); }
     catch (err) { busy('没保存上，检查网络再试'); }
   };
   if (V.length < 2) $('#seg').hidden = true;   // 只剩一版时列表本来就不显示，删除按钮放到上传条里
