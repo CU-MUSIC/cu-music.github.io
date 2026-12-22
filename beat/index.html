@@ -300,6 +300,8 @@ footer{color:var(--text-3);font-size:13px;text-align:center;padding:0 0 calc(var
 @media (max-width:360px){.bar .now .art{display:none}}
 @keyframes up{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* iPhone 点小于 16px 的输入框会自动放大整页，触屏统一 16px */
+@media (pointer:coarse){input:not([type=range]):not([type=checkbox]):not([type=file]),select,textarea{font-size:16px!important}}
 </style>
 </head>
 <body oncontextmenu="return false">

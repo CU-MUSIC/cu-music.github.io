@@ -235,6 +235,8 @@ body.has-bg #bgb{transform:none}body.has-bg .main{padding-bottom:120px}
 .item .pl8{color:var(--green-soft);margin-right:4px}
 @media (max-width:820px){#bgb{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));gap:10px}#bgb .wv,#bgb .t{display:none}#bgb .tx{flex:1}#bgb .pg{display:block}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* iPhone 点小于 16px 的输入框会自动放大整页，触屏统一 16px */
+@media (pointer:coarse){input:not([type=range]):not([type=checkbox]):not([type=file]),select,textarea{font-size:16px!important}}
 </style>
 </head>
 <body>

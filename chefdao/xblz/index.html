@@ -273,7 +273,7 @@
       max-width: 540px;
       margin: 0 auto 40px;
     }
-    #back-link {
+    #back-link { position:relative;
       font-family: 'Courier New', monospace;
       font-size: 11px;
       letter-spacing: 0.2em;
@@ -284,6 +284,7 @@
       padding-bottom: 2px;
       transition: color 0.2s, border-color 0.2s;
     }
+    #back-link::after { content:''; position:absolute; inset:-14px -12px; }  /* 点击范围放大，外观不变 */
     #back-link:hover { color: var(--cream); border-color: rgba(240,234,216,0.4); }
 
     /* ── Mobile ── */
@@ -428,26 +429,6 @@
   }
 
   buildGrid();
-  // (end)
-  const grid = document.getElementById('photo-grid');
-  if (photos.length === 0) {
-    grid.innerHTML = '<p style="text-align:center;color:rgba(240,234,216,0.2);font-family:Courier New,monospace;font-size:12px;letter-spacing:.15em;">// PHOTOS COMING SOON</p>';
-  } else {
-    Promise.all(photos.map(p =>
-      exifr.parse(p.file, ['DateTimeOriginal']).catch(() => null)
-    )).then(results => {
-      photos.forEach((p, i) => {
-        p._date = results[i]?.DateTimeOriginal ? new Date(results[i].DateTimeOriginal) : null;
-      });
-      photos.sort((a, b) => {
-        if (!a._date && !b._date) return 0;
-        if (!a._date) return 1;
-        if (!b._date) return -1;
-        return a._date - b._date;
-      });
-      renderGrid(photos);
-    });
-  }
 </script>
 </body>
 </html>

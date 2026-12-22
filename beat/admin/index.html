@@ -87,6 +87,8 @@ label.l{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--text-3);
 .empty{text-align:center;color:var(--text-3);padding:30px 0}
 .pbtn{height:42px;border-radius:12px;background:var(--pearl);color:var(--ink);font-weight:700}
 @media (max-width:600px){.card{grid-template-columns:1fr}.cv{width:120px;height:120px}}
+/* iPhone 点小于 16px 的输入框会自动放大整页，触屏统一 16px */
+@media (pointer:coarse){input:not([type=range]):not([type=checkbox]):not([type=file]),select,textarea{font-size:16px!important}}
 </style>
 </head>
 <body>

@@ -85,7 +85,8 @@ a { color: inherit; }
 
 /* ── 顶栏 ────────────────────────────────────────────── */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 54px; }
-.back { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; letter-spacing: .06em; color: var(--text-secondary); text-decoration: none; transition: color .2s; }
+.back { position: relative; display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; letter-spacing: .06em; color: var(--text-secondary); text-decoration: none; transition: color .2s; }
+.back::after { content: ''; position: absolute; inset: -13px -10px; }
 .back:hover { color: var(--text-primary); }
 .top-right { display: flex; align-items: center; gap: 8px; }
 .theme-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 100px; border: .5px solid var(--border); background: var(--surface); color: var(--text-secondary); font-size: 14px; line-height: 1; cursor: pointer; transition: color .2s, border-color .2s; }
