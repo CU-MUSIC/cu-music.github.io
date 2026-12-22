@@ -38,7 +38,7 @@ async function analyse(buf) {
 const KW = F.map(f => { const w = 2 * Math.PI * f / SR, mag = (b, a) => { const g = c => { let x = 0, y = 0; c.forEach((v, i) => { x += v * Math.cos(w * i); y -= v * Math.sin(w * i); }); return x * x + y * y; }; return g(b) / g(a); };
   return mag([1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, .73248077421585]) * mag([1, -2, 1], [1, -1.99004745483398, .99007225036621]); });
 const lin = d => d === null ? 0 : 10 ** (d / 10), dB = p => p > 0 ? 10 * Math.log10(p) : null;
-const loudOf = c => 10 * Math.log10(F.reduce((s, _, i) => s + (lin(c.m[i]) + lin(c.s[i])) * KW[i], 0));
+const loudOf = (c, lo = 0) => 10 * Math.log10(F.reduce((s, f, i) => f < lo ? s : s + (lin(c.m[i]) + lin(c.s[i])) * KW[i], 0));
 window.cuTonalLib = { analyse, F, loudOf };
 
 // ── 界面 ──
@@ -46,6 +46,7 @@ const css = `.tn .tnbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;m
 .tn .seg{display:flex;background:var(--fill-2);border-radius:10px;padding:2px}.tn .seg button,.tn .tg{border:0;background:none;color:var(--text-2);font:inherit;font-size:13px;min-height:36px;padding:0 12px;border-radius:8px;cursor:pointer;transition:background .2s,color .2s}
 .tn .seg button[aria-pressed=true],.tn .tg[aria-pressed=true]{background:#e8e6e2;color:#121213;font-weight:600}.tn .tg{background:var(--fill-2);border-radius:10px;min-height:40px}
 .tn .tnref{min-height:40px;border-radius:10px;flex:1 1 130px;width:0;min-width:0;max-width:240px;text-overflow:ellipsis}
+.tn .lowx{fill:#101010;opacity:.8;transition:width .32s cubic-bezier(.22,1,.36,1)}
 .tn .tnw{position:relative;margin:12px -6px 0;animation:tnin .35s ease both}.tn svg.tnc{display:block;width:100%;height:260px;touch-action:pan-y;cursor:crosshair;outline-offset:3px}
 .tn .g{stroke:rgba(236,234,230,.07)}.tn .g0{stroke:rgba(236,234,230,.38)}.tn .tnc text{fill:var(--text-3);font-size:11px}.tn .tnc .fq{fill:var(--text);font-size:12px;font-weight:600}
 .tn .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;transition:opacity .25s}.tn .ln.off{opacity:0}.tn .dimm .ln:not(.hot):not(.off){opacity:.2}
@@ -55,7 +56,7 @@ const css = `.tn .tnbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;m
 .tn .tnr svg{width:22px;height:10px}.tn .tnr em{font-style:normal;color:var(--text-3);font-size:11px}
 .tn .tngo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;animation:tnin .3s ease both}.tn .tngo span{font-size:14px;color:var(--text-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tn .tnp{height:3px;border-radius:2px;background:var(--fill-2);margin-top:10px;overflow:hidden;animation:tnin .3s ease both}.tn .tnp i{display:block;height:100%;background:#e8e6e2;transform-origin:left;transform:scaleX(0);transition:transform .4s}
-@media (max-width:480px){.tn .tnr{grid-template-columns:22px minmax(0,1fr) 74px 42px 42px}.tn .tnr>:nth-child(5){display:none}.tn button.tnr{padding:7px 0}.tn .tnr .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.4}}@keyframes tnin{from{opacity:0;transform:translateY(6px)}}@media (prefers-reduced-motion:reduce){.tn *{animation:none!important;transition:none!important}}`;
+@media (max-width:480px){.tn .seg.cut button{padding:0 9px}.tn .tnr{grid-template-columns:22px minmax(0,1fr) 74px 42px 42px}.tn .tnr>:nth-child(5){display:none}.tn button.tnr{padding:7px 0}.tn .tnr .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.4}}@keyframes tnin{from{opacity:0;transform:translateY(6px)}}@media (prefers-reduced-motion:reduce){.tn *{animation:none!important;transition:none!important}}`;
 const NS = 'http://www.w3.org/2000/svg', S = (t, a, x) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (x !== undefined) e.textContent = x; return e; };
 const H = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const sg = v => v === null || !Number.isFinite(v) ? '—' : (v > 0.049 ? '+' : v < -0.049 ? '−' : '') + Math.abs(v).toFixed(1), hz = f => f >= 1000 ? (f / 1000).toFixed(f < 10000 ? 1 : 0).replace('.0', '') + 'k' : String(Math.round(f));
@@ -66,7 +67,7 @@ window.cuTonal = async ({ tracks, song, plain, lib, mount }) => {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const el = H('section', 'pay tn'), hd = H('div', 'pyhd'); hd.append(H('span', '', '母带对比'), H('i', '', '仅你可见')); el.append(hd); mount(el);
   const rows = tracks.map((t, i) => ({ t, i, col: COL[i % 8], dash: DASH[Math.floor(i / 8) % 4], on: true, y: null }));
-  const o = { ch: 'st', ref: 'avg', match: true, cur: null };
+  const o = { ch: 'st', ref: 'avg', match: true, cur: null, cut: [0, 100, 200].includes(st.get('review:tncut')) ? st.get('review:tncut') : 100 };   // cut：这个频率以下先不管（低频多半是伴奏决定的）
 
   // 先看本机有没有算过：文件名没变就直接用
   await Promise.all(rows.map(async r => { try { r.sv = await song(r.t); const f = String(r.sv.v.audio).split('/').pop(); r.k1 = 'review:tonal1:' + f; r.k2 = 'review:stats:' + f; r.c = st.get(r.k1); r.s = st.get(r.k2); if (!(r.s && Number.isFinite(r.s.i))) r.s = null; } catch (e) { r.bad = 1; } }));
@@ -86,7 +87,7 @@ window.cuTonal = async ({ tracks, song, plain, lib, mount }) => {
   };
 
   // 曲线：选中的声道 − 响度 − 参考
-  const base = r => { const g = o.match ? loudOf(r.c) : 0; return F.map((_, i) => { const d = o.ch === 'st' ? dB(lin(r.c.m[i]) + lin(r.c.s[i])) : r.c[o.ch][i]; return d === null ? null : d - g; }); };
+  const base = r => { const g = o.match ? loudOf(r.c, o.cut) : 0; return F.map((_, i) => { const d = o.ch === 'st' ? dB(lin(r.c.m[i]) + lin(r.c.s[i])) : r.c[o.ch][i]; return d === null ? null : d - g; }); };
   function calc() { const D = done(); D.forEach(r => r.b = base(r)); const one = D.find(r => String(r.i) === o.ref);
     const ref = F.map((_, i) => { if (one) return one.b[i]; const a = D.map(r => r.b[i]).filter(v => v !== null); return a.length ? a.reduce((s, v) => s + v, 0) / a.length : null; });
     D.forEach(r => r.d = r.b.map((v, i) => v === null || ref[i] === null ? null : v - ref[i])); return D; }
@@ -98,21 +99,23 @@ window.cuTonal = async ({ tracks, song, plain, lib, mount }) => {
     [['st', '立体声'], ['m', '中'], ['s', '侧']].forEach(([k, n]) => { const b = H('button', '', n); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-pressed', k === o.ch); b.onclick = () => { o.ch = k; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }; seg.append(b); });
     const mt = H('button', 'tg', '响度对齐'); mt.type = 'button'; mt.setAttribute('aria-pressed', 'true'); mt.onclick = () => { o.match = !o.match; mt.setAttribute('aria-pressed', o.match); draw(); };
     const sel = H('select', 'tnref'); sel.setAttribute('aria-label', '参考'); sel.onchange = () => { o.ref = sel.value; draw(); };
-    bar.append(seg, mt, sel);
-    const w = H('div', 'tnw'), svg = S('svg', { class: 'tnc', tabindex: 0, role: 'img', 'aria-label': '每首歌的频响曲线对比，左右方向键移动读数' }), grid = S('g', {}), lines = S('g', {}), cx = S('line', { class: 'cx', y1: PT, y2: HT - PB, opacity: 0 }), fq = S('text', { class: 'fq', y: 12, 'text-anchor': 'middle' });
-    svg.append(grid, lines, cx, fq); w.append(svg); const tb = H('div', 'tnl'); el.append(bar, w, tb);
-    ui = { sel, svg, grid, lines, cx, fq, tb };
+    const ct = H('div', 'seg cut'); ct.setAttribute('role', 'group'); ct.setAttribute('aria-label', '忽略低频');
+    [[0, '全频'], [100, '100+'], [200, '200+']].forEach(([k, n]) => { const b = H('button', '', n); b.type = 'button'; b.title = k ? '忽略 ' + k + ' Hz 以下' : '看全部频率'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', k === o.cut); b.onclick = () => { o.cut = k; st.set('review:tncut', k); ct.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }; ct.append(b); });
+    bar.append(seg, mt, ct, sel);
+    const w = H('div', 'tnw'), svg = S('svg', { class: 'tnc', tabindex: 0, role: 'img', 'aria-label': '每首歌的频响曲线对比，左右方向键移动读数' }), grid = S('g', {}), lines = S('g', {}), low = S('rect', { class: 'lowx', x: PL, y: PT, width: 0, height: HT - PT - PB }), cx = S('line', { class: 'cx', y1: PT, y2: HT - PB, opacity: 0 }), fq = S('text', { class: 'fq', y: 12, 'text-anchor': 'middle' });
+    svg.append(grid, lines, low, cx, fq); w.append(svg); const tb = H('div', 'tnl'); el.append(bar, w, tb);
+    ui = { sel, svg, grid, lines, low, cx, fq, tb };
     const at = e => { const x = e.clientX - svg.getBoundingClientRect().left; o.cur = Math.max(0, Math.min(PTS - 2, Math.round((x - PL) / (W - PL - PR) * Math.log2(1000) * 12))); cursor(); }, off = () => { o.cur = null; cursor(); };
     svg.addEventListener('pointerdown', at); svg.addEventListener('pointermove', at); svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') off(); }); svg.addEventListener('blur', off);
     svg.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (e.key === 'Escape') return off(); if (!d) return; e.preventDefault(); o.cur = Math.max(0, Math.min(PTS - 2, (o.cur === null ? 60 : o.cur) + d)); cursor(); });
     new ResizeObserver(() => { const v = svg.clientWidth; if (v && v !== W) { W = v; svg.setAttribute('viewBox', '0 0 ' + W + ' ' + HT); axes(); paint(); cursor(); } }).observe(svg);
     W = svg.clientWidth || 300; svg.setAttribute('viewBox', '0 0 ' + W + ' ' + HT);
   }
-  function axes() { const g = ui.grid; g.replaceChildren(); const step = rng <= 6 ? 3 : 5;
+  function axes() { const g = ui.grid; g.replaceChildren(); const step = rng <= 6 ? 3 : 5; const lw = o.cut ? X(o.cut) - PL : 0; ui.low.setAttribute('width', lw); ui.low.style.width = lw + 'px';
     for (let d = -rng; d <= rng; d += step) { g.append(S('line', { class: d ? 'g' : 'g0', x1: PL, x2: W - PR, y1: Y(d), y2: Y(d) }), S('text', { x: PL - 6, y: Y(d) + 4, 'text-anchor': 'end' }, d > 0 ? '+' + d : String(d).replace('-', '−'))); }
     [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].forEach(f => { g.append(S('line', { class: 'g', x1: X(f), x2: X(f), y1: PT, y2: HT - PB })); if (f !== 10000 || X(20000) - X(10000) > 44) g.append(S('text', { x: X(f), y: HT - 5, 'text-anchor': f === 20000 ? 'end' : 'middle' }, hz(f))); }); }
   function paint() { done().forEach(r => { if (!r.y || !r.p) return; let p = '', up = true; for (let i = 0; i < PTS - 1; i++) { if (r.y[i] === null) { up = true; continue; } p += (up ? 'M' : 'L') + X(F[i]).toFixed(1) + ' ' + Y(r.y[i]).toFixed(1); up = false; } r.p.setAttribute('d', p); }); }
-  const LO = F.findIndex(f => f >= 40), HI = F.findIndex(f => f >= 12500);   // 两头极低极高不拿来判断偏差
+  const LO = () => F.findIndex(f => f >= (o.cut || 40)), HI = F.findIndex(f => f >= 12500);   // 两头极低极高不拿来判断偏差
   function table() { const tb = ui.tb; tb.replaceChildren(); const h = H('div', 'tnr tnh'); ui.vh = H('span'); h.append(H('span'), H('span'), ui.vh, H('span', '', '整体'), H('span', '', '短时'), H('span', '', '真峰值')); tb.append(h);
     done().forEach(r => { const b = H('button', 'tnr'); b.type = 'button'; b.setAttribute('aria-pressed', r.on); const k = S('svg', { viewBox: '0 0 22 10', 'aria-hidden': 'true' }); k.append(S('line', { x1: 1, x2: 21, y1: 5, y2: 5, stroke: r.col, 'stroke-width': 2.5, 'stroke-dasharray': r.dash }));
       const nm = H('span', 'nm', r.t.title); nm.title = r.t.title + ' · ' + r.sv.v.ver; r.v = H('span'); const tp = H('span', r.s.tp > -0.1 ? 'hotv' : '', n1(r.s.tp)); b.append(k, nm, r.v, H('span', '', n1(r.s.i)), H('span', '', n1(r.s.stMax)), tp);
@@ -123,11 +126,11 @@ window.cuTonal = async ({ tracks, song, plain, lib, mount }) => {
     if (c !== null) { const x = X(F[c]); ui.cx.setAttribute('x1', x); ui.cx.setAttribute('x2', x); ui.fq.setAttribute('x', Math.max(PL + 20, Math.min(W - 30, x))); }
     ui.vh.textContent = c === null ? '偏差最大' : hz(F[c]) + ' Hz';
     done().forEach(r => { if (!r.v) return; r.v.replaceChildren(); if (c !== null) { r.v.textContent = sg(r.d[c]); return; }
-      let m = null; for (let i = LO; i < HI; i++) if (r.d[i] !== null && (m === null || Math.abs(r.d[i]) > Math.abs(r.d[m]))) m = i;
+      let m = null; for (let i = LO(); i < HI; i++) if (r.d[i] !== null && (m === null || Math.abs(r.d[i]) > Math.abs(r.d[m]))) m = i;
       if (m === null || Math.abs(r.d[m]) < .05) { r.v.textContent = '—'; return; } r.v.append(sg(r.d[m]) + ' ', H('em', '', hz(F[m]))); }); }
   function draw() { const D = calc(); if (D.length < 2) return; if (!ui) build();
     const s = ui.sel, opts = [['avg', '参考：整张平均'], ...D.map(r => [String(r.i), '参考：' + r.t.title])]; s.replaceChildren(...opts.map(([v, n]) => { const x = H('option', '', n); x.value = v; return x; })); s.value = o.ref;
-    let mx = 0; D.forEach(r => { for (let i = LO; i < HI; i++) mx = Math.max(mx, Math.abs(r.d[i] || 0)); }); rng = mx > 10 ? (mx > 15 ? 20 : 15) : 10; axes();
+    let mx = 0; D.forEach(r => { for (let i = LO(); i < HI; i++) mx = Math.max(mx, Math.abs(r.d[i] || 0)); }); rng = mx > 10 ? (mx > 15 ? 20 : 15) : 10; axes();
     D.forEach(r => { if (!r.p) { r.p = S('path', { class: 'ln' + (r.on ? '' : ' off'), stroke: r.col, 'stroke-dasharray': r.dash }); ui.lines.append(r.p); } });
     if (ui.n !== D.length) { table(); ui.n = D.length; } cursor();
     cancelAnimationFrame(raf); const from = D.map(r => r.y ? r.y.slice() : r.d.map(v => v === null ? null : 0)), t0 = performance.now();   // 切换时曲线滑过去，不跳

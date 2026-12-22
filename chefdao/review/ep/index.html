@@ -449,7 +449,7 @@ async function open(pw, key) {
     dropAdd();
     if (!cvw && P.tracks.filter(t => t.dur > 0 && !t.locked).length > 1) {   // 母带对比：整张的频响曲线叠在一起（tonal.js）
       const tb = document.createElement('div'); document.getElementById('list').appendChild(tb);
-      const tj = document.createElement('script'); tj.src = '../tonal.js?v=20261222a';
+      const tj = document.createElement('script'); tj.src = '../tonal.js?v=20261222b';
       tj.onload = () => window.cuTonal({ tracks: P.tracks.filter(t => t.dur > 0 && !t.locked), song: epSong, plain: (t, x) => epPlain(t, x.S, x.v), lib: epLib, mount: el => tb.replaceWith(el) }); document.head.appendChild(tj); }
     progPanel(); try { calMount(true); } catch (e) {} payPanel(); dlPanel();
     const sc = document.createElement('script'); sc.src = '../ownstats.js?v=20261219a';
