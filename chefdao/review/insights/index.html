@@ -537,7 +537,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261222.1432';
+const BUILD = '261222.1417';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -851,7 +851,8 @@ async function load() {
   if (!KEY) return login();
   loadMissed();
   if (!data) {
-    const c = await IDB.get('raw');
+    const [c, np] = await Promise.all([IDB.get('raw'), NPRI ? null : IDB.get('npri')]);
+    if (np && np.p && !NPRI) { NPRI = np.p; NDT = np.d || {}; NST = np.s || {}; }   // 上次的优先级 / 日期 / 状态先用着，点「项目」立刻就是分好组的
     if (c && c.q && c.q.ok && !data) { try { applyRaw(c); window.__cachedAt = c.at; } catch (e) { data = null; } }
     if (!data) root.innerHTML = '<div class="msg">正在读取…</div>';
   }
@@ -859,7 +860,7 @@ async function load() {
     const auth = { headers: { Authorization: 'Bearer ' + KEY } };
     // 四个请求同时发（以前 /lib 要等前三个回来才发，等于时间相加）
     const [r, r2, r3, r4] = await Promise.all([fetch(API + '/q?days=90', auth), fetch(API + '/pq?days=90', auth).catch(() => null), fetch(API + '/radm/list', auth).catch(() => null), fetch(API + '/lib', auth).catch(() => null)]);
-    if (r.status === 401) { store.del('insights:key'); KEY = null; data = null; IDB.set('raw', null); return login(true); }   // 钥匙失效连本机缓存一起清
+    if (r.status === 401) { store.del('insights:key'); KEY = null; data = null; IDB.set('raw', null); IDB.set('npri', null); return login(true); }   // 钥匙失效连本机缓存一起清
     const js = x => x && x.ok ? x.json().catch(() => null) : null;
     const [j, j2, j3, jl] = await Promise.all([r.json(), js(r2), js(r3), js(r4)]); if (!j.ok) throw new Error();
     const raw = { q: j, pq: j2, list: j3, lib: jl, at: Date.now() };
@@ -1777,7 +1778,7 @@ let showArch = false, showDlv = false, REQS = null;
 const lfoldTg = (key, open, flip) => { const sel = `[data-fold="${key}"]`, g = document.querySelector(sel), quiet = !root.animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (open && g && !quiet) { if (g.dataset.out) return; g.dataset.out = 1; g.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-8px)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).onfinish = () => { flip(); render(); }; return; }
   flip(); render(); const n = document.querySelector(sel); if (n && !quiet) n.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.22,.8,.25,1)' }); };
-async function loadReqs() { try { const j = await api('/ap/list'); REQS = j.reqs || []; } catch (e) { REQS = REQS || []; } if (tab === 'lib') render(); }
+async function loadReqs() { try { const j = await api('/ap/list'); REQS = j.reqs || []; } catch (e) { REQS = REQS || []; } if (tab === 'lib' && REQS.length) libSoon(true); }
 const reqWhen = t => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
 function renderReqs() {
   if (REQS === null) { loadReqs(); return ''; }
@@ -1810,19 +1811,29 @@ async function reqAct(id, status) { try { await lib('/ap/decide', { id: +id, sta
 const pAct = p => Math.max(p.updated || 0, ...p.tracks.map(t => t.updTs || 0));
 const zh = (a, b) => String(a || '').localeCompare(String(b || ''), 'zh-Hans-CN', { numeric: true, sensitivity: 'base' });
 // 优先级 = Notion 项目管理库的「优先级」（高/中/低/未设），按歌名对上；一个项目取它几首歌里最高的
-let NPRI = null, NST = {};   // NST：歌名 → Notion 流程状态
+// 三张表都要有初值：/work 回来之前就会用到（NDT 漏声明过，点「项目」直接报错、等接口回来才切得过去）
+let NPRI = null, NST = {}, NDT = {}, NPQ = false;   // NST：歌名 → Notion 流程状态；NDT：歌名 → 日期；NPQ：这次打开已经请求过 /work
+const nKey = () => JSON.stringify([NPRI || {}, NDT, NST]);
+// 接口回来后的重画：等切页动画放完，两个接口挨着回来只画一次
+let libT = 0, libAt = 0, libAft = false;   // libAft：这次重画里有新到的审听申请，要淡入
+const libSoon = reqs => { libAft = libAft || !!reqs; clearTimeout(libT);
+  libT = setTimeout(() => { const a = libAft; libAft = false; if (tab !== 'lib') return; render(); if (a) reqIn(); }, Math.max(30, libAt + 300 - Date.now())); };
+const reqIn = () => { const n = document.getElementById('lreq'); if (n && n.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) n.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.22,.8,.25,1)' }); };
 const pnorm = x => String(x || '').toLowerCase().replace(/^\s*\d{1,2}[\s._\-、]+/, '').replace(/[\s\-_.,，。·、:：'’"“”!！?？()（）\[\]【】]/g, '');
 const nstDone = s => /已交付|母带|取消/.test(s);
-async function loadNPri() { NPRI = NPRI || {}; try { const j = await (await fetch(API + '/work', { headers: { Authorization: 'Bearer ' + KEY } })).json();
+async function loadNPri() { NPQ = true; const was = nKey(); let ok = false; try { const j = await (await fetch(API + '/work', { headers: { Authorization: 'Bearer ' + KEY } })).json();
   if (j.ok) { const m = {}; (j.rows || []).forEach(r => { if (/取消/.test(r.st || '')) return; const k = pnorm(r.n), v = /高/.test(r.pr) ? 0 : /中/.test(r.pr) ? 1 : /低/.test(r.pr) ? 2 : 3; if (k && (m[k] === undefined || v < m[k])) m[k] = v; }); NPRI = m;
     // 同名多行时，没做完的那行优先
     NDT = {}; (j.rows || []).forEach(r => { const k = pnorm(r.n); if (!k || r.ed || /取消|已交付|母带/.test(r.st || '')) return; const lw = Object.keys(r.d || {}).sort().pop() || ''; NDT[k] = { sd: r.sd || '', dl: r.dl || '', lw }; });   // 只取还没做完的行
-    NST = {}; (j.rows || []).forEach(r => { const k = pnorm(r.n), st = r.st || ''; if (k && st && !/取消/.test(st) && (!NST[k] || nstDone(NST[k]))) NST[k] = st; }); } } catch (e) {} if (tab === 'lib') render(); }
+    NST = {}; (j.rows || []).forEach(r => { const k = pnorm(r.n), st = r.st || ''; if (k && st && !/取消/.test(st) && (!NST[k] || nstDone(NST[k]))) NST[k] = st; }); ok = true; } } catch (e) {}
+  if (!ok) { NPQ = false; return; }   // 没读到：保留上次的，下次进来再试
+  if (nKey() === was) return;   // 和上次一样就不重画
+  IDB.set('npri', { p: NPRI, d: NDT, s: NST }); if (tab === 'lib') libSoon(); }
 const priOf = p => { const m = NPRI || {}; let v = 3, hit = false; (p.tracks || []).forEach(t => { const x = m[pnorm(t.title)]; if (x !== undefined) { hit = true; v = Math.min(v, x); } }); return hit ? v : 3; };
 const PRIN = ['高', '中', '低'];
 // 项目卡片上的日期（读 Notion）：开工取最早、最近做过取最新、截止取最近的一个
 const ndtOf = p => { const a = (p.tracks || []).map(t => NDT[pnorm(t.title)]).filter(Boolean), pick = (k, last) => { const v = a.map(x => String(x[k] || '').slice(0, 10)).filter(Boolean).sort(); return (last ? v.pop() : v[0]) || ''; }; return { sd: pick('sd'), lw: pick('lw', true), dl: pick('dl') }; };
-const dayN = d => Math.round((new Date(new Date().toLocaleDateString('sv-SE')) - new Date(d)) / 864e5);
+const dayN = d => Math.round((new Date(ymd(new Date())) - new Date(d)) / 864e5);
 const md = d => +d.slice(5, 7) + '/' + +d.slice(8, 10);
 const dtTag = p => { const x = ndtOf(p), o = []; if (x.sd) o.push('开工 ' + md(x.sd)); if (x.lw) { const n = dayN(x.lw); o.push(n <= 0 ? '今天做过' : n === 1 ? '昨天做过' : n + ' 天没碰'); }
   if (x.dl) { const n = -dayN(x.dl); o.push(`<span class="${n < 0 ? 'late' : n <= 3 ? 'soon' : ''}">截止 ${md(x.dl)}${n < 0 ? ' · 逾期 ' + -n + ' 天' : n === 0 ? ' · 今天' : ' · 剩 ' + n + ' 天'}</span>`); }
@@ -1834,7 +1845,7 @@ const nstOf = p => { const all = (p.tracks || []).map(t => NST[pnorm(t.title)]).
 const STG = ['修改中', '混音中', '音频编辑中', '录音中', '待录音', '准备中', '待审听', '等素材'];
 const STGC = { '修改中': '#ff7a6b', '待审听': '#5fd0e8', '混音中': '#ff9f0a', '音频编辑中': '#5ea8ff', '录音中': '#c08cff', '待录音': '#e59adf', '准备中': '#e5c75a', '等素材': '#dcdce0', '改天做': '#8ea0ff', '其他': '#9a9a9f' };
 // 排日子：定了哪天再做，就挪到「改天做」，到那天自动回到原来的组。有进度条的歌记在进度的「下一版预计」里（各设备同步、客户页也看得到），没有的只记在这台设备
-const ymd = d => d.toLocaleDateString('sv-SE');
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');   // 手拼：toLocaleDateString 慢几十倍，一次重画要调几百次
 const laterLocal = () => { try { return JSON.parse(store.get('insights:later') || '{}'); } catch (e) { return {}; } };
 const laterOf = p => { const t0 = ymd(new Date()), v = [(laterLocal())[p.slug], ...(p.tracks || []).map(t => t.prog && t.prog.eta && t.prog.eta.next)].filter(x => x && x > t0).sort(); return v[0] || ''; };
 const WDN = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
@@ -1867,7 +1878,7 @@ document.addEventListener('click', e => {
 }, true);
 const stgOf = p => { if (laterOf(p)) return '改天做'; const all = (p.tracks || []).map(t => NST[pnorm(t.title)]).filter(Boolean); return STG.find(x => all.includes(x)) || '其他'; };
 const stgShut = () => { try { return new Set(JSON.parse(store.get('insights:stgshut') || '[]')); } catch (e) { return new Set(); } };
-const stgGroups = (ps, lv, card) => { const shut = stgShut(); const order = [...STG]; order.splice(order.indexOf('待审听'), 0, '改天做'); return [...order, '其他'].map(n => { const g = ps.filter(p => stgOf(p) === n); if (!g.length) return '';
+const stgGroups = (ps, lv, card) => { const shut = stgShut(), by = {}; ps.forEach(p => { const k = stgOf(p); (by[k] = by[k] || []).push(p); }); const order = [...STG]; order.splice(order.indexOf('待审听'), 0, '改天做'); return [...order, '其他'].map(n => { const g = by[n]; if (!g) return '';
   return `<div class="stg${shut.has(n) ? ' shut' : ''}" data-sg="${n}" style="--c:${STGC[n]}"><div class="sgh"><button type="button" class="sgt" aria-expanded="${!shut.has(n)}"><i></i>${n}<span>${g.length}</span></button><button type="button" class="sgo">只看</button></div><div class="sgb"><div><div class="lgrid ${lv}">${g.map(p => card(p, false)).join('')}</div></div></div></div>`; }).join(''); };
 function bindStg() {
   const all = [...document.querySelectorAll('.stg')];
@@ -1880,7 +1891,7 @@ function bindStg() {
 }
 const LSORT = {
   stage: { n: '按进度分组', f: ps => ps.slice().sort((a, b) => (ndtOf(a).dl || '9').localeCompare(ndtOf(b).dl || '9') || priOf(a) - priOf(b) || pAct(b) - pAct(a)) },
-  pri: { n: '优先级', f: ps => { if (NPRI === null) loadNPri(); return ps.slice().sort((a, b) => priOf(a) - priOf(b) || pAct(b) - pAct(a)); } },
+  pri: { n: '优先级', f: ps => { if (!NPQ) loadNPri(); return ps.slice().sort((a, b) => priOf(a) - priOf(b) || pAct(b) - pAct(a)); } },
   upd: { n: '最近更新', f: ps => ps.slice().sort((a, b) => pAct(b) - pAct(a)) },
   title: { n: '项目名称', f: ps => ps.slice().sort((a, b) => zh(a.title, b.title)) },
   artist: { n: '歌手', f: ps => ps.slice().sort((a, b) => zh(a.artist || '\uffff', b.artist || '\uffff') || zh(a.title, b.title)) },
@@ -1888,7 +1899,7 @@ const LSORT = {
 const feeTag = p => { const f = p.fee; if (!f) return ''; const t = (f.nt && f.snap ? +f.snap[1] || 0 : 0) + (f.items || []).reduce((s, x) => s + (+x[1] || 0), 0), g = (f.pays || []).reduce((s, x) => s + (+x[1] || 0), 0);
   return `<em class="lfee">已收 ¥${g.toLocaleString('zh-CN')}${t ? ' / ¥' + t.toLocaleString('zh-CN') : ''}</em>`; };
 function renderLib() {
-  if (NPRI === null) loadNPri();
+  if (!NPQ) loadNPri();
   const lv = store.get('insights:libview') === 'list' ? 'list' : 'grid';
   // 排序：最近更新 = 项目信息或任一曲目最新上传版本的时间；名称、歌手按中文拼音 / 字母
   const ls = LSORT[store.get('insights:libsort')] ? store.get('insights:libsort') : 'stage';
@@ -1911,7 +1922,7 @@ function renderLib() {
   ${dlv.length || arch.length ? `<div class="lfold">${dlv.length ? `<button id="lDlv" class="${showDlv ? 'on' : ''}">已交付 ${dlv.length}<i>${dleft(dlv[0]) ? dleft(dlv[0]) + ' 天后归档' : '今天归档'}</i></button>` : ''}${arch.length ? `<button id="lArch" class="${showArch ? 'on' : ''}">已归档 ${arch.length}</button>` : ''}</div>` : ''}
   ${showDlv && dlv.length ? `<div class="lgrid ${lv}" data-fold="dlv">${dlv.map(p => card(p, false)).join('')}</div>` : ''}
   ${showArch && arch.length ? `<div class="lgrid ${lv}" data-fold="arch">${arch.map(p => card(p, true)).join('')}</div>` : ''}
-  ${renderReqs()}
+  <div id="lreq">${renderReqs()}</div>
   ${LIB.loose.length ? `<details class="lfold2"><summary>未归入项目 <span>${LIB.loose.length}</span></summary><div class="lloose">${LIB.loose.map(x => `<div>《${esc(x.title)}》<a href="${esc(x.url)}" target="_blank" rel="noopener">打开</a></div>`).join('')}</div></details>` : ''}`;
 }
 async function lib(path, body, method) {
@@ -1973,7 +1984,7 @@ const fold = (el, open) => { if (!el) return; el.getAnimations().forEach(a => a.
   if (quiet || !el.classList.contains('open')) { el.classList.remove('open'); return; }
   const an = el.animate([full(), Z], { duration: 180, easing: 'ease-in', fill: 'forwards' }); an.onfinish = () => { if (!NOPEN) el.classList.remove('open'); an.cancel(); }; };
 // 换标签页：标签栏以下的内容淡入上移（子标签那一行不动），每分钟自动刷新不走这里
-const tabIn = () => { if (!root.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const n = document.getElementById('tabs');
+const tabIn = () => { libAt = Date.now(); if (!root.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const n = document.getElementById('tabs');
   for (let e = n && n.nextElementSibling; e; e = e.nextElementSibling) if (!e.querySelector('[data-t2]') && !e.matches('[data-t2]')) e.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.22,.8,.25,1)' }); };
 // 电脑上按数字键 1–9 直达左侧导航对应页面（正在打字、按着修饰键时不响应）
 addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || !/^[1-9]$/.test(e.key) || !KEY) return; const a = document.activeElement; if (a && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable)) return; if (!matchMedia('(min-width:1080px)').matches) return; const k = SIDEK[+e.key - 1]; if (!k || k === tab) return; tab = k; store.set('insights:tab', tab); if (groupOf(tab)) store.set('insights:g:' + groupOf(tab), tab); render(); scrollTo(0, 0); tabIn(); });
@@ -2042,7 +2053,7 @@ function openProject(slug) {
     <div class="sect">曲目<span>${p.tracks.length} 首${p.tracks.filter(t => trackNo(t) !== null).length >= 2 ? '<button type="button" class="pjsort" id="pjSort">按序号排</button>' : ''}</span></div>
     <div class="pjtr">${p.tracks.map((t, i) => `<div><span class="n">${String(i + 1).padStart(2, '0')}</span><span style="position:relative"><button type="button" class="tcv ${t.cover ? 'own' : p.cover ? 'pj' : ''}" data-cv="${i}" title="${t.cover ? '换这首歌的封面（图片或 emoji）' : '给这首歌单独设封面：图片或 emoji（不设就用项目封面）'}" style="${t.cover || p.cover ? `background-image:url('${esc(API + (t.cover || p.cover))}')` : ''}">${t.cover || p.cover ? '' : '＋'}</button>${t.cover ? `<button type="button" class="tcvx" data-cvx="${i}" aria-label="去掉这首歌的封面">×</button>` : ''}</span><span class="t">${esc(t.title)} <i>${t.versions} 版</i>${p.mode === 'approve' ? `<button type="button" class="solo${t.solo ? ' on' : ''}" data-solo="${i}">${t.solo ? '✓ 单曲凭密码可进' : '单曲凭密码可进'}</button>` : ''}</span>
       <button data-mv="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="上移">↑</button><button data-mv="${i}" data-d="1" ${i < p.tracks.length - 1 ? '' : 'disabled'} aria-label="下移">↓</button><button data-hp="${i}" title="共享给助理 hanp：他的工作台里能看到这首歌（看不到价格和下载）">助理</button><button data-sh="${i}">分享</button><button data-rn="${i}">改名</button><button data-rm="${i}">移出</button></div>`).join('') || '<div class="dim">还没有曲目</div>'}</div>
-    <div class="row"><button type="button" class="ghost" id="pjUp">＋ 上传新曲目</button>${others.length ? `<select id="pjAdd"><option value="">＋ 加入已有的歌</option>${others.map(o => `<option value="${esc(o.slug)}">《${esc(o.title)}》${o.from ? ' · 来自 ' + esc(o.from) : ''}</option>`).join('')}</select>` : ''}</div>
+    <div class="row"><button type="button" class="ghost" id="pjUp">＋ 上传新曲目</button>${others.length ? `<select id="pjAdd"><option value="">＋ 加入已有的歌</option></select>` : ''}</div>
     <div class="sect">整张收费<span id="feeSum"></span></div>
     <div class="fee" id="pjFee"></div>
     <details class="fpaste" id="pjPaste"><summary>粘贴结算单，自动记账</summary>
@@ -2071,6 +2082,9 @@ function openProject(slug) {
   const $p = id => document.getElementById(id), msg = (t, e) => { $p('pjMsg').textContent = t; $p('pjMsg').className = 'msg2' + (e ? ' err' : ''); };
   const close = () => { upShut(el); if (feeDirty) render(); };   // 收费改过：Library 卡片上的「已收」跟着刷新
   artistSuggest(document.getElementById('pjA'));
+  // 其他项目的歌有几百首，选项等弹窗滑上来之后再填，不拖慢打开；提前点到下拉就当场填
+  const addS = $p('pjAdd'); if (addS) { const fill = () => { if (addS.options.length < 2) addS.insertAdjacentHTML('beforeend', others.map(o => `<option value="${esc(o.slug)}">《${esc(o.title)}》${o.from ? ' · 来自 ' + esc(o.from) : ''}</option>`).join('')); };
+    addS.addEventListener('pointerdown', fill); addS.addEventListener('focus', fill); setTimeout(fill, 450); }
   $p('pjX').onclick = close; el.onclick = e => { if (e.target === el) close(); };
   const setTracks = async list => { try { await lib('/lib/tracks', { project: slug, songs: list }); await libReload(slug); } catch (e) { msg('没改成，检查网络再试', true); } };
   const order = p.tracks.map(t => t.slug);
