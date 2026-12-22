@@ -37,6 +37,11 @@ main{max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-item
 .cv-light .cv{filter:brightness(.95);box-shadow:0 0 0 .5px rgba(255,255,255,.08) inset,0 2px 6px rgba(0,0,0,.55),0 18px 36px -10px rgba(0,0,0,.75),calc(var(--ry) * -2.6px) calc(40px + var(--rx) * 2.6px) 80px -28px rgba(0,0,0,.9)}
 .cv svg{width:42%;height:42%;filter:drop-shadow(0 1px 0 rgba(255,255,255,.18)) drop-shadow(0 8px 14px rgba(0,0,0,.6))}
 .cv svg path{fill:none;stroke:#e8e6e2;stroke-width:36;stroke-linecap:round}
+.setb{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:40;width:40px;height:40px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:var(--fill-2);color:var(--text);cursor:pointer;animation:setbIn .3s cubic-bezier(.2,.8,.2,1) both}
+.setb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes setbIn{from{opacity:0;transform:translateY(8px)}}
+@media (max-width:760px){.setb{right:calc(max(12px,env(safe-area-inset-right,0px)) + 42px);width:34px;height:34px;border-radius:10px}.setb svg{width:18px;height:18px}.setb::after{content:"";position:absolute;inset:-6px -4px}}   /* 手机右上角是侧边栏按钮：排在它左边，同样大小 */
+@media (prefers-reduced-motion:reduce){.setb{animation:none}}
 .kind{margin-top:26px;font-size:12px;letter-spacing:.16em;color:var(--text-3);text-transform:uppercase}
 h1{margin-top:6px;font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.02em}
 .ar{margin-top:4px;color:var(--text-2);font-size:15px}
@@ -207,6 +212,7 @@ body:has(.epbar.in) .app,body:has(.epbar.in) main{padding-bottom:96px}
 <body>
 <main id="m"><div class="boot">正在载入…</div></main>
 <script src="app.js?v=261218b"></script>
+<script src="../loud.js?v=1222a"></script>
 <script>
 // 网络兜底 + 走 Bunny CDN：Cloudflare 免费版把韩国、国内分到洛杉矶（音频几十 KB/s，国内接口平均 4 秒、常失败），Bunny 有首尔 / 东京 / 香港节点
 // ① 音频（/ra/…）先从 Bunny 下（可缓存）；② 不带管理钥匙的 GET 接口也经 Bunny 转发（加时间戳，不让 CDN 缓存）；8 秒没响应或出错就退回 stats
@@ -347,6 +353,15 @@ m.innerHTML = '<div class="cv" style="background-image:url(' + (P.cover ? API + 
   + '<div class="kind">' + esc(P.kind === 'single' && P.tracks.length > 1 ? 'Singles' : KIND[P.kind] || '') + (P.tracks.length ? ' · ' + P.tracks.length + ' 首' : '') + '</div><h1>' + esc(P.title) + '</h1>' + (P.artist ? '<div class="ar">' + esc(P.artist) + '</div>' : '') + '<button class="mename" id="meName"></button>'
   + '<div id="gate"><div class="ask" id="ask">输入密码收听</div><div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>'
   + '<input class="pin" id="pin" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="密码"></div><div id="list"></div>';
+// 项目设置（只有你的设备）：右上角按钮，面板在 settings.js，点开才加载
+let cvw = /[?&]cv=1\b/.test(location.search); try { cvw = cvw || sessionStorage.getItem('review:cv') === '1'; } catch (e) {}   // 客户视角预览：不出设置
+if (ls.get('insights:key') && !cvw) { const b = document.createElement('button'); b.className = 'setb'; b.type = 'button'; b.title = '项目设置'; b.setAttribute('aria-label', '项目设置'); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg>'; document.body.appendChild(b);
+  b.onclick = async () => {
+    try { if (!window.cuSettings) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../settings.js?v=1222a'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); } catch (e) { alert('没加载出来，检查网络再点一次'); return; }
+    cuSettings({ api: API, key: ls.get('insights:key'), slug,
+      cover: c => { P.cover = c; m.querySelector('.cv').style.backgroundImage = 'url(' + API + c + ')'; },
+      artist: v => { P.artist = v; let a = m.querySelector('.ar'); if (!a) { a = document.createElement('div'); a.className = 'ar'; m.querySelector('h1').after(a); } a.textContent = v; } });
+  }; }
 // 封面图加载完才亮起下面的柔光；没有封面的项目不显示柔光
 if (P.cover) { const cvEl = m.querySelector('.cv'), im = new Image(); im.onload = () => cvEl && cvEl.classList.add('ld'); im.src = API + P.cover; }
 // 封面立体转动：电脑跟鼠标，手机跟陀螺仪（以拿手机的初始角度为准，慢慢回正）。iPhone 要在第一次点屏幕时允许「运动与方向」
@@ -471,8 +486,32 @@ function progTag(g, fin) {   // fin：这首设了混音 Final（母带另找人
 const EP = { a: new Audio(), list: [], i: -1, pre: {}, st: null, ctx: null, mode: 'el', buf: null, src: null, t0: 0, off: 0, on: false, nx: null };
 EP.a.preload = 'auto';
 const WA_MAX = 300;
+// 播放响度：和曲目页同一套（loud.js），按项目设置来；原始响度直接出声，不过增益和限幅
+let epL = window.cuLoud.parse(P.loud);
+const epLib = () => window.cuLufs ? Promise.resolve() : (EP.lib = EP.lib || new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../lufs.js?v=20261023'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }));
+// 这首歌的响度：上传时测过的直接用；没有就量这份音频
+function epLu(r) {
+  if (!epL.m || Number.isFinite(r.lu) || r._lu || !EP.ctx) return;
+  r._lu = (async () => { await epLib(); r.lu = await cuLufs(r.buf || await EP.ctx.decodeAudioData(r.plain.slice(0))); if (!r.lus.length) r.lus = [r.lu]; epGains(); })().catch(() => {});
+}
+function epDb(r) {
+  if (!r || !epL.m) return 0; epLu(r);
+  const db = window.cuLoud.gain(epL.m === 'min' ? (r.lus.length ? Math.min(...r.lus) : null) : epL.t, r.lu); if (db <= 0 || EP.out.ok) return db;
+  if (r.tp === undefined) { r.tp = null; EP.out.ready.then(async ok => { if (ok) { r.tp = undefined; return; } await epLib(); r.tp = (await cuStats(r.buf || await EP.ctx.decodeAudioData(r.plain.slice(0)))).tp; epGains(); }).catch(() => {}); }
+  return window.cuLoud.cap(db, r.tp);
+}
+function epGains() {   // 响度测出来了 / 项目设置改了 / 换歌：把正在放的和排好的下一首调到位
+  if (!EP.out) return; let up = false;
+  [EP.src, EP.nx && EP.nx.src].forEach(n => { if (!n) return; const db = epDb(n.r); up = up || db > 0; const raw = !epL.m;
+    if (n.raw !== raw) { n.disconnect(); n.connect(raw ? EP.ctx.destination : n.g); n.raw = raw; } n.g.gain.setTargetAtTime(window.cuLoud.lin(db), EP.ctx.currentTime, .008); });
+  if (EP.mode === 'el' && EP.cur) { const db = epDb(EP.cur), raw = !epL.m; up = up || db > 0;
+    if (!raw && !EP.ms) { EP.ms = EP.ctx.createMediaElementSource(EP.a); EP.mg = EP.ctx.createGain(); EP.mg.connect(EP.out.input); EP.mraw = null; }
+    if (EP.ms) { if (EP.mraw !== raw) { EP.ms.disconnect(); EP.ms.connect(raw ? EP.ctx.destination : EP.mg); EP.mraw = raw; } EP.mg.gain.setTargetAtTime(window.cuLoud.lin(db), EP.ctx.currentTime, .008); } }
+  EP.out.boost(up);
+}
+window.cuLoud.onset((sl, v) => { if (sl !== slug) return; P.loud = v; epL = window.cuLoud.parse(v); epGains(); });
 function epCtx() {   // 第一次点播放时建（手机要在点击里建 / 唤醒）
-  if (!EP.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; EP.ctx = new AC();
+  if (!EP.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; EP.ctx = new AC(); EP.out = window.cuLoud.out(EP.ctx, () => epGains());
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} }   // iPhone：静音键 / 锁屏也照常出声
   if (EP.ctx.state === 'suspended') EP.ctx.resume().catch(() => {});
   return EP.ctx;
@@ -487,7 +526,8 @@ async function epFetch(t) {   // → { url 解密后的音频, plain, ver, title
     const au = await (await fetch(v.audio.startsWith('/') ? API + v.audio : v.audio)).arrayBuffer();
     const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(au, 0, 12) }, key, new Uint8Array(au, 12));
     let wk = ''; try { if (S.wkey) wk = new TextDecoder().decode(await dec(key, S.wkey)); } catch (e) {}
-    return { url: URL.createObjectURL(new Blob([plain], { type: v.mime || 'audio/mp4' })), plain, ver: v.ver, title: S.title, wk, dur: v.duration || t.dur };
+    return { url: URL.createObjectURL(new Blob([plain], { type: v.mime || 'audio/mp4' })), plain, ver: v.ver, title: S.title, wk, dur: v.duration || t.dur,
+      lu: v.lufs, lus: S.versions.filter(x => !/^REF[23]?$/.test(x.ver)).map(x => x.lufs).filter(Number.isFinite) };
   })().catch(e => { delete EP.pre[t.slug]; throw e; });
 }
 // 解码 + 切掉首尾的数字静音（最多 60 毫秒：AAC 编码器垫的那段），只给 5 分钟以内的歌
@@ -509,7 +549,8 @@ function epTrim() { const keep = new Set([EP.list[EP.i], EP.list[EP.i + 1]].filt
 const epTime = () => EP.mode === 'wa' ? (EP.on ? Math.max(0, EP.ctx.currentTime - EP.t0) : EP.off) : EP.a.currentTime;
 const epDur = () => EP.mode === 'wa' ? (EP.buf ? EP.buf.duration : 0) : (EP.a.duration || 0);
 const epPlaying = () => EP.mode === 'wa' ? EP.on : !EP.a.paused;
-function epSrc(buf, at, off) { const n = EP.ctx.createBufferSource(); n.buffer = buf; n.connect(EP.ctx.destination); n.start(at, off); return n; }
+function epSrc(r, at, off) { const n = EP.ctx.createBufferSource(); n.buffer = r.buf; n.r = r; n.g = EP.ctx.createGain(); n.g.connect(EP.out.input);
+  n.raw = !epL.m; n.g.gain.value = window.cuLoud.lin(epDb(r)); n.connect(n.raw ? EP.ctx.destination : n.g); n.start(at, off); return n; }
 function epStopWA() { [EP.src, EP.nx && EP.nx.src].forEach(n => { try { n && n.stop(); } catch (e) {} }); EP.src = null; EP.nx = null; }
 // 把下一首排好：解码完、这首还在放，就排在这首结束的那一刻
 async function epArm() {
@@ -517,7 +558,7 @@ async function epArm() {
   const r = await epBuf(nt).catch(() => null);
   if (!r || !r.buf || EP.i !== i || EP.mode !== 'wa' || !EP.on || EP.nx) return;
   const at = EP.t0 + EP.buf.duration; if (at < EP.ctx.currentTime + .05) return;   // 来不及了：等放完再普通切
-  EP.nx = { i: i + 1, r, src: epSrc(r.buf, at, 0), at };
+  EP.nx = { i: i + 1, r, src: epSrc(r, at, 0), at }; epGains();
 }
 function epNewSt(t, r) { EP.st = { slug: t.slug, title: r.title, ver: r.ver, wk: r.wk, dur: r.dur, sid: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), sec: 0, saved: 0, ends: 0, bins: new Array(60).fill(0) }; epLast = null; }
 function epMeta(t) { if (!navigator.mediaSession) return;
@@ -534,7 +575,7 @@ let epLast = null;
 setInterval(() => {
   if (EP.mode === 'wa' && EP.on) {
     if (EP.nx && EP.ctx.currentTime >= EP.nx.at) { const nx = EP.nx, t = EP.list[nx.i];
-      if (EP.st) EP.st.ends++; epSend(); EP.i = nx.i; EP.buf = nx.r.buf; EP.src = nx.src; EP.t0 = nx.at; EP.nx = null; epNewSt(t, nx.r); epMeta(t); epBarUi(); epTrim(); epArm(); }
+      if (EP.st) EP.st.ends++; epSend(); EP.i = nx.i; EP.cur = nx.r; EP.buf = nx.r.buf; EP.src = nx.src; EP.t0 = nx.at; EP.nx = null; epNewSt(t, nx.r); epMeta(t); epBarUi(); epTrim(); epArm(); }
     else if (!EP.nx && EP.buf && EP.ctx.currentTime >= EP.t0 + EP.buf.duration) { if (EP.st) EP.st.ends++; epSend(); EP.on = false; EP.src = null;
       if (EP.i + 1 < EP.list.length) epGo(EP.i + 1); else { EP.i = -1; epBarUi(); } return; }
   }
@@ -550,20 +591,20 @@ async function epGo(i) {
   try {
     const r = await epBuf(t); if (EP.list[EP.i] !== t) return;
     epNewSt(t, r); epMeta(t); epTrim();
-    if (r.buf) { EP.mode = 'wa'; EP.buf = r.buf; EP.t0 = EP.ctx.currentTime + .05; EP.src = epSrc(r.buf, EP.t0, 0); EP.on = true; EP.a.removeAttribute('src'); epBarUi(); epArm(); }
-    else { EP.mode = 'el'; EP.buf = null; EP.a.src = r.url; await EP.a.play().catch(() => {}); epBarUi(); }
+    if (r.buf) { EP.mode = 'wa'; EP.buf = r.buf; EP.t0 = EP.ctx.currentTime + .05; EP.cur = r; EP.src = epSrc(r, EP.t0, 0); EP.on = true; epGains(); EP.a.removeAttribute('src'); epBarUi(); epArm(); }
+    else { EP.mode = 'el'; EP.buf = null; EP.cur = r; EP.a.src = r.url; epGains(); await EP.a.play().catch(() => {}); epBarUi(); }
     const nx = EP.list[i + 1]; if (nx && EP.mode === 'el') setTimeout(() => epFetch(nx).catch(() => {}), 2500);   // 普通模式：提前解好下一首，接得快一点
   } catch (e) { epBarUi(); const b = document.getElementById('epT'); if (b) b.textContent = '这首没加载出来，点 ▶ 再试'; }
 }
 function epToggle(want) {
   const on = epPlaying(); if (want === undefined) want = !on; if (want === on) return; epCtx();
-  if (EP.mode === 'wa') { if (want) { EP.t0 = EP.ctx.currentTime + .03 - EP.off; EP.src = epSrc(EP.buf, EP.ctx.currentTime + .03, EP.off); EP.on = true; epArm(); }
+  if (EP.mode === 'wa') { if (want) { EP.t0 = EP.ctx.currentTime + .03 - EP.off; EP.src = epSrc(EP.cur, EP.ctx.currentTime + .03, EP.off); EP.on = true; epGains(); epArm(); }
     else { EP.off = epTime(); epStopWA(); EP.on = false; epSend(); } epBarUi(); }
   else want ? EP.a.play() : EP.a.pause();
 }
 function epSeek(t) {
   t = Math.max(0, Math.min(epDur() - .05, t)); epLast = null;
-  if (EP.mode === 'wa') { if (EP.on) { epStopWA(); EP.t0 = EP.ctx.currentTime + .03 - t; EP.src = epSrc(EP.buf, EP.ctx.currentTime + .03, t); epArm(); } else EP.off = t; epBarTime(); }
+  if (EP.mode === 'wa') { if (EP.on) { epStopWA(); EP.t0 = EP.ctx.currentTime + .03 - t; EP.src = epSrc(EP.cur, EP.ctx.currentTime + .03, t); epGains(); epArm(); } else EP.off = t; epBarTime(); }
   else EP.a.currentTime = t;
 }
 const epPrev = () => { if (epTime() > 3 || EP.i <= 0) epSeek(0); else epGo(EP.i - 1); };

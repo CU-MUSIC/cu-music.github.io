@@ -175,6 +175,7 @@ document.body.innerHTML = `
       <div class="meta" id="vmeta"></div>
     </div>
     <button class="hdl press" id="dlBtn" hidden aria-label="下载"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg><i></i></button>
+    ${store.get('insights:key') && S.project ? '<button class="hdl press" id="setBtn" type="button" aria-label="项目设置" title="项目设置"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button>' : ''}
   </header>
   ${progHtml(S.prog)}
   <div class="urge" id="urge" hidden></div>
@@ -2375,13 +2376,12 @@ const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no)
   } catch (e) {}
 }
 /* ───────── 响度统一 + REF ─────────
-   响度统一：所有版本（含 REF）对齐到其中最小声的那个，只往下调不放大，不会爆音。
-   REF：本地选一个参考曲（不上传），或你发给客户的 REF；解码进内存和混音同步播放，切换只是两路音量交叉淡变，播放不中断。
-   只有打开响度统一或加了 REF，才把声音接进 Web Audio（默认路径完全不变）。 */
-// 响度三档循环：关 → 对齐最小声（只往下调） → 统一到 -14 LUFS（小声的会放大，后面有防爆音）
-const LMODES = ['', 'min', 'lufs'];
-// 默认所有人（你和客户）播放都统一到 -14 LUFS；你在响度按钮里手动切过的才按你选的（review:loud2，'0' = 关）
-let LOUD = (IS_OWNER ? ({ min: 'min', lufs: 'lufs', '0': '' })[store.get('review:loud2')] : undefined); if (LOUD === undefined) LOUD = 'lufs'; let actx = null, gainN = null, refN = null;
+   每个项目自己的播放响度（loud.js）：默认 -14 LUFS / 其他目标 / 对齐最小声 / 原始响度。优先级：这一页临时点的 > 项目设置 > -14。
+   原始响度：不接 Web Audio；接过了也绕开增益和限幅，直接出声。
+   REF：本地选一个参考曲（不上传），或你发给客户的 REF；解码进内存和混音同步播放，切换只是两路音量交叉淡变，播放不中断。 */
+const LMODES = ['', 'min', 'lufs'], CL = window.cuLoud;
+let LOUD, LT, actx = null, gainN = null, refN = null, srcN = null, outN = null, direct = false;   // LT：统一到多少 LUFS
+{ const p = CL.parse(S.project && S.project.loud); LOUD = p.m; LT = p.t; }
 const LU = {}, lkey = i => 'review:lufs:' + String(V[i].audio).split('/').pop();
 V.forEach((v, i) => { if (Number.isFinite(v.lufs)) LU[i] = v.lufs; else { const c = +store.get(lkey(i)); if (c < 0) LU[i] = c; } });
 let REF = null, refBuf = null, refNode = null, refAt = 0, refOff = 0, AB = 'mix';
@@ -2390,11 +2390,9 @@ function graph() {
   if (actx) { if (actx.state === 'suspended') actx.resume(); return true; }
   try {
     const AC = window.AudioContext || window.webkitAudioContext; actx = new AC();
-    // 防爆音：阈值 0 dBFS，没超过就完全不动（对齐最小声那档只往下调，碰不到它）
-    const lim = actx.createDynamicsCompressor(); lim.threshold.value = 0; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .1;
-    lim.connect(actx.destination);
-    const src = actx.createMediaElementSource(a); gainN = actx.createGain(); src.connect(gainN); gainN.connect(lim);
-    refN = actx.createGain(); refN.gain.value = 0; refN.connect(lim);
+    outN = CL.out(actx, () => applyGains());   // 限幅器只在放大时工作
+    srcN = actx.createMediaElementSource(a); gainN = actx.createGain(); srcN.connect(gainN); gainN.connect(outN.input);
+    refN = actx.createGain(); refN.gain.value = 0; refN.connect(outN.input);
     return true;
   } catch (e) { actx = null; return false; }
 }
@@ -2425,11 +2423,23 @@ async function measureAll() {   // 要和最小声的比，所以每个版本都
   measuring = false;
 }
 const pairTry = {};
+// 原始响度又没在对比 REF：绕开增益和限幅
+function route() {
+  const want = !LOUD && !REF && AB === 'mix'; if (want === direct) return; direct = want;
+  srcN.disconnect(); srcN.connect(want ? actx.destination : gainN);
+}
+const TPK = {};   // 真峰值：只有浏览器不支持限幅器、又要放大时才去量
+function capped(db) {
+  if (db <= 0 || outN.ok) return db;
+  const i = vi; if (TPK[i] === undefined) { TPK[i] = null; outN.ready.then(ok => { if (!ok) statsOf(i).then(x => { TPK[i] = x.tp; applyGains(); }).catch(() => {}); else TPK[i] = undefined; }); }
+  return CL.cap(db, TPK[i]);
+}
 function applyGains() {
   const lab = $('#loudv'), btn = $('#loud');
   btn.classList.toggle('on', LOUD); btn.setAttribute('aria-pressed', LOUD);
   $('#abMix').classList.toggle('on', AB === 'mix'); $('#abRef').classList.toggle('on', AB === 'ref');
-  if (!gainN) { lab.textContent = ''; return; }
+  const head = LOUD === 'min' ? ' · 对齐最小' : LOUD === 'lufs' ? ' · ' + LT + ' LUFS' : '';
+  if (!gainN) { lab.textContent = head; return; }
   const lA = cmpLu ? cmpLu.a : LU[vi], lB = cmpLu ? cmpLu.b : REF && REF.lufs;
   const all = cmpLu ? [lA, lB] : V.map((v, i) => LU[i]).concat(REF ? [REF.lufs] : []).filter(Number.isFinite);
   // 客户页没有响度按钮：听 REF / 对比版本时自动把两路对齐到小声那路（只往下调），一般听歌不动
@@ -2437,13 +2447,13 @@ function applyGains() {
   if (LOUD && LU[vi] === undefined && !pairTry[vi]) { pairTry[vi] = 1; measure(vi).then(() => applyGains()); }   // 当前这一版还没测过响度：先测它（统一到 -14 只需要它自己）
   if (pairOn && LU[vi] === undefined && !pairTry[vi]) { pairTry[vi] = 1; measure(vi).then(() => applyGains()); }
   const target = pairOn ? (Number.isFinite(lA) && Number.isFinite(lB) ? Math.min(lA, lB) : null)
-    : LOUD === 'min' && all.length ? Math.min(...all) : LOUD === 'lufs' ? -14 : null;
-  const db = l => target === null || !Number.isFinite(l) ? 0 : Math.max(-24, Math.min(12, target - l));
-  const now = actx.currentTime, mixDb = db(lA), refDb = REF ? db(lB) : 0;
+    : LOUD === 'min' && all.length ? Math.min(...all) : LOUD === 'lufs' ? LT : null;
+  const db = l => CL.gain(target, l);
+  const now = actx.currentTime, mixDb = capped(db(lA)), refDb = REF ? (outN.ok ? db(lB) : Math.min(0, db(lB))) : 0;
+  route(); outN.boost(mixDb > 0 || refDb > 0);
   gainN.gain.setTargetAtTime(AB === 'mix' ? Math.pow(10, mixDb / 20) : 0, now, .008);
   refN.gain.setTargetAtTime(AB === 'ref' ? Math.pow(10, refDb / 20) : 0, now, .008);
   const d = AB === 'ref' ? refDb : mixDb;
-  const head = LOUD === 'min' ? ' · 对齐最小' : LOUD === 'lufs' ? ' · -14 LUFS' : '';
   lab.textContent = !LOUD ? '' : lA === undefined || (AB === 'ref' && !Number.isFinite(lB)) ? head + ' · 测量中'
     : LOUD === 'min' && Math.abs(d) < .05 ? head + ' · 基准' : head + ' · ' + (d > 0 ? '+' : '') + d.toFixed(1) + ' dB';
 }
@@ -2984,10 +2994,21 @@ $('#raList').addEventListener('click', e => {
   if (e.target.closest('.rax')) { RA.splice(i, 1); raZone = -2; raMan = null; raSave(); raList(); return; }
   seek(x.p); raMan = null; raZone = -2; setAB('ref'); if (a.paused && !$('#play').disabled) a.play();
 });
-$('#loud').onclick = () => { loudBefore = null; LOUD = LMODES[(LMODES.indexOf(LOUD) + 1) % LMODES.length]; store.set('review:loud2', LOUD || '0'); if (LOUD) { graph(); if (LOUD === 'min') measureAll(); } applyGains(); };
+$('#loud').onclick = () => { loudBefore = null; LOUD = LMODES[(LMODES.indexOf(LOUD) + 1) % LMODES.length]; if (LOUD) { graph(); if (LOUD === 'min') measureAll(); } applyGains(); };
 // 记住了开着：第一次点播放时（有用户手势）接上
 $('#play').addEventListener('click', () => { if ((LOUD || REF) && graph()) { if (LOUD === 'min') measureAll(); applyGains(); } }, true);
-a.addEventListener('play', () => { if (LOUD && !actx && graph()) applyGains(); });   // 空格键、连播这类没点播放按钮的开始播放
+a.addEventListener('play', () => { if (LOUD && !actx && graph()) { if (LOUD === 'min') measureAll(); applyGains(); } });   // 空格键、连播这类没点播放按钮的开始播放
+// 项目设置（只有你的设备）：面板在 settings.js，点开才加载
+if ($('#setBtn')) $('#setBtn').onclick = async () => {
+  try { if (!window.cuSettings) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../settings.js?v=1222a'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); } catch (e) { alert('没加载出来，检查网络再点一次'); return; }
+  cuSettings({ api: API_BASE, key: store.get('insights:key'), slug: S.project.slug,
+    cover: c => { if (S.cover && !S.cover.startsWith('/cv/' + S.project.slug + '/')) return; S.cover = c; document.querySelectorAll('#app .head .art, #mini .mcv').forEach(x => { x.style.backgroundImage = "url('" + API_BASE + c + "')"; }); },   // 这首歌有自己的封面就不动
+    artist: (v, old) => { const h = document.querySelector('#app .head .hart'); if (h && (S.artist || '') === old) { S.artist = v; h.textContent = v; } } });
+};
+// 项目设置里改了响度：马上按新的来，之前临时点的作废
+CL.onset((sl, v) => { if (!S.project || S.project.slug !== sl) return; S.project.loud = v; const p = CL.parse(v); LT = p.t;
+  if (loudBefore !== null) { loudBefore = p.m; LOUD = p.m || 'min'; } else LOUD = p.m;
+  if (LOUD && !actx && !a.paused) graph(); if (LOUD === 'min') measureAll(); applyGains(); });
 applyGains();
 /* ───────── 母带数据：响度、真峰值、动态、立体声，和 REF 并排对比 ───────── */
 const MSTAT = {}, skey = i => 'review:stats:' + String(V[i].audio).split('/').pop();

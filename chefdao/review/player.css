@@ -1095,6 +1095,7 @@ body.rlp-on .rlp-tab{display:none}
 .hdl.hoff{opacity:.5}
 .hdl i{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#c8644f;display:none}
 .hdl.asked i{display:block}
+.hdl[hidden]{display:none}
 .hdl.busy svg{animation:hdlp 1s ease-in-out infinite}
 @keyframes hdlp{50%{transform:translateY(3px);opacity:.5}}
 .own button.hot{background:#c8644f;color:#fff}

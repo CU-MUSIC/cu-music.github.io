@@ -81,6 +81,7 @@
     d.style.cssText = 'position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:99;padding:6px 14px;border-radius:99px;background:rgba(232,201,138,.16);border:1px solid rgba(232,201,138,.4);color:#e8c98a;font:500 13px/1.4 -apple-system,"PingFang SC",sans-serif;white-space:nowrap;pointer-events:none'; pills.push(d); }   // 已交付、14 天后自动归档：客户和你都看到归档日期
     window.SONG = j.song; window.SONG_LIVE = { api: API };   // SONG_LIVE：可以在页面里上传 / 删除版本
     document.title = 'CU MUSIC';   // 歌名等输对密码再显示
+    if (!window.cuLoud) await new Promise((ok, no) => { const q = document.createElement('script'); q.src = player.replace('player.js', 'loud.js'); q.onload = ok; q.onerror = no; document.head.appendChild(q); });   // 播放响度（项目设置），播放器要先有它
     const s = document.createElement('script'); s.src = player;
     // 侧边栏：只有你的设备有。等播放器画完页面再加（播放器会整个重写 body，先加的会被清掉）
     s.onload = () => { pills.forEach(d => document.body.appendChild(d)); try { if (!embedded && localStorage.getItem('insights:key')) { const sd = document.createElement('script'); sd.src = me.src.replace(/load\.js(\?.*)?$/, 'side.js') + (me.dataset.v ? '?v=' + me.dataset.v : ''); document.body.appendChild(sd); } } catch (e) {} };
