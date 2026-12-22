@@ -9,7 +9,7 @@
 // 试用页：存储单独一格，写请求全部拦下返回假成功，不产生订单和统计
 var tryLS={getItem:function(k){return window.localStorage.getItem("try:"+k)},setItem:function(k,v){window.localStorage.setItem("try:"+k,v)},removeItem:function(k){window.localStorage.removeItem("try:"+k)}};
 (function(){var f=window.fetch;window.fetch=function(u,o){if(o&&o.method&&o.method.toUpperCase()!=="GET")return Promise.resolve(new Response('{"ok":true}',{status:200,headers:{"Content-Type":"application/json"}}));return f.apply(window,arguments)};
-var p="orange";try{p=tryLS.getItem("pal")||p}catch(e){}document.documentElement.setAttribute("data-pal",p)})();
+var p="accent";try{p=tryLS.getItem("pal2")||p}catch(e){}document.documentElement.setAttribute("data-pal",p)})();
 </script>
 <meta name="theme-color" content="#080808">
 <link rel="icon" href="/chefdao/assets/cu.svg" type="image/svg+xml">
@@ -1119,6 +1119,8 @@ html.qbo-lock, html.qbo-lock body { overflow: hidden; }
 .qbo-open { text-align: center; text-decoration: none; box-sizing: border-box; }
 .qbo-fav { margin-top: 12px; font-size: 13px; line-height: 1.6; color: var(--text-dim); }
 .qbo-done { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; margin: 6px 0 14px; background: var(--green-fill-hi); color: var(--green-soft); font-size: 26px; font-weight: 700; }
+:root[data-pal="accent"]{--cta-bg:#ffffff;--cta-fg:#111111;--green-ink:255,143,63;--green-soft:#ff8f3f;--green-fill:rgba(255,143,63,.12);--green-fill-hi:rgba(255,143,63,.22);}
+:root[data-pal="accent"][data-theme="light"]{--cta-bg:#1d1d1f;--cta-fg:#ffffff;--green-ink:191,78,8;--green-soft:#bf4e08;--green-fill:rgba(191,78,8,.12);--green-fill-hi:rgba(191,78,8,.22);}
 :root[data-pal="mono"]{--cta-bg:#ffffff;--cta-fg:#111111;--green-ink:255,255,255;--green-soft:#ffffff;--green-fill:rgba(255,255,255,.12);--green-fill-hi:rgba(255,255,255,.22);}
 :root[data-pal="mono"][data-theme="light"]{--cta-bg:#1d1d1f;--cta-fg:#ffffff;--green-ink:29,29,31;--green-soft:#1d1d1f;--green-fill:rgba(29,29,31,.12);--green-fill-hi:rgba(29,29,31,.22);}
 :root[data-pal="orange"]{--cta-bg:#ff8f3f;--cta-fg:#1c0e02;--green-ink:255,143,63;--green-soft:#ff8f3f;--green-fill:rgba(255,143,63,.12);--green-fill-hi:rgba(255,143,63,.22);}
@@ -1150,6 +1152,55 @@ html.qbo-lock, html.qbo-lock body { overflow: hidden; }
 body{padding-bottom:70px}
 .floating-btn{margin-bottom:56px}
 @media (prefers-reduced-motion:reduce){.qb-send{transition:none}}
+/* 首页 = 产品目录；预约 = 独立页面 */
+#entry-gate,#sec-nav,.v-home .group-head,.v-home #svc-booking,.v-order .hero,.v-order .group-head,.v-order .service-section:not(#svc-booking),.v-order #faq-container,.v-order #gate-survey,.v-order footer,.v-order .floating-cta,.v-order #svc-booking>.section-head,.v-home #ord-head,.v-home #ord-help{display:none!important}
+.hero{margin-bottom:28px}
+.v-in #services-container,.v-in #ord-head,.v-in .hero,.v-in #faq-container{animation:vIn .42s var(--ease) both}
+@keyframes vIn{from{opacity:0;transform:translateY(14px)}}
+.v-home .service-section{margin:0;border-top:.5px solid var(--border);opacity:1;transform:none}
+.v-home .faq-section{margin:0;padding:0;border-top:.5px solid var(--border);border-bottom:.5px solid var(--border);opacity:1;transform:none}
+.cat{padding:18px 0;display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center}
+.cat h2{margin:0;font-size:18px;font-weight:650;line-height:1.35;letter-spacing:-.01em}
+.cat p{margin:0;font-size:15px;line-height:1.55;color:var(--text-secondary)}
+.cat .pr{font-size:15px;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.cat .ac{display:flex;gap:10px;align-items:center}
+.cat-more{min-height:44px;padding:0 4px;border:0;background:none;color:var(--text-primary);font:600 15px var(--font);cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.cat-more::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .3s var(--ease)}
+.cat-more[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+.cat-buy{min-height:44px;padding:0 24px;border:0;border-radius:99px;background:var(--cta-bg);color:var(--cta-fg);font:600 16px var(--font);cursor:pointer;transition:transform .2s var(--ease)}
+.cat-buy:active{transform:scale(.97)}
+.service-section.big{border:.5px solid var(--border)!important;border-radius:20px;background:var(--surface);padding:0 18px;margin-bottom:12px!important}
+.big .cat{padding:22px 0 18px;gap:6px 14px}.big .cat h2{font-size:24px;letter-spacing:-.02em}.big .cat p,.big .cat .ac{grid-column:1/-1}.big .cat .ac{margin-top:10px;gap:18px}.big .cat .pr{font-size:16px;font-weight:600}
+.big+.group-head+.service-section:not(.big){margin-top:28px}
+.small .cat{cursor:pointer}.small .cat p{grid-column:1}.small .cat .ac{grid-column:2;justify-self:end}
+.cat-b{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .42s var(--ease),opacity .3s,visibility 0s .42s}
+.cat-b.on{grid-template-rows:1fr;visibility:visible;opacity:1;transition-delay:0s}
+.cat-b>div{overflow:hidden;min-height:0}.cat-b>div::after{content:"";display:block;height:24px}
+.v-home .cat-b .reveal{opacity:1;transform:none}
+#gate-survey{margin-top:28px}
+.v-order .container{max-width:680px;padding-top:0}
+.v-order .top-bar{position:sticky;top:0;z-index:95;margin:0 -16px 14px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:rgba(var(--veil),.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.v-order .service-section{margin-bottom:28px;opacity:1;transform:none}
+#ord-head h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.2;transition:font-size .35s var(--ease)}
+#ord-head p{margin:0;max-height:0;opacity:0;overflow:hidden;font-size:16px;line-height:1.6;color:var(--text-secondary);transition:max-height .35s var(--ease),opacity .3s,margin .35s}
+.qb-at-start #ord-head h1{font-size:32px}.qb-at-start #ord-head p{max-height:60px;opacity:1;margin-top:8px}
+#ord-head{margin:10px 0 18px}
+#ord-help{display:flex;width:100%;text-align:left;align-items:center;gap:12px;padding:16px 18px;border:0;border-radius:16px;background:var(--surface);color:var(--text-secondary);font:15px/1.55 var(--font);cursor:pointer;animation:vIn .4s var(--ease) both}
+#ord-help b{display:block;font-size:16px;color:var(--text-primary)}#ord-help span{flex:1}
+.qb-at-start #ord-help,.qb-at-sum #ord-help{display:none}
+/* 下单完成：整页收尾 */
+#qbo.fin .qbo-sheet{position:fixed;inset:0;max-width:none;width:100%;height:100%;max-height:none;border-radius:0;margin:0;overflow:auto;transform:none;padding:calc(48px + env(safe-area-inset-top)) max(20px,calc(50vw - 260px)) calc(90px + env(safe-area-inset-bottom));background:var(--bg);animation:vIn .45s var(--ease) both}
+#qbo.fin .qbo-grab{display:none}#qbo.fin .qbo-t{font-size:30px}
+.fin-o{display:flex;justify-content:space-between;gap:14px;margin:24px 0 0;padding:16px 18px;border-radius:16px;background:var(--surface);font-size:16px;line-height:1.55;text-align:left}
+.fin-o b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.fin-s{list-style:none;margin:22px 0 26px;padding:0;display:grid;gap:16px;text-align:left;counter-reset:f}
+.fin-s li{counter-increment:f;display:grid;grid-template-columns:28px 1fr;gap:12px;font-size:15px;line-height:1.55;color:var(--text-secondary)}
+.fin-s li::before{content:counter(f);width:28px;height:28px;border-radius:50%;border:.5px solid var(--border-hover);text-align:center;font:600 14px/28px var(--font);color:var(--text-primary)}
+.fin-s b{display:block;font-size:16px;color:var(--text-primary)}
+@media (prefers-reduced-motion:reduce){.v-in *,.cat-b,#ord-head *,#ord-help,#qbo.fin .qbo-sheet{animation:none!important;transition:none!important}}
+.qb-at-start .quote-builder{padding-bottom:18px}
+:root[data-pal="accent"][data-theme="light"] .hero h1,:root[data-pal="accent"] .hero h1{text-shadow:none}
+:root[data-pal="accent"][data-theme="light"] .qb-prog.live{background:rgba(255,255,255,.96);border-color:var(--border-hover)}
 </style>
 </head>
 <body>
@@ -6673,7 +6724,7 @@ function qbOrderSend(e) {
 		.then(function (j) {
 			if (!j.ok && j.e === "promo") { btn.disabled = false; btn.textContent = t.send; var pm2 = document.getElementById("qbo-pm"); qbPromo = null; if (pm2) { pm2.className = "qbo-pm err"; pm2.textContent = t["promo_" + j.why] || t.promoErr; } return; }
 			if (!j.ok) { if (j.e === "field") { btn.disabled = false; btn.textContent = t.send; return qbOrderFieldErr("qbo-wx", t.errWechat); } return fail(j.status === 429 ? t.errRate : t.errNet); }
-			qbStatHit("ordered");
+			qbStatHit("ordered"); setTimeout(vFin, 0);
 			var sh = document.querySelector("#qbo .qbo-sheet");
 			if (!sh) return;
 			if (!j.code) {
@@ -6744,11 +6795,145 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 </script>
 <script>if (location.hash === "#svc-daomen") addEventListener("load", function () { var g = document.getElementById("entry-gate"); if (g) g.style.display = "none"; setTimeout(function () { var e = document.getElementById("svc-daomen"); if (e) e.scrollIntoView({ behavior: "instant", block: "start" }); }, 300); });</script>
+<script>
+// ── 两个页面：首页（产品目录）和预约页（?order=mix / rec）──────────
+var VT = {
+	zh: { more: "了解", less: "收起", buy: "预约", from: " 起", mix: "预约混音", rec: "预约录音", mixS: "选好方案，马上看到报价。", recS: "选场地和时长，马上看到报价。",
+		help: ["拿不定主意？", "发素材过来，听完配好报价单"], helpRec: ["拿不定主意？", "匿名一对一咨询"], home: "回到首页",
+		d: { recording: "首尔棚内录制、监制、外派", mixing: "单曲混音，也可以只做母带", creation: "编曲、词曲全包", rappreset: "录完直接发抖音的人声预设", direction: "只把关方向，不动手制作", projectlead: "EP、专辑全程负责", course: "一对一，按自己的工程教", daomen: "会员混音 8 折", flow: "从对方向到交付，五步", faq: "修改、付款、文件、版权" }, faq: "常见问题",
+		fin: [["微信确认", "核对内容和档期，确认付款"], ["发送素材", "干声、伴奏、参考曲"], ["试听、修改、交付", "定稿后发送最终文件"]], finR: [["微信确认", "核对棚和时间，确认付款"], ["按时进棚", "带好伴奏和歌词"], ["取走文件", "录完整理导出"]] },
+	en: { more: "Details", less: "Close", buy: "Book", from: "+", mix: "Book mixing", rec: "Book recording", mixS: "Pick a plan and see the quote right away.", recS: "Pick a place and hours, see the quote right away.",
+		help: ["Not sure what to pick?", "Send the files and receive a prepared quote"], helpRec: ["Not sure what to pick?", "Anonymous 1:1 chat"], home: "Back to home",
+		d: { recording: "Studio sessions in Seoul, vocal production, on-site", mixing: "Single mixes, or mastering only", creation: "Arrangement and songwriting", rappreset: "Vocal preset for posting demos", direction: "Creative direction only, no hands-on work", projectlead: "Full lead on EPs and albums", course: "One-on-one, on your own sessions", daomen: "20% off mixing for members", flow: "Five stages, from brief to delivery", faq: "Revisions, payment, files, rights" }, faq: "FAQ",
+		fin: [["Confirm on WeChat", "Scope, schedule and payment"], ["Send the files", "Dry vocals, instrumental, references"], ["Listen, revise, deliver", "Final files follow approval"]], finR: [["Confirm on WeChat", "Studio, time and payment"], ["Come to the session", "Bring the instrumental and lyrics"], ["Take the files home", "Sorted and exported after recording"]] },
+	ko: { more: "자세히", less: "접기", buy: "예약", from: "부터", mix: "믹싱 예약", rec: "녹음 예약", mixS: "플랜을 고르면 바로 견적이 나옵니다.", recS: "장소와 시간을 고르면 바로 견적이 나옵니다.",
+		help: ["고르기 어렵다면", "파일을 보내면 맞춤 견적서를 준비합니다"], helpRec: ["고르기 어렵다면", "익명 1:1 상담"], home: "처음으로",
+		d: { recording: "서울 스튜디오 녹음, 디렉팅, 출장", mixing: "싱글 믹싱, 마스터링만도 가능", creation: "편곡, 작사·작곡", rappreset: "데모 업로드용 보컬 프리셋", direction: "제작 없이 방향만 점검", projectlead: "EP·앨범 전 과정 담당", course: "본인 프로젝트로 배우는 1:1", daomen: "회원 믹싱 20% 할인", flow: "방향 설정부터 납품까지 5단계", faq: "수정, 결제, 파일, 저작권" }, faq: "자주 묻는 질문",
+		fin: [["위챗으로 확인", "내용, 일정, 결제 확인"], ["파일 전송", "드라이 보컬, 반주, 레퍼런스"], ["시청, 수정, 납품", "확정 후 최종 파일 전달"]], finR: [["위챗으로 확인", "스튜디오, 시간, 결제 확인"], ["녹음 당일", "반주와 가사 준비"], ["파일 수령", "녹음 후 정리하여 전달"]] }
+};
+function vt() { return VT[currentLang] || VT.zh; }
+var vNow = "", vKind = "mix", vOpen = {}, vHomeY = 0;
+function vPrice(s) {
+	var t = I18N[currentLang], q = t.quote, f = vt().from, p = "";
+	try {
+		if (s.id === "recording") p = s.locations[0].rates[0].price;
+		else if (s.id === "mixing") p = qbFmt(q, qbPresetTotal(q, 0).total) + f;
+		else if (s.id === "creation" || s.id === "rappreset") p = s.items[0].price + f;
+		else if (s.id === "direction") p = s.items[0].price + (s.items[0].unit || "");
+		else if (s.id === "projectlead") p = s.deposit.replace("+", "") + f;
+		else if (s.id === "course") p = s.stages[0].prices[0].p + f;
+	} catch (e) {}
+	return p;
+}
+function vRow(sec, id, title, price) {
+	var t = vt(), big = id === "recording" || id === "mixing", on = !!vOpen[id], kind = id === "recording" ? "rec" : "mix";
+	var kids = [], c = sec.firstElementChild; while (c) { if (!c.classList.contains("section-head")) kids.push(c); c = c.nextElementSibling; }
+	var row = document.createElement("div"); row.className = "cat";
+	row.innerHTML = '<h2>' + title + '</h2><span class="pr">' + price + '</span><p>' + (t.d[id] || "") + '</p><div class="ac">'
+		+ (big ? '<button type="button" class="cat-buy" onclick="bookGo(\'' + kind + '\')">' + t.buy + '</button>' : '')
+		+ '<button type="button" class="cat-more" data-cat="' + id + '" aria-expanded="' + on + '" aria-label="' + title.replace(/<[^>]*>|"/g, "") + '">' + (on ? t.less : t.more) + '</button></div>';
+	row.onclick = function (e) { if (e.target.closest(".cat-buy") || (big && !e.target.closest(".cat-more"))) return; vToggle(id); };
+	var b = document.createElement("div"); b.className = "cat-b" + (on ? " on" : ""); b.id = "cat-" + id;
+	var inr = document.createElement("div"), head = sec.querySelector(".section-head"), sub = head && head.querySelector(".sub-desc");
+	if (sub) { sub.style.display = "block"; sub.style.marginBottom = "18px"; inr.appendChild(sub); }
+	kids.forEach(function (k) { inr.appendChild(k); });
+	if (head) head.parentNode.removeChild(head);
+	b.appendChild(inr); sec.appendChild(row); sec.appendChild(b); sec.classList.add("in", big ? "big" : "small");
+}
+function vToggle(id, force) {
+	var on = force || !vOpen[id]; vOpen[id] = on;
+	var b = document.getElementById("cat-" + id), m = document.querySelector('[data-cat="' + id + '"]'); if (!b) return;
+	b.classList.toggle("on", on); m.setAttribute("aria-expanded", on); m.textContent = on ? vt().less : vt().more;
+}
+function vCatalog() {
+	var t = I18N[currentLang];
+	t.services.forEach(function (s) { var el = document.getElementById("svc-" + s.id); if (el && !s.builder) vRow(el, s.id, s.title, vPrice(s)); });
+	var f = document.querySelector("#faq-container .faq-section"); if (f) vRow(f, "faq", vt().faq, "");
+	var bk = document.getElementById("svc-booking"); if (bk) bk.classList.add("in");
+}
+function vHead() {
+	var t = vt(), rec = vKind === "rec", h = rec ? t.helpRec : t.help;
+	document.getElementById("ord-head").innerHTML = '<h1>' + (rec ? t.rec : t.mix) + '</h1><p>' + (rec ? t.recS : t.mixS) + '</p>';
+	document.getElementById("ord-help").innerHTML = '<span><b>' + h[0] + '</b>' + h[1] + '</span><i style="font-style:normal">→</i>';
+	if (vNow === "order") document.getElementById("back-link").textContent = I18N[currentLang].back.replace(/(←\s*).*/, "$1" + t.home);
+}
+function vHelp() {
+	if (vKind === "rec") { location.href = "/chat/"; return; }
+	trySendOpen = true; qbFocusGo("start", true);
+}
+function vShow(v, kind) {
+	var was = vNow, B = document.body;
+	if (was === "home" && v === "order") vHomeY = window.scrollY;
+	vNow = v; if (kind) vKind = kind;
+	B.classList.toggle("v-home", v === "home"); B.classList.toggle("v-order", v === "order");
+	B.classList.remove("v-in"); void B.offsetWidth; B.classList.add("v-in");
+	document.getElementById("back-link").textContent = I18N[currentLang].back;
+	vHead();
+	if (was) { qbScrollCancel(); window.scrollTo({ top: v === "home" ? vHomeY : 0, behavior: "instant" }); }
+}
+function vState(kind) {
+	if (kind === "rec") { if (!qbState.rec) qbState.rec = { o: 0, h: 2 }; qbState.mode = "rec"; }
+	else if (qbVia !== "link" || qbEdit) { qbState.rec = null; if (qbState.mode === "rec") qbState.mode = "vocal"; }
+	var link = kind !== "rec" && !qbEdit && qbVia === "link";
+	qbFocus = kind === "rec" ? "rec" : qbEdit ? "mode" : link ? "summary" : "start";
+	qbVia = kind === "rec" ? "rec" : qbEdit ? "edit" : link ? "link" : "";
+	qbFocusShown = null; qbFocusDir = 1;
+}
+function vUrl(kind) { return location.pathname + (kind ? "?order=" + kind : ""); }
+bookGo = function (kind) {
+	kind = kind === "rec" ? "rec" : "mix";
+	vState(kind); vShow("order", kind); renderQuoteBuilder(); vHead();
+	if (!qbEdit) history.pushState({ v: 1 }, "", vUrl(kind));
+	window.scrollTo({ top: 0, behavior: "instant" });
+};
+entryGo = function (target) { if (/^book-/.test(target)) bookGo(target.slice(5)); };
+function vHome() {
+	if (history.state && history.state.v) { history.back(); return; }
+	history.replaceState(null, "", vUrl()); vShow("home");
+}
+window.addEventListener("popstate", function () {
+	var m = location.search.match(/order=(mix|rec)/);
+	if (document.getElementById("qbo")) qbOrderClose();
+	if (m) { vState(m[1]); vShow("order", m[1]); renderQuoteBuilder(); } else if (!/q=/.test(location.hash)) vShow("home");
+});
+var vScroll0 = qbScrollTo;
+qbScrollTo = function (id) {
+	if (id !== "svc-booking") return vScroll0(id);
+	if (vNow !== "order") { vShow("order", "mix"); history.pushState({ v: 1 }, "", vUrl("mix")); } else window.scrollTo({ top: 0, behavior: "smooth" });
+};
+var vRender0 = render, vFirst = true;
+render = function (lang) {
+	var m = location.search.match(/order=(mix|rec)/), h = location.hash.match(/^#svc-(\w+)/);
+	if (vFirst) {
+		var c = document.querySelector(".container"), sv = document.getElementById("services-container");
+		var hd = document.createElement("div"); hd.id = "ord-head"; c.insertBefore(hd, sv);
+		var hp = document.createElement("button"); hp.id = "ord-help"; hp.type = "button"; hp.onclick = vHelp; c.insertBefore(hp, sv.nextSibling);
+		c.insertBefore(document.getElementById("gate-survey"), c.querySelector("footer"));
+		document.getElementById("back-link").addEventListener("click", function (e) { if (vNow === "order") { e.preventDefault(); if (!qbEdit) vHome(); } });
+		if (m && !/q=/.test(location.hash)) vState(m[1]);
+		if (h) vOpen[h[1]] = true;
+	}
+	vRender0(lang); vCatalog();
+	if (vFirst) { vFirst = false; vShow(m || /q=/.test(location.hash) || qbEdit ? "order" : "home", m ? m[1] : "mix"); }
+	else vHead();
+};
+// 下单完成：铺满整页，写清下了什么、接下来三步，出口只有「回到首页」
+function vFin() {
+	var o = document.getElementById("qbo"), sh = o && o.querySelector(".qbo-sheet"), sub = sh && sh.querySelector(".qbo-sub"); if (!sub) return;
+	var t = vt(), L = qbOrderLast || {}, sy = CUR_SYM[currentCur] || "¥", tot = qbPromo ? qbPromo.final : L.total;
+	var d = document.createElement("div");
+	d.innerHTML = '<div class="fin-o"><span>' + qbOrderEsc(L.plan || "") + '</span><b>' + (tot ? sy + Number(tot).toLocaleString("en-US") : "") + '</b></div><ol class="fin-s">'
+		+ (vKind === "rec" && !qbMO ? t.finR : t.fin).map(function (r) { return '<li><span><b>' + r[0] + '</b>' + r[1] + '</span></li>'; }).join("") + '</ol>';
+	sub.parentNode.insertBefore(d, sub.nextSibling);
+	var x = sh.querySelector('[onclick="qbOrderClose()"]'); if (x) { x.textContent = t.home; x.removeAttribute("onclick"); x.onclick = function () { qbOrderClose(); vHomeY = 0; if (vNow === "order") vHome(); else window.scrollTo({ top: 0, behavior: "smooth" }); }; }
+	o.classList.add("fin"); sh.scrollTop = 0;
+}
+</script>
 <div id="trybar" role="group" aria-label="配色"></div>
 <script>
-(function(){var P=[["orange","橙色","#ff8f3f"],["mono","黑白","#ffffff"],["neve","Neve","#cf7a55"],["blue","原蓝","#0071e3"]],R=document.documentElement,b=document.getElementById("trybar");
+(function(){var P=[["accent","黑白＋橙点","linear-gradient(135deg,#fff 50%,#ff8f3f 50%)"],["mono","纯黑白","#ffffff"],["orange","全橙","#ff8f3f"]],R=document.documentElement,b=document.getElementById("trybar");
 function d(){var c=R.getAttribute("data-pal");b.innerHTML=P.map(function(p){return '<button type="button" data-p="'+p[0]+'" aria-pressed="'+(c===p[0])+'"><i style="background:'+p[2]+'"></i>'+p[1]+'</button>'}).join("")}
-b.onclick=function(e){var t=e.target.closest("button");if(!t)return;R.setAttribute("data-pal",t.dataset.p);try{tryLS.setItem("pal",t.dataset.p)}catch(x){}d()};d()})();
+b.onclick=function(e){var t=e.target.closest("button");if(!t)return;R.setAttribute("data-pal",t.dataset.p);try{tryLS.setItem("pal2",t.dataset.p)}catch(x){}d()};d()})();
 </script>
 </body>
 </html>
