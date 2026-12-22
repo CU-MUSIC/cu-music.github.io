@@ -59,6 +59,8 @@ h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 .acc b{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acc em{font-style:normal;flex-basis:100%;font-size:12.5px;color:var(--text-3)}
 .acc.v em{color:var(--text)}
+a.acc{color:inherit;text-decoration:none;cursor:pointer;transition:background-color .15s,transform .15s}a.acc .go{font-style:normal;font-size:13px;color:var(--text-3);transition:transform .15s,color .15s}a.acc:active{transform:scale(.985)}
+@media (hover:hover){a.acc:hover{background:var(--fill-2,var(--fill))}a.acc:hover .go{color:var(--text);transform:translate(2px,-2px)}}
 .acc.act span{background:none;padding:0;font-size:15px}.acc.act em{font-weight:600}.acc.k-ok{background:rgba(157,157,157,.13)}.acc.k-fb{background:rgba(214,180,110,.12)}.acc.k-dl{background:rgba(200,100,79,.12)}
 .chips button.mem:not(.on){color:var(--text);box-shadow:0 0 0 1px var(--fill-3) inset}
 .chips button.dim:not(.on){opacity:.45}
@@ -535,7 +537,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261222.0640';
+const BUILD = '261222.1401';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1132,12 +1134,15 @@ function feedListen() {   // 审听的收听 / 访问 / 歌手操作，不看项
   const evs = (data.acts || []).filter(a => !lis || keyOf(a.lid) === lis).map(a => ({ ev: a, at: a.ts }));
   return [...groups.values()].map(g => g.sort((p, q) => p.started - q.started)).map(g => ({ g, at: Math.max(...g.map(x => x.updated)) })).concat(acc, evs).map(f => ({ k: 'listen', ts: f.at, f }));
 }
+// 动态卡片点一下就在浏览器打开对应页面；审听、下单、问卷等没有单独页面的不跳
+const feedUrl = x => x.k === 'demo' ? (String(x.t).startsWith('投递') ? '/chefdao/demo/admin/' : '/chefdao/demo/')
+  : ({ price: '/chefdao/price/', home: '/chefdao/', chat: '/chat/admin/', beat: '/beat/', promo: '/chefdao/promo/', preset: '/chefdao/preset/' })[x.k] || '';
 function feedItem(x, now) {
   if (x.k === 'listen') return listenItem(x.f, now);
-  const lab = KN[x.k] || x.k, sub = [x.d, x.g].filter(Boolean).join(' · ');
+  const url = feedUrl(x), tag = url ? 'a' : 'div', lab = KN[x.k] || x.k, sub = [x.d, x.g].filter(Boolean).join(' · ');
   const av = x.lid ? `<button class="av" data-ln="${esc(x.lid)}" title="写备注">${esc(x.lid)}</button>` : `<div class="av">${esc(lab.slice(0, 2))}</div>`;
   return `<div class="item">${av}<div class="body"><div class="who">${x.lid ? who(x.lid, '访客') : '<b>' + esc(lab) + '</b>'}<time>${when(x.ts, now)}</time></div>${sub ? `<div class="dev">${esc(sub)}</div>` : ''}
-    <div class="acc${KSTRONG.has(x.k) ? ' v' : ''}"><span>${esc(lab)}</span><b>${esc(x.t)}</b>${x.s ? `<em>${esc(x.s)}</em>` : ''}</div></div></div>`;
+    <${tag} class="acc${KSTRONG.has(x.k) ? ' v' : ''}"${url ? ` href="${url}" target="_blank" rel="noopener"` : ''}><span>${esc(lab)}</span><b>${esc(x.t)}</b>${url ? '<i class="go" aria-hidden="true">↗</i>' : ''}${x.s ? `<em>${esc(x.s)}</em>` : ''}</${tag}></div></div>`;
 }
 function renderFeed() {
   if (!data && FEED === null) return '<div class="msg">正在读取…</div>';
