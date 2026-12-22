@@ -64,12 +64,12 @@
     var rows = [
       ['专属提问箱', '录音、混音、母带、职业方向的问题，在提问箱里提出。'],
       ['加速通道', '标准 10–12 工作日，创始会员 6–9 工作日，最快一周交付。同一单里只要有一位创始会员，整单都走加速。'],
-      ['混音终身 8 折', '混音标准交付价与制作人费终身 8 折（不含录音；加急附加费不在折扣范围）。自 2027 年 1 月 1 日起，每单会员折扣合计最多减 ¥300。'],
+      ['混音终身 8 折', '混音标准交付价与制作人费终身 8 折（不含录音；加急附加费不在折扣范围）。自 2027 年 1 月 1 日起，每首歌会员折扣合计最多减 ¥300。专辑项目需咨询确定，不适用会员价。'],
       ['持续输出', '前沿录音混音技术、工程思路、实战经验，定期更新。'],
       ['每周作品点评', '每周一次，不间断。练习作品、demo、已发布单曲、商业项目均可交流。']
     ].map(function (r) { return '<div class="dm-r"><h3>' + r[0] + '</h3><p>' + r[1] + '</p></div>'; }).join('');
     var join = closed
-      ? '<div class="dm-lb">入会通道</div><div class="dm-j"><div><strong>已关闭</strong><span>刀门不再接受新成员。<br>已加入的创始会员，全部权益终身有效。</span></div></div>'
+      ? '<div class="dm-lb">入会通道</div><div class="dm-j"><div><strong>仅限邀请</strong><span>新成员仅由 ChefDao 邀请，不接受申请。<br>已加入的创始会员，全部权益终身有效。</span></div></div>'
       : '<div class="dm-lb">加入方式</div><div class="dm-j"><em>01</em><div><strong>' + FEE + ' / 人</strong><span>下单时选择「本单加入」<br>终身有效<br>2027 年 1 月 1 日关闭入会通道</span></div></div>';
     return '<div class="dm-bg" data-x></div><div class="dm-p" role="dialog" aria-modal="true" aria-label="刀门介绍" tabindex="-1">'
       + '<button type="button" class="dm-x" data-x aria-label="关闭">×</button><div class="dm-s">'

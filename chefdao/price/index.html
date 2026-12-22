@@ -1681,11 +1681,11 @@ var I18N = {
 			depositNoteNew: "新客首单 7:3：用了立减优惠，定金 70% 开工，交付时补齐 30% 尾款。",
 			memberFastNote: "8 折仅适用于标准交付价，加急费不参与折扣。",
 			memberTitle: "刀门会员价", memberHelp: "点这里看刀门会员详情", memberSub: "混音与制作人费 8 折 · 加速通道 · 终身有效", memberLine: "刀门会员 · 8 折",
-			memberFee: 99, memberCap: 300, memberCapTag: " · 单笔最多减 ¥300", memOnLine: "刀门会员已启用 · 混音 8 折 · {d}交付",
+			memberFee: 99, memberCap: 300, memberCapTag: " · 每首最多减 ¥300", memOnLine: "刀门会员已启用 · 混音 8 折 · {d}交付",
 			memOff: "非会员 ›", memAlready: "创始会员 ›",
 			memberPerNote: "折扣按主唱逐位算，非会员不受影响。",
 			mState0: "非会员", mState1: "创始会员", mState2: "本单加入", joinLine: "加入刀门",
-			memClosedNote: "刀门入会通道已关闭。已加入的创始会员，混音 8 折与加速通道终身有效，照常兑现；自 2027 年 1 月 1 日起，每单会员折扣合计最多减 ¥300。",
+			memClosedNote: "刀门不再公开加入，新成员仅由 ChefDao 邀请。已加入的创始会员，混音 8 折与加速通道终身有效，照常兑现；自 2027 年 1 月 1 日起，每首歌会员折扣合计最多减 ¥300。专辑项目需咨询确定，不适用会员价。",
 			pbYesMain: "加入刀门 {fee}，本单立省 {save}",
 			pbYesSub: "8 折终身有效 · <span class=\"qb-hl\">交付快{fast}</span> · 点此加入 ›",
 			pbNoMain: "加入刀门 {fee}，<span class=\"qb-hl\">交付快{fast}</span>",
@@ -1876,12 +1876,12 @@ var I18N = {
 					{ num: "01", main: "¥99 / 人", sub: "加入刀门" }
 				],
 				joinClosedLabel: "入会通道",
-				joinClosedMain: "已关闭",
-				joinClosedSub: "刀门不再接受新成员。已加入的创始会员，全部权益终身有效。",
+				joinClosedMain: "仅限邀请",
+				joinClosedSub: "新成员仅由 ChefDao 邀请，不接受申请。已加入的创始会员，全部权益终身有效。",
 				perksLabel: "创始会员权益",
 				perks: [
 					{ t: "加速通道", d: "标准 10–12 工作日 → 创始会员 <strong>6–9 工作日</strong>，最快一周交付。同一单里只要有一位是创始会员，整单都走加速。" },
-					{ t: "混音终身 8 折", d: "混音标准交付价与制作人费终身 8 折（不含录音；加急附加费不在折扣范围）。自 2027 年 1 月 1 日起，每单会员折扣合计最多减 ¥300。在上方报价计算器把自己标成创始会员即可预览。" },
+					{ t: "混音终身 8 折", d: "混音标准交付价与制作人费终身 8 折（不含录音；加急附加费不在折扣范围）。自 2027 年 1 月 1 日起，每首歌会员折扣合计最多减 ¥300。专辑项目需咨询确定，不适用会员价。在上方报价计算器把自己标成创始会员即可预览。" },
 					{ t: "持续输出", d: "前沿录音混音技术、工程思路、实战经验，定期更新。" },
 					{ t: "每周作品点评", d: "每周一次，不间断。练习作品、demo、已发布单曲、商业项目均可交流。" }
 				]
@@ -2034,7 +2034,7 @@ var I18N = {
 					"专辑走「基础项目费用 + 额外调整费用」：基础费用用于方向建立、风格统一与项目管理，超出常规的深度调整按额外费用结算",
 					"不想走专辑模式，也可以按单曲形式推进：做专辑内容，但「一首完成、一首交付」",
 					"没有定金的专辑项目不再接收",
-					{ open: "金额较大时统一走刀门会员 8 折，不叠加其他折扣", closed: "创始会员沿用混音 8 折，不叠加其他折扣" }
+					"专辑项目的价格需咨询确定，不适用刀门会员价，不叠加其他折扣"
 				]
 			},
 			{
@@ -2286,11 +2286,11 @@ var I18N = {
 			depositNoteNew: "First order 70 / 30: with the first-order discount, a 70% deposit starts the work and the 30% balance is due on delivery.",
 			memberFastNote: "The 20% discount applies to the standard price only — not the rush fee.",
 			memberTitle: "Daomen member price", memberHelp: "See Daomen membership details", memberSub: "20% off mixing & producer fee · fast lane · for life", memberLine: "Daomen member · 20% off",
-			memberFee: 15, memberCap: 45, memberCapTag: " · capped at $45", memOnLine: "Daomen member active · 20% off · delivery in {d}",
+			memberFee: 15, memberCap: 45, memberCapTag: " · capped at $45 per song", memOnLine: "Daomen member active · 20% off · delivery in {d}",
 			memOff: "Non-member ›", memAlready: "Founding member ›",
 			memberPerNote: "The discount applies per vocalist; non-members are unaffected.",
 			mState0: "Not a member", mState1: "Founding member", mState2: "Join now", joinLine: "Join Daomen",
-			memClosedNote: "Daomen is closed to new members. Founding members keep 20% off mixing and the fast lane for life; from 1 Jan 2027 the member discount on a single order is capped at $45.",
+			memClosedNote: "Daomen is now by invitation from ChefDao only. Founding members keep 20% off mixing and the fast lane for life; from 1 Jan 2027 the member discount is capped at $45 per song. Album projects are quoted on enquiry and carry no member rate.",
 			pbYesMain: "Join Daomen for {fee}, save {save} on this order",
 			pbYesSub: "20% off for life · <span class=\"qb-hl\">{fast} faster</span> · tap to join ›",
 			pbNoMain: "Join Daomen for {fee}, <span class=\"qb-hl\">{fast} faster</span>",
@@ -2473,12 +2473,12 @@ var I18N = {
 					{ num: "01", main: "$15 / person", sub: "Join Daomen" }
 				],
 				joinClosedLabel: "Membership",
-				joinClosedMain: "Closed",
-				joinClosedSub: "Daomen is no longer accepting new members. Founding members keep every benefit for life.",
+				joinClosedMain: "Invitation only",
+				joinClosedSub: "New members join by invitation from ChefDao only; applications are not accepted. Founding members keep every benefit for life.",
 				perksLabel: "Founding member benefits",
 				perks: [
 					{ t: "Fast lane", d: "Standard 10–12 working days becomes <strong>6–9</strong> for founding members — as fast as one week. One founding member on the order moves the whole order up." },
-					{ t: "20% off mixing, for life", d: "20% off the standard mixing price and the producer fee, for life (recording excluded; rush fee not discounted). Mark yourself as a founding member in the quote builder above to preview." },
+					{ t: "20% off mixing, for life", d: "20% off the standard mixing price and the producer fee, for life (recording excluded; rush fee not discounted). From 1 Jan 2027 the member discount is capped at $45 per song. Album projects are quoted on enquiry and carry no member rate. Mark yourself as a founding member in the quote builder above to preview." },
 					{ t: "Ongoing insights", d: "Recording and mixing techniques, engineering approaches, and hands-on experience, updated regularly." },
 					{ t: "Weekly feedback", d: "Once a week, every week. Practice tracks, demos, released singles, and commercial projects all welcome." }
 				]
@@ -2627,7 +2627,7 @@ var I18N = {
 					"Albums run on a \"base project fee + additional adjustment fee\" model: the base covers direction-setting, style unification, and project management; deep changes beyond normal scope are billed as extras",
 					"Prefer not to run it as an album project? We can go single by single — album content, but \"one finished, one delivered\"",
 					"Album projects without a deposit are no longer accepted",
-					{ open: "For larger totals, the Daomen 20% member rate applies — no other discounts stack", closed: "Founding members keep 20% off mixing — no other discounts stack" }
+					"Album pricing is confirmed on enquiry — the Daomen member rate and other discounts do not apply"
 				]
 			},
 			{
@@ -2879,11 +2879,11 @@ var I18N = {
 			depositNoteNew: "첫 주문 7:3: 첫 주문 할인 적용 시 계약금 70%로 착수, 납품 시 잔금 30% 결제.",
 			memberFastNote: "20% 할인은 표준 가격에만 적용되며, 긴급 요금은 할인 대상이 아닙니다.",
 			memberTitle: "刀门 회원가", memberHelp: "刀门 멤버십 자세히 보기", memberSub: "믹싱·프로듀서 20% 할인 · 패스트 레인 · 평생", memberLine: "刀门 회원 · 20% 할인",
-			memberFee: 20000, memberCap: 60000, memberCapTag: " · 최대 ₩60,000", memOnLine: "刀门 회원 적용 중 · 20% 할인 · {d} 납품",
+			memberFee: 20000, memberCap: 60000, memberCapTag: " · 곡당 최대 ₩60,000", memOnLine: "刀门 회원 적용 중 · 20% 할인 · {d} 납품",
 			memOff: "회원이 아닙니다 ›", memAlready: "창립 회원 ›",
 			memberPerNote: "할인은 보컬별로 적용되며 비회원에게는 영향이 없습니다.",
 			mState0: "비회원", mState1: "창립 회원", mState2: "지금 가입", joinLine: "刀门 가입",
-			memClosedNote: "刀门 가입이 마감되었습니다. 이미 가입하신 창립 회원은 믹싱 20% 할인과 패스트 레인이 평생 유지됩니다. 2027년 1월 1일부터 주문 1건당 회원 할인은 최대 ₩60,000입니다.",
+			memClosedNote: "刀门은 이제 ChefDao의 초대로만 가입할 수 있습니다. 이미 가입하신 창립 회원은 믹싱 20% 할인과 패스트 레인이 평생 유지됩니다. 2027년 1월 1일부터 회원 할인은 곡당 최대 ₩60,000입니다. 앨범 프로젝트는 문의 후 확정되며 회원가가 적용되지 않습니다.",
 			pbYesMain: "{fee} 가입, 이번 주문에서 {save} 절약",
 			pbYesSub: "평생 20% 할인 · <span class=\"qb-hl\">납품 {fast} 단축</span> · 탭하여 가입 ›",
 			pbNoMain: "{fee} 가입, <span class=\"qb-hl\">납품 {fast} 단축</span>",
@@ -3066,12 +3066,12 @@ var I18N = {
 					{ num: "01", main: "₩20,000 / 1인", sub: "刀门 가입" }
 				],
 				joinClosedLabel: "가입",
-				joinClosedMain: "마감",
-				joinClosedSub: "刀门은 더 이상 신규 회원을 받지 않습니다. 창립 회원의 모든 혜택은 평생 유지됩니다.",
+				joinClosedMain: "초대 전용",
+				joinClosedSub: "신규 회원은 ChefDao의 초대로만 가입하며, 신청은 받지 않습니다. 창립 회원의 모든 혜택은 평생 유지됩니다.",
 				perksLabel: "창립 회원 혜택",
 				perks: [
 					{ t: "패스트 레인", d: "표준 10–12 영업일 → 창립 회원 <strong>6–9 영업일</strong>, 최단 일주일. 한 주문에 창립 회원이 한 명만 있어도 전체가 빨라집니다." },
-					{ t: "믹싱 평생 20% 할인", d: "믹싱 표준 납품가와 프로듀서 비용에 평생 20% 할인 (레코딩 제외; 긴급 요금은 할인 미적용). 위 견적 계산기에서 창립 회원으로 표시하면 미리 볼 수 있습니다." },
+					{ t: "믹싱 평생 20% 할인", d: "믹싱 표준 납품가와 프로듀서 비용에 평생 20% 할인 (레코딩 제외; 긴급 요금은 할인 미적용). 2027년 1월 1일부터 회원 할인은 곡당 최대 ₩60,000입니다. 앨범 프로젝트는 문의 후 확정되며 회원가가 적용되지 않습니다. 위 견적 계산기에서 창립 회원으로 표시하면 미리 볼 수 있습니다." },
 					{ t: "지속적인 인사이트", d: "최신 레코딩·믹싱 테크닉, 엔지니어링 사고방식, 실전 경험을 정기 업데이트." },
 					{ t: "주간 작품 피드백", d: "매주 1회, 빠짐없이. 연습 작품, 데모, 발매 싱글, 커머셜 프로젝트 모두 환영." }
 				]
@@ -3220,7 +3220,7 @@ var I18N = {
 					"앨범은 '기본 프로젝트 비용 + 추가 조정 비용' 방식: 기본 비용은 방향 설정·스타일 통일·프로젝트 관리에 쓰이고, 일반 범위를 넘는 심층 조정은 추가 비용으로 정산됩니다",
 					"앨범 방식이 싫으시면 싱글 방식으로도 가능 — 앨범 콘텐츠를 '한 곡 완성, 한 곡 납품'으로 진행",
 					"계약금 없는 앨범 프로젝트는 더 이상 받지 않습니다",
-					{ open: "금액이 큰 경우 刀门 회원 20% 할인만 적용되며, 다른 할인은 중복되지 않습니다", closed: "창립 회원은 믹싱 20% 할인이 유지되며, 다른 할인은 중복되지 않습니다" }
+					"앨범 가격은 문의 후 확정되며, 刀门 회원가와 다른 할인은 적용되지 않습니다"
 				]
 			},
 			{
