@@ -1082,7 +1082,7 @@ function renderHome() {
   if ($('a2hs')) $('a2hs').onclick = a2hsSheet;
   if ($('copyKey')) $('copyKey').onclick = () => navigator.clipboard.writeText(KEY).then(() => toast('已复制，到手机韩语 App 底部点「连接同步」粘贴'), () => sheet(`<h3>同步码</h3><p class="ko" style="word-break:break-all;user-select:all;font-size:15px">${esc(KEY)}</p>`));
 }
-// ───────── 今天的几步（第 1 步固定是测试）：按顺序做，做完一步自动接下一步 ─────────
+// ───────── 今天的几步（前两步固定是单词、听力）：按顺序做，做完一步自动接下一步 ─────────
 const WGOAL = 30;
 function mAdd(sec) { const t = today(); if (!ST.mDay || ST.mDay.d !== t) ST.mDay = { d: t, s: 0 }; ST.mDay.s += Math.min(sec, 1800); }   // 今天学了多久（单组最多算 30 分钟，挂机不算）
 const mToday = () => ST.mDay && ST.mDay.d === today() ? Math.round(ST.mDay.s / 60) : 0;
@@ -1093,10 +1093,11 @@ function planSteps() {
   let x;
   if (wt) { const v = typeStats()[wt]; x = { name: '专项：' + short(wt), why: `最近 ${v.n} 题只对 ${v.ok} 题，错得最多，先看方法再刷`, go: () => start('type-' + wt, buildType(wt)) }; }
   else { const s = p ? p.weak : 'R', o = s === 'L' ? 'R' : 'L', d = p ? p[o].II - p[s].II : 0; x = { name: '补' + SEC[s] + ' · 8 题', why: d > 0 ? `${SEC[s]}比${SEC[o]}低 ${d} 分，补它涨分最快` : `${SEC[s]}是现在最拖分的一项`, go: () => start('sec-' + s, buildSec(s, 8)) }; }
-  return [   // 12-04 用户定：每天第一件事先做一套测试，后面的「补弱项」按它的结果挑
+  return [   // 12-22 用户定：单词和听力放最前，再做测试；最后的「补弱项」按测试结果挑
+    { k: 'w', name: '刷词 ' + WGOAL + ' 个', why: ws.due ? `${ws.due} 个词到期，今天不复习就会忘` : '新词加复习，先把脑子热起来', cur: Math.min(wn, WGOAL), need: WGOAL, min: 5, go: wdStart },
+    { k: 'l', name: '听力 · 6 题', why: '趁脑子清醒先练耳朵，戴上耳机', cur: Math.min(pd.l || 0, 1), need: 1, min: 4, go: () => start('sec-L', buildSec('L', 6)) },
     { k: 's', name: '每日测试 · TOPIK II 10 题', why: '听力 4 + 阅读 6，大部分是你现在能做的，最后 2 道是 TOPIK 真题短题；做完更新预测分', cur: Math.min(pd.s, 1), need: 1, min: 10, go: startTest },
     tyStep(),
-    { k: 'w', name: '刷词 ' + WGOAL + ' 个', why: ws.due ? `${ws.due} 个词到期，今天不复习就会忘` : '新词加复习，先把脑子热起来', cur: Math.min(wn, WGOAL), need: WGOAL, min: 5, go: wdStart },
     ...(GR().length ? [(() => { const g = gNext(), r = g && (ST.gm || {})[g.id]; return { k: 'g', name: g ? '3 级语法：' + g.name : '3 级语法 · 复习', why: g ? (r ? `上次 ${r}，七成对过关` : g.zh + ' · TOPIK II 必考') : '10 个语法都过了，随机复习一课', cur: Math.min(pd.g || 0, 1), need: 1, min: 5, go: () => start('gram', buildGram()) }; })()] : []),
     { k: 'wr', name: '写作模板 · 4 题', why: wrWhy(), cur: Math.min(pd.wr || 0, 1), need: 1, min: 6, go: () => start('write', buildWrite()) },
     { k: 'x', ...x, cur: Math.min(pd.x, 1), need: 1, min: 5 }
@@ -2041,6 +2042,7 @@ function finish() {
   const L2 = lvInfo(ST.xp), goalHit = dayBefore < ST.goal && ST.dayXp >= ST.goal, lvUp = L2.lv > lvBefore;
   if (S.partial) { if (S.mode === 'real') { const r0 = S.items[0].rr, k = r0.n + ':' + r0.c; ST.rpos = ST.rpos || {}; ST.rpos[k] = [...new Set((ST.rpos[k] || []).concat(Object.keys(S.first).filter(id => id.startsWith('RR:')).map(id => +id.split(':')[2])))]; } }   // 中途退出：不算完成这一步
   else if (S.mode === 'daily' || S.mode === 'study' || S.mode === 'test') { ST.dailyDone = DAILY.date; pDay().s++; }
+  else if (S.mode === 'sec-L' && !pDay().l) pDay().l = 1;   // 当天第一组听力算「听力」这一步，之后的才算补弱项
   else if (/^(sec|type)-/.test(S.mode)) pDay().x++;
   else if (S.mode === 'write') pDay().wr = (pDay().wr || 0) + 1;
   else if (S.mode === 'gram') {
