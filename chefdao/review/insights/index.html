@@ -539,7 +539,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261222.2151';
+const BUILD = '261223.0625';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1025,7 +1025,7 @@ function render() {
   if (tc) tc.onclick = e => { if (e.target.dataset.s2 !== undefined) { song = e.target.dataset.s2; ver = ''; render(); } };
   const vc = document.getElementById('vchips');
   if (vc) vc.onclick = e => { if (e.target.dataset.v !== undefined) { ver = e.target.dataset.v; render(); } };
-  const fc = document.getElementById('fchips'); if (fc) fc.onclick = e => { const b = e.target.closest('button[data-fk]'); if (b) { FK = b.dataset.fk; store.set('insights:fk', FK); render(); } };
+  const fc = document.getElementById('fchips'); if (fc) fc.onclick = e => { const b = e.target.closest('button[data-fk]'); if (b) { FK = b.dataset.fk; store.set('insights:fk', FK); FSEEN.clear(); render(); } };
   const fm = document.getElementById('fmore'); if (fm) fm.onclick = () => { fm.textContent = '读取中…'; loadFeed(true); };
   const lc = document.getElementById('lchips');
   if (lc) lc.onclick = e => { if (e.target.dataset.l !== undefined) { lis = e.target.dataset.l; render(); } };
@@ -1119,13 +1119,16 @@ function listenItem(f, now) {
 const KN = { listen: '审听', price: '价格页', home: '主页', order: '下单', chat: '聊天', beat: '伴奏', demo: 'Demo', inbox: 'inbox', survey: '问卷', promo: '优惠码', preset: '预设' };
 const KSTRONG = new Set(['order', 'chat', 'demo', 'inbox', 'survey', 'promo']);
 let FEED = null, FK = store.get('insights:fk') || '', FMORE = false, FBUSY = false;
+const FSEEN = new Map();   // 卡片第一次出现的时间：入场动画只播一次，自动刷新重画时接着播或不播
 async function loadFeed(more) {
   if (!KEY || FBUSY) return; FBUSY = true;
   try {
     const before = more && FEED && FEED.length ? FEED[FEED.length - 1].ts : 0;
     const j = await api('/radm/feed?limit=80' + (before ? '&before=' + before : ''));
     const got = j.items || [];
-    FEED = more ? (FEED || []).concat(got) : got; FMORE = !!j.more;
+    // 刷新只拿最新一页：和手里的旧列表接得上，就把已经翻出来的更早部分留着（接不上说明中间有缺口，重新翻）
+    const end = got.length ? got[got.length - 1].ts : 0, old = !more && j.more && FEED && FEED.length && FEED[0].ts >= end ? FEED.filter(x => x.ts < end) : [];
+    FEED = more ? (FEED || []).concat(got) : got.concat(old); if (!old.length) FMORE = !!j.more;
   } catch (e) { if (!FEED) FEED = []; }
   FBUSY = false; if (tab === 'feed') render();
 }
@@ -1147,6 +1150,12 @@ function feedItem(x, now) {
   return `<div class="item">${av}<div class="body"><div class="who">${x.lid ? who(x.lid, '访客') : '<b>' + esc(lab) + '</b>'}<time>${when(x.ts, now)}</time></div>${sub ? `<div class="dev">${esc(sub)}</div>` : ''}
     <${tag} class="acc${KSTRONG.has(x.k) ? ' v' : ''}"${url ? ` href="${url}" target="_blank" rel="noopener"` : ''}><span>${esc(lab)}</span><b>${esc(x.t)}</b>${url ? '<i class="go" aria-hidden="true">↗</i>' : ''}${x.s ? `<em>${esc(x.s)}</em>` : ''}</${tag}></div></div>`;
 }
+function feedIn(html, x, i, now) {
+  const r = x.f && x.f.g ? x.f.g[0].sid : x.f ? (x.f.ev || x.f.acc).lid + '|' + x.ts : x.lid + '|' + x.ts + '|' + x.t, k = x.k + '|' + r;
+  if (!FSEEN.has(k)) FSEEN.set(k, now + Math.min(i, 12) * 30);
+  const d = FSEEN.get(k) - now;
+  return d < -350 ? html : html.replace('<div class="item">', `<div class="item fi" style="animation-delay:${d}ms">`);
+}
 function renderFeed() {
   if (!data && FEED === null) return '<div class="msg">正在读取…</div>';
   if (FEED === null) { loadFeed(); return '<div class="msg">正在读取…</div>'; }
@@ -1165,7 +1174,7 @@ function renderFeed() {
   }
   return `<div class="chips fchips" id="fchips"><button data-fk="" class="${FK ? '' : 'on'}">全部 ${all.length}</button>${ks.map(k => `<button data-fk="${k}" class="${FK === k ? 'on' : ''}">${KN[k]} ${cnt[k]}</button>`).join('')}</div>
   ${people.length > 1 ? `<div class="chips" id="lchips"><button data-l="" class="${lis ? '' : 'on'}">所有听众</button>${people.map(([k, n]) => `<button data-l="${esc(k)}" class="${lis === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>` : ''}
-  <div class="feed ffeed">${list.length ? list.map((x, i) => feedItem(x, now).replace('<div class="item">', `<div class="item fi" style="animation-delay:${Math.min(i, 12) * 30}ms">`)).join('') : '<div class="empty">这段时间还没有动态</div>'}</div>
+  <div class="feed ffeed">${list.length ? list.map((x, i) => feedIn(feedItem(x, now), x, i, now)).join('') : '<div class="empty">这段时间还没有动态</div>'}</div>
   ${FMORE ? `<button class="upbtn" id="fmore">${FBUSY ? '读取中…' : '加载更早的动态'}</button>` : ''}`;
 }
 
