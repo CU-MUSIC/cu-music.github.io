@@ -1666,7 +1666,7 @@ var I18N = {
 			djCheaper: "感觉太慢？加入刀门 · 这天的加急费降到 +{r}%",
 			djSub: "会员优先排期，本单立省 {s} · 点此加入 ›",
 			laneStdGhost: "{n} · 当前不可选",
-			laneFast: "刀门会员走加速通道，{m}交付，比标准快整整一周；",
+			laneFast: "刀门会员走加速通道，{m}交付，比标准快 {g} 个工作日；",
 			laneNote: "标准 {n}（只休周日，一周按 6 个工作日算）。具体交付日看日历上的蓝框。{fastline}同一单里有一位会员，整单都加速。<br><br>工期自「素材齐全且方向确认版通过」当日起算，非自付定金起算。<br><br>指定更早的交付日期即按紧急度计加急费，越近越高；3 天内请微信确认。",
 			rushName: "加急费", laneSpecSub: "选具体日期 · 现算",
 			laneDatePrompt: "选择期望交付日期，自动计算加急费。",
@@ -2271,7 +2271,7 @@ var I18N = {
 			djCheaper: "Too slow? Join Daomen — rush drops to +{r}% on this date",
 			djSub: "Members get scheduling priority. Saves {s} on this order · tap to join ›",
 			laneStdGhost: "{n} · unavailable now",
-			laneFast: "Daomen members take the fast lane — delivery in {m}, a full week ahead of standard; ",
+			laneFast: "Daomen members take the fast lane — delivery in {m}, {g} working days ahead of standard; ",
 			laneNote: "Standard turnaround {n} (closed Sundays; a week counts as 6 working days). The outlined days on the calendar are the delivery window. {fastline}one member on the order moves the whole order up.<br><br>The clock starts the day the material is complete and the direction check is signed off, not the day the deposit lands.<br><br>An earlier date adds a rush fee that scales with urgency: the closer, the higher. Under 3 days, message to confirm.",
 			rushName: "Rush fee", laneSpecSub: "Pick a date · auto-priced",
 			laneDatePrompt: "Choose a target delivery date. The rush fee is calculated automatically.",
@@ -2864,7 +2864,7 @@ var I18N = {
 			djCheaper: "너무 느리신가요? 刀门 가입 시 이 날짜의 긴급 요금이 +{r}%로 내려갑니다",
 			djSub: "회원 우선 배정 · 이 주문에서 {s} 절약 · 탭하여 가입 ›",
 			laneStdGhost: "{n} · 현재 선택 불가",
-			laneFast: "刀门 회원은 패스트 레인 — {m} 납품으로 표준보다 정확히 일주일 빠릅니다; ",
+			laneFast: "刀门 회원은 패스트 레인 — {m} 납품으로 표준보다 영업일 기준 {g}일 빠릅니다; ",
 			laneNote: "표준 {n}(일요일 휴무, 1주 = 영업일 6일). 정확한 납품일은 달력의 테두리 표시를 확인해 주세요. {fastline}한 주문에 회원이 한 명만 있어도 전체가 빨라집니다.<br><br>기간은 소스가 완비되고 방향 확인본이 승인된 날부터 산정되며, 계약금 입금일 기준이 아닙니다.<br><br>더 이른 날짜를 지정하면 긴급도에 따라 요금이 붙고, 가까울수록 높아집니다. 3일 이내는 문의해 주세요.",
 			rushName: "긴급 요금", laneSpecSub: "날짜 선택 · 자동 계산",
 			laneDatePrompt: "희망 납품일을 선택하면 긴급 요금이 자동 계산됩니다.",
@@ -4750,7 +4750,7 @@ function renderQuoteBuilder() {
 				: '';
 			laneBody += '<div class="qb-date">' + qbCalHtml(q) + '<div class="' + cls + '">' + info + '</div>' + joinHtml + okBtn + '</div>';
 		}
-		var fastLine = q.laneFast.replace("{m}", qbMemWeekLabel(q));
+		var fastLine = q.laneFast.replace("{m}", qbMemWeekLabel(q)).replace("{g}", (SCHEDULE.stdMax - SCHEDULE.memberMax) + "–" + (SCHEDULE.stdMin - SCHEDULE.memberMin));
 		html += qbRow("lane", idx.lane, q.laneLabel, laneBody, "", q.hints.lane, q.laneNote.replace("{n}", qbStdWeekLabel(q)).replace("{fastline}", fastLine));
 	}
 
