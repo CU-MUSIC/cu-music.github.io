@@ -61,7 +61,7 @@
     } catch (e) {}
     ploading = false; if (G.tab === 'rec' && !G.typing()) G.render();
   }
-  const KN = { edit: '编辑', mix: '混音', rev: '改稿' }, WDN = ['日', '一', '二', '三', '四', '五', '六'];
+  const KN = { edit: '编辑', mix: '混音', rev: '修改' }, WDN = ['日', '一', '二', '三', '四', '五', '六'];
   const short = t => String(t || '').replace(/^\d+\.\s*/, '');
   function planHtml() {
     if (!PD) return `<div class="pl"><div class="pl-h"><b>混音经纪人</b><span>${ploading ? '正在排…' : '没读到排期'}</span></div></div>`;
