@@ -447,6 +447,10 @@ async function open(pw, key) {
     const ad = document.createElement('a'); ad.className = 'addtr'; ad.textContent = '＋ 加曲目 · 或直接把音频拖进来'; ad.href = '/chefdao/review/insights/#up=' + slug; ad.target = '_top';
     document.getElementById('list').appendChild(ad);
     dropAdd();
+    if (!cvw && P.tracks.filter(t => t.dur > 0 && !t.locked).length > 1) {   // 母带对比：整张的频响曲线叠在一起（tonal.js）
+      const tb = document.createElement('div'); document.getElementById('list').appendChild(tb);
+      const tj = document.createElement('script'); tj.src = '../tonal.js?v=20261222a';
+      tj.onload = () => window.cuTonal({ tracks: P.tracks.filter(t => t.dur > 0 && !t.locked), song: epSong, plain: (t, x) => epPlain(t, x.S, x.v), lib: epLib, mount: el => tb.replaceWith(el) }); document.head.appendChild(tj); }
     progPanel(); try { calMount(true); } catch (e) {} payPanel(); dlPanel();
     const sc = document.createElement('script'); sc.src = '../ownstats.js?v=20261219a';
     sc.onload = () => window.cuListenStats({ api: API, key: ls.get('insights:key'), slugs: P.tracks.map(t => t.slug), tracks: P.tracks.map(t => ({ slug: t.slug, artist: t.artist })), title: P.title, mount: el => document.getElementById('list').appendChild(el) });
@@ -516,15 +520,22 @@ function epCtx() {   // 第一次点播放时建（手机要在点击里建 / �
   if (EP.ctx.state === 'suspended') EP.ctx.resume().catch(() => {});
   return EP.ctx;
 }
+async function epSong(t) {   // 歌的信息 + 最新版本（不算 REF）
+  const j = await (await fetch(API + '/rs?s=' + t.slug + '&tok=' + tok, { cache: 'no-store', headers: ls.get('insights:key') ? { Authorization: 'Bearer ' + ls.get('insights:key') } : {} })).json();
+  if (!j.ok) throw new Error('song'); const S = j.song, v = S.versions.filter(x => !/^REF[23]?$/.test(x.ver)).pop(); if (!v) throw new Error('empty');
+  return { S, v };
+}
+async function epPlain(t, S, v) {   // 下载 + 解密，→ 原始音频文件
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(ls.get('review:pw:' + t.slug) || 'cu-open'), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: ub64(S.salt), iterations: S.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const au = await (await fetch(v.audio.startsWith('/') ? API + v.audio : v.audio)).arrayBuffer();
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(au, 0, 12) }, key, new Uint8Array(au, 12));
+  plain.key = key; return plain;
+}
 async function epFetch(t) {   // → { url 解密后的音频, plain, ver, title, wk 统计钥匙, dur }
   if (EP.pre[t.slug]) return EP.pre[t.slug];
   return EP.pre[t.slug] = (async () => {
-    const j = await (await fetch(API + '/rs?s=' + t.slug + '&tok=' + tok, { cache: 'no-store', headers: ls.get('insights:key') ? { Authorization: 'Bearer ' + ls.get('insights:key') } : {} })).json();
-    if (!j.ok) throw new Error('song'); const S = j.song, v = S.versions.filter(x => !/^REF[23]?$/.test(x.ver)).pop(); if (!v) throw new Error('empty');
-    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(ls.get('review:pw:' + t.slug) || 'cu-open'), 'PBKDF2', false, ['deriveKey']);
-    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: ub64(S.salt), iterations: S.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    const au = await (await fetch(v.audio.startsWith('/') ? API + v.audio : v.audio)).arrayBuffer();
-    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(au, 0, 12) }, key, new Uint8Array(au, 12));
+    const { S, v } = await epSong(t), plain = await epPlain(t, S, v), key = plain.key;
     let wk = ''; try { if (S.wkey) wk = new TextDecoder().decode(await dec(key, S.wkey)); } catch (e) {}
     return { url: URL.createObjectURL(new Blob([plain], { type: v.mime || 'audio/mp4' })), plain, ver: v.ver, title: S.title, wk, dur: v.duration || t.dur,
       lu: v.lufs, lus: S.versions.filter(x => !/^REF[23]?$/.test(x.ver)).map(x => x.lufs).filter(Number.isFinite) };
