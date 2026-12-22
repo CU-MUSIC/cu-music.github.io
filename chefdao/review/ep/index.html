@@ -243,7 +243,7 @@ function pjErr(k) {
 }
 // 申请制项目：客户填 ID 提交申请，等你批准；批准后这页自动进入（每 6 秒问一次）
 const apDevice = () => { const x = navigator.userAgent; return (/iPhone|iPad/.test(x) ? 'iPhone' : /Android/.test(x) ? '安卓' : /Mac/.test(x) ? 'Mac' : /Windows/.test(x) ? 'Windows' : '设备') + (/MicroMessenger/i.test(x) ? ' · 微信' : /xhsdiscover|XiaoHongShu/i.test(x) ? ' · 小红书' : /aweme|douyin/i.test(x) ? ' · 抖音' : ''); };
-const SHOW_THIRD_FEE = false;   // 第三方试听加收 20% 的说明：先不显示，要显示时改成 true
+const SHOW_THIRD_FEE = true;   // 第三方试听加收 20% 的说明：2026-12-22 起公开
 function approvalGate(info) {
   const name0 = ls.get('review:name') || ls.get('review:ap:name') || '', st = info.state;   // 之前自己填过艺名的，直接带入
   const cover = ' style="background-image:url(/chefdao/assets/dao-cover.png);filter:blur(10px) brightness(.7);transform:scale(.96)"';   // 没批准：只显示公司封面并模糊，不露项目
