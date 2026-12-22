@@ -537,7 +537,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261222.1440';
+const BUILD = '261222.1441';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -792,7 +792,7 @@ document.addEventListener('click', e => {
 });
 { const fnv = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
   // 页面可能是 service worker 给的上次缓存：直接比较线上的 BUILD 和正在跑的 BUILD
-  const sig = async () => { try { const m = /const BUILD = '261222.1440']+)'/.exec(await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text()); return m ? m[1] : null; } catch (e) { return null; } };
+  const sig = async () => { try { const m = /const BUILD = '([^']+)'/.exec(await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text()); return m ? m[1] : null; } catch (e) { return null; } };
   const base = BUILD; void fnv; setTimeout(() => check(), 2500);
   const check = async () => { if (document.visibilityState !== 'visible' || base === null || document.getElementById('newver')) return; const s = await sig();
     if (s !== null && s !== base && !typing() && !document.querySelector('.rp')) { location.reload(); return; }   // 没在打字、没开着年度总结：直接换新版
