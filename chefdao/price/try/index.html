@@ -1225,6 +1225,19 @@ body{padding-bottom:70px}
 :root[data-pal="accent"] .qb-payback{animation:none;background:var(--surface);border-color:var(--border-hover);box-shadow:none}
 :root[data-pal="accent"] :is(.qb-pb-main,.qb-payback .qb-hl){color:var(--text-primary)}
 :root[data-pal="accent"] .qbo-sheet button:is([onclick*="romo"],[id*="romo"],[class*="romo"]){background:none;border-color:var(--border-hover);color:var(--text-primary)}
+
+/* 次级页：更多服务 / 流程与常见问题 */
+.v-home:not(.v-more) .p-more,.v-home:not(.v-info) .p-info,.v-sub .p-home,.v-sub .hero,.v-sub #gate-survey,.v-sub #home-nav,.v-order #home-nav{display:none!important}
+.v-sub #ord-head{display:block!important;margin:14px 0 24px}.v-sub #ord-head h1{font-size:32px}.v-sub #ord-head p{max-height:none;opacity:1;margin-top:8px}
+.v-sub .top-bar{position:sticky;top:0;z-index:95;margin-bottom:14px;padding:calc(8px + env(safe-area-inset-top)) 0 8px;background:rgba(var(--veil),.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#home-nav{margin-top:28px;border-bottom:.5px solid var(--border);animation:vIn .42s var(--ease) both}
+#home-nav a{display:flex;align-items:center;gap:14px;padding:18px 0;border-top:.5px solid var(--border);color:var(--text-secondary);font-size:16px;line-height:1.55;text-decoration:none}
+#home-nav span{flex:1}#home-nav b{display:block;font-size:18px;font-weight:650;line-height:1.35;letter-spacing:-.01em;color:var(--text-primary);margin-bottom:4px}
+#home-nav i{flex:none;width:8px;height:8px;margin-right:4px;border:solid var(--text-primary);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);transition:transform .25s var(--ease)}
+#home-nav a:active i{transform:translateX(4px) rotate(45deg)}@media (hover:hover){#home-nav a:hover i{transform:translateX(4px) rotate(45deg)}}
+.v-info .p-info .cat-end{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){#home-nav,#home-nav i{animation:none;transition:none}}
+body.v-home{padding-bottom:0}.v-home .container{padding-bottom:0}.v-home footer{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -6822,21 +6835,26 @@ document.addEventListener("DOMContentLoaded", function() {
 <script>
 // ── 两个页面：首页（产品目录）和预约页（?order=mix / rec）──────────
 var VT = {
-	zh: { more: "了解", less: "收起", buy: "预约", from: " 起", mix: "预约混音", rec: "预约录音", mixS: "选好方案，马上看到报价。", recS: "选场地和时长，马上看到报价。",
+	zh: { nav: { more: ["更多服务", "编曲、人声预设、制作人、教学、刀门"], info: ["流程与常见问题", "从对方向到交付，修改、付款、文件"] },
+		more: "了解", less: "收起", buy: "预约", from: " 起", mix: "预约混音", rec: "预约录音", mixS: "选好方案，马上看到报价。", recS: "选场地和时长，马上看到报价。",
 		help: ["拿不定主意？", "发素材过来，听完配好报价单"], helpRec: ["拿不定主意？", "匿名一对一咨询"], home: "回到首页", wx: "微信咨询", done: "已复制微信号", chat: "匿名一对一咨询", dmX: "仅限邀请，会员权益照常",
 		d: { recording: "首尔棚内录制、监制、外派", mixing: "单曲混音，也可以只做母带", creation: "编曲、词曲全包", rappreset: "录完直接发抖音的人声预设", direction: "只把关方向，不动手制作", projectlead: "EP、专辑全程负责", course: "一对一，按自己的工程教", daomen: "会员混音 8 折", flow: "从对方向到交付，五步", faq: "修改、付款、文件、版权" }, faq: "常见问题",
 		fin: [["微信确认", "核对内容和档期，确认付款"], ["发送素材", "干声、伴奏、参考曲"], ["试听、修改、交付", "定稿后发送最终文件"]], finR: [["微信确认", "核对棚和时间，确认付款"], ["按时进棚", "带好伴奏和歌词"], ["取走文件", "录完整理导出"]] },
-	en: { more: "Details", less: "Close", buy: "Book", from: "+", mix: "Book mixing", rec: "Book recording", mixS: "Pick a plan and see the quote right away.", recS: "Pick a place and hours, see the quote right away.",
+	en: { nav: { more: ["More services", "Songwriting, vocal preset, direction, coaching, Daomen"], info: ["Process & FAQ", "From brief to delivery, revisions, payment, files"] },
+		more: "Details", less: "Close", buy: "Book", from: "+", mix: "Book mixing", rec: "Book recording", mixS: "Pick a plan and see the quote right away.", recS: "Pick a place and hours, see the quote right away.",
 		help: ["Not sure what to pick?", "Send the files and receive a prepared quote"], helpRec: ["Not sure what to pick?", "Anonymous 1:1 chat"], home: "Back to home", wx: "Ask on WeChat", done: "WeChat ID copied", chat: "Anonymous 1:1 chat", dmX: "By invitation; member benefits unchanged",
 		d: { recording: "Studio sessions in Seoul, vocal production, on-site", mixing: "Single mixes, or mastering only", creation: "Arrangement and songwriting", rappreset: "Vocal preset for posting demos", direction: "Creative direction only, no hands-on work", projectlead: "Full lead on EPs and albums", course: "One-on-one, on your own sessions", daomen: "20% off mixing for members", flow: "Five stages, from brief to delivery", faq: "Revisions, payment, files, rights" }, faq: "FAQ",
 		fin: [["Confirm on WeChat", "Scope, schedule and payment"], ["Send the files", "Dry vocals, instrumental, references"], ["Listen, revise, deliver", "Final files follow approval"]], finR: [["Confirm on WeChat", "Studio, time and payment"], ["Come to the session", "Bring the instrumental and lyrics"], ["Take the files home", "Sorted and exported after recording"]] },
-	ko: { more: "자세히", less: "접기", buy: "예약", from: "부터", mix: "믹싱 예약", rec: "녹음 예약", mixS: "플랜을 고르면 바로 견적이 나옵니다.", recS: "장소와 시간을 고르면 바로 견적이 나옵니다.",
+	ko: { nav: { more: ["더 많은 서비스", "편곡, 보컬 프리셋, 프로듀싱, 레슨, Daomen"], info: ["진행 과정 및 자주 묻는 질문", "방향 설정부터 납품, 수정, 결제, 파일"] },
+		more: "자세히", less: "접기", buy: "예약", from: "부터", mix: "믹싱 예약", rec: "녹음 예약", mixS: "플랜을 고르면 바로 견적이 나옵니다.", recS: "장소와 시간을 고르면 바로 견적이 나옵니다.",
 		help: ["고르기 어렵다면", "파일을 보내면 맞춤 견적서를 준비합니다"], helpRec: ["고르기 어렵다면", "익명 1:1 상담"], home: "처음으로", wx: "위챗 문의", done: "위챗 ID 복사됨", chat: "익명 1:1 상담", dmX: "초대 전용, 회원 혜택은 그대로",
 		d: { recording: "서울 스튜디오 녹음, 디렉팅, 출장", mixing: "싱글 믹싱, 마스터링만도 가능", creation: "편곡, 작사·작곡", rappreset: "데모 업로드용 보컬 프리셋", direction: "제작 없이 방향만 점검", projectlead: "EP·앨범 전 과정 담당", course: "본인 프로젝트로 배우는 1:1", daomen: "회원 믹싱 20% 할인", flow: "방향 설정부터 납품까지 5단계", faq: "수정, 결제, 파일, 저작권" }, faq: "자주 묻는 질문",
 		fin: [["위챗으로 확인", "내용, 일정, 결제 확인"], ["파일 전송", "드라이 보컬, 반주, 레퍼런스"], ["시청, 수정, 납품", "확정 후 최종 파일 전달"]], finR: [["위챗으로 확인", "스튜디오, 시간, 결제 확인"], ["녹음 당일", "반주와 가사 준비"], ["파일 수령", "녹음 후 정리하여 전달"]] }
 };
 function vt() { return VT[currentLang] || VT.zh; }
-var vNow = "", vKind = "mix", vOpen = {}, vHomeY = 0;
+var vNow = "", vKind = "mix", vOpen = { flow: true, faq: true }, vHomeY = 0;
+// 首页只放录音和混音母带；其余进次级页：more = 更多服务，info = 流程与常见问题
+function vPage(id) { return id === "recording" || id === "mixing" ? "home" : id === "flow" || id === "faq" ? "info" : "more"; }
 function vPrice(s) {
 	var t = I18N[currentLang], q = t.quote, f = vt().from, p = "";
 	try {
@@ -6863,7 +6881,7 @@ function vRow(sec, id, title, price) {
 	kids.forEach(function (k) { inr.appendChild(k); });
 	if (head) head.parentNode.removeChild(head);
 	vFold(inr, id); vEnd(inr, id, big);
-	b.appendChild(inr); sec.appendChild(row); sec.appendChild(b); sec.classList.add("in", big ? "big" : "small");
+	b.appendChild(inr); sec.appendChild(row); sec.appendChild(b); sec.classList.add("in", big ? "big" : "small", "p-" + vPage(id));
 }
 // 展开后的下一步：每一项都有一个出口
 function vEnd(inr, id, big) {
@@ -6912,10 +6930,11 @@ function vCatalog() {
 	var bk = document.getElementById("svc-booking"); if (bk) bk.classList.add("in");
 }
 function vHead() {
-	var t = vt(), rec = vKind === "rec", h = rec ? t.helpRec : t.help;
-	document.getElementById("ord-head").innerHTML = '<h1>' + (rec ? t.rec : t.mix) + '</h1><p>' + (rec ? t.recS : t.mixS) + '</p>';
+	var t = vt(), rec = vKind === "rec", sub = t.nav[vNow], h = rec ? t.helpRec : t.help;
+	document.getElementById("ord-head").innerHTML = '<h1>' + (sub ? sub[0] : rec ? t.rec : t.mix) + '</h1><p>' + (sub ? sub[1] : rec ? t.recS : t.mixS) + '</p>';
+	document.getElementById("home-nav").innerHTML = ["more", "info"].map(function (k) { return '<a href="?p=' + k + '" onclick="return vGo(event,\'' + k + '\')"><span><b>' + t.nav[k][0] + '</b>' + t.nav[k][1] + '</span><i></i></a>'; }).join("");
 	document.getElementById("ord-help").innerHTML = '<span><b>' + h[0] + '</b>' + h[1] + '</span><i style="font-style:normal">→</i>';
-	if (vNow === "order") document.getElementById("back-link").textContent = I18N[currentLang].back.replace(/(←\s*).*/, "$1" + t.home);
+	if (vNow !== "home") document.getElementById("back-link").textContent = I18N[currentLang].back.replace(/(←\s*).*/, "$1" + t.home);
 }
 function vHelp() {
 	if (vKind === "rec") { location.href = "/chat/"; return; }
@@ -6923,9 +6942,9 @@ function vHelp() {
 }
 function vShow(v, kind) {
 	var was = vNow, B = document.body;
-	if (was === "home" && v === "order") vHomeY = window.scrollY;
+	if (was === "home" && v !== "home") vHomeY = window.scrollY;
 	vNow = v; if (kind) vKind = kind;
-	B.classList.toggle("v-home", v === "home"); B.classList.toggle("v-order", v === "order");
+	B.classList.toggle("v-home", v !== "order"); B.classList.toggle("v-sub", !!vt().nav[v]); B.classList.toggle("v-more", v === "more"); B.classList.toggle("v-info", v === "info"); B.classList.toggle("v-order", v === "order");
 	B.classList.remove("v-in"); void B.offsetWidth; B.classList.add("v-in");
 	document.getElementById("back-link").textContent = I18N[currentLang].back;
 	vHead();
@@ -6939,43 +6958,49 @@ function vState(kind) {
 	qbVia = kind === "rec" ? "rec" : qbEdit ? "edit" : link ? "link" : "";
 	qbFocusShown = null; qbFocusDir = 1;
 }
+// 记住离首页几步，「回到首页」一次退到底
+function vPush(url) { history.pushState({ v: ((history.state && history.state.v) || 0) + 1 }, "", url); }
+function vGo(e, k) { if (e.metaKey || e.ctrlKey || e.shiftKey) return true; vHomeY = window.scrollY; vPush(location.pathname + "?p=" + k); vShow(k); return false; }
+function vSubOf() { var m = location.search.match(/[?&]p=(more|info)\b/), h = location.hash.match(/^#svc-(\w+)/), p = h && (h[1] === "faq" || document.getElementById("svc-" + h[1])) && vPage(h[1]); return m ? m[1] : p && p !== "home" ? p : ""; }
 function vUrl(kind) { return location.pathname + (kind ? "?order=" + kind : ""); }
 bookGo = function (kind) {
 	kind = kind === "rec" ? "rec" : "mix";
+	if (!qbEdit) vPush(vUrl(kind));
 	vState(kind); vShow("order", kind); renderQuoteBuilder(); vHead();
-	if (!qbEdit) history.pushState({ v: 1 }, "", vUrl(kind));
 	window.scrollTo({ top: 0, behavior: "instant" });
 };
 entryGo = function (target) { if (/^book-/.test(target)) bookGo(target.slice(5)); };
 function vHome() {
-	if (history.state && history.state.v) { history.back(); return; }
+	if (history.state && history.state.v) { history.go(-history.state.v); return; }
 	history.replaceState(null, "", vUrl()); vShow("home");
 }
 window.addEventListener("popstate", function () {
 	var m = location.search.match(/order=(mix|rec)/);
 	if (document.getElementById("qbo")) qbOrderClose();
-	if (m) { vState(m[1]); vShow("order", m[1]); renderQuoteBuilder(); } else if (!/q=/.test(location.hash)) vShow("home");
+	if (m) { vState(m[1]); vShow("order", m[1]); renderQuoteBuilder(); } else if (!/q=/.test(location.hash)) vShow(vSubOf() || "home");
 });
 var vScroll0 = qbScrollTo;
 qbScrollTo = function (id) {
 	if (id !== "svc-booking") return vScroll0(id);
-	if (vNow !== "order") { vShow("order", "mix"); history.pushState({ v: 1 }, "", vUrl("mix")); } else window.scrollTo({ top: 0, behavior: "smooth" });
+	if (vNow !== "order") { vPush(vUrl("mix")); vShow("order", "mix"); } else window.scrollTo({ top: 0, behavior: "smooth" });
 };
 var vRender0 = render, vFirst = true;
 render = function (lang) {
 	var m = location.search.match(/order=(mix|rec)/), h = location.hash.match(/^#svc-(\w+)/);
+	if (vFirst && h && h[1] === "booking") m = [0, "mix"];
 	if (vFirst) {
 		var c = document.querySelector(".container"), sv = document.getElementById("services-container");
 		var hd = document.createElement("div"); hd.id = "ord-head"; c.insertBefore(hd, sv);
 		var hp = document.createElement("button"); hp.id = "ord-help"; hp.type = "button"; hp.onclick = vHelp; c.insertBefore(hp, sv.nextSibling);
+		var nv = document.createElement("nav"); nv.id = "home-nav"; c.insertBefore(nv, c.querySelector("footer"));
 		c.insertBefore(document.getElementById("gate-survey"), c.querySelector("footer"));
-		document.getElementById("back-link").addEventListener("click", function (e) { if (vNow === "order") { e.preventDefault(); if (!qbEdit) vHome(); } });
+		document.getElementById("back-link").addEventListener("click", function (e) { if (vNow !== "home") { e.preventDefault(); if (!qbEdit) vHome(); } });
 		if (m && !/q=/.test(location.hash)) vState(m[1]);
 		if (h) vOpen[h[1]] = true;
 	}
 	vRender0(lang); vCatalog();
 	var fc = document.querySelector(".floating-cta"), ft = document.querySelector(".container footer"); if (fc.nextElementSibling !== ft) ft.parentNode.insertBefore(fc, ft);
-	if (vFirst) { vFirst = false; vShow(m || /q=/.test(location.hash) || qbEdit ? "order" : "home", m ? m[1] : "mix"); }
+	if (vFirst) { vFirst = false; vShow(m || /q=/.test(location.hash) || qbEdit ? "order" : vSubOf() || "home", m ? m[1] : "mix"); }
 	else vHead();
 };
 // 下单完成：铺满整页，写清下了什么、接下来三步，出口只有「回到首页」
@@ -6986,7 +7011,7 @@ function vFin() {
 	d.innerHTML = '<div class="fin-o"><span>' + qbOrderEsc(L.plan || "") + '</span><b>' + (tot ? sy + Number(tot).toLocaleString("en-US") : "") + '</b></div><ol class="fin-s">'
 		+ (vKind === "rec" && !qbMO ? t.finR : t.fin).map(function (r) { return '<li><span><b>' + r[0] + '</b>' + r[1] + '</span></li>'; }).join("") + '</ol>';
 	sub.parentNode.insertBefore(d, sub.nextSibling);
-	var x = sh.querySelector('[onclick="qbOrderClose()"]'); if (x) { x.textContent = t.home; x.removeAttribute("onclick"); x.onclick = function () { qbOrderClose(); vHomeY = 0; if (vNow === "order") vHome(); else window.scrollTo({ top: 0, behavior: "smooth" }); }; }
+	var x = sh.querySelector('[onclick="qbOrderClose()"]'); if (x) { x.textContent = t.home; x.removeAttribute("onclick"); x.onclick = function () { qbOrderClose(); vHomeY = 0; if (vNow !== "home") vHome(); else window.scrollTo({ top: 0, behavior: "smooth" }); }; }
 	o.classList.add("fin"); sh.scrollTop = 0;
 }
 </script>
