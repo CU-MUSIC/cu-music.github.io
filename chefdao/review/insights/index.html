@@ -537,7 +537,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261222.1432';
+const BUILD = '261222.1440';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -792,7 +792,7 @@ document.addEventListener('click', e => {
 });
 { const fnv = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
   // 页面可能是 service worker 给的上次缓存：直接比较线上的 BUILD 和正在跑的 BUILD
-  const sig = async () => { try { const m = /const BUILD = '([^']+)'/.exec(await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text()); return m ? m[1] : null; } catch (e) { return null; } };
+  const sig = async () => { try { const m = /const BUILD = '261222.1440']+)'/.exec(await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text()); return m ? m[1] : null; } catch (e) { return null; } };
   const base = BUILD; void fnv; setTimeout(() => check(), 2500);
   const check = async () => { if (document.visibilityState !== 'visible' || base === null || document.getElementById('newver')) return; const s = await sig();
     if (s !== null && s !== base && !typing() && !document.querySelector('.rp')) { location.reload(); return; }   // 没在打字、没开着年度总结：直接换新版
@@ -1139,7 +1139,7 @@ const feedUrl = x => x.k === 'demo' ? (String(x.t).startsWith('投递') ? '/chef
   : ({ price: '/chefdao/price/', home: '/chefdao/', chat: '/chat/admin/', beat: '/beat/', promo: '/chefdao/promo/', preset: '/chefdao/preset/' })[x.k] || '';
 function feedItem(x, now) {
   if (x.k === 'listen') return listenItem(x.f, now);
-  const url = feedUrl(x), tag = url ? 'a' : 'div', lab = KN[x.k] || x.k, sub = [x.d, x.g].filter(Boolean).join(' · ');
+  const url = feedUrl(x), tag = url ? 'a' : 'div', lab = KN[x.k] || x.k, sub = [x.d, geoText(x.o) || geoLine(x.g)].filter(Boolean).join(' · ');
   const av = x.lid ? `<button class="av" data-ln="${esc(x.lid)}" title="写备注">${esc(x.lid)}</button>` : `<div class="av">${esc(lab.slice(0, 2))}</div>`;
   return `<div class="item">${av}<div class="body"><div class="who">${x.lid ? who(x.lid, '访客') : '<b>' + esc(lab) + '</b>'}<time>${when(x.ts, now)}</time></div>${sub ? `<div class="dev">${esc(sub)}</div>` : ''}
     <${tag} class="acc${KSTRONG.has(x.k) ? ' v' : ''}"${url ? ` href="${url}" target="_blank" rel="noopener"` : ''}><span>${esc(lab)}</span><b>${esc(x.t)}</b>${url ? '<i class="go" aria-hidden="true">↗</i>' : ''}${x.s ? `<em>${esc(x.s)}</em>` : ''}</${tag}></div></div>`;
@@ -1426,28 +1426,56 @@ const CITY = { Shanghai: '上海', Beijing: '北京', Shenzhen: '深圳', Guangz
   "Xi'an": '西安', Xian: '西安', Tianjin: '天津', Suzhou: '苏州', Changsha: '长沙', Zhengzhou: '郑州', Xiamen: '厦门', Kunming: '昆明', Qingdao: '青岛', Dongguan: '东莞',
   Foshan: '佛山', Ningbo: '宁波', Hefei: '合肥', Fuzhou: '福州', Jinan: '济南', Shenyang: '沈阳', Dalian: '大连', Harbin: '哈尔滨', Nanning: '南宁', Guiyang: '贵阳',
   Nanchang: '南昌', Taiyuan: '太原', Shijiazhuang: '石家庄', Changchun: '长春', Lanzhou: '兰州', Haikou: '海口', Urumqi: '乌鲁木齐', Hohhot: '呼和浩特', Wuxi: '无锡',
-  Seoul: '首尔', Busan: '釜山', Incheon: '仁川', Tokyo: '东京', Osaka: '大阪', 'Hong Kong': '香港', Taipei: '台北', Singapore: '新加坡' };
-const REGION = { Guangdong: '广东', Zhejiang: '浙江', Jiangsu: '江苏', Sichuan: '四川', Shandong: '山东', Henan: '河南', Hubei: '湖北', Hunan: '湖南', Fujian: '福建',
+  Jiaxing: '嘉兴', Chenzhou: '郴州', Jiading: '嘉定', Yangpu: '杨浦', Baoshan: '宝山', Minhang: '闵行', Weifang: '潍坊', "Hai'an": '海安', Jingzhou: '荆州', Hengyang: '衡阳',
+  Zhuzhou: '株洲', Changzhou: '常州', Yanta: '雁塔', Liuzhou: '柳州', Qiongshan: '琼山', Suqian: '宿迁', Wenzhou: '温州', Nantong: '南通', Xuzhou: '徐州', Yantai: '烟台', Zhuhai: '珠海', Huizhou: '惠州', Zhongshan: '中山', Quanzhou: '泉州', Luoyang: '洛阳',
+  Seoul: '首尔', Busan: '釜山', Incheon: '仁川', Daegu: '大邱', Daejeon: '大田', Gwangju: '光州', Ulsan: '蔚山', Sejong: '世宗', Suwon: '水原', Uijeongbu: '议政府', Yeoju: '骊州', Bucheon: '富川', Changwon: '昌原', Seongnam: '城南',
+  Cheonan: '天安', Jeonju: '全州', Wonju: '原州', Pohang: '浦项', Seosan: '瑞山', Hwaseong: '华城', Paju: '坡州', Yangju: '杨州', "Yangp'yong": '杨平', Goyang: '高阳', Yongin: '龙仁', Anyang: '安养', Ansan: '安山', Gimpo: '金浦', Jeju: '济州', 'Gangseo-gu': '江西区',
+  Tokyo: '东京', Osaka: '大阪', Kyoto: '京都', Yokohama: '横滨', Nagoya: '名古屋', Fukuoka: '福冈', 'Hong Kong': '香港', Central: '中环', 'Tung Chung': '东涌', Taipei: '台北', Tainan: '台南', Taichung: '台中', Kaohsiung: '高雄', 'Chang-hua': '彰化', Singapore: '新加坡', 'Queenstown Estate': '女皇镇',
+  London: '伦敦', York: '约克', Nottingham: '诺丁汉', Manchester: '曼彻斯特', Dublin: '都柏林', Rome: '罗马', Paris: '巴黎', Berlin: '柏林', Sydney: '悉尼', Melbourne: '墨尔本', Toronto: '多伦多', Vancouver: '温哥华',
+  'New York City': '纽约', 'New York': '纽约', 'Los Angeles': '洛杉矶', 'San Diego': '圣地亚哥', 'San Francisco': '旧金山', 'San Jose': '圣何塞', 'Santa Clara': '圣克拉拉', Seattle: '西雅图', Chicago: '芝加哥', Boston: '波士顿', Phoenix: '凤凰城', Atlanta: '亚特兰大', 'Las Vegas': '拉斯维加斯', 'Kansas City': '堪萨斯城', 'St. Louis': '圣路易斯', Oakland: '奥克兰', 'Ann Arbor': '安娜堡', 'Moses Lake': '摩西湖', Prineville: '普赖恩维尔' };
+const CNR = { Guangdong: '广东', Zhejiang: '浙江', Jiangsu: '江苏', Sichuan: '四川', Shandong: '山东', Henan: '河南', Hubei: '湖北', Hunan: '湖南', Fujian: '福建',
   Anhui: '安徽', Hebei: '河北', Shaanxi: '陕西', Liaoning: '辽宁', Yunnan: '云南', Guangxi: '广西', Jiangxi: '江西', Shanxi: '山西', Guizhou: '贵州', Jilin: '吉林',
-  Heilongjiang: '黑龙江', Gansu: '甘肃', Hainan: '海南', 'Inner Mongolia': '内蒙古', Xinjiang: '新疆', Shanghai: '上海', Beijing: '北京', Tianjin: '天津', Chongqing: '重庆', Seoul: '首尔' };
+  Heilongjiang: '黑龙江', Gansu: '甘肃', Hainan: '海南', 'Inner Mongolia': '内蒙古', Xinjiang: '新疆', Ningxia: '宁夏', Qinghai: '青海', Tibet: '西藏', Shanghai: '上海', Beijing: '北京', Tianjin: '天津', Chongqing: '重庆' };
+const KRR = { Seoul: '首尔', Busan: '釜山', Incheon: '仁川', Daegu: '大邱', Daejeon: '大田', Gwangju: '光州', Ulsan: '蔚山', Sejong: '世宗', 'Gyeonggi-do': '京畿道', 'Gangwon-do': '江原道', 'Chungcheongnam-do': '忠清南道', 'Chungcheongbuk-do': '忠清北道',
+  'Jeollabuk-do': '全罗北道', 'Jeollanam-do': '全罗南道', 'Gyeongsangnam-do': '庆尚南道', 'Gyeongsangbuk-do': '庆尚北道', 'Jeju-do': '济州道' };
+const REGION = { ...CNR, ...KRR, Taiwan: '台湾', Tokyo: '东京', Osaka: '大阪', England: '英格兰', Scotland: '苏格兰', Leinster: '伦斯特', Lazio: '拉齐奥', 'New South Wales': '新南威尔士', Victoria: '维多利亚', Ontario: '安大略', 'British Columbia': '不列颠哥伦比亚',
+  California: '加利福尼亚', Washington: '华盛顿州', Oregon: '俄勒冈', 'New York': '纽约州', Texas: '得克萨斯', Virginia: '弗吉尼亚', Michigan: '密歇根', Missouri: '密苏里', Arizona: '亚利桑那', Georgia: '佐治亚', Iowa: '艾奥瓦', Nebraska: '内布拉斯加', Nevada: '内华达', 'South Carolina': '南卡罗来纳', Illinois: '伊利诺伊', Massachusetts: '马萨诸塞', 'New Jersey': '新泽西', Ohio: '俄亥俄', Florida: '佛罗里达' };
+// 地名翻译：去掉韩文罗马字的音标和 -si / -gun 后缀再查；查不到就写原文
+const gname = (m, s) => { if (!s) return ''; const k = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'"); return m[s] || m[k] || m[k.replace(/-(si|gun)$/, '')] || s; };
+let CCN = null; try { CCN = new Intl.DisplayNames(['zh-Hans'], { type: 'region' }); } catch (e) {}
+const ccName = c => { if (!c) return ''; if (CC[c]) return CC[c]; try { return (CCN && CCN.of(c)) || c; } catch (e) { return c; } };
 function isp(o) {
   if (!o) return '';
   if (/china mobile|cmnet|cmcc/i.test(o)) return '中国移动';
-  if (/china telecom|chinanet/i.test(o)) return '中国电信';
+  if (/china ?telecom|chinanet(?!center)/i.test(o)) return '中国电信';
   if (/unicom|cnc group|china169/i.test(o)) return '中国联通';
+  if (/cernet|china education/i.test(o)) return '教育网';
+  if (/china broadcasting/i.test(o)) return '中国广电';
   if (/korea telecom|\bkt\b/i.test(o)) return 'KT';
   if (/sk broadband|sk telecom/i.test(o)) return 'SK';
-  if (/lg (dacom|u\+|powercomm)/i.test(o)) return 'LG U+';
-  if (/cloudflare/i.test(o)) return 'Cloudflare（代理）';
-  return o.replace(/\b(co\.?,?|ltd\.?|limited|inc\.?|corporation|corp\.?|communications?|group|network(s)?)\b/gi, '').replace(/[,.]+/g, ' ').trim().split(/\s+/).slice(0, 3).join(' ');
+  if (/lg ?(dacom|u\+|uplus|powercomm|telecom)|dacom/i.test(o)) return 'LG U+';
+  if (/dlive/i.test(o)) return 'DLIVE';
+  if (/sejong univ/i.test(o)) return '世宗大学';
+  const dc = [[/cloudflare/i, 'Cloudflare（代理）'], [/fastly/i, 'Fastly（代理）'], [/akamai/i, 'Akamai（代理）'], [/meta platforms|facebook/i, 'Meta（机房）'], [/microsoft/i, '微软（机房）'], [/google/i, 'Google（机房）'], [/amazon/i, '亚马逊（机房）'], [/tencent cloud/i, '腾讯云（机房）'], [/alibaba|aliyun/i, '阿里云（机房）']].find(x => x[0].test(o));
+  if (dc) return dc[1];
+  const n = o.replace(/\b(co\.?,?|ltd\.?|limited|inc\.?|llc|corporation|corp\.?|communications?|group|network(s)?)\b/gi, '').replace(/[,.]+/g, ' ').trim().split(/\s+/).slice(0, 3).join(' ');
+  return n && /cloud|servers|hosting|data ?cent/i.test(o) ? n + '（机房）' : n;
 }
 let GEO = new Map();
-function place(sid, cc) {
-  const g = GEO.get(sid);
-  if (!g) return cc ? (CC[cc] || cc) : '';
-  const city = CITY[g.city] || g.city || REGION[g.region] || g.region || '';
-  const head = g.country === 'CN' ? '' : (CC[g.country] || g.country || '');
-  return [head, city, isp(g.org)].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(' · ');
+// 地点统一写法：国家 省 / 州 城市 · 运营商（重复的只写一次，例：中国 上海 · 中国移动）
+function geoText(g) {
+  if (!g) return '';
+  const a = [ccName(g.country), gname(REGION, g.region), gname(CITY, g.city)].filter((x, i, l) => x && l.indexOf(x) === i);
+  return [a.join(' '), isp(g.org)].filter(Boolean).join(' · ');
+}
+const place = (sid, cc) => geoText(GEO.get(sid) || { country: cc });
+// 老记录只存了一句话：聊天「Incheon · 韩国」、预设「Gyeonggi-do Suwon」
+function geoLine(s) {
+  if (!s) return '';
+  const m = s.split(' · '); if (m.length > 1) return [m[m.length - 1], ...m.slice(0, -1).map(x => gname(CITY, x))].filter((x, i, l) => l.indexOf(x) === i).join(' ');
+  if (/^[A-Z]{2}$/.test(s)) return ccName(s);
+  const r = Object.keys(REGION).filter(k => s === k || s.startsWith(k + ' ')).sort((a, b) => b.length - a.length)[0];
+  return r ? geoText({ country: CNR[r] ? 'CN' : KRR[r] ? 'KR' : '', region: r, city: s.slice(r.length).trim() }) : gname(CITY, s);
 }
 // ── 问卷：价格页「答问卷领 ¥100 券」的结果（/survey/list）──
 // 题目和选项跟价格页的 SV_Q 保持一致（改题时两边一起改）；选项按问卷里的顺序排，方便看价格区间
@@ -1519,12 +1547,7 @@ function renderRate(all, now) {
   }).join('')}`;
 }
 window.__svs = (k, v) => { svSel = svSel && svSel.k === k && svSel.v === v ? null : { k, v }; render(); const el = document.getElementById('svlist'); if (el && svSel) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-// 地点：国家（国内不写）· 城市 · 运营商 —— 跟价格页访客用同一套写法
-function svPlace(r) {
-  if (!r.gc && !r.country) return '';
-  const cc = r.gc || r.country, city = CITY[r.gcity] || r.gcity || REGION[r.gr] || r.gr || '';
-  return [cc === 'CN' ? '' : (CC[cc] || cc), city, isp(r.gorg || '')].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(' · ');
-}
+const svPlace = r => geoText({ country: r.gc || r.country, region: r.gr, city: r.gcity, org: r.gorg });   // 地点跟其他页同一套写法
 const svAns = v => Array.isArray(v) ? v.join('、') : (v == null ? '' : String(v));
 function svCard(r, now) {
   const sc = parseInt(r.a.q18, 10), tone = sc >= 9 ? 'hi' : sc >= 7 ? 'mid' : 'lo';
@@ -1784,7 +1807,7 @@ function renderReqs() {
   if (!REQS.length) return '';
   const pend = REQS.filter(r => r.status === 'pending'), rest = REQS.filter(r => r.status !== 'pending');
   const ST = { approved: '已批准', denied: '已拒绝', revoked: '已撤销' };
-  const row = r => `<div class="rqr"><div class="rqi"><b>${esc(r.name)}</b><span>${esc(r.title || '项目')} · ${esc(r.device || '设备')}${r.city || r.country ? ' · ' + esc(r.city || r.country) : ''} · ${reqWhen(r.created)}</span></div>
+  const row = r => `<div class="rqr"><div class="rqi"><b>${esc(r.name)}</b><span>${esc(r.title || '项目')} · ${esc(r.device || '设备')}${geoText(r) ? ' · ' + esc(geoText(r)) : ''} · ${reqWhen(r.created)}</span></div>
     <div class="rqa">${r.status === 'pending' || r.status === 'approved' ? rqOnlyBtn(r) : ''}${r.status === 'pending' ? `<button data-rq="approved" data-id="${r.id}">批准</button><button data-rq="denied" data-id="${r.id}" class="dz">拒绝</button>`
       : `<em>${ST[r.status] || r.status}</em>${r.status === 'approved' ? `<button data-rq="revoked" data-id="${r.id}" class="dz">撤销</button>` : `<button data-rq="approved" data-id="${r.id}">改为批准</button>`}`}</div></div>`;
   if (!pend.length) return `<details class="lfold2"><summary>审听申请 · 已处理 <span>${rest.length}</span></summary><div class="rqbox">${rest.map(row).join('')}</div></details>`;
@@ -2572,7 +2595,7 @@ function promoBox() {
       <div class="pmm">已用 ${p.used}${p.max ? ' / ' + p.max : ' 次'}${p.expires ? ' · 到 ' + new Date(p.expires).toLocaleDateString('sv-SE') : ''}${p.note ? ' · ' + esc(p.note) : ''}</div>
       <div class="pma"><button data-pm="copy" data-code="${esc(p.code)}" data-url="${esc(url)}">复制链接</button><button data-pm="toggle" data-code="${esc(p.code)}">${p.active ? '停用' : '启用'}</button><button data-pm="del" data-code="${esc(p.code)}" class="dz">删除</button></div></div>`; }).join('') || '<div class="dim" style="padding:8px 0">还没有优惠码</div>'}
     ${CLAIMS.length ? `<div class="pmm" style="margin:12px 0 4px">领取记录 · ${CLAIMS.length}（链接 cumusic.work/chefdao/promo/）</div>` + CLAIMS.slice(0, 20).map(c => { const st = c.ord ? '已下单 #' + c.ord + (c.oname ? ' ' + esc(c.oname) : '') : c.used ? '已使用' : (c.expires && now > c.expires ? '已过期' : '未使用');
-      return `<div class="pmm">${c.lid ? who(c.lid, '访客') : '访客'} · ${esc(c.label || c.parent)} · <b>${esc(c.code)}</b> · ${esc(c.device || '')}${c.city || c.country ? ' · ' + esc(c.city || c.country) : ''} · ${reqWhen(c.created)} · ${st}</div>`; }).join('') : ''}
+      return `<div class="pmm">${c.lid ? who(c.lid, '访客') : '访客'} · ${esc(c.label || c.parent)} · <b>${esc(c.code)}</b> · ${esc(c.device || '')}${geoText(c) ? ' · ' + esc(geoText(c)) : ''} · ${reqWhen(c.created)} · ${st}</div>`; }).join('') : ''}
     <button class="pmnew" data-pm="new">＋ 新建优惠码</button></details>`;
 }
 async function promoAct(act, code, btn) {
