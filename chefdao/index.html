@@ -430,7 +430,7 @@ body {
 
 /* ================= About Section ================= */
 /* 参考格莱美混音师个人站（Josh Gudwin 等）：作品清单 + 档案式荣誉列表 + 克制排版。
-   三语切换见 ABOUT_I18N；合作艺人滚动条由 initMarquee() 复制成无缝循环。 */
+   三语切换见 ABOUT_I18N。 */
 #about-section {
   display:none; padding:120px 0 140px; opacity:0; transition:opacity 0.5s ease;
   font-family:var(--font-pro),"PingFang SC","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
@@ -741,6 +741,136 @@ body {
   #content-nav { gap:11px; }
   .nav-link { font-size:9px; letter-spacing:1px; }
 }
+
+/* ===== 与价格页统一：只动字体、文字颜色、导航、按钮；封面、留白、动画全部沿用原版 ===== */
+@font-face { font-family:DaoHead; src:url(data:font/woff2;base64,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) format("woff2"); font-weight:900; font-display:swap; }
+@font-face { font-family:DaoHead; src:url(data:font/woff2;base64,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) format("woff2"); font-weight:900; font-display:swap; unicode-range:U+4E00,U+4E0A,U+51B7,U+5408,U+5FEB,U+6B65,U+6D77; }
+:root { --text-main:#ecebe8; --text-dim:#a3a3a8; --head:DaoHead,"PingFang SC","Apple SD Gothic Neo",sans-serif; }
+.title, .ab-hero h2, .ab-label, .cert-num, .ab-end h3 { font-family:var(--head); font-weight:900; letter-spacing:0; }
+.title { overflow-wrap:anywhere; }
+.year, .artist, .aw-line { font-size:16px; }
+.album-compact-artist, .album-compact-year, .ab-stat .c, .ab-note, .ab-awards .yr, .ab-lang button { font-size:14px; }
+.enter-btn { background:#ecebe8; color:#0a0a0b; }
+#content-nav, #content-nav.scrolled { height:80px; padding:0 max(40px, calc((100vw - 1100px) / 2)); gap:22px; justify-content:flex-start; box-sizing:border-box; }
+#nav-logo { appearance:none; border:0; background:none; padding:12px 0; margin:0 auto 0 0; cursor:pointer; line-height:0; }
+#nav-logo svg { width:104px; fill:#ecebe8; display:block; }
+.nav-link { position:relative; display:flex; align-items:center; height:48px; padding:0 10px; border:0; font-size:16px; letter-spacing:0; font-weight:400; text-transform:none; color:#a3a3a8; white-space:nowrap; }
+.nav-link.active { color:#ecebe8; }
+.nav-spotify { margin-right:-10px; } .nav-spotify svg { width:18px; height:18px; } .nav-spotify .pl { display:none; }
+@media (max-width:600px) {
+  #content-nav, #content-nav.scrolled { height:64px; padding:0 20px; gap:0; }
+  #nav-logo svg { width:84px; } .nav-link { padding:0 8px; } .nav-spotify { margin-right:-8px; }
+}
+@media (max-width:374px) { #content-nav, #content-nav.scrolled { padding:0 14px; } .nav-link { font-size:15px; padding:0 6px; } }
+
+/* 「刀」的长相 */
+:root { --bg:#0a0a0b; } body, #intro-overlay { background:#0a0a0b; }
+#intro-ui { flex-wrap:wrap; justify-content:center; }
+#intro-mark { flex:0 0 100%; width:min(64vw,520px); height:auto; max-height:22vh; display:block; fill:#ecebe8; margin:0 auto 40px; overflow:hidden; }
+#intro-mark path { transform:translateY(80px); }
+#intro-ui.visible #intro-mark path { transform:none; transition:transform .9s var(--easing) calc(var(--i) * .06s); }
+.enter-btn, .pricing-btn { height:52px; min-height:52px; box-sizing:border-box; border-radius:26px; display:flex; align-items:center; justify-content:center; padding:0 34px; font-size:16px; letter-spacing:.04em; font-weight:600; }
+.pricing-btn { background:transparent; border:1.5px solid rgba(236,235,232,.6); color:#ecebe8; }
+.album-cover-wrapper .tilt, .album-cover-wrapper img { border-radius:32px; }
+.album-compact-cover, .album-compact-cover .tilt, .album-compact-cover img { border-radius:18px; }
+.ab-photo { border-radius:32px; clip-path:inset(0 round 32px); }
+#expand-btn { min-height:52px; border:1.5px solid #55555b; border-radius:26px; color:#ecebe8; font-size:16px; letter-spacing:0; }
+@media (max-width:768px){ .album-cover-wrapper .tilt, .album-cover-wrapper img { border-radius:28px; } .ab-photo { border-radius:28px; clip-path:inset(0 round 28px); } }
+@media (prefers-reduced-motion:reduce){ #intro-mark path { transform:none; } }
+.title { font-size:clamp(28px,3vw,42px); line-height:1.25; text-wrap:balance; }
+@media (max-width:768px){ .title { font-size:min(8.4vw,33px); } }
+#float-contact { white-space:nowrap; font-size:16px; }
+
+/* 封面不吵：默认黑白，一屏只有一处彩色（.lit 由 initLit 按离屏幕中心最近来定） */
+.grid-cell { background-color:#0a0a0b; }
+#intro-grid { filter:grayscale(1) brightness(.8); } #intro-grid.dimmed { filter:grayscale(1) brightness(.16); }
+.flying-unit { filter:grayscale(1) brightness(.8); }
+.cover-img { filter:blur(18px) grayscale(1); }
+.cover-img.loaded { filter:blur(0) grayscale(1); transition:opacity .7s ease, filter .6s var(--easing), transform 1.1s var(--easing); }
+.tilt.lit .cover-img.loaded { filter:blur(0) grayscale(0); }
+@media (hover:hover) { .album-compact:hover .cover-img.loaded { filter:blur(0) grayscale(0); } }
+.album-compact:focus-within .cover-img.loaded { filter:blur(0) grayscale(0); }
+@media (prefers-reduced-motion:reduce) { .cover-img.loaded { transition:none; } }
+/* 开场：一排封面 */
+#intro-wall { display:none; }
+.strip #intro-grid { display:none; }
+.strip #intro-ui { opacity:1; pointer-events:none; width:100vw; column-gap:12px; row-gap:0; flex-direction:row; justify-content:flex-start; --m:max(40px, calc((100vw - 1100px) / 2)); padding-left:var(--m); box-sizing:border-box; }
+.strip #intro-mark { flex:none; margin:0 calc(100% - min(100% - var(--m),540px)) 44px 0; width:min(100% - var(--m),540px); max-height:none; }
+
+@media (max-width:600px) { .strip #intro-ui { --m:20px; } }
+.strip #intro-wall { display:block; position:absolute; inset:0; width:100%; height:100%; visibility:hidden; }
+.strip #intro-wall.ready { visibility:visible; }
+.strip .enter-btn, .strip .pricing-btn { width:auto; min-width:132px; padding:0 28px; clip-path:inset(0 100% 0 0 round 26px); visibility:hidden; transition:clip-path .7s var(--easing) .3s, transform .2s ease; }
+.strip .visible .enter-btn, .strip .visible .pricing-btn { clip-path:inset(0 round 26px); visibility:visible; pointer-events:auto; }
+.strip .visible .pricing-btn { transition-delay:.42s, 0s; }
+.strip .spotify-link { display:none; }
+@media (prefers-reduced-motion:reduce) { .strip * { transition:none !important; } }
+/* 文字全部靠左 */
+@media (min-width:769px) { .album-row.reverse .album-info { text-align:left; } .album-row.reverse .highlight-wrapper { justify-content:flex-start; } }
+/* 顶栏：无底板无线，往下翻收起 */
+#content-nav, #content-nav.scrolled { background:none; border:0; backdrop-filter:none; -webkit-backdrop-filter:none; transition:transform .45s cubic-bezier(.22,.8,.25,1); }
+#content-nav.scrolled { background:#0a0a0b; }
+#content-nav.away:not(:focus-within) { transform:translateY(-101%); }
+.nav-link { transition:color .3s ease; } .nav-link:hover { color:#ecebe8; }
+@media (prefers-reduced-motion:reduce) { #content-nav, #content-nav.scrolled { transition:none; } }
+
+/* 关于页大名字 */
+.ab-hero h2 { line-height:0; margin:0 0 28px; } .ab-hero h2 svg { width:100%; max-width:520px; fill:#ecebe8; display:block; }
+
+/* 作品之后的版块：和价格页同一套圆角卡片，不用横线、不用金色 */
+:root { --card:#121214; --ln:#2b2b2f; --r:26px; }
+.aw-line { margin-top:18px; font-size:17px; line-height:1.75; font-weight:500; color:#ecebe8; }
+.aw-line p { margin:0; } .aw-line i { font-style:normal; font-weight:400; color:#a3a3a8; margin-left:10px; }
+.title.sys { font-family:"PingFang SC","Apple SD Gothic Neo",sans-serif; font-weight:600; }
+#works-total, #works-total b { font-size:16px; letter-spacing:0; text-transform:none; color:#a3a3a8; font-weight:400; } #works-total b { color:#ecebe8; font-weight:600; }
+.ab { max-width:1100px; width:calc(100% - 80px); padding:0; box-sizing:border-box; }
+.hm { font-family:var(--font-pro),"PingFang SC","Apple SD Gothic Neo","Noto Sans KR",sans-serif; color:#ecebe8; padding-bottom:40px; }
+:lang(ko) .hm { word-break:keep-all; }
+.hm ul { list-style:none; margin:0; padding:0; } .hm p { margin:0; }
+.ab-sec { margin-top:150px; }
+/* 作品页最上面：只有一个大数字，其余三条同级小字 */
+.top { display:grid; grid-template-columns:1fr auto; align-items:end; padding:150px 0 0; }
+.hm .top-n { grid-column:1; font-family:var(--head); font-weight:900; font-size:clamp(120px,17vw,236px); line-height:.95; letter-spacing:-.01em; margin-left:-.03em; }
+.hm .top-k { grid-column:1; margin-top:18px; font-size:20px; line-height:1.4; color:#a3a3a8; }
+.top-f { grid-column:2; grid-row:1 / 3; font-size:18px; line-height:1.9; font-weight:500; text-align:right; }
+#albums-container { padding-top:110px; }
+.ab-label::before, .ab-stats::before, .ab-end::before { display:none; }
+.ab-label { justify-content:flex-start; flex-direction:row; align-items:baseline; gap:16px; padding:0; margin:0 0 36px; font-size:34px; line-height:1.25; letter-spacing:0; text-transform:none; color:#ecebe8; }
+.ab-label span { font:inherit; letter-spacing:0; color:inherit; }
+.ab-label small { font:400 16px/1.4 var(--font-pro),"PingFang SC","Apple SD Gothic Neo",sans-serif; color:#a3a3a8; }
+.ab-stats, .ab-awards li { border:1px solid var(--ln); border-radius:var(--r); background:var(--card); }
+.ab-stats { margin:0; } .ab-stat, .ab-stat + .ab-stat { padding:34px 30px 32px; border:0; }
+.cert-num { background:none; color:#ecebe8; font-size:clamp(44px,4.6vw,60px); margin-bottom:18px; }
+.ab-stat .k { font-size:17px; } .ab-stat .c { font-size:15px; color:#a3a3a8; }
+.hm .ab-awards { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+.ab-awards li, .ab-awards li:first-child { display:flex; flex-direction:column; align-items:flex-start; gap:0; padding:28px 30px 30px; }
+.ab-awards .by { display:flex; justify-content:space-between; gap:16px; width:100%; font-size:15px; line-height:1.5; color:#a3a3a8; } .ab-awards .st { flex:none; color:#ecebe8; }
+.ab-awards .aw { font-size:22px; line-height:1.4; margin:10px 0 4px; }
+.ab-awards .wk { font-size:16px; line-height:1.6; letter-spacing:0; text-transform:none; color:#a3a3a8; }
+.ab-note { font-size:15px; color:#8a8a90; } .hm .ab-note { margin-top:20px; }
+.ab-track span:hover { color:#ecebe8; }
+.ab-end { margin-top:170px; padding:0; } .ab-btn { min-height:52px; padding:0 28px; border-radius:26px; font-size:16px; box-sizing:border-box; } .ab-btn:not(.primary) { border:1.5px solid rgba(236,235,232,.6); color:#ecebe8; }
+.ab-btn.primary { background:#ecebe8; border-color:#ecebe8; color:#0a0a0b; }
+#about-section { padding:150px 0 80px; } .ab-services { color:#a3a3a8; }
+#foot { padding:60px 0 64px; text-align:center; } #foot .ab-lang { margin:0; }
+@media (max-width:768px) {
+  :root { --r:24px; }
+  .ab { width:calc(100% - 40px); }
+  .top { display:block; padding:100px 0 0; } .hm .top-n { font-size:min(27vw,118px); } html[lang=en] .hm .top-n { font-size:min(22vw,118px); } .hm .top-k { margin-top:12px; font-size:17px; }
+  .top-f { margin-top:22px !important; font-size:17px; line-height:1.75; text-align:left; } #albums-container { padding-top:56px; }
+  .ab-sec { margin-top:110px; } .ab-label { font-size:26px; margin-bottom:24px; gap:12px; }
+  .ab-stat, .ab-stat + .ab-stat { padding:20px 22px; border:0; grid-template-columns:124px 1fr; } .ab-stat:first-child { padding-top:26px; } .ab-stat:last-child { padding-bottom:26px; }
+  .hm .ab-awards { grid-template-columns:1fr; gap:12px; margin-top:12px; } .ab-awards li, .ab-awards li:first-child { padding:22px 22px 24px; } .ab-awards .aw { font-size:20px; margin-top:8px; }
+  .ab-stat .cert-num { font-size:38px; } :lang(en) .hm .ab-stat { grid-template-columns:136px 1fr; } :lang(en) .hm .cert-num { font-size:34px; }
+  .ab-end { margin-top:130px; } #about-section { padding:110px 0 40px; }
+  /* 往下翻时微信按钮跟顶栏一起收起，不压作品标题；页面底部已有咨询按钮 */
+  body:has(#content-nav.away) #float-contact { opacity:0; visibility:hidden; translate:0 12px; pointer-events:none; }
+}
+
+.hm .ab-stat p, .hm .ab-awards p, .hm .ab-end h3 { text-wrap:balance; word-break:keep-all; }
+@media (max-width:768px) and (max-height:740px) { #scroll-cue { display:none; } }
+.hm .ab-stat p { word-break:normal; }
+@media (max-width:374px) { .ab-end h3 { font-size:9.6vw !important; } }
 </style>
 </head>
 
@@ -753,7 +883,9 @@ body {
 <!-- Intro -->
 <div id="intro-overlay">
   <div id="intro-grid"></div>
+  <canvas id="intro-wall" aria-hidden="true"></canvas>
   <div id="intro-ui">
+    <svg id="intro-mark" viewBox="7.4 2 265.6 71.2" role="img" aria-label="DAO 刀大厨 ChefDao"><path style="--i:0.0" d="M7.4 72L7.4 3.2L47.4 3.2Q60.2 3.2 69.5 7.2Q78.8 11.2 83.8 18.9Q88.8 26.6 88.8 37.6Q88.8 48.6 83.8 56.3Q78.8 64 69.5 68Q60.2 72 47.4 72ZM32.1 54.9L45.9 54.9Q50 54.9 53.2 53.7Q56.4 52.5 58.7 50.3Q61 48.2 62.2 45.2Q63.4 42.3 63.4 38.7L63.4 36.3Q63.4 32.7 62.2 29.8Q61 26.9 58.7 24.8Q56.4 22.6 53.2 21.4Q50 20.3 45.9 20.3L32.1 20.3Z"/><path style="--i:2.5" d="M88.1 72L121.4 3.2L148.6 3.2L181.9 72L155.4 72L151.3 62.9L117.6 62.9L113.6 72ZM125.1 45.8L143.8 45.8L139 34.2Q138.7 33.4 138.2 32Q137.7 30.7 137.1 29Q136.5 27.3 136 25.6Q135.4 23.9 134.9 22.5L134.2 22.5Q133.6 24.2 132.8 26.4Q132 28.6 131.2 30.7Q130.5 32.8 129.9 34.2Z"/><path style="--i:5.0" d="M227.1 73.2Q213 73.2 202.7 68.9Q192.4 64.6 186.8 56.6Q181.2 48.7 181.2 37.6Q181.2 26.5 186.8 18.5Q192.4 10.5 202.7 6.2Q213 2 227.1 2Q241.3 2 251.6 6.2Q261.8 10.5 267.4 18.5Q273 26.5 273 37.6Q273 48.7 267.4 56.6Q261.8 64.6 251.6 68.9Q241.3 73.2 227.1 73.2ZM227.1 56.1Q231.8 56.1 235.6 54.8Q239.4 53.6 242.1 51.2Q244.8 48.9 246.2 45.7Q247.6 42.5 247.6 38.7L247.6 36.3Q247.6 32.5 246.2 29.3Q244.8 26.2 242.1 23.9Q239.4 21.6 235.6 20.3Q231.8 19.1 227.1 19.1Q222.4 19.1 218.6 20.3Q214.8 21.6 212.1 23.9Q209.4 26.2 208 29.3Q206.6 32.5 206.6 36.3L206.6 38.7Q206.6 42.5 208 45.7Q209.4 48.9 212.1 51.2Q214.8 53.6 218.6 54.8Q222.4 56.1 227.1 56.1Z"/></svg>
     <button id="enter-site-btn" class="enter-btn">ENTER</button>
     <a href="https://cumusic.work/chefdao/price" class="pricing-btn">PRICING</a>
     <a href="https://open.spotify.com/playlist/3EL0fe1exRUvfPIvgQdL0O" target="_blank" class="spotify-link">
@@ -765,12 +897,13 @@ body {
 
 <!-- Content Nav -->
 <nav id="content-nav">
-  <span class="nav-link active" data-tab="works">WORKS</span>
-  <span class="nav-link" data-tab="about">ABOUT</span>
-  <a href="/chefdao/price" class="nav-link nav-ext">PRICING</a>
-  <a href="https://open.spotify.com/playlist/3EL0fe1exRUvfPIvgQdL0O" target="_blank" class="nav-link nav-ext nav-spotify">
+  <button type="button" id="nav-logo" aria-label="刀大厨 ChefDao"><svg viewBox="7.4 2 265.6 71.2" aria-hidden="true"><path style="--i:0.0" d="M7.4 72L7.4 3.2L47.4 3.2Q60.2 3.2 69.5 7.2Q78.8 11.2 83.8 18.9Q88.8 26.6 88.8 37.6Q88.8 48.6 83.8 56.3Q78.8 64 69.5 68Q60.2 72 47.4 72ZM32.1 54.9L45.9 54.9Q50 54.9 53.2 53.7Q56.4 52.5 58.7 50.3Q61 48.2 62.2 45.2Q63.4 42.3 63.4 38.7L63.4 36.3Q63.4 32.7 62.2 29.8Q61 26.9 58.7 24.8Q56.4 22.6 53.2 21.4Q50 20.3 45.9 20.3L32.1 20.3Z"/><path style="--i:2.5" d="M88.1 72L121.4 3.2L148.6 3.2L181.9 72L155.4 72L151.3 62.9L117.6 62.9L113.6 72ZM125.1 45.8L143.8 45.8L139 34.2Q138.7 33.4 138.2 32Q137.7 30.7 137.1 29Q136.5 27.3 136 25.6Q135.4 23.9 134.9 22.5L134.2 22.5Q133.6 24.2 132.8 26.4Q132 28.6 131.2 30.7Q130.5 32.8 129.9 34.2Z"/><path style="--i:5.0" d="M227.1 73.2Q213 73.2 202.7 68.9Q192.4 64.6 186.8 56.6Q181.2 48.7 181.2 37.6Q181.2 26.5 186.8 18.5Q192.4 10.5 202.7 6.2Q213 2 227.1 2Q241.3 2 251.6 6.2Q261.8 10.5 267.4 18.5Q273 26.5 273 37.6Q273 48.7 267.4 56.6Q261.8 64.6 251.6 68.9Q241.3 73.2 227.1 73.2ZM227.1 56.1Q231.8 56.1 235.6 54.8Q239.4 53.6 242.1 51.2Q244.8 48.9 246.2 45.7Q247.6 42.5 247.6 38.7L247.6 36.3Q247.6 32.5 246.2 29.3Q244.8 26.2 242.1 23.9Q239.4 21.6 235.6 20.3Q231.8 19.1 227.1 19.1Q222.4 19.1 218.6 20.3Q214.8 21.6 212.1 23.9Q209.4 26.2 208 29.3Q206.6 32.5 206.6 36.3L206.6 38.7Q206.6 42.5 208 45.7Q209.4 48.9 212.1 51.2Q214.8 53.6 218.6 54.8Q222.4 56.1 227.1 56.1Z"/></svg></button>
+  <span class="nav-link active" data-tab="works" data-i18n="nav_w">作品</span>
+  <span class="nav-link" data-tab="about" data-i18n="nav_a">关于</span>
+  <a href="/chefdao/price" class="nav-link nav-ext" data-i18n="nav_s">服务</a>
+  <a href="https://open.spotify.com/playlist/3EL0fe1exRUvfPIvgQdL0O" target="_blank" class="nav-link nav-ext nav-spotify" aria-label="Spotify Playlist">
     <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="flex-shrink:0"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.84.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.6.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.56.3z"/></svg>
-    Playlist
+    <span class="pl">Playlist</span>
   </a>
 </nav>
 
@@ -779,27 +912,31 @@ body {
 
 <!-- Works -->
 <div id="works-section">
+  <div class="ab hm top">
+    <p class="top-n" data-i18n="s3_n">1亿+</p>
+    <p class="top-k" data-i18n="s3_k">总播放量</p>
+    <ul class="top-f"><li data-i18n="f1">10 首钻石单曲</li><li data-i18n="f2">3 首铂金单曲</li><li data-i18n="f3">CHMA 3 项提名</li></ul>
+  </div>
   <div id="albums-container"></div>
   <div id="expand-wrap">
     <p id="works-total"></p>
-    <button id="expand-btn"></button>
+    <button id="expand-btn" data-i18n="all">全部作品</button>
   </div>
   <div id="albums-all"></div>
+  <div class="ab hm">
+    <div class="ab-end about-block"><h3 data-i18n="end_h">有作品需要混音？</h3>
+      <div class="ab-cta"><button type="button" class="ab-btn primary ab-wechat"><span data-i18n="book">预约混音 · 微信 Cookdao</span></button><a class="ab-btn" href="/chefdao/price" data-i18n="price">服务报价</a></div>
+    </div>
+  </div>
 </div>
 
 <!-- About（三语：data-i18n 的默认文字是中文，切换逻辑见 ABOUT_I18N） -->
 <section id="about-section" lang="zh-CN">
   <div class="ab">
-    <div class="ab-lang" role="group" aria-label="Language">
-      <button type="button" data-lang="zh" aria-pressed="true">中文</button>
-      <button type="button" data-lang="en" aria-pressed="false">English</button>
-      <button type="button" data-lang="ko" aria-pressed="false">한국어</button>
-    </div>
-
     <div class="ab-hero">
       <div class="ab-intro">
         <p class="ab-services">Recording · Vocal Production<span class="ab-dot"> · </span>Mixing · Mastering · Production</p>
-        <h2>ChefDao</h2>
+        <h2 aria-label="刀大厨 ChefDao"><svg viewBox="0 0 824.9 78" aria-hidden="true"><path style="--i:0" d="M5.7 8.5H71.8V20.3H5.7ZM66 8.5H79.9Q79.9 8.5 79.8 9.7Q79.8 10.8 79.8 12.2Q79.8 13.5 79.7 14.3Q79.3 28.2 78.9 37.8Q78.4 47.5 77.8 53.9Q77.1 60.2 76.1 64Q75.2 67.7 73.6 69.5Q71.3 72.5 68.9 73.6Q66.4 74.8 63.2 75.3Q60.4 75.8 56.2 75.8Q52 75.8 47.9 75.7Q47.8 74 47.1 71.7Q46.4 69.5 45.4 67.1Q44.3 64.8 43 63Q47.5 63.3 51.3 63.4Q55.1 63.4 57 63.4Q58.4 63.4 59.3 63.1Q60.2 62.8 61.1 62Q62.3 60.9 63.1 57.4Q63.9 54 64.4 47.8Q64.9 41.6 65.3 32.5Q65.7 23.4 66 11ZM29.1 11.3H43.9Q43.7 18.3 43 25.6Q42.4 32.9 40.7 40.2Q39 47.4 35.4 54.1Q31.8 60.8 25.7 66.6Q19.6 72.5 10.1 77Q8.5 74.5 5.7 71.6Q2.9 68.7 0 66.7Q8.8 62.9 14.3 57.9Q19.7 53 22.7 47.3Q25.7 41.7 27 35.6Q28.2 29.5 28.6 23.4Q28.9 17.2 29.1 11.3Z"/><path style="--i:1" d="M88.7 21.6H168.3V33.6H88.7ZM135.6 26.4Q138.2 35.2 142.7 42.8Q147.3 50.4 154.2 56.1Q161.1 61.8 170.6 65.2Q169 66.4 167.1 68.4Q165.3 70.3 163.7 72.4Q162 74.5 161 76.1Q150.5 71.8 143.1 65Q135.8 58.2 130.9 49.2Q126 40.2 122.5 29.1ZM120.8 1H135.1Q135 7.5 134.7 14.5Q134.4 21.4 133.3 28.4Q132.2 35.3 129.9 42.1Q127.5 48.8 123.3 55Q119.2 61.2 112.6 66.6Q106.1 71.9 96.7 76.1Q95.1 73.7 92.4 71Q89.7 68.2 86.9 66.3Q95.8 62.6 101.8 58Q107.8 53.4 111.5 48Q115.2 42.6 117.1 36.8Q119.1 30.9 119.8 24.9Q120.5 18.8 120.6 12.8Q120.8 6.7 120.8 1Z"/><path style="--i:2" d="M198.2 16.2H230.7V25.5H198.2ZM231 26.4H261.5V36.7H231ZM209.8 35.9V41.4H217.6V35.9ZM198.7 28.3H229.3V49H198.7ZM244.2 14.8H256.6V65Q256.6 68.9 255.7 71.1Q254.8 73.3 252.2 74.5Q249.5 75.8 246 76.2Q242.4 76.5 237.6 76.5Q237.3 74.3 236.2 71.3Q235.2 68.3 234 66.1Q236.5 66.2 239.1 66.2Q241.6 66.3 242.5 66.3Q243.5 66.3 243.8 66Q244.2 65.6 244.2 64.8ZM194.6 65.1Q199.4 64.8 205.5 64.3Q211.5 63.7 218.3 63.1Q225 62.5 231.6 62L231.9 71.4Q222.7 72.4 213.2 73.4Q203.8 74.4 196.4 75.2ZM199.4 51.4 209.2 49.6Q210.4 52.5 211.3 56Q212.2 59.4 212.3 61.8L201.9 64Q201.8 62.3 201.4 60.2Q201.1 58 200.5 55.7Q200 53.4 199.4 51.4ZM228.9 41.6 238.7 38.6Q240 41 241.2 43.9Q242.4 46.8 243.4 49.6Q244.4 52.3 244.7 54.4L234.2 57.9Q234 55.8 233.1 53Q232.3 50.2 231.2 47.2Q230.1 44.2 228.9 41.6ZM218.1 49.2 229.3 51.4Q228.1 54.4 226.8 57.3Q225.6 60.3 224.4 62.9Q223.2 65.6 222 67.6L212.4 65.4Q213.5 63.2 214.6 60.4Q215.7 57.5 216.7 54.6Q217.6 51.7 218.1 49.2ZM192.6 3.2H261.1V13.2H192.6ZM183.5 3.2H195.8V28.4Q195.8 33.6 195.5 39.8Q195.3 46 194.6 52.6Q193.8 59.1 192.4 65.3Q191 71.4 188.7 76.4Q187.5 75.6 185.5 74.5Q183.4 73.5 181.3 72.6Q179.2 71.7 177.6 71.2Q179.7 66.7 180.9 61.2Q182.1 55.7 182.6 50Q183.2 44.2 183.4 38.7Q183.5 33.2 183.5 28.5Z"/><path style="--i:3" d="M321.7 74.6Q306.8 74.6 297 70.6Q287.2 66.5 282.4 58.6Q277.5 50.7 277.5 39Q277.5 21.9 288.8 12.7Q300.1 3.4 321.9 3.4Q333.9 3.4 343 7.2Q352.1 10.9 357.3 17.6Q362.4 24.2 362.4 32.9H338.4Q338.4 29.3 336.3 26.5Q334.2 23.7 330.4 22.1Q326.6 20.5 321.5 20.5Q315.1 20.5 311 22.8Q306.8 25.1 304.9 29Q302.9 32.9 302.9 37.7V40.2Q302.9 44.8 304.9 48.8Q306.8 52.7 310.8 55.1Q314.8 57.5 321 57.5Q326.7 57.5 330.8 56Q334.8 54.5 337 51.8Q339.1 49.1 339.1 45.5H362.4Q362.4 53.9 357.6 60.5Q352.7 67.1 343.6 70.9Q334.5 74.6 321.7 74.6Z"/><path style="--i:4" d="M371.9 73.4V0.9H394.3V26.7H395.1Q397.8 24.1 401 22.5Q404.2 20.9 407.8 20.2Q411.4 19.4 415.1 19.4Q423 19.4 428.3 22Q433.5 24.5 436.2 29.6Q438.8 34.7 438.8 42.2V73.4H416.4V44.9Q416.4 42.8 415.8 41Q415.2 39.1 414 37.8Q412.8 36.5 411 35.8Q409.1 35 406.5 35Q402.9 35 400.2 36.5Q397.4 37.9 395.9 40.5Q394.3 43 394.3 46.3V73.4Z"/><path style="--i:5" d="M485.2 74.6Q473.9 74.6 465.4 71.7Q456.8 68.8 452.1 62.7Q447.3 56.5 447.3 47Q447.3 37.7 452 31.6Q456.7 25.4 465 22.4Q473.3 19.4 484.2 19.4Q495.6 19.4 503.9 22.3Q512.2 25.2 516.7 31.3Q521.2 37.4 521.2 47V50.8H470.7Q470.9 54.5 472.6 57Q474.3 59.5 477.6 60.7Q480.8 61.9 485.4 61.9Q488.4 61.9 490.8 61.3Q493.1 60.7 494.7 59.7Q496.3 58.6 497.1 57.3Q497.9 56 497.9 54.6H521.1Q521.1 59.6 518.3 63.4Q515.4 67.1 510.5 69.6Q505.5 72.1 499 73.4Q492.5 74.6 485.2 74.6ZM470.8 40.6H497.2Q497.2 38.9 496.4 37.4Q495.6 35.9 494.1 34.7Q492.5 33.5 490.3 32.8Q488 32.1 485.2 32.1Q480.8 32.1 477.8 33.3Q474.8 34.4 473.1 36.4Q471.3 38.3 470.8 40.6Z"/><path style="--i:6" d="M536.1 73.4V34.7H524.6V20.6H536.1V19.2Q536.1 12.1 539.1 7.9Q542 3.6 547.2 1.7Q552.4 -0.3 558.9 -0.3Q561.2 -0.3 564.1 -0Q567 0.2 569.9 0.6Q572.7 1 574.9 1.5V13.8H568.5Q562.7 13.8 560.6 15Q558.5 16.1 558.5 19.1V20.6H574.9V34.7H558.5V73.4Z"/><path style="--i:7" d="M582.8 73.4V4.6H622.8Q635.6 4.6 644.9 8.6Q654.2 12.6 659.2 20.3Q664.2 28 664.2 39Q664.2 50 659.2 57.7Q654.2 65.4 644.9 69.4Q635.6 73.4 622.8 73.4ZM607.5 56.3H621.3Q625.4 56.3 628.6 55.1Q631.8 53.9 634.1 51.8Q636.4 49.6 637.6 46.7Q638.8 43.7 638.8 40.1V37.7Q638.8 34.1 637.6 31.2Q636.4 28.3 634.1 26.2Q631.8 24 628.6 22.9Q625.4 21.7 621.3 21.7H607.5Z"/><path style="--i:8" d="M694.7 74.6Q689.6 74.6 685.2 73.9Q680.8 73.2 677.6 71.5Q674.3 69.7 672.5 66.7Q670.7 63.6 670.7 58.8Q670.7 52.5 674.1 48.9Q677.4 45.2 683.6 43.5Q689.8 41.7 698.4 41.2Q706.9 40.7 717.4 40.7V39.6Q717.4 36.9 716 35.3Q714.6 33.6 712.1 32.9Q709.5 32.1 706 32.1Q703.9 32.1 701.3 32.5Q698.7 32.8 696.8 33.8Q694.9 34.7 694.9 36.6V37H672.1Q672 36.6 672 36.4Q672 36.1 672 35.7Q672 31 676 27.3Q679.9 23.6 687.7 21.5Q695.5 19.4 706.9 19.4Q717.4 19.4 724.8 21.2Q732.1 22.9 736 26.7Q739.8 30.5 739.8 36.9V56.6Q739.8 58.2 740.6 59.4Q741.4 60.5 743 60.5H748.5V72.6Q746.7 73.3 743.3 74Q739.8 74.6 736 74.6Q730.6 74.6 727.2 73.7Q723.8 72.7 722 71.1Q720.2 69.5 719.4 67.6H718.6Q715.7 69.7 712.2 71.3Q708.6 72.9 704.3 73.8Q700 74.6 694.7 74.6ZM701.4 62Q702.9 62 705.5 61.7Q708.1 61.3 710.9 60.4Q713.6 59.5 715.5 58Q717.4 56.5 717.4 54.1V50.8Q708.7 50.8 703.3 51.7Q697.8 52.5 695.3 54Q692.8 55.5 692.8 57.6Q692.8 59.5 694.1 60.5Q695.3 61.4 697.3 61.7Q699.3 62 701.4 62Z"/><path style="--i:9" d="M788 74.6Q777.1 74.6 768.8 71.6Q760.5 68.5 755.8 62.4Q751.1 56.3 751.1 47Q751.1 37.7 755.8 31.6Q760.5 25.4 768.8 22.4Q777.1 19.4 788 19.4Q798.9 19.4 807.2 22.4Q815.5 25.4 820.2 31.6Q824.9 37.7 824.9 47Q824.9 56.3 820.2 62.4Q815.5 68.5 807.2 71.6Q798.9 74.6 788 74.6ZM788 60.5Q792.9 60.5 796 58.8Q799 57.1 800.4 54.3Q801.8 51.4 801.8 48V46Q801.8 42.6 800.4 39.8Q799 36.9 796 35.2Q792.9 33.5 788 33.5Q783.1 33.5 780.1 35.2Q777 36.9 775.6 39.8Q774.2 42.6 774.2 46V48Q774.2 51.4 775.6 54.3Q777 57.1 780.1 58.8Q783.1 60.5 788 60.5Z"/></svg></h2>
         <p class="ab-role" data-i18n="role">音频工程师 &amp; 制作人 · 首尔</p>
         <p class="ab-lead" data-i18n="lead">现居韩国首尔。与制作人、词曲作者 Uin 共同创立 CU MUSIC。自 2022 年起横跨 Hip‑Hop、R&amp;B、流行等曲风，已参与制作逾百首作品。</p>
         <div class="ab-cta">
@@ -810,38 +947,23 @@ body {
         <img src="about/chefdao-portrait.jpg" alt="ChefDao" width="1200" height="1500" loading="lazy" decoding="async">
       </figure>
     </div>
-
-    <div class="ab-stats about-block">
-      <div class="ab-stat"><span class="cert-num">10×</span><p class="k" data-i18n="s1_k">钻石单曲</p><p class="c" data-i18n="s1_c">网易云 · 单曲播放 1000 万+</p></div>
-      <div class="ab-stat"><span class="cert-num">3×</span><p class="k" data-i18n="s2_k">铂金单曲</p><p class="c" data-i18n="s2_c">网易云 · 单曲播放 500 万+</p></div>
-      <div class="ab-stat"><span class="cert-num" data-i18n="s3_n">1亿+</span><p class="k" data-i18n="s3_k">总播放量</p><p class="c" data-i18n="s3_c">各大中文音乐平台累计</p></div>
-    </div>
-
-    <section class="ab-sec about-block" aria-labelledby="ab-l-rec">
-      <h3 class="ab-label" id="ab-l-rec">Recognition <span data-i18n="l_rec">荣誉与榜单</span></h3>
-      <ul class="ab-awards">
-        <li><span class="yr">2025</span><span class="aw"><span data-i18n="r1">CHMA 中文说唱音乐奖 · 最佳流行说唱专辑</span><em data-i18n="nom">提名</em></span><span class="wk">Rapeter — IMGOOD别担心我</span></li>
-        <li><span class="yr">2025</span><span class="aw"><span data-i18n="r2">CHMA 中文说唱音乐奖 · 最佳陷阱说唱专辑</span><em data-i18n="nom">提名</em></span><span class="wk">YOUNGLEGO — 快人一步</span></li>
-        <li><span class="yr">2025</span><span class="aw"><span data-i18n="r3">CHMA 中文说唱音乐奖 · 年度单曲</span><em data-i18n="nom">提名</em></span><span class="wk">Rapeter — NO HOOK FREESTYLE Pt.4</span></li>
-        <li><span class="yr">2025</span><span class="aw"><span data-i18n="r4">网易云音乐 · 年度热门专辑 TOP 10</span><em data-i18n="r4e">第 6 名</em></span><span class="wk">Rapeter — IMGOOD别担心我</span></li>
-      </ul>
+    <section class="hm ab-sec about-block"><h3 class="ab-label" data-i18n="l_rec">荣誉与榜单</h3>
+      <div class="ab-stats"><div class="ab-stat"><span class="cert-num">10×</span><p class="k" data-i18n="s1_k">钻石单曲</p><p class="c" data-i18n="s1_c">网易云 · 单曲播放 1000 万+</p></div><div class="ab-stat"><span class="cert-num">3×</span><p class="k" data-i18n="s2_k">铂金单曲</p><p class="c" data-i18n="s2_c">网易云 · 单曲播放 500 万+</p></div><div class="ab-stat"><span class="cert-num" data-i18n="s3_n">1亿+</span><p class="k" data-i18n="s3_k">总播放量</p><p class="c" data-i18n="s3_c">各大中文音乐平台累计</p></div></div>
+      <ul class="ab-awards"><li><p class="by"><span><span data-i18n="chma">CHMA 中文说唱音乐奖</span> · 2025</span><span class="st" data-i18n="nom">提名</span></p><p class="aw" data-i18n="r1">最佳流行说唱专辑</p><p class="wk">Rapeter — IMGOOD别担心我</p></li><li><p class="by"><span><span data-i18n="chma">CHMA 中文说唱音乐奖</span> · 2025</span><span class="st" data-i18n="nom">提名</span></p><p class="aw" data-i18n="r2">最佳陷阱说唱专辑</p><p class="wk">YOUNGLEGO — 快人一步</p></li><li><p class="by"><span><span data-i18n="chma">CHMA 中文说唱音乐奖</span> · 2025</span><span class="st" data-i18n="nom">提名</span></p><p class="aw" data-i18n="r3">年度单曲</p><p class="wk">Rapeter — NO HOOK FREESTYLE Pt.4</p></li><li><p class="by"><span><span data-i18n="ncm">网易云音乐</span> · 2025</span><span class="st" data-i18n="r4e">第 6 名</span></p><p class="aw" data-i18n="r4">年度热门专辑 TOP 10</p><p class="wk">Rapeter — IMGOOD别担心我</p></li></ul>
       <p class="ab-note" data-i18n="note">以上作品中担任工程师（Engineer）。</p>
     </section>
 
-    <section class="ab-sec about-block" aria-labelledby="ab-l-col">
-      <h3 class="ab-label" id="ab-l-col">Collaborators <span data-i18n="l_col">位音乐人</span></h3>
-      <div class="ab-rows" id="ab-rows"></div>
-    </section>
-
-    <div class="ab-end about-block">
-      <h3 data-i18n="end_h">有作品需要混音？</h3>
-      <div class="ab-cta">
-        <button type="button" class="ab-btn primary ab-wechat"><span class="dot"></span><span data-i18n="book">预约混音 · 微信 Cookdao</span></button>
-      </div>
-    </div>
   </div>
 </section>
 
+
+<footer id="foot"><div class="ab">
+    <div class="ab-lang" role="group" aria-label="Language">
+      <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+      <button type="button" data-lang="en" aria-pressed="false">English</button>
+      <button type="button" data-lang="ko" aria-pressed="false">한국어</button>
+    </div>
+</div></footer>
 
 <!-- Film grain: kills gradient banding on dark screens -->
 <div id="grain" aria-hidden="true"></div>
@@ -914,6 +1036,9 @@ function coverSurface(a, asLink = true, size = 800) {
     : `<div class="tilt">${body}</div>`;
 }
 
+const HEAD_HAN = '一上与东乐于亚人亿位作关冷则别制务单合吗品太子小尔工巴师心快总我担播放曲有服榜步海混病石程空荣要规誉辣量金钻铂需音频首';
+const headOk = t => [...t].every(c => !/[\u3400-\u9fff\uac00-\ud7af]/.test(c) || HEAD_HAN.includes(c));
+
 function buildRow(a, i, isFeatured) {
   const awardList = a.award ? a.award.split('&').map(s => s.trim()) : [];
   return `
@@ -926,8 +1051,8 @@ function buildRow(a, i, isFeatured) {
         <div class="year">${a.year}</div>
         <div class="artist">${a.artist}</div>
       </div>
-      <h2 class="title">${a.title}</h2>
-      ${awardList.length ? `<div class="aw-line">✧ ${awardList.join(' · ')}</div>` : ''}
+      <h2 class="title${headOk(a.title) ? '' : ' sys'}">${a.title}</h2>
+      ${awardList.length ? `<div class="aw-line">${awardList.map(t => `<p>${t.replace(/\s*提名$/, '<i>提名</i>')}</p>`).join('')}</div>` : ''}
     </div>
   </div>`;
 }
@@ -979,11 +1104,13 @@ function generateContent() {
   const keyOf = a => a.link || `${a.artist}|${a.title}`;
   const seen = new Set();
   const featured = works.filter(a => {
-    if (a.highlighted && !seen.has(keyOf(a))) {
+    if ((a.highlighted || /提名/.test(a.award || '')) && !seen.has(keyOf(a))) {
       seen.add(keyOf(a)); return true;
     }
     return false;
   });
+  const rank = a => /提名/.test(a.award || '') ? 0 : a.award ? 1 : 2;
+  featured.sort((a, b) => rank(a) - rank(b)).splice(6).forEach(a => seen.delete(keyOf(a)));
   const rest = works.filter(a => !seen.has(keyOf(a)));
 
   document.getElementById('albums-container').innerHTML =
@@ -1018,7 +1145,6 @@ function generateContent() {
     const ys = all.map(a => +a.year).filter(Boolean);
     document.getElementById('works-total').innerHTML =
       `<b>${all.length}</b>Releases · ${Math.min(...ys)} – ${Math.max(...ys)}`;
-    btn.textContent = 'View All Works';
     document.getElementById('expand-wrap').classList.add('visible');
   }
 
@@ -1115,6 +1241,29 @@ function initScrollLight() {
   return { observe: el => io.observe(el) };
 }
 
+/* ========= 中间那张亮起彩色 ========= */
+(function initLit() {
+  const touch = matchMedia('(hover: none)').matches;
+  let frame = null;
+  function paint() {
+    frame = null;
+    const mid = innerHeight / 2, list = [];
+    document.querySelectorAll(touch ? '.tilt' : '.album-row .tilt').forEach(t => {
+      const box = t.parentElement.getBoundingClientRect();
+      if (box.height && box.bottom > 0 && box.top < innerHeight) list.push([t, Math.abs(box.top + box.height / 2 - mid)]);
+    });
+    const best = Math.min(...list.map(x => x[1]));
+    const on = new Set(list.filter(x => x[1] - best < 6).map(x => x[0]));
+    document.querySelectorAll('.tilt.lit').forEach(t => { if (!on.has(t)) t.classList.remove('lit'); });
+    on.forEach(t => t.classList.add('lit'));
+  }
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(paint); };
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule, { passive: true });
+  new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  schedule();
+})();
+
 /* ========= Cursor tilt + sheen (delegated, works for lazy-added cards) ========= */
 function initTilt() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1182,10 +1331,18 @@ function initNav() {
   // materialise the bar only after the first screen.
   // No rAF guard here: a dropped frame would latch the flag and kill the toggle
   // for good. A classList.toggle is cheap enough to run straight off the event.
-  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 120);
+  let lastY = 0;
+  const onScroll = () => {
+    const y = Math.max(0, window.scrollY);
+    nav.classList.toggle('scrolled', y > 120);
+    if (y <= 120) nav.classList.remove('away');
+    else if (Math.abs(y - lastY) > 6) nav.classList.toggle('away', y > lastY);
+    lastY = y;
+  };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  document.getElementById('nav-logo').addEventListener('click', () => nav.querySelector('[data-tab=works]').click());
   nav.querySelectorAll('.nav-link[data-tab]').forEach(link => {
     link.addEventListener('click', () => {
       // 换页签回到顶部（内容本身淡入）；点当前页签平滑滚回顶部
@@ -1229,6 +1386,8 @@ function initNav() {
    CHMA / 网易云榜单那几张专辑，ChefDao 的署名是工程师（录音），不写成混音战绩。 */
 const ABOUT_I18N = {
   zh: {
+    nav_w:'作品', nav_s:'服务报价', nav_a:'关于',
+    chma:"CHMA 中文说唱音乐奖", ncm:"网易云音乐", r1:"最佳流行说唱专辑", r2:"最佳陷阱说唱专辑", r3:"年度单曲", r4:"年度热门专辑 TOP 10", f1:"10 首钻石单曲", f2:"3 首铂金单曲", f3:"CHMA 3 项提名", price:"服务报价", all:"全部作品",
     role:'音频工程师 & 制作人',
     lead:'现居韩国首尔。与制作人、词曲作者 Uin 共同创立 CU MUSIC。自 2022 年起横跨 Hip‑Hop、R&B、流行等曲风，已参与制作逾百首作品。',
     book:'预约混音 · 微信 Cookdao',
@@ -1236,14 +1395,14 @@ const ABOUT_I18N = {
     s2_k:'铂金单曲', s2_c:'网易云 · 单曲播放 500 万+',
     s3_k:'总播放量', s3_n:'1亿+', s3_c:'各大中文音乐平台累计',
     l_rec:'荣誉与榜单',
-    r1:'CHMA 中文说唱音乐奖 · 最佳流行说唱专辑', r2:'CHMA 中文说唱音乐奖 · 最佳陷阱说唱专辑', r3:'CHMA 中文说唱音乐奖 · 年度单曲', nom:'提名',
-    r4:'网易云音乐 · 年度热门专辑 TOP 10', r4e:'第 6 名',
+    nom:'提名', r4e:'第 6 名',
     note:'以上作品中担任工程师（Engineer）。',
-    l_col:'{a} 位音乐人',
     end_h:'有作品需要混音？',
     toast:'微信号已复制 · Cookdao'
   },
   en: {
+    nav_w:'Works', nav_s:'Pricing', nav_a:'About',
+    chma:"CHMA Chinese Hip-Hop Music Awards", ncm:"NetEase Cloud Music", r1:"Best Pop Rap Album", r2:"Best Trap Album", r3:"Single of the Year", r4:"Top 10 Albums of the Year", f1:"10 Diamond singles", f2:"3 Platinum singles", f3:"3 CHMA nominations", price:"Pricing", all:"All works",
     role:'Audio Engineer & Producer',
     lead:'Based in Seoul, South Korea. Co-founder of CU MUSIC with producer and songwriter Uin. Since 2022, 100+ songs across Hip‑Hop, R&B, Pop and beyond.',
     book:'Book a mix · WeChat Cookdao',
@@ -1251,14 +1410,14 @@ const ABOUT_I18N = {
     s2_k:'Platinum singles', s2_c:'NetEase Cloud Music · 5M+ plays each',
     s3_k:'Total streams', s3_n:'100M+', s3_c:'Across major Chinese music platforms',
     l_rec:'Awards & charts',
-    r1:'CHMA Chinese Hip-Hop Music Awards · Best Pop Rap Album', r2:'CHMA Chinese Hip-Hop Music Awards · Best Trap Album', r3:'CHMA Chinese Hip-Hop Music Awards · Single of the Year', nom:'Nominated',
-    r4:'NetEase Cloud Music · Top 10 Albums of the Year', r4e:'#6',
+    nom:'Nominated', r4e:'#6',
     note:'Credited as engineer on the works above.',
-    l_col:'{a} artists',
     end_h:'Have a record to mix?',
     toast:'WeChat ID copied · Cookdao'
   },
   ko: {
+    nav_w:'작업', nav_s:'가격', nav_a:'소개',
+    chma:"CHMA 중국어 힙합 음악상", ncm:"넷이즈 클라우드 뮤직", r1:"최우수 팝 랩 앨범", r2:"최우수 트랩 앨범", r3:"올해의 싱글", r4:"연간 인기 앨범 TOP 10", f1:"다이아몬드 싱글 10곡", f2:"플래티넘 싱글 3곡", f3:"CHMA 3개 부문 노미네이트", price:"가격 안내", all:"전체 작업",
     role:'오디오 엔지니어 & 프로듀서',
     lead:'서울을 기반으로 활동합니다. 프로듀서 겸 송라이터 Uin과 함께 CU MUSIC을 공동 설립했고, 2022년부터 힙합, R&B, 팝 등 다양한 장르에서 100곡 이상의 작업에 참여했습니다.',
     book:'믹싱 문의 · WeChat Cookdao',
@@ -1266,10 +1425,8 @@ const ABOUT_I18N = {
     s2_k:'플래티넘 싱글', s2_c:'넷이즈 클라우드 뮤직 · 곡당 500만+ 재생',
     s3_k:'누적 재생', s3_n:'1억+', s3_c:'중국 주요 음원 플랫폼 합산',
     l_rec:'수상 · 차트',
-    r1:'CHMA 중국어 힙합 음악상 · 최우수 팝 랩 앨범', r2:'CHMA 중국어 힙합 음악상 · 최우수 트랩 앨범', r3:'CHMA 중국어 힙합 음악상 · 올해의 싱글', nom:'노미네이트',
-    r4:'넷이즈 클라우드 뮤직 · 연간 인기 앨범 TOP 10', r4e:'6위',
+    nom:'노미네이트', r4e:'6위',
     note:'위 작품에 엔지니어로 참여했습니다.',
-    l_col:'아티스트 {a}명',
     end_h:'믹싱할 곡이 있나요?',
     toast:'위챗 ID 복사됨 · Cookdao'
   }
@@ -1289,7 +1446,7 @@ function applyLang(lang) {
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const v = dict[el.dataset.i18n];
     if (v == null) return;
-    const text = v.replace('{n}', works.length).replace('{a}', collabCount);   // {a} = 滚动条里实际的艺人数
+    const text = v.replace('{n}', works.length);
     if (el.classList.contains('cert-num') && el.dataset.final) {
       el.dataset.final = text;   // 数字滚动读这个终值
       el.textContent = el.dataset.count === 'pending' ? text.replace(/^\d+/, '0') : text;
@@ -1298,41 +1455,14 @@ function applyLang(lang) {
   document.querySelectorAll('.ab-lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
 }
 
-/* 合作艺人：从 albums.js 里 ChefDao 参与的作品抓出全部艺人（拆开 & / , 等合作写法、去重），
-   再加上作品库里没有、但合作过的名字；轮流分到 4 行，单双行反向滚动 */
-const COLLAB_EXTRA = ['BOBBYNOPEACE','GALI','杨和苏KeyNG','小酷Coola','SevenJ','Keyso寿君超','脑浆poppy','ChickenBB','邹元朗','盖盖Enjoythevacation'];
-function collabNames() {
-  const seen = new Map();
-  const add = n => { n = n.trim(); const k = n.toLowerCase(); if (n && !seen.has(k)) seen.set(k, n); };
-  ['Rapeter', ...COLLAB_EXTRA].forEach(add);   // 知名的排前面，分行后每行开头都有
-  works.forEach(a => String(a.artist || '').split(/\s*(?:&|,|，|、|\/|\bx\b|\bX\b|feat\.?|ft\.?)\s*/).forEach(add));
-  const all = [...seen.values()];
-  // 「小羊」和「小羊Yuna」、「Uin」和「Uin尤因」这种只留长的
-  return all.filter(n => !all.some(m => m !== n && m.length > n.length && m.toLowerCase().startsWith(n.toLowerCase())));
-}
-let collabCount = 0;
-function initMarquee() {
-  const ROWS = 4, names = collabNames(), rows = Array.from({ length: ROWS }, () => []);
-  collabCount = names.length;
-  names.forEach((n, i) => rows[i % ROWS].push(n));
-  document.getElementById('ab-rows').innerHTML = rows.map((r, k) =>
-    `<div class="ab-marquee${k % 2 ? ' rev' : ''}"><div class="ab-track">${r.map(n => `<span>${esc(n)}</span>`).join('')}</div></div>`).join('');
-  document.querySelectorAll('.ab-track').forEach(t => {
-    const n = t.children.length;
-    [...t.children].forEach(c => { const d = c.cloneNode(true); d.setAttribute('aria-hidden', 'true'); t.appendChild(d); });
-    t.style.setProperty('--dur', (n * 2.6) + 's');   // 名字越多越久，速度一致
-  });
-}
-
 function initLang() {
-  initMarquee();
   applyLang(pickLang());
   document.querySelectorAll('.ab-lang button').forEach(b => b.addEventListener('click', () => {
     if (b.getAttribute('aria-pressed') === 'true') return;
     applyLang(b.dataset.lang);
     // 换语言时文字淡入，不瞬切
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-      document.querySelectorAll('#about-section [data-i18n]').forEach(el =>
+      document.querySelectorAll('#about-section [data-i18n], .hm [data-i18n]').forEach(el =>
         el.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.16,1,0.3,1)' }));
     try { localStorage.setItem('chefdao_lang', b.dataset.lang); } catch (e) {}
   }));
@@ -1375,7 +1505,7 @@ function initAboutReveal() {
   const skipAnim = reduceMotion || window.matchMedia('(hover: none)').matches || window.innerWidth <= 768;
 
   // fade-up each block as it scrolls into view
-  const revealTargets = document.querySelectorAll('#about-section .about-block');
+  const revealTargets = document.querySelectorAll('.about-block');
   if (skipAnim) {
     revealTargets.forEach(el => el.classList.add('is-visible'));
   } else {
@@ -1479,10 +1609,11 @@ function revealContent() {
   initNav();
   initScrollCue();
   initFloatContact();
+  initAboutReveal();
   initExpand();
   initTilt();
   initScrollLight();
-  try { localStorage.setItem('chefdao_visited', '1'); } catch (e) {}
+  try { localStorage.setItem('chefdao_visited_2', '1'); } catch (e) {}
 }
 
 /* ========= Intro Animation ========= */
@@ -1576,11 +1707,105 @@ async function initHybridAnimation() {
   });
 }
 
+/* ========= 开场：特写 → 封面像屏保那样一列上一列下快速滚过 → 边滚边拉远停成整面墙 → 从中间分开露出标 ========= */
+async function initZoom() {
+  const wall = document.getElementById('intro-wall'), ui = document.getElementById('intro-ui'), g = wall.getContext('2d');
+  const N = works.length, lead = works.find(a => a.highlighted) || works[0], rest = shuffle(works.filter(a => a !== lead));
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const HOLD = 350, ROLL = 2900, ZOOM = 1150, END = HOLD + ROLL, PAUSE = 350, SPLIT = 1100; // 毫秒
+  let L, cells, done = false, shown = false;
+  // 一张封面处理成圆角小图：pic 是去色压暗版（主打除外），col 是原色版；特写和滚动用原色，拉远时一起变黑白
+  const sprite = (c, key = 'pic') => {
+    if (c[key] || !c.img.complete || !c.img.naturalWidth) return c[key];
+    const n = c.px, k = c[key] = document.createElement('canvas'), x = k.getContext('2d'); k.width = k.height = n;
+    x.beginPath(); const r = n * .117; x.moveTo(r, 0); x.arcTo(n, 0, n, n, r); x.arcTo(n, n, 0, n, r); x.arcTo(0, n, 0, 0, r); x.arcTo(0, 0, n, 0, r); x.clip();
+    const { naturalWidth: w, naturalHeight: h } = c.img, m = Math.min(w, h);
+    x.imageSmoothingQuality = 'high'; x.drawImage(c.img, (w - m) / 2, (h - m) / 2, m, m, 0, 0, n, n);
+    if (!c.lead && key === 'pic') {
+      x.globalCompositeOperation = 'saturation'; x.fillStyle = '#808080'; x.fillRect(0, 0, n, n);
+      x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgba(0,0,0,.4)'; x.fillRect(0, 0, n, n);
+    }
+    return k;
+  };
+  // 列数取能铺满全屏的最大值：每首歌只出现一次
+  const build = () => {
+    const w = wall.clientWidth, h = wall.clientHeight, d = Math.min(devicePixelRatio || 1, 3);
+    let C = 4; const half = c => Math.ceil(h / 2 / (w / c) - .02);
+    while (C < 24 && (C + 1) * 2 * half(C + 1) <= N) C++;
+    const H = half(C), s = w / C, mid = C >> 1, Z = Math.min(w, h) * .7 / s;
+    L = { w, h, d, C, H, s, mid, Z, P: 2 * H * s, x: (mid + .5) * s, y: h / 2 - s / 2 };
+    wall.width = w * d; wall.height = h * d; g.imageSmoothingQuality = 'high';
+    cells = []; let k = 0;
+    for (let r = 0; r < 2 * H; r++) for (let c = 0; c < C; c++) {
+      const isLead = c === mid && r === H - 1, a = isLead ? lead : rest[k++ % rest.length] || lead;
+      // 特写里看得见的列用大图
+      const px = isLead ? 640 : Math.abs(c - mid) <= (w > 700 ? 1 : 0) ? 400 : 200, img = new Image();
+      const cell = { c, r, px, img, lead: isLead };
+      img.onload = () => { if (done) draw(1e9); }; img.src = thumbUrl(a.image, px); cells.push(cell);
+    }
+  };
+  const clamp = x => Math.max(0, Math.min(1, x));
+  // 滚动：很快冲起来，再慢慢停；ease 同时用于拉远和分开
+  const A = .2, K = A / 2 + (1 - A) / 2.6;
+  const roll = x => (x < A ? x * x / 2 / A : A / 2 + (1 - A) / 2.6 * (1 - ((1 - x) / (1 - A)) ** 2.6)) / K;
+  const ease = t => t < .5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2;
+  const draw = t => {
+    const { w, h, d, H, s, mid, Z, P, x, y } = L, left = 1 - roll(clamp((t - HOLD) / ROLL));
+    const far = ease(clamp((t - ZOOM) / (END - ZOOM))), z = Z ** (1 - far), f = (c, p) => Z === 1 ? 0 : (c - Z * p) / (1 - Z), ox = f(w / 2, x), oy = f(h / 2, y);
+    const gap = ease(clamp((t - END - PAUSE) / SPLIT)) * (ui.offsetHeight + Math.max(88, h * .13)) / 2;
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    wall.gap = gap; const q = s * .94 * z; let p2;
+    for (const c of cells) {
+      const X = ox + z * ((c.c + .03) * s - ox); if (X > w || X + q < 0) continue;
+      // 中间一列往上滚整整一圈，主打出发又回到原位；相邻列反方向
+      const near = Math.abs(c.c - mid), off = left * P * (near % 2 ? -.8 : 1);
+      const v = ((c.r * s + off) % P + P) % P;
+      for (const u of left && v + s > P ? [v, v - P] : [v]) { // 停下后不再补画，否则底排会多出一份盖住顶上的封面
+        const Y = oy + z * (h / 2 - H * s + u + .03 * s - oy) + (gap ? (u < (H - .5) * s ? -gap : gap) : 0);
+        if (Y > h || Y + q < 0) continue;
+        const p = sprite(c); if (p && (far || c.lead)) g.drawImage(p, X, Y, q, q);
+        if (!c.lead && far < 1 && (p2 = sprite(c, 'col'))) { g.globalAlpha = 1 - far; g.drawImage(p2, X, Y, q, q); g.globalAlpha = 1; }
+      }
+    }
+  };
+  const show = () => { if (!shown) { shown = true; ui.classList.add('visible'); } };
+  // 上下封面完全让出字标和按钮的位置，才让它们出现
+  const cleared = () => wall.gap >= ui.offsetHeight / 2 + 16;
+  const finish = () => { done = true; draw(1e9); show(); };
+  build();
+  let lw = innerWidth, lh = innerHeight;
+  addEventListener('resize', () => { if (!wall.isConnected || (innerWidth === lw && Math.abs(innerHeight - lh) < 120)) return; lw = innerWidth; lh = innerHeight; build(); });
+  await Promise.race([Promise.all(cells.map(c => c.img.decode().catch(() => {}))), new Promise(r => setTimeout(r, 3500))]);
+  cells.forEach(c => { sprite(c); if (!still) sprite(c, 'col'); });
+  wall.classList.add('ready');
+  if (still) return finish();
+  draw(0);
+  wall.cleared = cleared;
+  wall.srcs = () => cells.map(c => c.img.src);
+  wall.seek = t => { wall.held = true; draw(t); }; // 逐帧检查用
+  let t0;
+  const tick = now => {
+    if (!wall.isConnected || wall.held) return;
+    t0 ??= now; const t = now - t0;
+    if (t >= END + PAUSE + SPLIT) return finish();
+    draw(t); if (cleared()) show(); requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  wall.play = () => { wall.held = false; t0 = undefined; requestAnimationFrame(tick); };
+}
+
 /* ========= Enter Site ========= */
+let swipeY = null, entering = false;
+function swipeEnter() { const u = document.getElementById('intro-ui'); if (u && u.classList.contains('visible') && !entering) enterSite(); }
+addEventListener('wheel', e => { if (e.deltaY > 8) swipeEnter(); }, { passive: true });
+addEventListener('touchstart', e => { swipeY = e.touches[0].clientY; }, { passive: true });
+addEventListener('touchend', e => { if (swipeY !== null && swipeY - e.changedTouches[0].clientY > 50) swipeEnter(); swipeY = null; }, { passive: true });
+
 function enterSite() {
+  if (entering) return; entering = true;
   const overlay = document.getElementById('intro-overlay');
-  overlay.style.transition = 'opacity 1s ease';
-  overlay.style.opacity = '0';
+  overlay.style.transition = 'transform .9s cubic-bezier(.7,0,.15,1)';
+  overlay.style.transform = 'translateY(-100%)';
   setTimeout(() => {
     overlay.remove();
     revealContent();
@@ -1663,7 +1888,7 @@ const hs = (() => {
 // instead of just returning null — guard it so a blocked visitor still
 // gets the intro animation instead of a dead page.
 function hasVisited() {
-  try { return !!localStorage.getItem('chefdao_visited'); } catch (e) { return false; }
+  try { return !!localStorage.getItem('chefdao_visited_2'); } catch (e) { return false; }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -1677,7 +1902,9 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  setTimeout(initHybridAnimation, 200);
+  const wall = location.hash === '#wall';
+  document.getElementById('intro-overlay').classList.toggle('strip', !wall);
+  setTimeout(wall ? initHybridAnimation : initZoom, 200);
   document.getElementById('enter-site-btn').onclick = enterSite;
 });
 
