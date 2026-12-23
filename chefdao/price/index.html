@@ -1444,6 +1444,12 @@ button.qb-cal-d:hover{border:0}@media(hover:hover){button.qb-cal-d:not(.sel):hov
 body:not(.v-home) #chat-link{padding-left:0}
 .v-card .ar svg{transform:rotate(90deg)}.v-card .cat[aria-expanded="true"] .ar svg{transform:rotate(-90deg)}
 .sf-h>span:first-child{text-wrap:balance}
+.bl.bl-top .deliver .qb-bd-val{flex:1 1 0;min-width:0;white-space:normal;text-align:right;text-wrap:balance}.bl.bl-top .deliver .qb-bd-line>span:first-child{flex:none}
+[data-qstep="lane"] .qb-seg-btn .qb-seg-name{flex:0 0 auto;white-space:nowrap}[data-qstep="lane"] .qb-seg-btn .qb-seg-price{flex:1 1 0;min-width:0;white-space:normal}
+#qbo-promo-go{border-radius:24px}#qbo-promo::placeholder{text-transform:none;letter-spacing:0}
+.qbf-diy,.qb-pay-save{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px!important;border:1px solid var(--green-line)!important;border-radius:22px;text-decoration:none!important;color:var(--text-primary)}
+.qb-payback .qb-hl{padding:0;margin:0}.qb-all-row{border-bottom:0!important}.mt-d .beat i{border-radius:14px}
+.nw{display:block}.nw2{color:var(--text-secondary);font-weight:400}@media(min-width:360px){.nw{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -7280,6 +7286,18 @@ I18N.zh.services.forEach(function (s) { if (s.id === "flow") s.steps.forEach(fun
 var svRender0 = svRender, svCopy0 = svCopy;
 svRender = function () { svRender0.apply(this, arguments); var b = document.getElementById("sv-copy"); if (b) b.textContent = "复制优惠码"; };
 svCopy = function (c) { svCopy0(c); setTimeout(function () { var b = document.getElementById("sv-copy"); if (b) b.textContent = "复制优惠码"; }, 2050); };
+// 优惠那一步点「加入刀门」：留在原地看优惠变化，不跳过后面的交付通道
+var qbReveal0 = qbRevealSummary;
+qbRevealSummary = function () { return qbFocusOn && qbFocus === "perks" ? false : qbReveal0(); };
+// 录音时间固定两行：上面日期时段，下面确认状态，不把 14:00–16:00 拆开
+var qbApply1 = qbApplyFocus;
+qbApplyFocus = function () {
+	qbApply1.apply(this, arguments);
+	document.querySelectorAll(".deliver .qb-bd-val").forEach(function (e) {
+		var p = e.children.length ? [] : e.textContent.split(" · ");
+		if (p.length === 2) e.innerHTML = '<span class="nw">' + qbOrderEsc(p[0]) + '</span><span class="nw nw2">' + qbOrderEsc(p[1]) + "</span>";
+	});
+};
 
 document.addEventListener("DOMContentLoaded", function() {
 	qbSnapshotPrices(); // 必须在任何报价渲染之前
