@@ -539,7 +539,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261223.1838';
+const BUILD = '261224.0145';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -2708,10 +2708,16 @@ function orderRev(o) {
   const det = g.detail && g.detail !== o.detail ? `<details><summary>客户下单时的完整报价单</summary><pre>${esc(g.detail)}</pre></details>` : '';
   return `<details class="rev"><summary>已改过 ${o.nrev || 1} 次 · 看客户原单</summary>${rows || '<div class="rw">只改了报价单文字</div>'}${det}</details>`;
 }
+// 付过定金的单锁住原来的加急比例：交付日期没改，过几天再打开也不会越算越贵。认不出当初的比例就不锁
+function rushLock(o) {
+  if (!(o.paid > 0 && o.q)) return '';
+  const t = o.detail || '', m = /(?:加急费|Rush fee|긴급 요금) \+(\d+)%/.exec(t);
+  return m ? '&rr=' + m[1] / 100 : t && !/加急费|Rush fee|긴급 요금/.test(t) ? '&rr=0' : '';
+}
 function orderForm(o) {
   const d = odraft[o.id] || (odraft[o.id] = { name: o.name || '', wechat: o.wechat || '', song: o.song || '', discount: o.discount || 0, paid: o.paid == null ? '' : o.paid, note: o.note || '' });
   const inp = (k, t, lbl) => `<label>${lbl}<input ${t} data-od="${k}" value="${esc(d[k])}"></label>`;
-  const pu = `/chefdao/price/?edit=${o.id}&lang=${encodeURIComponent(o.lang || 'zh')}${o.promo ? '&promo=' + encodeURIComponent(o.promo) + '&off=' + (o.discount || 0) : ''}${o.q ? '#q=' + o.q : ''}`;
+  const pu = `/chefdao/price/?edit=${o.id}&lang=${encodeURIComponent(o.lang || 'zh')}${o.promo ? '&promo=' + encodeURIComponent(o.promo) + '&off=' + (o.discount || 0) : ''}${rushLock(o)}${o.q ? '#q=' + o.q : ''}`;
   return `<div class="eform" data-oform="${o.id}">
     <a class="epick" href="${esc(pu)}"><b>用价格页的选择器改方案和总价 →</b><span>${o.q ? '已带入客户当时的选择，改完点「保存到订单」' : '这单下得早，没存下当时的选择，要从头选一遍'}</span></a>
     <div class="flds">

@@ -779,7 +779,7 @@ async function rollTotal() {
       const n = --k, steps = (n === digits - 1 ? 0 : 10 * Math.max(1, Math.round(4 - n * .45))) + +c;   // n：从右数第几位；越靠右转得越多
       b.textContent = Array.from({ length: steps + 1 }, (_, j) => j % 10).join('\n');
       all.push([b, steps, n]);
-    } else b.textContent = c;
+    } else { b.textContent = c; s.style.overflow = 'visible'; }   // 逗号的尾巴比一行高，不裁
     s.append(b); return s;
   });
   el.append(...reels);

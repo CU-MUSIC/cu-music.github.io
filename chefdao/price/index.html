@@ -1149,7 +1149,8 @@ body:not(.v-order) #svc-booking,body:not(.v-order) #ord-link,.v-home #services-c
 .card .go{align-self:stretch;margin-top:auto;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:var(--cta-bg);color:var(--cta-fg);font:900 17px/1 var(--head)}
 html[lang^="en"] .card .nm{font-size:20px}html[lang^="en"] .card .ds{font-size:15px}@media(max-width:374px){html[lang^="en"] .card .nm{font-size:16px}.card{padding:18px 16px 16px}.card .ds{font-size:15px}}html[lang^="ko"] .card .nm{font-size:28px}
 /* 首页整行大字标，代替标题 */
-#mark{display:block;width:100%;margin-bottom:34px;fill:var(--text-primary);overflow:hidden}
+#mark{position:relative;width:100%;aspect-ratio:265.6/71.2;margin-bottom:34px;fill:var(--text-primary);overflow:hidden}
+#mark span,#mark svg{position:absolute;inset:0;display:block;width:100%;height:100%}
 body:not(.v-home) #mark{display:none}
 .v-home .v-head{display:block;height:0;margin:0;overflow:hidden}
 #content-nav.big .nav-dao{visibility:hidden}
@@ -1312,7 +1313,7 @@ footer{display:flex;flex-direction:column-reverse}
 .qbo-f input,.qbo-f textarea,.qb-fallback{border:1px solid var(--border);border-radius:18px;background:var(--bg);font-size:16px}.qbo-t{font-size:22px}
 .sv-row,.sv-num{border-radius:22px;border:1px solid var(--border);background:none}.sv-row.on,.sv-num.on{border-color:var(--text-primary);background:none;color:var(--text-primary)}
 
-@media(prefers-reduced-motion:no-preference){.v-in #mark path{animation:vup .76s var(--ease) both}.v-in #mark path:nth-child(2){animation-delay:.09s}.v-in #mark path:nth-child(3){animation-delay:.18s}@keyframes vup{from{transform:translateY(74px)}to{transform:none}}.v-in #home-big>*,.v-in #home-nav>*,.v-in .v-card{animation:vin .5s var(--ease) both}.v-in :is(#home-big>:nth-child(2),#home-nav>*,.v-card:nth-child(n+2)){animation-delay:.06s}@keyframes vin{from{transform:translateY(18px)}to{transform:none}}}
+@media(prefers-reduced-motion:no-preference){#mark span{will-change:transform}.v-wait #mark span{transform:translate3d(0,105%,0)}.v-wait :is(#home-big,#home-nav)>*{transform:translateY(18px)}.v-in #mark span{animation:vup .76s var(--ease) both}.v-in #mark span:nth-child(2){animation-delay:.09s}.v-in #mark span:nth-child(3){animation-delay:.18s}@keyframes vup{from{transform:translate3d(0,105%,0)}to{transform:none}}.v-in #home-big>*,.v-in #home-nav>*,.v-in .v-card{animation:vin .5s var(--ease) both}.v-in :is(#home-big>:nth-child(2),#home-nav>*,.v-card:nth-child(n+2)){animation-delay:.06s}@keyframes vin{from{transform:translateY(18px)}to{transform:none}}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* 修正与细节 */
 .lang-btn.active{border:0!important}.back-nav::before{display:none!important}
@@ -1450,6 +1451,37 @@ body:not(.v-home) #chat-link{padding-left:0}
 .qbf-diy,.qb-pay-save{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px!important;border:1px solid var(--green-line)!important;border-radius:22px;text-decoration:none!important;color:var(--text-primary)}
 .qb-payback .qb-hl{padding:0;margin:0}.qb-all-row{border-bottom:0!important}.mt-d .beat i{border-radius:14px}
 .nw{display:block}.nw2{color:var(--text-secondary);font-weight:400}@media(min-width:360px){.nw{white-space:nowrap}}
+/* 手机首屏只放 DAO 和录音、混音两张大卡，其余往下滑（12-24，13 mini 上嫌挤）。露一条「更多服务」的边，提示下面还有 */
+@media(max-width:699px){
+.v-home .container{padding-top:calc(var(--hd) + 12px)}
+.v-home #mark{margin-bottom:24px}
+#home-big{grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;min-height:max(380px,min(620px,calc(100vh - var(--hd) - 100vw*.24 - 68px)));min-height:max(380px,min(620px,calc(100svh - var(--hd) - 100vw*.24 - 68px)))}
+#home-big .card{min-height:0;justify-content:center;padding:20px}
+#home-big .card .nm{font-size:52px;line-height:1.1}#home-big .card .ds{margin:8px 0 20px}#home-big .card .go{margin-top:0;height:50px;border-radius:25px;font-size:18px}
+html[lang^="en"] #home-big .card .nm{font-size:36px}html[lang^="ko"] #home-big .card .nm{font-size:44px}
+}
+@media(max-width:374px){html[lang^="en"] #home-big .card .nm{font-size:30px}}
+/* 预约页手机：返回、标题、货币并成一行，内容早点出来 */
+@media(max-width:899px){
+.v-order .v-head{grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px;margin-bottom:24px}
+.v-order .hero{grid-area:1/2}.v-order .hero h1{font-size:26px!important;line-height:1.2}
+html[lang^="en"] .v-order .hero h1{font-size:20px!important}
+.v-order .v-set{grid-area:1/3}.v-order .container{padding-top:calc(var(--hd) + 12px)}
+}
+/* 录音步骤：场地、时长、日期三块，场地一行一个带单价 */
+.v-place{flex-direction:column;flex-wrap:nowrap}.v-place .qb-chip{width:100%;min-height:56px;border-radius:28px;padding:8px 20px 8px 16px}
+.vp-n{flex:1;min-width:0}.vp-p{white-space:nowrap;font-size:15px;color:var(--text-secondary)}.v-place .active .vp-p{color:var(--text-primary)}
+.v-sub{margin:30px 0 14px;font-size:16px;font-weight:600;line-height:1.5;color:var(--text-primary)}
+.qb-member.v-sw{margin-top:28px;text-align:left}.qb-member.v-sw+.v-sw{margin-top:12px}.v-sw>span:first-child{min-width:0;flex:1}
+.v-sw .qb-member-sub{display:block;font-size:15px;line-height:1.5;color:var(--text-secondary);text-wrap:pretty}
+@media(max-width:400px){html[lang^="en"] #content-nav .nav-link{padding:0 5px;font-size:15px}}
+/* 小屏：顶栏三个入口收紧一点，不贴着字标；英文标题不断词 */
+@media(max-width:400px){#content-nav .nav-link{padding:0 6px}.v-order .hero h1{overflow-wrap:normal;word-break:normal}}
+@media(max-width:374px){.v-order .hero h1{font-size:21px!important}html[lang^="en"] .v-order .hero h1{font-size:17px!important}.v-order .v-set .cur-btn{min-width:36px}}
+/* 交付通道：手机上「最多人选」落到名字下面，日期不再从中间断开 */
+@media(max-width:480px){[data-qstep="lane"] .qb-seg-btn .qb-seg-name{flex-direction:column;align-items:flex-start}[data-qstep="lane"] .qb-seg-btn .qb-seg-price{word-break:keep-all}}
+/* 币种最后一个字和下面卡片的右边对齐（按钮点击范围不变） */
+.v-order .v-set{margin-right:-18px}@media(max-width:374px){.v-order .v-set{margin-right:-14px}}
 </style>
 </head>
 <body>
@@ -1471,7 +1503,7 @@ body:not(.v-home) #chat-link{padding-left:0}
 	<button class="theme-btn" id="theme-btn" onclick="qbToggleTheme()" aria-label="Theme"></button><label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4" ry="9.2"/><path d="M2.8 12h18.4M4.3 7h15.4M4.3 17h15.4"/></svg><select id="lang-pick" aria-label="语言 Language 언어" onchange="switchLang(this.value)"><option value="zh">中文</option><option value="en">English</option><option value="ko">한국어</option></select></label>
 </nav>
 <div class="container">
-	<svg id="mark" viewBox="7.4 2 265.6 71.2" role="img" aria-label="DAO"><path d="M7.4 72L7.4 3.2L52.6 3.2Q65.4 3.2 74.7 7.2Q84 11.2 89 18.9Q94 26.6 94 37.6Q94 48.6 89 56.3Q84 64 74.7 68Q65.4 72 52.6 72ZM32.1 54.9L51.1 54.9Q55.2 54.9 58.4 53.7Q61.6 52.5 63.9 50.3Q66.2 48.2 67.4 45.2Q68.6 42.3 68.6 38.7L68.6 36.3Q68.6 32.7 67.4 29.8Q66.2 26.9 63.9 24.8Q61.6 22.6 58.4 21.4Q55.2 20.3 51.1 20.3L32.1 20.3Z"/><path d="M93.3 72L126.6 3.2L153.8 3.2L187.1 72L160.6 72L156.5 62.9L122.8 62.9L118.8 72ZM130.3 45.8L149 45.8L144.2 34.2Q143.9 33.4 143.4 32Q142.9 30.7 142.3 29Q141.7 27.3 141.2 25.6Q140.6 23.9 140.1 22.5L139.4 22.5Q138.8 24.2 138 26.4Q137.2 28.6 136.4 30.7Q135.7 32.8 135.1 34.2Z"/><path d="M229.7 73.2Q218.2 73.2 207.9 68.9Q197.6 64.6 192 56.6Q186.4 48.7 186.4 37.6Q186.4 26.5 192 18.5Q197.6 10.5 207.9 6.2Q218.2 2 229.7 2Q241.3 2 251.6 6.2Q261.8 10.5 267.4 18.5Q273 26.5 273 37.6Q273 48.7 267.4 56.6Q261.8 64.6 251.6 68.9Q241.3 73.2 229.7 73.2ZM229.7 56.1Q233.53 56.1 236.63 54.8Q239.73 53.6 242.1 51.2Q244.8 48.9 246.2 45.7Q247.6 42.5 247.6 38.7L247.6 36.3Q247.6 32.5 246.2 29.3Q244.8 26.2 242.1 23.9Q239.73 21.6 236.63 20.3Q233.53 19.1 229.7 19.1Q225.87 19.1 222.77 20.3Q219.67 21.6 217.3 23.9Q214.6 26.2 213.2 29.3Q211.8 32.5 211.8 36.3L211.8 38.7Q211.8 42.5 213.2 45.7Q214.6 48.9 217.3 51.2Q219.67 53.6 222.77 54.8Q225.87 56.1 229.7 56.1Z"/></svg>
+	<div id="mark" role="img" aria-label="DAO"><span><svg viewBox="7.4 2 265.6 71.2" aria-hidden="true"><path d="M7.4 72L7.4 3.2L52.6 3.2Q65.4 3.2 74.7 7.2Q84 11.2 89 18.9Q94 26.6 94 37.6Q94 48.6 89 56.3Q84 64 74.7 68Q65.4 72 52.6 72ZM32.1 54.9L51.1 54.9Q55.2 54.9 58.4 53.7Q61.6 52.5 63.9 50.3Q66.2 48.2 67.4 45.2Q68.6 42.3 68.6 38.7L68.6 36.3Q68.6 32.7 67.4 29.8Q66.2 26.9 63.9 24.8Q61.6 22.6 58.4 21.4Q55.2 20.3 51.1 20.3L32.1 20.3Z"/></svg></span><span><svg viewBox="7.4 2 265.6 71.2" aria-hidden="true"><path d="M93.3 72L126.6 3.2L153.8 3.2L187.1 72L160.6 72L156.5 62.9L122.8 62.9L118.8 72ZM130.3 45.8L149 45.8L144.2 34.2Q143.9 33.4 143.4 32Q142.9 30.7 142.3 29Q141.7 27.3 141.2 25.6Q140.6 23.9 140.1 22.5L139.4 22.5Q138.8 24.2 138 26.4Q137.2 28.6 136.4 30.7Q135.7 32.8 135.1 34.2Z"/></svg></span><span><svg viewBox="7.4 2 265.6 71.2" aria-hidden="true"><path d="M229.7 73.2Q218.2 73.2 207.9 68.9Q197.6 64.6 192 56.6Q186.4 48.7 186.4 37.6Q186.4 26.5 192 18.5Q197.6 10.5 207.9 6.2Q218.2 2 229.7 2Q241.3 2 251.6 6.2Q261.8 10.5 267.4 18.5Q273 26.5 273 37.6Q273 48.7 267.4 56.6Q261.8 64.6 251.6 68.9Q241.3 73.2 229.7 73.2ZM229.7 56.1Q233.53 56.1 236.63 54.8Q239.73 53.6 242.1 51.2Q244.8 48.9 246.2 45.7Q247.6 42.5 247.6 38.7L247.6 36.3Q247.6 32.5 246.2 29.3Q244.8 26.2 242.1 23.9Q239.73 21.6 236.63 20.3Q233.53 19.1 229.7 19.1Q225.87 19.1 222.77 20.3Q219.67 21.6 217.3 23.9Q214.6 26.2 213.2 29.3Q211.8 32.5 211.8 36.3L211.8 38.7Q211.8 42.5 213.2 45.7Q214.6 48.9 217.3 51.2Q219.67 53.6 222.77 54.8Q225.87 56.1 229.7 56.1Z"/></svg></span></div>
 	<div class="v-head">
 	<div class="top-bar">
 		<a id="back-link" href="https://cumusic.work/chefdao/" class="back-nav">← Back to Works</a>
@@ -1517,8 +1549,6 @@ body:not(.v-home) #chat-link{padding-left:0}
 <script>
 // 报价计算器价格改各语言的 quote 对象（base / prods / perHead / edits / stems）。
 // 分轨与贴唱共用人声维度加价（人声制作/多主唱/音编），只有基础价不同。
-// 内部工资·成本·毛利结构见 _internal-pricing.md
-// （该文件已在 .gitignore 中忽略，不会发布——此页为公开页面，请勿把内部经济数据写进这里）
 var CONTACT = { wechat: "Cookdao" };
 var SITE_URL = "cumusic.work/chefdao/price";
 // ── 排期设置 ─────────────────────────────────────────────
@@ -1668,12 +1698,6 @@ function qbNoticeHtml(q) {
 // 页面现在报的是现价；到了 newFrom 那天 00:00 自动切成新价，不用我手动改，
 // 也不会出现「公告说 11 月 1 日涨，页面却已经涨了」这种对不上的情况。
 //
-// 想换方案，只改 plan 这一个字母：
-//   A = 只抬最低门槛（¥300 → ¥400），其余一分不动
-//   B = 温和：人头价 + 基础编辑各 +50%，其余不动
-//   C = 全面：所有按人头的加项统一 +50%
-//   D = 入口钉死、天花板抬高（通缩期形状）           ← 当前
-// 推导与三方案对比见 _internal-pricing.md
 var PRICING = {
 	// 2026-11-12 方案 D 改到 2027-06-01 上线（原 11-01 调价已取消）。off = true 时页面一直报现价，调价预告也不挂。
 	off: false,
@@ -1683,9 +1707,6 @@ var PRICING = {
 	// 刀门会员延后两个月：这是会员福利，不是两套价格
 	memberFrom: "2027-08-01",
 	// ¥99 入会通道关闭日。已入会的终身 8 折照常兑现，只是不再新增。
-	// 决策依据：会员 100% 来自报价页的「本单加入」，¥5,000 门槛从未触发过一次；
-	// 于是「会员价」实际就是唯一被支付的价目表，8 折只是在给每一位客户永久降价 20%。
-	// 见 _internal-pricing.md〈2026-09-01 关闭入会通道〉
 	joinUntil: "2027-01-01",
 	plan: "D",
 	plans: {
@@ -7080,13 +7101,24 @@ function vHead() {
 	// 只有预约录音时放「场地与价目」；预约混音下面不放别的入口（刀大厨 12-23：母带套餐放这里很奇怪）
 	document.getElementById("ord-link").innerHTML = !rec ? "" : '<a class="cat" href="?p=more#svc-recording" onclick="return vGo(event,\'more\',\'recording\')"><span class="nm">' + t.recL + '</span>' + V_AR + '</a>';
 }
+// 刚打开时脚本、字体、整页排版都在抢时间，这时放动画必掉帧。先藏好，等加载完（最多 0.9 秒）空出两帧再开始
+function vEnter() {
+	var C = document.body.classList, on = false; C.add("v-wait");
+	var go = function () {
+		if (on) return; on = true;
+		requestAnimationFrame(function () { requestAnimationFrame(function () { C.remove("v-wait"); C.add("v-in"); }); });
+	};
+	if (document.readyState === "complete") go(); else window.addEventListener("load", go);
+	setTimeout(go, 900);
+}
 function vShow(v, kind, id) {
 	var was = vNow, C = document.body.classList;
 	if (was === "home" && v !== "home") vHomeY = window.scrollY;
 	if (was === "order" && v !== "order") vStep = [vKind, qbFocus, qbState.mode]; // 记住走到哪一步，回来接着选
 	vNow = v; if (kind) vKind = kind;
 	["home", "more", "info", "order"].forEach(function (k) { C.toggle("v-" + k, k === v); });
-	C.remove("v-in"); void document.body.offsetWidth; C.add("v-in");
+	if (!was && v === "home" && !vStill()) vEnter(); // 第一次打开：等页面忙完再让刀标出场
+	else if (!C.contains("v-wait")) { C.remove("v-in"); void document.body.offsetWidth; C.add("v-in"); }
 	vHead(); vNavShow();
 	if (was) { qbScrollCancel(); window.scrollTo({ top: v === "home" ? vHomeY : 0, behavior: "instant" }); }
 	if (id) vAim(id);
@@ -7183,7 +7215,7 @@ renderQuoteBuilder = function () {
 	var nav = document.querySelector("#qb-mount .qbf-nav"), pr = document.querySelector("#qb-mount .qb-prog");
 	if (nav && pr && nav.querySelector(".qb-cta")) { nav.insertBefore(pr, nav.querySelector(".qb-cta")); nav.classList.add("v-bar"); }
 	var bk = nav && nav.querySelector(".qbf-back"); if (bk && nav.classList.contains("v-bar")) bk.setAttribute("aria-label", bk.textContent);
-	vTracks(); vBill(); vFit();
+	vTracks(); vRecStep(); vBill(); vFit();
 };
 // 混音类型示意图：同一首歌，贴唱的伴奏是合好的一整块，分轨的每件乐器各占一轨；下面人声两边一样
 // 每轨写「起点 长度」，单位是整首歌的百分比
@@ -7227,6 +7259,7 @@ render = function (lang) {
 	if (vFirst) {
 		if (location.hash === "#svc-booking") m = [0, "mix"];
 		if (m && !q) vState(m[1], back);
+		if (m) vKind = m[1]; // 直达、刷新时第一次画就要知道从哪边进来，不然少「录完接着混音」开关
 		var h = location.hash.match(/^#svc-(\w+)/); if (h) vOpen[h[1]] = true;
 	}
 	vRender0(lang); vCatalog();
@@ -7234,6 +7267,7 @@ render = function (lang) {
 		vFirst = false; id = vHash();
 		if (q && !m && qbState.mode === "rec") m = [0, "rec"];
 		vShow(m || q || qbEdit ? "order" : vSubOf() || "home", m ? m[1] : "mix", m || q || qbEdit ? "" : id);
+		if (q && vKind === "rec" && !qbEdit) renderQuoteBuilder(); // 只录音的报价链接，画完才认出来，补画一次
 	} else vHead();
 };
 // 地址栏颜色跟新底色走
@@ -7259,6 +7293,45 @@ qbRecReveal=function(sel){
 	return _vRecReveal(sel);
 };
 
+/* 录音步骤（刀大厨 12-24：点了「预约录音」就不该再问「需要录音吗」）：
+   从录音进来，直接选场地；要不要接着混音是最后一个开关。从混音进来，第一步就是混音类型，要录音打开开关才多这一步。
+   只有改老单（当时没存选择）保留原来那道问题，因为真的不知道要不要录音 */
+var V_RT = {
+	zh: { place: "录音方式 · 首尔", len: "时长", mix: "录完接着混音", mixD: "录音满 {min}、定金一起付，混音立减 {off}", rec: "还需要录音", recD: "首尔，2 小时起订", hint: "选场地和时长，2 小时起订。录音满 ¥600 并与混音定金一起付，混音立减 {off}。" },
+	en: { place: "Session type · Seoul", len: "Length", mix: "Mix it afterwards", mixD: "{off} off the mix when recording reaches {min} and deposits are paid together", rec: "Add a recording session", recD: "In Seoul, 2-hour minimum", hint: "Pick a location and length. 2-hour minimum; recording of $90 or more with the deposits paid together takes {off} off the mix." },
+	ko: { place: "녹음 방식 · 서울", len: "녹음 길이", mix: "녹음 후 믹스까지", mixD: "녹음 {min} 이상, 계약금 함께 결제 시 믹스 {off} 할인", rec: "녹음도 필요해요", recD: "서울, 최소 2시간", hint: "장소와 시간을 고르세요. 최소 2시간, 녹음 ₩120,000 이상이며 계약금을 함께 결제하면 믹스 {off} 할인." }
+};
+["zh", "en", "ko"].forEach(function (l) { I18N[l].quote.hints.rec = V_RT[l].hint; });
+function vAsk() { return !!qbEdit && !vEdQ; }
+var vSteps0 = qbSteps, vSetRec0 = qbSetRec, vReset0 = qbReset;
+qbSteps = function () { var s = vSteps0(); return vAsk() || qbState.rec ? s : s.filter(function (k) { return k !== "rec"; }); };
+qbSetRec = function (o) { if (o < 0 && !vAsk()) vRecOff(); else vSetRec0(o); };
+qbReset = function () { vReset0(); if (vKind === "rec" && !vAsk()) { vState("rec"); renderQuoteBuilder(); } };
+function vRecOff() { qbState.rec = null; if (qbState.mode === "rec") qbState.mode = "vocal"; if (qbFocus === "rec") qbFocusGo("mode", true); else renderQuoteBuilder(); }
+function vRecOn() { if (!qbState.rec) qbState.rec = { o: 0, h: 2 }; qbFocusGo("rec", true); }
+function vSw(on, act, t, d) {
+	return '<button type="button" class="qb-member v-sw' + (on ? " on" : "") + '" onclick="' + act + '" aria-pressed="' + on + '"><span><span class="qb-member-label">' + t + '</span>' + (d ? '<span class="qb-member-sub">' + d + '</span>' : '') + '</span><span class="qb-switch"></span></button>';
+}
+function vRecStep() {
+	if (vAsk()) return;
+	var m = document.getElementById("qb-mount"), q = I18N[currentLang].quote, t = V_RT[currentLang] || V_RT.zh, el = m.querySelector('[data-qstep="rec"]'), md = m.querySelector('[data-qstep="mode"]'), rs = qbState.rec, only = qbState.mode === "rec";
+	var recSw = vSw(!!rs, rs ? "qbSetRec(-1)" : "vRecOn()", t.rec, t.recD);
+	if (md && (vKind === "mix" || qbEdit)) md.insertAdjacentHTML("beforeend", recSw);
+	if (!el || !rs) return;
+	var ch = el.querySelectorAll(".qb-chips"), ph = el.querySelectorAll(":scope > .qb-perhead"), st = el.querySelector(".qb-stepper"), sets = el.querySelector(".qb-sets");
+	if (sets) sets.remove();
+	ch[0].remove(); ph[0].remove();
+	el.querySelector(".qb-label-t").textContent = t.place;
+	ch[1].classList.add("v-place");
+	Array.prototype.forEach.call(ch[1].children, function (b, i) { b.innerHTML = '<span class="vp-n">' + b.innerHTML.replace(/^[^·]*· /, "") + '</span><span class="vp-p">' + qbFmt(q, q.recOpts[i].rate) + ' / ' + q.recHrUnitShort + '</span>'; });
+	st.insertAdjacentHTML("beforebegin", '<div class="v-sub">' + t.len + '</div>');
+	if (ph[1]) { ph[1].className = "v-sub"; ph[1].removeAttribute("style"); }
+	var line = el.querySelector(".qb-chipline"), d = q.recOpts[rs.o].perk ? t.mixD.replace("{min}", qbFmt(q, q.recPerkMin)).replace("{off}", qbFmt(q, q.recPerk)) : "";
+	if (line) { d = line.innerHTML; line.remove(); }
+	if (vKind === "rec" || qbEdit) el.insertAdjacentHTML("beforeend", vSw(!only, "qbSetRecOnly(" + !only + ")", t.mix, d));
+	if (!only && (vKind === "mix" || qbEdit)) el.insertAdjacentHTML("beforeend", recSw);
+}
+
 /* 改单：照订单原来的选择打开。录音不清掉，原日期过了也留着；这台设备记住的会员、首单、上次选择都不带进来 */
 if (qbEdit) {
 	var vEdQ = false, vEdDay = "", vDecode0 = qbDecodeState, vDayOk0 = qbRecDayOk;
@@ -7269,10 +7342,14 @@ if (qbEdit) {
 		var s = {};
 		try { s = JSON.parse(decodeURIComponent(escape(atob(str)))).s || {}; } catch (e) {}
 		if (s.rec && /^\d{4}-\d{2}-\d{2}$/.test(s.rec.d || "")) vEdDay = s.rec.d;
+		if (s.lane === 1 && s.targetDate) vEdDue = s.targetDate;
 		vEdQ = vDecode0(str);
 		if (vEdQ && s.preset === null) qbState.preset = null;
 		return vEdQ;
 	};
+	// 付过定金的单：看板带 rr＝当初的加急比例。交付日期没动就按原比例算，改了日期才重新算
+	var vRr = location.search.match(/[?&]rr=(0(?:\.\d+)?|1)(?:&|$)/), vEdDue = "", vRush0 = qbRushRate;
+	if (vRr) qbRushRate = function (days) { return vEdDue && qbState.targetDate === vEdDue && days === qbDaysUntil(vEdDue) - qbCutoff() ? +vRr[1] : vRush0(days); };
 	entryGo = function () {
 		var k = vEdQ && qbState.rec ? "rec" : "mix";
 		vState(k, vEdQ); if (!vEdQ) qbFocus = "rec"; // 没存选择的老单从「要不要录音」问起
