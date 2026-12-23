@@ -455,7 +455,7 @@ button.album-compact { cursor:default; }
   .year-block { margin-top:80px; } .year-block:first-child { margin-top:48px; } .year-head { font-size:28px; margin-bottom:20px; }
   .ab-name { margin-bottom:36px; }
   .ab-me { grid-template-columns:1fr; gap:32px; } .view .ab-lead { margin-top:18px; font-size:17px; }
-  .ab-nums { grid-template-columns:auto auto; justify-content:space-between; gap:16px; margin-top:120px; } .ab-nums b { font-size:min(17vw,104px); } .ab-nums p { margin-top:12px; font-size:18px; } .ab-nums .c { font-size:15px; }
+  .ab-nums { gap:72px; margin-top:120px; } .ab-nums b { font-size:min(30vw,134px); } .ab-nums p { margin-top:16px; font-size:22px; } .ab-nums .c { font-size:16px; }
   #honours { padding-top:120px; }
   .ab-end { gap:14px; padding:0 0 72px; flex-wrap:nowrap; } .ab-cta { flex:1; min-width:0; } .ab-btn { flex:1 1 auto; padding:0 16px; }
   #all-section .next { margin-top:88px; }
@@ -465,7 +465,7 @@ button.album-compact { cursor:default; }
 /* 手机首屏封面下就是文字，下滑箭头会压字 */
 @media (max-width:700px) { #scroll-cue { display:none !important; } }
 @media (max-width:374px) { .ab-end { flex-wrap:wrap; } .ab-cta { flex:1 1 100%; } }
-@media (max-width:600px) { .ab-nums .c { white-space:pre-line; } }
+@media (max-width:600px) { .ab-nums { grid-template-columns:1fr; } }
 @media (min-width:601px) and (max-width:768px) { .ab-nums { grid-template-columns:1fr 1fr; } }
 </style>
 </head>
@@ -1072,10 +1072,10 @@ async function initZoom() {
     });
   };
   const build = () => {
-    const w = wall.clientWidth, h = wall.clientHeight, dpr = Math.min(devicePixelRatio || 1, w > 700 ? 2 : 3);
-    // 列数取能铺满全屏的最大值：每首歌只出现一次
+    const w = wall.clientWidth, h = wall.clientHeight, phone = w <= 700, dpr = Math.min(devicePixelRatio || 1, phone ? 2.5 : 2);
+    // 列数取能铺满全屏的最大值：每首歌只出现一次。手机最多 5 列（五六十张），再多小屏带不动，封面也太小
     let C = 4; const half = c => Math.ceil(h / 2 / (w / c) - .02);
-    while (C < 24 && (C + 1) * 2 * half(C + 1) <= N) C++;
+    while (C < (phone ? 5 : 24) && (C + 1) * 2 * half(C + 1) <= N) C++;
     const H = half(C), s = w / C, mid = C >> 1, Z = Math.max(1, w / (w > 700 ? 4.7 : 2.4) / s);   // 4.7 / 2.4 = 起始一屏几列
     const o = (c, p) => Z === 1 ? c : (c - Z * p) / (1 - Z);
     L = { H, C, Z, h, P: 2 * H * s, top: h / 2 - H * s, up: h / 2 + H * s - (ui.offsetTop - Math.max(28, h * .06)), strips: [], q: Math.round(s * Math.min(dpr, 2)), ox: o(w / 2, (mid + .5) * s), oy: h / 2 };
@@ -1096,7 +1096,7 @@ async function initZoom() {
           const [x0, x1] = view(t, L.ox, w), [y0, y1] = view(t, L.oy, h), y = L.top + r * s + slide(t, dir);
           if ((c + 1) * s > x0 && c * s < x1 && y + s > y0 && y < y1) { seen = t; big = zoom(t); break; }
         }
-        const need = s * .94 * big * dpr, size = seen ? need > 260 ? 300 : 200 : need > 520 ? 600 : need > 340 ? 500 : 300;   // 只有一进来就看得见的才用大图，省流量
+        const need = s * .94 * big * dpr, size = seen ? need > 260 ? 300 : 200 : phone ? 400 : need > 520 ? 600 : need > 340 ? 500 : 300;   // 只有一进来就看得见的才用大图，省流量
         const y = L.top + (r + .5) * s + slide(0, dir), cell = { c, r, seen, size, far: Math.hypot((c + .5) * s - (L.ox + (w / 2 - L.ox) / Z), y - h / 2), img: new Image() };
         const k = cell.el = document.createElement('canvas'), p = Math.round(Math.min(s * big * dpr, size / .94));
         k.className = 'raw'; k.width = k.height = p; k.style.cssText = `top:${r * s}px;height:${s}px`; tile(k.getContext('2d'), 0, p); col.append(k);
