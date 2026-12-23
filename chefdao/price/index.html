@@ -1328,6 +1328,48 @@ html[lang^="ko"] body{word-break:keep-all;overflow-wrap:anywhere}
 @media(max-width:374px){#home-nav .cat .nm{font-size:17px}}
 @media(min-width:900px){#home-nav .cat{min-height:104px;padding:20px 24px}#home-nav .cat .nm{font-size:26px}.gate-survey{min-height:104px;padding:20px 36px}.v-home .floating-cta{margin-top:32px}.v-home .floating-btn{min-width:320px}}
 .v-home :is(.card .ds,#home-nav .nm,.gate-survey-t span){word-break:keep-all;text-wrap:balance}.v-home .floating-btn{box-shadow:none!important}
+/* 套餐：最多人选的那档更大、标签实底；选中的整行反白，和底部「继续」连成一条线；另两档安静（12-23） */
+.qb-preset-card:not(.qb-set){transition:background .25s,color .25s,border-color .25s,transform .3s var(--ease)}
+.qb-preset-card:not(.qb-set) .qb-preset-name{font-weight:500}.qb-preset-card:not(.qb-set):not(.active) .qb-preset-price{color:var(--text-secondary)}
+.qb-preset-card:not(.qb-set):has(.qb-badge){min-height:112px;padding:22px 24px 22px 20px!important;border-radius:32px}
+.qb-preset-card:not(.qb-set):has(.qb-badge) .qb-preset-name{font-size:26px!important;font-weight:700;line-height:1.3;gap:4px 12px}
+.qb-preset-card:not(.qb-set):has(.qb-badge) .qb-preset-price{font-size:34px!important;color:var(--text-primary)}
+.qb-preset-card:not(.qb-set) .qb-badge{padding:4px 12px;border-radius:14px;background:var(--text-primary);color:var(--bg);font-size:14px;font-weight:600;line-height:20px;transition:background .25s,color .25s}
+.qb-preset-card.active:not(.qb-set){background:var(--text-primary);color:var(--bg)}
+.qb-preset-card.active:not(.qb-set) :is(.qb-preset-name,.qb-preset-price,.qb-preset-per){color:var(--bg)!important}
+.qb-preset-card.active:not(.qb-set)::before{background:var(--bg)}
+.qb-preset-card.active:not(.qb-set) .qb-badge{background:var(--bg);color:var(--text-primary)}
+@media(max-width:599px){.qb-preset-card:not(.qb-set):has(.qb-badge){min-height:100px;padding:18px 20px 18px 16px!important}.qb-preset-card:not(.qb-set):has(.qb-badge) .qb-preset-name{font-size:22px!important}.qb-preset-card:not(.qb-set):has(.qb-badge) .qb-preset-price{font-size:26px!important}}
+
+/* 混音类型：两张示意图并排，伴奏一整块对每件乐器一轨（12-23） */
+.qb-mode{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0;border:0;background:none}
+.qb-mode .qb-mode-btn{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-height:0;padding:18px 16px 16px;border-radius:22px;text-align:left}
+.qb-mode .qb-mode-btn::before{display:none}
+.mt-d{display:flex;flex-direction:column;gap:4px;height:112px;margin-bottom:16px}
+.mt-d>span{position:relative;flex:1 1 0;display:block}.mt-d>.beat{flex:8 8 28px}
+.mt-d i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--off);transition:background .25s}.mt-d .beat i{display:flex;align-items:center;justify-content:center;border-radius:8px;color:var(--surface);font-style:normal;font-size:16px;font-weight:600}
+.mt-d .vx:nth-last-child(3){margin-top:5px}.mt-d .vx i{background:var(--text-secondary)}
+.qb-mode-btn.active .mt-d i{background:var(--text-secondary)}.qb-mode-btn.active .mt-d .vx i{background:var(--text-primary)}
+.mt-n{display:flex;flex-wrap:wrap;align-items:center;gap:2px 9px;font-size:18px;font-weight:600;line-height:1.35}
+.mt-n .qb-badge{margin:0}.mt-s{margin-top:4px;font-size:15px;font-weight:400;line-height:1.45;color:var(--text-secondary)}
+@media(min-width:900px){.qb-mode{gap:14px}.qb-mode .qb-mode-btn{padding:24px 24px 20px;border-radius:26px}.mt-d{height:136px;margin-bottom:20px}.mt-n{font-size:20px}}
+@media(prefers-reduced-motion:no-preference){.mt-d.grow>span{animation:mtg .7s var(--ease) both}.mt-d.grow>span:nth-child(n+4){animation-delay:.06s}.mt-d.grow>span:nth-child(n+7){animation-delay:.12s}.mt-d.grow>.vx{animation-delay:.2s}@keyframes mtg{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}}
+/* 报价单分三块：总价和交付最亮，明细安静，付款单独一块（12-23） */
+.qb-summary{display:grid;gap:10px;padding:0!important;border:0;border-radius:0;background:none;overflow:visible}
+.bl{min-width:0;container-type:inline-size;padding:20px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface)}
+.bl-top{border-color:var(--text-primary)}
+.bl .qb-total-row{flex-direction:column;align-items:flex-start;gap:4px;margin:0;padding:0}.bl .qb-total{font-size:min(56px,calc(100cqw/(var(--n,6)*.89)));line-height:1.05;white-space:nowrap}
+.bl .qb-krw{margin-top:4px;text-align:left}
+.bl-top .qb-percap{margin-top:16px;padding-top:14px;border-top:1px solid var(--border);font-size:16px;font-weight:400}.bl-top .qb-percap-v{color:var(--text-primary);font-weight:600}
+.bl-top .deliver{margin-top:14px;padding:14px 0 0;border:0;border-top:1px solid var(--border)}.bl-top .qb-percap+.deliver{margin-top:0;padding-top:8px;border:0}
+.bl .deliver .qb-bd-val{padding:0!important;background:none!important;box-shadow:none!important;animation:none!important;color:var(--text-primary);font-weight:600}
+.bl .qb-fast-tag{margin-left:8px;padding:0;border:0;background:none;color:var(--text-secondary);font-weight:500;letter-spacing:0}
+.bl .qb-eq{margin:0 0 8px;font-size:15px}.bl-list .qb-bd-line{padding:6px 0;border:0}.bl-list .qb-bd-line .qb-bd-val{color:var(--text-secondary)}.bl-list .qb-bd-line.discount :is(span,.qb-bd-val){color:var(--text-primary)}
+.bl .qb-split{margin:0;padding:0;border:0;gap:8px}.bl .qb-split-row{align-items:baseline;font-size:16px}.bl .qb-split-row.deposit .qb-split-val{font:900 24px/1.2 DaoNum,var(--font)}
+.bl .qb-fold{margin-top:10px}.bl .qb-fold summary{font-size:15px}.bl>.qb-fold:last-child:not([open]){margin-bottom:-10px}.bl .qb-bd-line>span:first-child{min-width:0}.bl .qb-bd-val{flex:none}
+@media(min-width:900px){.bl{padding:24px 26px}}
+.v-bar .qb-prog{container-type:inline-size}.v-bar .qb-prog .qb-prog-total{font-size:min(28px,calc(100cqw/(var(--n,4)*.89)))}
+@media(max-width:899px){.v-bar{gap:12px}}@media(max-width:340px){.v-bar .qb-cta{padding-inline:16px;font-size:16px}.v-bar .qb-prog .qb-prog-krw{font-size:13px}}
 </style>
 </head>
 <body>
@@ -1349,7 +1391,7 @@ html[lang^="ko"] body{word-break:keep-all;overflow-wrap:anywhere}
 	<button class="theme-btn" id="theme-btn" onclick="qbToggleTheme()" aria-label="Theme"></button><label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4" ry="9.2"/><path d="M2.8 12h18.4M4.3 7h15.4M4.3 17h15.4"/></svg><select id="lang-pick" aria-label="语言 Language 언어" onchange="switchLang(this.value)"><option value="zh">中文</option><option value="en">English</option><option value="ko">한국어</option></select></label>
 </nav>
 <div class="container">
-	<svg id="mark" viewBox="7.4 2 265.6 71.2" role="img" aria-label="DAO"><path d="M7.4 72L7.4 3.2L47.4 3.2Q60.2 3.2 69.5 7.2Q78.8 11.2 83.8 18.9Q88.8 26.6 88.8 37.6Q88.8 48.6 83.8 56.3Q78.8 64 69.5 68Q60.2 72 47.4 72ZM32.1 54.9L45.9 54.9Q50 54.9 53.2 53.7Q56.4 52.5 58.7 50.3Q61 48.2 62.2 45.2Q63.4 42.3 63.4 38.7L63.4 36.3Q63.4 32.7 62.2 29.8Q61 26.9 58.7 24.8Q56.4 22.6 53.2 21.4Q50 20.3 45.9 20.3L32.1 20.3Z"/><path d="M88.1 72L121.4 3.2L148.6 3.2L181.9 72L155.4 72L151.3 62.9L117.6 62.9L113.6 72ZM125.1 45.8L143.8 45.8L139 34.2Q138.7 33.4 138.2 32Q137.7 30.7 137.1 29Q136.5 27.3 136 25.6Q135.4 23.9 134.9 22.5L134.2 22.5Q133.6 24.2 132.8 26.4Q132 28.6 131.2 30.7Q130.5 32.8 129.9 34.2Z"/><path d="M227.1 73.2Q213 73.2 202.7 68.9Q192.4 64.6 186.8 56.6Q181.2 48.7 181.2 37.6Q181.2 26.5 186.8 18.5Q192.4 10.5 202.7 6.2Q213 2 227.1 2Q241.3 2 251.6 6.2Q261.8 10.5 267.4 18.5Q273 26.5 273 37.6Q273 48.7 267.4 56.6Q261.8 64.6 251.6 68.9Q241.3 73.2 227.1 73.2ZM227.1 56.1Q231.8 56.1 235.6 54.8Q239.4 53.6 242.1 51.2Q244.8 48.9 246.2 45.7Q247.6 42.5 247.6 38.7L247.6 36.3Q247.6 32.5 246.2 29.3Q244.8 26.2 242.1 23.9Q239.4 21.6 235.6 20.3Q231.8 19.1 227.1 19.1Q222.4 19.1 218.6 20.3Q214.8 21.6 212.1 23.9Q209.4 26.2 208 29.3Q206.6 32.5 206.6 36.3L206.6 38.7Q206.6 42.5 208 45.7Q209.4 48.9 212.1 51.2Q214.8 53.6 218.6 54.8Q222.4 56.1 227.1 56.1Z"/></svg>
+	<svg id="mark" viewBox="7.4 2 265.6 71.2" role="img" aria-label="DAO"><path d="M7.4 72L7.4 3.2L52.6 3.2Q65.4 3.2 74.7 7.2Q84 11.2 89 18.9Q94 26.6 94 37.6Q94 48.6 89 56.3Q84 64 74.7 68Q65.4 72 52.6 72ZM32.1 54.9L51.1 54.9Q55.2 54.9 58.4 53.7Q61.6 52.5 63.9 50.3Q66.2 48.2 67.4 45.2Q68.6 42.3 68.6 38.7L68.6 36.3Q68.6 32.7 67.4 29.8Q66.2 26.9 63.9 24.8Q61.6 22.6 58.4 21.4Q55.2 20.3 51.1 20.3L32.1 20.3Z"/><path d="M93.3 72L126.6 3.2L153.8 3.2L187.1 72L160.6 72L156.5 62.9L122.8 62.9L118.8 72ZM130.3 45.8L149 45.8L144.2 34.2Q143.9 33.4 143.4 32Q142.9 30.7 142.3 29Q141.7 27.3 141.2 25.6Q140.6 23.9 140.1 22.5L139.4 22.5Q138.8 24.2 138 26.4Q137.2 28.6 136.4 30.7Q135.7 32.8 135.1 34.2Z"/><path d="M229.7 73.2Q218.2 73.2 207.9 68.9Q197.6 64.6 192 56.6Q186.4 48.7 186.4 37.6Q186.4 26.5 192 18.5Q197.6 10.5 207.9 6.2Q218.2 2 229.7 2Q241.3 2 251.6 6.2Q261.8 10.5 267.4 18.5Q273 26.5 273 37.6Q273 48.7 267.4 56.6Q261.8 64.6 251.6 68.9Q241.3 73.2 229.7 73.2ZM229.7 56.1Q233.53 56.1 236.63 54.8Q239.73 53.6 242.1 51.2Q244.8 48.9 246.2 45.7Q247.6 42.5 247.6 38.7L247.6 36.3Q247.6 32.5 246.2 29.3Q244.8 26.2 242.1 23.9Q239.73 21.6 236.63 20.3Q233.53 19.1 229.7 19.1Q225.87 19.1 222.77 20.3Q219.67 21.6 217.3 23.9Q214.6 26.2 213.2 29.3Q211.8 32.5 211.8 36.3L211.8 38.7Q211.8 42.5 213.2 45.7Q214.6 48.9 217.3 51.2Q219.67 53.6 222.77 54.8Q225.87 56.1 229.7 56.1Z"/></svg>
 	<div class="v-head">
 	<div class="top-bar">
 		<a id="back-link" href="https://cumusic.work/chefdao/" class="back-nav">← Back to Works</a>
@@ -6958,13 +7000,53 @@ qbScrollTo = function (id) {
 };
 secJump = qbScrollTo;
 // 价格和「继续」并成一条：手机固定在底部，电脑价格在右侧报价单里
+// 套餐卡的 HTML 被原脚本当成正则替换串用，美元价「$1xx」会被当成「第 1 组」，把整页结构弄坏、预约页空白；先把 $ 转义
+var vSets0 = qbTopSetsHtml;
+qbTopSetsHtml = function () { return vSets0.apply(this, arguments).replace(/\$/g, "$$$$"); };
 var vBuild0 = renderQuoteBuilder;
 renderQuoteBuilder = function () {
 	vBuild0.apply(this, arguments);
 	var nav = document.querySelector("#qb-mount .qbf-nav"), pr = document.querySelector("#qb-mount .qb-prog");
 	if (nav && pr && nav.querySelector(".qb-cta")) { nav.insertBefore(pr, nav.querySelector(".qb-cta")); nav.classList.add("v-bar"); }
 	var bk = nav && nav.querySelector(".qbf-back"); if (bk && nav.classList.contains("v-bar")) bk.setAttribute("aria-label", bk.textContent);
+	vTracks(); vBill(); vFit();
 };
+// 混音类型示意图：同一首歌，贴唱的伴奏是合好的一整块，分轨的每件乐器各占一轨；下面人声两边一样
+// 每轨写「起点 长度」，单位是整首歌的百分比
+var V_INST = ["0 100", "12 38 56 44", "12 22 40 10 56 44", "0 24 28 22 56 20 80 20", "12 88", "28 22 78 22", "0 50 56 18", "40 10 56 44"], V_VOX = ["14 22 40 26 72 24", "40 26 72 24", "44 8 58 8 84 12"], vTrkSeen = false;
+var V_TT = { zh: ["一条伴奏 + 人声", "每件乐器一轨", "伴奏"], en: ["Beat + vocals", "Every instrument", "Beat"], ko: ["비트 + 보컬", "악기마다 한 트랙", "비트"] };
+function vTrk(row, c) {
+	var n = row.split(" "), h = "";
+	for (var i = 0; i < n.length; i += 2) h += '<i style="left:' + n[i] + '%;width:' + n[i + 1] + '%"></i>';
+	return '<span class="' + (c || "") + '">' + h + '</span>';
+}
+function vTracks() {
+	var b = document.querySelectorAll("#qb-mount .qb-mode .qb-mode-btn"), t = V_TT[currentLang] || V_TT.zh; if (b.length !== 2) return;
+	var vox = V_VOX.map(function (r) { return vTrk(r, "vx"); }).join("");
+	[vTrk("0 100", "beat").replace("></i>", ">" + t[2] + "</i>"), V_INST.map(function (r) { return vTrk(r); }).join("")].forEach(function (inst, k) {
+		var nm = document.createElement("span"), d = document.createElement("span"), sub = document.createElement("span");
+		nm.className = "mt-n"; while (b[k].firstChild) nm.appendChild(b[k].firstChild);
+		d.className = "mt-d" + (vTrkSeen ? "" : " grow"); d.setAttribute("aria-hidden", "true"); d.innerHTML = inst + vox;
+		sub.className = "mt-s"; sub.textContent = t[k];
+		b[k].appendChild(d); b[k].appendChild(nm); b[k].appendChild(sub);
+	});
+	if (b[0].offsetParent) vTrkSeen = true; // 只在第一次看到时长出来，之后点选不重播
+}
+// 报价单分三块：总价和交付 / 明细 / 付款。只挪位置，文字和数字都用原来的
+// 韩元位数多：总价和手机底栏的价格按字数缩小，一行放得下、不碰按钮
+var vPaint0 = qbPricePaint;
+qbPricePaint = function () { vPaint0.apply(this, arguments); vFit(); };
+function vFit() { document.querySelectorAll("#qb-mount .qb-total, #qb-mount .qb-prog-total").forEach(function (e) { e.style.setProperty("--n", Math.max(4, e.textContent.trim().length)); }); }
+function vBill() {
+	var s = document.querySelector("#qb-mount .qb-summary"); if (!s || s.querySelector(".bl")) return;
+	var box = ["top", "list", "pay"].map(function (k) { var e = document.createElement("div"); e.className = "bl bl-" + k; return e; });
+	var folds = s.querySelectorAll(":scope > .qb-fold"), split = folds.length > 1 ? folds[0] : null; // 两个折叠时，第一个是每人分摊，跟着明细
+	Array.prototype.slice.call(s.children).forEach(function (e) {
+		var c = e.classList;
+		box[c.contains("qb-total-row") || c.contains("qb-krw") || c.contains("qb-percap") || c.contains("deliver") ? 0 : c.contains("qb-bd-line") || c.contains("qb-eq") || e === split ? 1 : 2].appendChild(e);
+	});
+	box.forEach(function (e) { if (e.children.length) s.appendChild(e); });
+}
 var vRender0 = render, vFirst = true;
 render = function (lang) {
 	var m = location.search.match(/order=(mix|rec)/), q = /q=/.test(location.hash), back = !!(history.state && history.state.v), id = "";

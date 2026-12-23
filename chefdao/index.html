@@ -333,14 +333,15 @@ a:focus-visible, button:focus-visible { outline:2px solid #ecebe8; outline-offse
 /* 开场：一墙封面 */
 #intro-wall { display:none; }
 .strip #intro-grid { display:none; }
-.strip #intro-ui { opacity:1; pointer-events:none; width:100vw; column-gap:12px; row-gap:0; flex-direction:row; justify-content:flex-start; --m:max(40px, calc((100vw - 1100px) / 2)); padding-left:var(--m); box-sizing:border-box; }
+.strip #intro-ui { opacity:1; pointer-events:none; width:100vw; column-gap:12px; row-gap:0; flex-direction:row; justify-content:flex-start; --m:max(40px, calc((100vw - 1100px) / 2)); padding-left:var(--m); box-sizing:border-box; top:auto; left:0; transform:none; bottom:max(28px, 8vh, calc(env(safe-area-inset-bottom) + 20px)); }
 .strip #intro-mark { flex:none; margin:0 calc(100% - min(100% - var(--m),540px)) 44px 0; width:min(100% - var(--m),540px); max-height:none; }
 
 @media (max-width:600px) { .strip #intro-ui { --m:20px; } }
+@media (max-height:520px) { .strip #intro-mark { width:260px; margin:0 calc(100% - 260px) 24px 0; } }
 .strip #intro-wall { display:block; position:absolute; inset:0; width:100%; height:100%; visibility:hidden; }
 .strip #intro-wall.ready { visibility:visible; }
 #intro-wall { overflow:hidden; }
-#intro-wall .cam { position:absolute; inset:0; will-change:transform; }
+#intro-wall .rise, #intro-wall .cam { position:absolute; inset:0; will-change:transform; }
 #intro-wall .col { position:absolute; will-change:transform; }
 #intro-wall canvas { position:absolute; left:0; width:100%; }
 #intro-wall .raw { will-change:transform; } #intro-wall .pic { will-change:transform,opacity; }
@@ -359,6 +360,9 @@ body[data-view=works] #works-section, body[data-view=all] #all-section, body[dat
 
 /* 作品：一个大数字，然后是封面 */
 .top { padding-top:150px; }
+.top-n.roll { position:relative; -webkit-text-fill-color:transparent; }
+.top-n .reel { position:absolute; top:0; height:1em; overflow:hidden; -webkit-text-fill-color:currentColor; user-select:none; }
+.top-n .reel i { display:block; font-style:normal; white-space:pre; will-change:transform; }
 .top-n { font-family:var(--head); font-weight:900; font-size:min(134px, calc((100vw - 96px) / 8.2)); line-height:1; white-space:nowrap; margin-left:-.07em !important; }
 .top-k { margin-top:18px !important; font-size:20px; line-height:1.4; color:#a3a3a8; }
 #albums-container, #honours { opacity:1; padding:110px 0 0; }
@@ -750,6 +754,37 @@ const posStore = {
   get(k) { try { return +(JSON.parse(sessionStorage.getItem('cd_pos') || '{}')[k]) || 0; } catch (e) { return 0; } },
   set(k, y) { try { const m = JSON.parse(sessionStorage.getItem('cd_pos') || '{}'); m[k] = Math.round(y); sessionStorage.setItem('cd_pos', JSON.stringify(m)); } catch (e) {} }
 };
+/* ========= 总播放量：每一位是一条数字滚轮，从 0 转起，右边先停，最左边的 1 最后落下 =========
+   滚轮盖在原文字上，位置按原文字量；停稳后拿掉，留下的就是普通文字 */
+let rolled = false, endRoll = () => {};
+async function rollTotal() {
+  if (rolled) return; rolled = true;
+  const el = document.querySelector('.top-n'), text = el.textContent;
+  if (calm.matches || !el.animate) return;
+  let over = false; endRoll = () => { over = true; el.classList.remove('roll'); el.querySelectorAll('.reel').forEach(r => r.remove()); };
+  el.classList.add('roll');
+  try { await Promise.race([document.fonts.load('900 100px DaoHead', text), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
+  if (over) return;
+  const box = el.getBoundingClientRect(), em = parseFloat(getComputedStyle(el).fontSize), range = document.createRange(), node = el.firstChild, all = [];
+  const digits = [...text].filter(c => /\d/.test(c)).length; let k = digits;
+  const reels = [...text].map((c, i) => {
+    range.setStart(node, i); range.setEnd(node, i + 1);
+    const r = range.getBoundingClientRect(), s = document.createElement('span'), b = document.createElement('i');
+    s.className = 'reel'; s.setAttribute('aria-hidden', 'true'); s.style.cssText = `left:${(r.left - box.left) / em}em;width:${r.width / em}em`;
+    if (/\d/.test(c)) {
+      const n = --k, steps = (n === digits - 1 ? 0 : 10 * Math.max(1, Math.round(4 - n * .45))) + +c;   // n：从右数第几位；越靠右转得越多
+      b.textContent = Array.from({ length: steps + 1 }, (_, j) => j % 10).join('\n');
+      all.push([b, steps, n]);
+    } else b.textContent = c;
+    s.append(b); return s;
+  });
+  el.append(...reels);
+  const runs = all.map(([b, steps, n]) => b.animate([{ transform: 'none' }, { transform: `translateY(${-steps}em)` }], n === digits - 1
+    ? { delay: 1750, duration: 750, easing: 'cubic-bezier(.3,0,.1,1)', fill: 'both' }
+    : { delay: 350, duration: 1150 + n * 90, easing: 'cubic-bezier(.35,0,.1,1)', fill: 'both' }).finished);
+  Promise.all(runs).then(endRoll, endRoll);
+}
+
 function showView(v, y, moved) {
   if (v !== curView) {
     curView = v; document.body.dataset.view = v;
@@ -759,6 +794,7 @@ function showView(v, y, moved) {
       a.classList.toggle('active', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    if (v === 'works') rollTotal(); else endRoll();
     const el = document.getElementById(VIEWS[v]);
     if (moved) el.focus({ preventScroll: true });
     if (moved && !y && !calm.matches) el.firstElementChild.animate([{ opacity: 0, transform: 'translateY(28px)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(0.16,1,0.3,1)' });
@@ -843,6 +879,7 @@ function pickLang() {
 function applyLang(lang) {
   const dict = ABOUT_I18N[lang] || ABOUT_I18N.zh;
   document.documentElement.lang = LANG_TAG[lang];
+  endRoll();
   document.querySelectorAll('[data-i18n]').forEach(el => { const v = dict[el.dataset.i18n]; if (v != null) el.textContent = v; });
   document.getElementById('lang-pick').value = lang;
 }
@@ -981,14 +1018,14 @@ async function initHybridAnimation() {
   });
 }
 
-/* ========= 开场：一墙空格子 → 封面加载好一张翻一张 → 边翻边拉远，上下错着滑到位 → 全部翻完变黑白 → 从中间分开露出标 =========
+/* ========= 开场：一墙空格子 → 封面加载好一张翻一张 → 边翻边拉远，上下错着滑到位 → 全部翻完变黑白 → 整面墙往上升，下面露出标 =========
    格子一进来就有，不等图。动画只动 transform / opacity，交给显卡；播放时每帧最多画 6 毫秒，手机上才不卡 */
 async function initZoom() {
   const wall = document.getElementById('intro-wall'), ui = document.getElementById('intro-ui');
   const N = works.length, lead = works.find(a => a.highlighted) || works[0], rest = shuffle(works.filter(a => a !== lead));
   const still = calm.matches;
-  const NEAR = 1000, NEAR_MAX = 2600, PULL = 2000, TAIL_MAX = 1600, GRAY = 450, SPLIT = 1100;  // 毫秒：近景翻牌（最多等多久）/ 拉远 / 翻完剩下的（最多等多久）/ 变黑白 / 分开
-  const ALL = PULL + GRAY + SPLIT, BLANK = '#1a1a1d';
+  const NEAR = 1000, NEAR_MAX = 2600, PULL = 2000, TAIL_MAX = 1600, GRAY = 450, LIFT = 1200;  // 毫秒：近景翻牌（最多等多久）/ 拉远 / 翻完剩下的（最多等多久）/ 变黑白 / 整面墙上升
+  const ALL = PULL + GRAY + LIFT, BLANK = '#1a1a1d';
   // 网易图床有些封面其实是 PNG，按 WebP 取只有十分之一大
   const small = (url, n) => thumbUrl(url, n).replace(/\?param=(\d+y\d+)$/, '?imageView&thumbnail=$1&type=webp&quality=82');
   let L, cells, pull = [], open = [], done = false, shown = false, phase = 'near', now = 0;
@@ -996,7 +1033,7 @@ async function initZoom() {
   const soft = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
   const ease = t => t < .5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2;
   const zoom = t => L.Z ** (1 - soft(clamp(t / PULL)));
-  const gap = t => ease(clamp((t - PULL - GRAY) / SPLIT)) * L.G;
+  const part = t => ease(clamp((t - PULL - GRAY) / LIFT)), lift = t => part(t) * L.up;
   // 某一刻屏幕里露出墙的哪一段；一列还能往上 / 往下错开多少而不露空
   const view = (t, o, size) => { const z = zoom(t); return [o - o / z, o + (size - o) / z]; };
   const slide = (t, dir) => { const [a, b] = view(t, L.oy, L.h); return .92 * (dir > 0 ? Math.max(0, a - L.top) : -Math.max(0, L.top + L.P - b)); };
@@ -1037,14 +1074,17 @@ async function initZoom() {
     while (C < 24 && (C + 1) * 2 * half(C + 1) <= N) C++;
     const H = half(C), s = w / C, mid = C >> 1, Z = Math.max(1, w / (w > 700 ? 4.7 : 2.4) / s);   // 4.7 / 2.4 = 起始一屏几列
     const o = (c, p) => Z === 1 ? c : (c - Z * p) / (1 - Z);
-    L = { H, C, Z, h, P: 2 * H * s, top: h / 2 - H * s, G: (ui.offsetHeight + Math.max(88, h * .13)) / 2, strips: [], q: Math.round(s * Math.min(dpr, 2)), ox: o(w / 2, (mid + .5) * s), oy: h / 2 };
+    L = { H, C, Z, h, P: 2 * H * s, top: h / 2 - H * s, up: h / 2 + H * s - (ui.offsetTop - Math.max(28, h * .06)), strips: [], q: Math.round(s * Math.min(dpr, 2)), ox: o(w / 2, (mid + .5) * s), oy: h / 2 };
     [...pull, ...open].forEach(a => a.cancel()); pull = []; open = []; cells = []; q = []; busy = false; wall.replaceChildren(); wall.classList.remove('stop');
-    const cam = document.createElement('div'); cam.className = 'cam'; cam.style.transformOrigin = `${L.ox}px ${L.oy}px`; wall.append(cam);
+    const cam = document.createElement('div'); cam.className = 'cam'; cam.style.transformOrigin = `${L.ox}px ${L.oy}px`;
+    const rise = document.createElement('div'); rise.className = 'rise'; rise.append(cam); wall.append(rise);   // 升和拉远各用一层，互不影响
+    play(open, rise, PULL + GRAY, ALL, t => ({ transform: `translateY(${-lift(t)}px)` }));
     if (Z > 1) play(pull, cam, 0, PULL, t => ({ transform: `scale(${zoom(t)})` }));
     for (let c = 0; c < C; c++) {
       const dir = (c - mid) % 2 ? -1 : 1, col = document.createElement('div');
       col.className = 'col'; col.style.cssText = `left:${c * s}px;top:${L.top}px;width:${s}px;height:${L.P}px`; cam.append(col);
       play(pull, col, 0, PULL, t => ({ transform: `translateY(${slide(t, dir)}px)` }));
+      play(open, col, PULL + GRAY, ALL, t => ({ translate: `0 ${-slide(PULL, dir) * part(t)}px` }));   // 上升时各列同时对齐，停下来底边是一条直线
       for (let r = 0; r < 2 * H; r++) {
         // 这一格最早什么时候进屏幕、那时放得多大：决定图取多大、什么时候翻
         let seen = PULL, big = 1;
@@ -1061,7 +1101,6 @@ async function initZoom() {
       L.strips.push([0, 1].map(b => {
         const k = document.createElement('canvas'); k.width = L.q; k.height = L.q * H; k.className = 'pic'; k.style.cssText = `top:${b * H * s}px;height:${H * s}px`; col.append(k);
         play(open, k, PULL, PULL + GRAY, t => ({ opacity: clamp((t - PULL) / GRAY) }));
-        play(open, k, PULL + GRAY, ALL, t => ({ transform: `translateY(${b ? gap(t) : -gap(t)}px)` }));
         return k;
       }));
     }
@@ -1081,10 +1120,10 @@ async function initZoom() {
     return Promise.all(cells.map(c => c.wait));
   };
   const at = t => { [...pull, ...open].forEach(a => { a.pause(); a.currentTime = t; }); state(t); };
-  const state = t => { now = t; wall.gap = gap(t); wall.classList.toggle('stop', t >= PULL + GRAY); };
+  const state = t => { now = t; wall.edge = L.top + L.P - lift(t) + slide(PULL, 1) * (1 - part(t)); wall.classList.toggle('stop', t >= PULL + GRAY); };
   const show = () => { if (!shown) { shown = true; ui.classList.add('visible'); } };
-  // 上下封面完全让出字标和按钮的位置，才让它们出现
-  const cleared = () => wall.gap >= ui.offsetHeight / 2 + 16;
+  // 墙的底边升过字标，才让字标和按钮出现
+  const cleared = () => wall.edge <= ui.offsetTop - 16;
   const finish = () => { done = true; at(ALL); show(); };
   const ready = build(), clock = () => document.timeline.currentTime;
   let lw = innerWidth, lh = innerHeight, t0 = clock(), base = 0;
@@ -1093,7 +1132,7 @@ async function initZoom() {
     if (!wall.isConnected || (innerWidth === lw && Math.abs(innerHeight - lh) < 120)) return;
     lw = innerWidth; lh = innerHeight; build(); finish();
   });
-  Object.assign(wall, { cleared, PULL, SPLIT_AT: PULL + GRAY, ALL, srcs: () => cells.map(c => c.img.src) });
+  Object.assign(wall, { cleared, PULL, LIFT_AT: PULL + GRAY, ALL, srcs: () => cells.map(c => c.img.src) });
   // 逐帧检查用：全部当作已翻开，停在第 t 毫秒
   wall.seek = t => { wall.held = true; cells.forEach(c => { if (!c.flipped) { c.flipped = c.up = true; tile(c.el.getContext('2d'), 0, c.el.width, c.ok && c.img); } }); at(t); };
   if (still) { await Promise.race([ready, new Promise(r => setTimeout(r, 3500))]); wall.classList.add('ready'); return finish(); }
