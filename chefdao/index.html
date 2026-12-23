@@ -306,7 +306,7 @@ a:focus-visible, button:focus-visible { outline:2px solid #ecebe8; outline-offse
 #nav-logo svg { width:104px; fill:#ecebe8; display:block; }
 .nav-link { position:relative; display:flex; align-items:center; height:48px; padding:0 10px; border:0; font-size:16px; letter-spacing:0; font-weight:400; text-transform:none; text-decoration:none; color:#a3a3a8; white-space:nowrap; transition:color .3s ease; }
 .nav-link:hover, .nav-link.active { color:#ecebe8; }
-.lang { position:relative; display:flex; align-items:center; justify-content:flex-end; height:48px; min-width:36px; color:#a3a3a8; }
+.lang { position:relative; display:flex; align-items:center; justify-content:flex-end; height:48px; min-width:44px; color:#a3a3a8; }
 .lang:hover { color:#ecebe8; }
 .lang svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.5; }
 .lang select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; }
@@ -316,7 +316,7 @@ a:focus-visible, button:focus-visible { outline:2px solid #ecebe8; outline-offse
   #content-nav, #content-nav.scrolled { height:64px; padding:0 20px; gap:0; }
   #nav-logo svg { width:84px; } .nav-link { padding:0 8px; }
 }
-@media (max-width:374px) { #content-nav, #content-nav.scrolled { padding:0 14px; } #nav-logo svg { width:70px; } .nav-link { font-size:15px; padding:0 6px; } .lang { min-width:30px; } }
+@media (max-width:374px) { #content-nav, #content-nav.scrolled { padding:0 14px; } #nav-logo svg { width:70px; } .nav-link { font-size:15px; padding:0 6px; } .lang { min-width:36px; } }
 @media (prefers-reduced-motion:reduce) { #content-nav, #content-nav.scrolled { transition:none; } }
 
 /* 开场里的标和按钮 */
@@ -350,6 +350,7 @@ a:focus-visible, button:focus-visible { outline:2px solid #ecebe8; outline-offse
 .strip .visible .enter-btn, .strip .visible .pricing-btn { clip-path:inset(0 round 26px); visibility:visible; pointer-events:auto; }
 .strip .visible .pricing-btn { transition-delay:.42s, 0s; }
 .strip .spotify-link { display:none; }
+.strip .leave .enter-btn, .strip .leave .pricing-btn, .strip.leave .visible .enter-btn, .strip.leave .visible .pricing-btn { clip-path:inset(0 0 100% 0 round 26px); pointer-events:none; transition:clip-path .22s ease-out; }
 @media (prefers-reduced-motion:reduce) { .strip * { transition:none !important; } }
 
 /* ===== 三页 ===== */
@@ -426,7 +427,7 @@ button.album-compact { cursor:default; }
 .ab-nums p { margin-top:18px; font-size:20px; line-height:1.4; }
 .ab-nums .c { margin-top:6px; text-wrap:balance; font-size:16px; line-height:1.6; color:#a3a3a8; }
 #honours { padding-top:200px; }
-.ab-end { display:flex; align-items:center; gap:32px; flex-wrap:wrap; padding:20px 0 140px; }
+.ab-end { display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding:20px 0 140px; }
 .ab-cta { display:flex; gap:12px; flex-wrap:wrap; }
 .ab-btn { appearance:none; font:inherit; font-size:16px; font-weight:600; min-height:52px; padding:0 28px; border-radius:26px; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; white-space:nowrap; cursor:pointer; background:none; border:1.5px solid rgba(236,235,232,.6); color:#ecebe8; transition:transform .2s ease; }
 .ab-btn.primary { background:#ecebe8; border-color:#ecebe8; color:#0a0a0b; }
@@ -456,13 +457,16 @@ button.album-compact { cursor:default; }
   .ab-me { grid-template-columns:1fr; gap:32px; } .view .ab-lead { margin-top:18px; font-size:17px; }
   .ab-nums { grid-template-columns:auto auto; justify-content:space-between; gap:16px; margin-top:120px; } .ab-nums b { font-size:min(17vw,104px); } .ab-nums p { margin-top:12px; font-size:18px; } .ab-nums .c { font-size:15px; }
   #honours { padding-top:120px; }
-  .ab-end { gap:14px; padding:0 0 72px; } .ab-cta { width:100%; } .ab-btn { flex:1 1 auto; padding:0 20px; }
+  .ab-end { gap:14px; padding:0 0 72px; flex-wrap:nowrap; } .ab-cta { flex:1; min-width:0; } .ab-btn { flex:1 1 auto; padding:0 16px; }
   #all-section .next { margin-top:88px; }
 }
 @media (max-width:600px) { .year-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; } .nm { padding:12px; } .nm b { font-size:16px; } .nm span { font-size:14px; } }
 @media (min-width:601px), (max-height:740px) { #scroll-cue { display:none; } }
 /* 手机首屏封面下就是文字，下滑箭头会压字 */
 @media (max-width:700px) { #scroll-cue { display:none !important; } }
+@media (max-width:374px) { .ab-end { flex-wrap:wrap; } .ab-cta { flex:1 1 100%; } }
+@media (max-width:600px) { .ab-nums .c { white-space:pre-line; } }
+@media (min-width:601px) and (max-width:768px) { .ab-nums { grid-template-columns:1fr 1fr; } }
 </style>
 </head>
 
@@ -620,7 +624,7 @@ function buildRow(a, i, extra) {
         <div class="year">${a.year}</div>
         <div class="artist">${esc(a.artist)}</div>
       </div>
-      <h2 class="title${headOk(a.title) ? '' : ' sys'}">${esc(a.title)}</h2>
+      <h2 class="title${headOk(a.title) ? '' : ' sys'}">${esc(a.title).replace(/\s*(\([^)]*\))/g, (m, p) => '<wbr>' + p.replace(/ /g, '\u00a0'))}</h2>
       ${extra}
     </div>
   </div>`;
@@ -847,8 +851,8 @@ const ABOUT_I18N = {
     s3_n:'100,000,000+', s3_k:'总播放量',
     chma:'CHMA 中文说唱音乐奖', ncm:'网易云音乐', nom:'提名', r1:'最佳流行说唱专辑', r2:'最佳陷阱说唱专辑', r3:'年度单曲', r4:'年度热门专辑', r4e:'第 6 名', r5:'上海榜 TOP 1',
     role:'音频工程师与制作人',
-    lead:'现居韩国首尔，和制作人、词曲作者 Uin 共同创立 CU MUSIC。2022 年至今参与制作逾百首作品，横跨 Hip‑Hop、R&B 和流行。',
-    s1_k:'钻石单曲', s1_c:'网易云单曲播放 1000 万⁠+', s2_k:'铂金单曲', s2_c:'网易云单曲播放 500 万⁠+',
+    lead:'现居韩国首尔，和制作人、词曲作者 Uin 共同创立 CU MUSIC。2022 年至今参与制作逾⁠百⁠首⁠作⁠品，横跨 Hip‑Hop、R&B 和流行。',
+    s1_k:'钻石单曲', s1_c:'网易云单曲\n播放 1000 万⁠+', s2_k:'铂金单曲', s2_c:'网易云单曲\n播放 500 万⁠+',
     book:'微信 Cookdao', toast:'微信号已复制 · Cookdao'
   },
   en: {
@@ -857,7 +861,7 @@ const ABOUT_I18N = {
     chma:'CHMA Chinese Hip-Hop Music Awards', ncm:'NetEase Cloud Music', nom:'Nominated', r1:'Best Pop Rap Album', r2:'Best Trap Album', r3:'Single of the Year', r4:'Top Albums of the Year', r4e:'#6', r5:'Shanghai chart #1',
     role:'Audio Engineer & Producer',
     lead:'Based in Seoul, South Korea. Co-founder of CU MUSIC with producer and songwriter Uin. Since 2022, 100+ songs across Hip‑Hop, R&B, Pop and beyond.',
-    s1_k:'Diamond singles', s1_c:'10M+ plays each on NetEase', s2_k:'Platinum singles', s2_c:'5M+ plays each on NetEase',
+    s1_k:'Diamond singles', s1_c:'10M+ plays each\non NetEase', s2_k:'Platinum singles', s2_c:'5M+ plays each\non NetEase',
     book:'WeChat Cookdao', toast:'WeChat ID copied · Cookdao'
   },
   ko: {
@@ -1162,13 +1166,27 @@ addEventListener('touchend', e => { if (swipeY !== null && swipeY - e.changedTou
 function enterSite() {
   if (entering) return; entering = true;
   const overlay = document.getElementById('intro-overlay');
+  const big = document.getElementById('intro-mark').getBoundingClientRect();
+  const rise = [...document.querySelectorAll('#intro-mark path')].map(p => getComputedStyle(p).transform);
   revealContent();   // 先把作品页铺在下面，再把开场推上去，推开时底下不是空的
+  const logo = document.querySelector('#nav-logo svg'), small = logo.getBoundingClientRect();
+  const done = () => { overlay.remove(); document.body.style.overflow = 'hidden auto'; };
+  if (calm.matches || !logo.animate || !big.width || !small.width) { done(); return; }
   document.body.style.overflow = 'hidden';
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    overlay.style.transition = calm.matches ? 'none' : 'transform .9s cubic-bezier(.7,0,.15,1)';
-    overlay.style.transform = 'translateY(-100%)';
-  }));
-  setTimeout(() => { overlay.remove(); document.body.style.overflow = 'hidden auto'; }, calm.matches ? 60 : 1000);
+  // 开场的 DAO 就是左上角的 DAO：一边上移一边缩到顶栏位置，再换回顶栏自己那个
+  const fly = logo.cloneNode(true), H = window.innerHeight, k = small.width / big.width;
+  fly.id = 'fly-mark';
+  fly.style.cssText = `position:fixed;left:0;top:0;width:${big.width}px;height:${big.height}px;transform-origin:0 0;z-index:100000;fill:#ecebe8;overflow:hidden;pointer-events:none;will-change:transform`;
+  const at = (r, z) => `translate3d(${r.left}px,${r.top}px,0) scale(${z})`;
+  document.body.appendChild(fly);
+  document.getElementById('intro-mark').style.visibility = logo.style.visibility = 'hidden';
+  overlay.classList.add('leave');
+  // 字标先到位，开场的下沿后过去，字标一路都在黑底上，不压到作品
+  const land = Math.max(.6, 1 - (small.bottom + 14) / H), t = { duration:950, easing:'cubic-bezier(.7,0,.15,1)', fill:'both' };
+  fly.querySelectorAll('path').forEach((p, i) => { if (rise[i] && rise[i] !== 'none') p.animate([{ transform:rise[i] }, { transform:'none' }], { duration:300, easing:'ease-out' }); });
+  fly.animate([{ transform:at(big, 1) }, { transform:at(small, k), offset:land }, { transform:at(small, k) }], t);
+  overlay.animate([{ transform:'none' }, { transform:'translateY(-100%)' }], t);
+  setTimeout(() => { logo.style.visibility = ''; fly.remove(); done(); }, 980);
 }
 
 /* ========= 匿名访问统计 ========= */

@@ -1007,7 +1007,7 @@ html.qbo-lock, html.qbo-lock body { overflow: hidden; }
 .sv-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .sv-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; text-align: left; border: 1px solid var(--border); background: var(--well); color: var(--text-primary); border-radius: 12px; padding: 12px 14px; font: inherit; font-size: 16px; line-height: 1.4; cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.12s; -webkit-tap-highlight-color: transparent; }
 .sv-row:active { transform: scale(0.985); }
-.sv-dot { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; border: 11px solid rgba(var(--ink), 0.28); display: grid; place-items: center; font-size: 14px; color: transparent; transition: background 0.2s, border-color 0.2s; }
+.sv-dot { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(var(--ink), 0.28); display: grid; place-items: center; font-size: 14px; color: transparent; transition: background 0.2s, border-color 0.2s; }
 .sv-row.multi .sv-dot { border-radius: 6px; }
 .sv-row.on { border-color: var(--green-line); background: var(--green-fill); color: var(--green-soft); font-weight: 600; }
 .sv-row.on .sv-dot { background: var(--green-soft); border-color: var(--green-soft); color: var(--surface); }
@@ -1031,7 +1031,7 @@ html.qbo-lock, html.qbo-lock body { overflow: hidden; }
 .sv-ticket-k { font-size: 14px; font-weight: 700; letter-spacing: 0.16em; color: var(--green-soft); opacity: 0.85; }
 .sv-ticket-v { font-size: 44px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; color: var(--green-soft); margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
 .sv-ticket-r { font-size: 15px; line-height: 1.65; color: var(--text-secondary); }
-.sv-ticket-b { border-top: 11px dashed var(--green-line); padding: 14px 20px 18px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.sv-ticket-b { border-top: 1.5px dashed var(--green-line); padding: 14px 20px 18px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .sv-ticket-b span { font-size: 14px; color: var(--text-secondary); letter-spacing: 0.04em; }
 .sv-ticket-b b { font-size: 26px; letter-spacing: 0.16em; color: var(--text-primary); -webkit-user-select: all; user-select: all; font-variant-numeric: tabular-nums; }
 .sv-shot { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 1.65; color: var(--text-primary); background: var(--well); border-radius: 12px; padding: 12px 14px; margin-bottom: 4px; }
@@ -1173,7 +1173,7 @@ body:not(.v-home) #mark{display:none}
 @media(min-width:900px){.cat-in{padding:4px 36px 36px}}
 .cat-in>.sub-desc{max-width:none;margin:0 0 20px;font-size:16px;line-height:1.7;color:var(--text-secondary)}
 .sf{border-top:1px solid var(--border)}.sf-h{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 0;border:0;background:none;color:var(--text-primary);font:600 17px/1.4 var(--font);text-align:left;cursor:pointer}
-.sf-h small{display:block;font-size:14px;font-weight:400;color:var(--text-secondary)}.sf-h b{white-space:nowrap}
+.sf-h>span:first-child{flex:1;min-width:0}.sf-h .mi-p b{font-size:20px}.sf-h .mi-p small{display:inline}.sf-h small{display:block;font-size:14px;font-weight:400;color:var(--text-secondary)}.sf-h b{white-space:nowrap}
 .sf-h::after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border:solid var(--text-secondary);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .3s var(--ease)}.sf-h[aria-expanded="true"]::after{transform:rotate(225deg)}
 /* 实心按钮统一 */
 .book-cta,.cat-buy,.qb-cta,.qbo-send,.qbo-sheet .qb-cta,.floating-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;height:auto;margin-top:20px;padding:10px 26px;border:0;border-radius:26px;background:var(--cta-bg);color:var(--cta-fg);font:900 17px/1.25 var(--head);letter-spacing:0;text-transform:none;text-decoration:none;box-shadow:none;cursor:pointer;opacity:1;transition:transform .2s var(--ease),filter .2s}
@@ -1266,18 +1266,41 @@ footer{display:flex;flex-direction:column-reverse}
 .v-order:not(.qb-at-sum) .quote-builder>[data-qstep="summary"]{display:block!important;grid-column:2;grid-row:1/span 40;position:sticky;top:calc(var(--hd) + 20px);opacity:1;transform:none;align-self:start}
 .v-order:not(.qb-at-sum) [data-qstep="summary"]>:not(.qb-summary):not(.qb-row),.v-order:not(.qb-at-sum) [data-qstep="summary"] .qb-row>:not(.qb-summary):not(.qb-label){display:none!important}
 .v-order:not(.qb-at-sum) .qbf-nav .qb-prog{visibility:hidden}
-.v-order.qb-at-sum .quote-builder,.v-order.qb-at-sum #ord-link{max-width:640px}
+.v-order.qb-at-sum .quote-builder [data-qstep="summary"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;grid-template-rows:repeat(12,auto) 1fr;align-items:start}
+.v-order.qb-at-sum [data-qstep="summary"]>*{grid-column:2}.v-order.qb-at-sum [data-qstep="summary"]>.qb-summary{grid-column:1;grid-row:1/-1}.v-order.qb-at-sum [data-qstep="summary"]>.qb-pay{margin-top:0}
 .v-order:not(.qb-at-sum) #ord-link{max-width:calc(100% - 400px)}}
 .v-order.qb-at-sum #ord-link{display:none!important}
 
 /* 介绍内容 */
 .price-card,.loc-card,.member-card,.projectlead-card,.course-stage,.faq-item,.flow-step{box-shadow:none}
-.cat-in :is(.price-card,.loc-card){padding:20px 0;border:0;border-top:1px solid var(--border);border-radius:0;background:none;transform:none!important}
-.cat-in .card-grid,.cat-in .loc-grid{gap:0}
-.cat-in .card-grid{grid-template-columns:1fr}@media(min-width:900px){.cat-in .card-grid:not(.solo){grid-template-columns:1fr 1fr;column-gap:40px}}
-.card-price-num{font:900 28px/1.2 DaoNum,var(--font)}.card-price-unit{font-size:15px}.card-title{font-size:18px}.card-desc{font-size:16px;line-height:1.7}
-.cat-in :is(.member-card,.projectlead-card,.course-stage){padding:0;border:0;border-radius:0;background:none}
-.tag,.course-chip{padding:0;border:0;background:none;font-size:14px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--text-secondary)}.card-tags{gap:4px 14px}
+/* 更多服务：一句话 → 价目 → 按钮 → 细则，八类同一套 */
+.lead{margin:0 0 24px;font-size:16px;line-height:1.75;color:var(--text-secondary);text-wrap:pretty}.lead strong{font-weight:600;color:var(--text-primary)}
+.mc h3{margin:0;padding:0 0 10px;font:600 15px/1.4 var(--font);color:var(--text-secondary)}.mc+.mg>.mi:first-child{border-top:1px solid var(--border)}
+.mg{display:grid;gap:0}.mg>.mc+.mc{margin-top:28px}
+.mi{padding:18px 0;border-top:1px solid var(--border)}.mi-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px}.mi-h>b{font-size:18px;font-weight:600;line-height:1.4}.mi-h>span:first-child{font-size:16px;color:var(--text-secondary)}
+.mi-p{flex:none;white-space:nowrap}.mi-p b{font:900 22px/1.2 DaoNum,var(--font)}.mi-p b.w{font:600 18px/1.4 var(--font)}.mi-p small{margin-left:3px;font-size:15px;color:var(--text-secondary)}
+.mi-d{margin-top:8px;font-size:16px;line-height:1.75;color:var(--text-secondary);text-wrap:pretty}.mi-d strong{font-weight:600;color:var(--text-primary)}
+.mi-d ul,.cs ul{margin:0;padding:0;list-style:none}.mi-d li,.cs li{position:relative;padding:3px 0 3px 18px;font-size:16px;line-height:1.6}.mi-d li::before,.cs li::before{content:"";position:absolute;left:2px;top:14px;width:5px;height:5px;border-radius:50%;background:var(--text-secondary)}
+.dl .mi-h>b{text-align:right}
+/* 录音价目表 */
+.rt-r{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;padding:18px 0;border-top:1px solid var(--border)}.rt-hd{display:none}
+.rt-n{grid-column:1/-1}.rt-n b{font-size:18px;font-weight:600}.rt-n small{display:block;margin-top:2px;font-size:15px;color:var(--text-secondary)}
+.rt-p i{display:block;font-style:normal;font-size:14px;color:var(--text-secondary)}.rt-p b{font:900 22px/1.3 DaoNum,var(--font);white-space:nowrap}.rt-p s{display:block;font-size:15px;color:var(--text-secondary);white-space:nowrap}
+.fx{display:flex;flex-wrap:wrap;gap:4px 24px;padding:16px 0 0;border-top:1px solid var(--border);font-size:15px;color:var(--text-secondary)}
+/* 细则：一句一行，读得动 */
+.nts{margin-top:32px;border-bottom:1px solid var(--border)}.nt{padding:0 40px 22px 0;font-size:16px;line-height:1.7;color:var(--text-secondary)}.nt p,.nt>div{margin:0;max-width:44em}.nt>*+*{margin-top:10px}.nt strong{font-weight:600;color:var(--text-primary)}
+.nt table{width:auto;margin:10px 0 4px;border:0;background:none}.nt td{padding:8px 32px 8px 0;border:0;border-top:1px solid var(--border);background:none;font-size:16px;color:var(--text-secondary)}.nt td+td{padding-right:0;text-align:right;color:var(--text-primary)}
+/* 课程 */
+.cs{display:grid;gap:20px;padding:4px 0 28px}.cs-d{margin:0;font-size:16px;line-height:1.75;color:var(--text-secondary)}.cs li{color:var(--text-primary)}
+.cs-f{display:flex;gap:16px;margin-top:14px;font-size:16px;line-height:1.7}.cs-f span{flex:none;min-width:3.4em;color:var(--text-secondary)}.cs-f p{margin:0}
+.cs-p .mi{padding:14px 0}.cs-p .mi:last-child{padding-bottom:0}.cs-p .mi-h>b{font-size:16px}
+#qbm-mount{margin-top:36px;padding-top:28px;border-top:1px solid var(--border)}.cat-in .qbm{margin:0!important;padding:0;border:0;border-radius:0;background:none;transform:none!important}
+@media(min-width:900px){
+.mg{grid-template-columns:1fr 1fr;column-gap:48px}.mg>.mc+.mc{margin-top:0}
+.mi-p b,.rt-p b{font-size:26px}
+.rt-r{grid-template-columns:1fr 170px 250px;align-items:center;gap:24px;padding:20px 0}.rt-hd{display:grid;padding:0 0 10px;border:0;font-size:15px;color:var(--text-secondary)}.rt-hd span+span,.rt-p{text-align:right}
+.rt-n{grid-column:auto}.rt-p i{display:none}.rt-p{display:flex;flex-direction:row-reverse;align-items:baseline;gap:12px}
+.cs{grid-template-columns:1fr 1fr;gap:28px 48px}.cs.one{grid-template-columns:1fr}.cs.one>div:nth-child(2){display:none}.cs-p{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:48px}.cs-p .mi{padding:16px 0 0}}
 .faq-item{border-radius:0;background:none;border:0;border-top:1px solid var(--border)}.faq-question{min-height:60px;padding:14px 0;font-size:16px}.faq-q-text{font-size:16px}.faq-num{display:none}.faq-answer-inner{padding:0 0 20px;font-size:16px;line-height:1.75}
 /* 母带 */
 .cat-in .qbm{gap:16px}.qbm-h b{font-size:20px}.qbm-h span,.qbm-s{font-size:15px;color:var(--text-secondary)}
@@ -1370,6 +1393,57 @@ html[lang^="ko"] body{word-break:keep-all;overflow-wrap:anywhere}
 @media(min-width:900px){.bl{padding:24px 26px}}
 .v-bar .qb-prog{container-type:inline-size}.v-bar .qb-prog .qb-prog-total{font-size:min(28px,calc(100cqw/(var(--n,4)*.89)))}
 @media(max-width:899px){.v-bar{gap:12px}}@media(max-width:340px){.v-bar .qb-cta{padding-inline:16px;font-size:16px}.v-bar .qb-prog .qb-prog-krw{font-size:13px}}
+/* 全页只用黑白灰：原来的琥珀色一律换成文字色 */
+:root{--amber:236,235,232;--amber-t:var(--text-primary)}:root[data-theme="light"]{--amber:22,22,23;--amber-t:var(--text-primary)}
+/* 交付日历：空心 = 不加价，越实 = 加得越多，粗圈 = 预计交付，全实 = 选中 */
+.qb-cal-grid{gap:6px}.qb-cal-wd{font-size:14px;font-weight:500;letter-spacing:0;color:var(--text-dim);padding:4px 0 6px}.qb-cal-wd.off{color:var(--text-dim)}
+.qb-cal-d,.qb-cal-d.free{position:relative;min-height:56px;gap:2px;padding:6px 0;border:0;border-radius:18px;background:none;color:var(--text-primary);box-shadow:none;transition:background .2s,box-shadow .2s,transform .2s var(--ease)}
+.qb-cal-d.free{box-shadow:inset 0 0 0 1px rgba(var(--ink),.16)}
+.qb-cal-d.r1{background:rgba(var(--ink),.07)}.qb-cal-d.r2{background:rgba(var(--ink),.13)}.qb-cal-d.r3{background:rgba(var(--ink),.2)}.qb-cal-d.r4{background:rgba(var(--ink),.28)}
+.qb-cal-d:is(.r1,.r2,.r3,.r4){color:var(--text-primary)}
+.qb-cal-d.win{box-shadow:inset 0 0 0 2px var(--text-primary)}
+.qb-cal-d:is(.off,.past,.blocked){background:none;box-shadow:none;color:var(--text-dim);opacity:.55}.qb-cal-d.blocked{text-decoration-thickness:1px}
+.qb-cal-d.today .qb-cal-n::after{content:"";position:absolute;left:50%;top:5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.qb-cal-n{font:500 17px/1.15 var(--font);font-variant-numeric:tabular-nums}.qb-cal-t{font-size:14px;font-weight:500;line-height:1.15;opacity:.8;min-height:0}.qb-cal-t:empty{display:none}
+button.qb-cal-d:hover{border:0}@media(hover:hover){button.qb-cal-d:not(.sel):hover{background:rgba(var(--ink),.34);transform:none}}button.qb-cal-d:active{transform:scale(.94)}
+.qb-cal-d.sel,button.qb-cal-d.sel:hover{background:var(--cta-bg);color:var(--cta-fg);box-shadow:none}.qb-cal-d.sel .qb-cal-n{font-weight:700}.qb-cal-d.sel .qb-cal-t{opacity:1}
+.qb-cal-lg{gap:8px 18px;margin-top:16px;font-size:14px;font-weight:400;color:var(--text-secondary)}.qb-cal-lg .lg{width:14px;height:14px;border-radius:50%}
+.qb-cal-lg .lg.band{box-shadow:inset 0 0 0 2px var(--text-primary)}.qb-cal-lg .lg.win{background:none;box-shadow:inset 0 0 0 1px rgba(var(--ink),.35)}.qb-cal-lg .lg.r2{background:rgba(var(--ink),.3)}
+.qb-cal-lg span:has(.off),.qb-cal-lg span:has(.blocked){display:none}
+.qb-date-info,.qb-date-info:is(.fee,.ok,.warn){margin-top:18px;font-size:16px;font-weight:500;line-height:1.6;color:var(--text-primary)}
+.qb-date-join,.qb-date-join:hover{margin-top:14px;padding:16px 20px;border:1px solid var(--border);border-radius:22px;background:none;animation:none}.qb-date-join:hover{border-color:var(--text-dim)}
+.qb-dj-main{font-size:16px;font-weight:600;color:var(--text-primary)}.qb-dj-sub{font-size:15px;font-weight:400;color:var(--text-secondary)}
+@media(max-width:400px){.qb-cal-grid{gap:4px}.qb-cal-d,.qb-cal-d.free{border-radius:15px}.qb-cal-n{font-size:16px}.qb-cal-t{letter-spacing:-.03em}}
+/* 会员说明弹卡 */
+.dm .qbo-t{font:900 26px/1.2 var(--head)}.dm .cat-in{padding:0;border:0}.dm-in{margin-top:12px}.dm .mg{grid-template-columns:1fr}
+.qb-date-ok{display:none}
+/* 问卷、下单表、改单条 */
+.sv-dot,.sv-row.multi .sv-dot{width:22px;height:22px;box-sizing:border-box;border:1.5px solid rgba(var(--ink),.32);border-radius:50%}
+.sv-row.on .sv-dot{border-color:var(--text-primary);background:var(--text-primary);color:var(--surface)}
+.sv-num{height:48px;border-radius:14px}.sv-num.on{background:var(--cta-bg);border-color:var(--cta-bg);color:var(--cta-fg)}
+@media(max-width:480px){.sv-nps{grid-template-columns:repeat(6,1fr);gap:8px}}
+.sv-foot{align-items:stretch}.sv-back,.sv-foot .qb-cta{min-height:52px;margin:0;border-radius:26px}.sv-back{padding:0 24px;border:1px solid var(--green-line);color:var(--text-primary);font:500 16px/1.25 var(--font)}
+.sv-x{width:44px;height:44px;margin-right:-12px}
+.sv-ticket,.sv-link,.sv-note,.sv-shot,.qbo-plan,.qbo-link{border-radius:18px;border-color:var(--border);background:none}.sv-ticket{border-radius:22px}.sv-ticket-b{border-top:1px dashed var(--green-line)}
+.sv-shot{padding:0}.sv-shot i{display:none}.sv-rw b{white-space:nowrap}
+.sv-kick{letter-spacing:0;font-size:15px;font-weight:500;color:var(--text-secondary)}.sv-h{font:700 26px/1.3 var(--font);letter-spacing:0}.sv-foot .qb-cta{font:600 17px/1.25 var(--font)}
+.qbo-plan{padding:14px 18px;color:var(--text-primary)}.qbo-pr button{min-height:48px;padding:0 22px;border:1px solid var(--green-line);border-radius:24px;background:none;color:var(--text-primary)}
+/* 出错：白字加粗加一个叹号，不用红色 */
+:root,:root[data-theme="light"]{--warn:var(--text-primary)}
+.sv-err,.qbo-pm.err,.qbo-ferr,.qbo-err,.sv-q.miss .sv-qt{font-weight:700}
+:is(.sv-err,.qbo-pm.err,.qbo-ferr,.qbo-err):not(:empty)::before,.sv-q.miss .sv-qn::before{content:"!";display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border-radius:50%;background:var(--text-primary);color:var(--bg);font:700 14px/1 var(--font);vertical-align:1px}
+.cur-btn{min-width:44px;min-height:44px}.qb-why>summary{min-height:44px}
+#qbEditBar{top:64px!important;z-index:90!important;padding:10px max(20px,calc((100vw - 1100px)/2))!important;border:0!important;border-bottom:1px solid var(--border)!important;background:var(--surface)!important;color:var(--text-primary)!important;font:500 15px/1.45 var(--font)!important}
+#qbEditBar button{flex-shrink:0;min-height:44px;padding:0 18px!important;border-radius:22px!important;white-space:nowrap}#qbEditX{border:1px solid var(--green-line)!important;background:none!important;color:var(--text-primary)!important}#qbEditOk{background:var(--cta-bg)!important;color:var(--cta-fg)!important}
+@media(max-width:600px){#qbEditBar{padding:8px 16px!important;gap:8px!important}#qbEditBar button{padding:0 14px!important}}
+.qb-why-body{border-left:0;padding-left:0;font-size:15px}.qb-preset-diy{border-radius:26px;padding:14px 22px}
+.qb-help{position:relative}.qb-help::after{content:"";position:absolute;inset:-11px}
+.qb-pay-s{text-align:center;text-wrap:balance}
+.sv-qn{display:block}
+@media(min-width:900px){.v-info .container{padding-left:max(40px,calc((100vw - 760px)/2));padding-right:max(40px,calc((100vw - 760px)/2))}}
+body:not(.v-home) #chat-link{padding-left:0}
+.v-card .ar svg{transform:rotate(90deg)}.v-card .cat[aria-expanded="true"] .ar svg{transform:rotate(-90deg)}
+.sf-h>span:first-child{text-wrap:balance}
 </style>
 </head>
 <body>
@@ -6840,7 +6914,7 @@ function qbEditSave() {
 // 首页（录音 / 混音母带 / 更多服务 / 流程与常见问题）→ 预约页（?order=mix|rec）→ 次级页（?p=more|info）
 var VT = {
 	zh: { home: "服务", rec: "录音", mix: "混音", book: "预约", recD: "棚内、监制、外派", mixD: "母带、人声制作", more: "更多服务", info: "流程与\u200b常见问题", recL: "场地与价目", from: " 起", faq: "常见问题", back: "返回", nav: ["作品", "关于", "服务报价"] },
-	en: { home: "Services", rec: "Recording", mix: "Mixing", book: "Book", recD: "Studio, on-location", mixD: "Mastering, vocal production", more: "More services", info: "Process & FAQ", recL: "Studios & rates", from: "+", faq: "FAQ", back: "Back", nav: ["Works", "About", "Pricing"] },
+	en: { home: "Services", rec: "Recording", mix: "Mixing", book: "Book", recD: "Studio, on-\u2060location", mixD: "Mastering, vocal production", more: "More services", info: "Process & FAQ", recL: "Studios & rates", from: "+", faq: "FAQ", back: "Back", nav: ["Works", "About", "Pricing"] },
 	ko: { home: "서비스", rec: "레코딩", mix: "믹싱", book: "예약", recD: "스튜디오, 디렉팅, 출장", mixD: "마스터링, 보컬 프로덕션", more: "더 많은 서비스", info: "프로세스 · FAQ", recL: "스튜디오 · 가격", from: "부터", faq: "FAQ", back: "뒤로", nav: ["작업", "소개", "가격"] }
 };
 var V_AR = '<i class="ar"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 2.5 12.5 9 6 15.5"/></svg></i>';
@@ -6865,7 +6939,7 @@ function vNum(p) { return p.replace(/^([^\d]*[\d,.]+)\s*(.*)$/, "<b>$1</b><small
 // 中韩文界面只留本地名，英文副名去掉
 function vName(x) { return currentLang === "en" ? x : x.replace(/([^\x00-\x7f])\s+[A-Za-z][A-Za-z &\/-]*$/, "$1"); }
 // 把每个服务块改成一张卡：名称 + 价格 + 圆形箭头，点开看原来的全部内容
-function vRow(sec, id, title, price) {
+function vRow(sec, id, title, price, svc) {
 	var on = !!vOpen[id], kids = [], c = sec.firstElementChild;
 	while (c) { if (!c.classList.contains("section-head")) kids.push(c); c = c.nextElementSibling; }
 	var row = document.createElement("button"); row.type = "button"; row.className = "cat"; row.setAttribute("data-cat", id); row.setAttribute("aria-expanded", on); row.setAttribute("aria-controls", "cat-" + id);
@@ -6876,13 +6950,14 @@ function vRow(sec, id, title, price) {
 	pad.className = "cat-in"; if (sub) pad.appendChild(sub);
 	kids.forEach(function (k) { pad.appendChild(k); });
 	if (head) head.parentNode.removeChild(head);
+	if (svc) vTidy(pad, svc);
 	vFold(pad, id); vEnd(pad, id);
 	inr.appendChild(pad); b.appendChild(inr); if (!on) b.inert = true;
 	sec.appendChild(row); sec.appendChild(b); sec.classList.add("in", "v-card", "p-" + vPage(id));
 }
 // 没有自带按钮的几项，末尾放现有的「联系我们」
 function vEnd(pad, id) {
-	if (pad.querySelector(".book-cta") || (id === "daomen" && !qbJoinOpen())) return;
+	if (pad.querySelector(".book-cta, .cat-buy") || (id === "daomen" && !qbJoinOpen())) return;
 	var t = I18N[currentLang], b = document.createElement("button"); b.type = "button"; b.className = "cat-buy";
 	if (id === "flow") { b.innerHTML = t.bookMix.replace(/\s*→$/, ""); b.onclick = function () { bookGo("mix"); }; }
 	else { b.textContent = t.ctaLabel; b.onclick = function () { vWx(b); }; }
@@ -6893,26 +6968,88 @@ function vWx(b) {
 	var back = function (x) { b.textContent = x; setTimeout(function () { b.textContent = t.ctaLabel; }, 2200); };
 	qbWriteClipboard(CONTACT.wechat).then(function () { back(t.ctaCopied); }).catch(function () { back(CONTACT.wechat); });
 }
-// 课程按阶段、问答按主题再收一层，一次只看一块
+// 可展开的一行：课程阶段、问答主题、各项服务的细则共用
+function vAcc(key, head, kids) {
+	var w = document.createElement("div"), box = document.createElement("div"), bt = document.createElement("button");
+	w.className = "sf"; bt.type = "button"; bt.className = "sf-h"; bt.innerHTML = head; box.className = "cat-b sf-b"; box.appendChild(document.createElement("div"));
+	kids.forEach(function (k) { box.firstChild.appendChild(k); });
+	w.appendChild(bt); w.appendChild(box);
+	var set = function (on) { vSub[key] = on; box.classList.toggle("on", on); box.inert = !on; bt.setAttribute("aria-expanded", on); };
+	set(!!vSub[key]); bt.onclick = function () { set(!vSub[key]); };
+	return w;
+}
 function vFold(inr, id) {
-	var heads = inr.querySelectorAll(id === "course" ? ".course-stage" : id === "faq" ? ".faq-group" : ".v-none");
-	Array.prototype.forEach.call(heads, function (h, n) {
-		var key = id + n, w = document.createElement("div"), box = document.createElement("div"), bt = document.createElement("button"), kids = [], c;
-		w.className = "sf"; bt.type = "button"; bt.className = "sf-h"; box.className = "cat-b sf-b"; box.appendChild(document.createElement("div"));
-		if (id === "course") {
-			var nm = h.querySelector(".course-name"), pr = h.querySelector(".course-p"), hd = h.querySelector(".course-head");
-			bt.innerHTML = '<span><small>' + h.querySelector(".course-tag").innerHTML + '</small>' + nm.innerHTML + '</span>' + (pr ? '<b>' + pr.innerHTML + (h.querySelectorAll(".course-p").length > 1 ? vt().from : "") + '</b>' : '');
-			h.parentNode.insertBefore(w, h); nm.remove(); hd.remove(); kids = [h];
-		} else {
-			bt.innerHTML = '<span>' + h.innerHTML + '</span>'; h.parentNode.insertBefore(w, h);
-			c = h.nextElementSibling; while (c && c.classList.contains("faq-item")) { kids.push(c); c = c.nextElementSibling; }
-			h.remove();
-		}
-		kids.forEach(function (k) { box.firstChild.appendChild(k); });
-		w.appendChild(bt); w.appendChild(box);
-		var set = function (on) { vSub[key] = on; box.classList.toggle("on", on); box.inert = !on; bt.setAttribute("aria-expanded", on); };
-		set(!!vSub[key]); bt.onclick = function () { set(!vSub[key]); };
+	if (id !== "faq") return;
+	Array.prototype.forEach.call(inr.querySelectorAll(".faq-group"), function (h, n) {
+		var kids = [], c = h.nextElementSibling;
+		while (c && c.classList.contains("faq-item")) { kids.push(c); c = c.nextElementSibling; }
+		h.parentNode.insertBefore(vAcc(id + n, '<span>' + h.innerHTML + '</span>', kids), h); h.remove();
 	});
+}
+// ── 更多服务：每一类都是同一套排法 ──
+// 一句话 → 价目（名称在左、价格在右）→ 按钮 → 细则收成可展开的行。文字和数字全部取自页面原数据，只重新分块
+var V_ST = {
+	zh: { hr: "每小时", h3: "3 小时", facts: ["2 小时起订", "大学路附近录音棚", "提前 1 天确认"], pack: "3 小时套餐", place: "场地与预约", mix: "混音", mast: "母带", when: "适合什么情况", again: "之后做正式混音", diff: "和其他制作人服务的区别", fit: "适合", no: "不适合" },
+	en: { hr: "Per hour", h3: "3 hours", facts: ["2-hour minimum", "Studio near Daehakro", "Confirmed 1 day ahead"], pack: "3-hour session", place: "Studio & booking", mix: "Mixing", mast: "Mastering", when: "When to use it", again: "Moving on to a full mix", diff: "How this differs from Add Producer and Project Lead", fit: "Good for", no: "Not for" },
+	ko: { hr: "시간당", h3: "3시간", facts: ["최소 2시간", "대학로 인근 스튜디오", "하루 전 확정"], pack: "3시간 패키지", place: "장소와 예약", mix: "믹싱", mast: "마스터링", when: "이런 경우에", again: "이후 정식 믹스", diff: "「프로듀서로 참여」「프로젝트 리드」와의 차이", fit: "추천", no: "비추천" }
+};
+function vEl(c, h) { var e = document.createElement("div"); e.className = c; e.innerHTML = h; return e; }
+// 长段落按句拆开，一句一行
+function vSent(x) { return x.replace(/。(?=[^）」])/g, "。\n").replace(/([.)])\s+(?=[A-Z0-9가-힣刀])/g, "$1\n").split("\n").filter(function (l) { return l.trim(); }); }
+function vPs(a) { return vEl("nt", a.map(function (l) { return '<p>' + vHere(l.trim()) + '</p>'; }).join("")); }
+// 原文写的是「上方计算器」「下面的预约」，现在预约是单独一页
+function vHere(x) { return x.replace("在上方报价计算器把自己标成创始会员即可预览", "预约时标明创始会员，报价会直接按会员价算").replace("Mark yourself as a founding member in the quote builder above to preview", "Mark yourself as a founding member when booking to see the member price").replace("위 견적 계산기에서 창립 회원으로 표시하면 미리 볼 수 있습니다", "예약할 때 창립 회원으로 표시하면 회원가로 계산됩니다").replace("in Booking below", "in Booking").replace("아래 「예약」", "「예약」"); }
+function vCap(l) { return l.replace(/^[a-z]/, function (c) { return c.toUpperCase(); }); }
+function vAmt(p) { return '<span class="mi-p">' + (/\d/.test(p) ? vNum(p.replace(/\+$/, vt().from)) : '<b class="w">' + p + '</b>') + '</span>'; }
+function vItem(t, p, d) { return '<div class="mi"><div class="mi-h"><b>' + vName(t) + '</b>' + vAmt(p) + '</div>' + (d ? '<div class="mi-d">' + d + '</div>' : '') + '</div>'; }
+function vTidy(pad, s) {
+	var t = V_ST[currentLang] || V_ST.zh, buy = pad.querySelector(":scope > .book-cta"), mast = pad.querySelector("#qbm-mount"), sub = s.sub ? vSent(s.sub) : [], out = [], notes = [];
+	var note = function (h, a) { if (a.nodeType || a.length) notes.push(vAcc(s.id + "-" + notes.length, '<span>' + h + '</span>', [a.nodeType ? a : vPs(a)])); };
+	if (buy) buy.textContent = buy.textContent.replace(/\s*→$/, "");
+	if (s.type === "recording") {
+		var L = s.locations[0], rn = L.ratesNote.split("<br>"), nt = vSent(s.note), out3 = L.packs[2].label.split(" · ")[0];
+		out.push(vEl("rt", '<div class="rt-r rt-hd"><span></span><span>' + t.hr + '</span><span>' + t.h3 + '</span></div>' + L.rates.map(function (r, i) {
+			var k = L.packs[i], n = r.label.split(" · ");
+			return '<div class="rt-r"><div class="rt-n"><b>' + n[0] + '</b><small>' + n.slice(1).join(" · ") + '</small></div><div class="rt-p"><i>' + t.hr + '</i><b>' + r.price.replace(/\/hr$/, "") + '</b></div><div class="rt-p"><i>' + t.h3 + '</i><b>' + k.price + '</b><s>' + k.was + '</s></div></div>';
+		}).join("")));
+		out.push(vEl("fx", t.facts.map(function (f) { return '<span>' + f + '</span>'; }).join("")));
+		var perk = rn[1].match(/^<strong>(.*?)<\/strong>[：:]\s*(.*)$/);
+		note(t.pack, vSent(L.packNote).concat(vSent(vCap(L.overtime.replace(/<\/?strong>/g, ""))), nt.slice(1, 2)));
+		note(perk[1], vSent(perk[2]).map(vCap));
+		note(out3, vSent(rn[0].replace(/<\/?strong>/g, "")));
+		note(t.place, vSent(L.venue.replace(" · ", currentLang === "zh" ? "。" : "\n")).concat(nt.slice(0, 1), nt.slice(2)).join("\n").split("\n").map(vCap));
+		note(s.rulesTitle, vEl("nt", s.rules.map(function (r) { return '<div>' + r + '</div>'; }).join("")));
+	} else if (s.type === "mixintro") {
+		var q = I18N[currentLang].quote;
+		if (vt().from !== "+") sub.shift(); // 「带 + 的为起步价」：价格后面已经写了「起」
+		out.push(vEl("mg", '<div class="mc"><h3>' + t.mix + '</h3>' + vItem(q.modeVocal, vPrice(s).replace(vt().from, "+")) + vItem(q.modeStems, qbFmt(q, q.stems[0].price) + "+") + '</div><div class="mc"><h3>' + t.mast + '</h3>' + s.master.map(function (m) { return vItem(m.label, m.price); }).join("") + '</div>'));
+	} else if (s.type === "projectlead") {
+		out.push(vEl("mg dl", s.highlights.map(function (h) { return '<div class="mi"><div class="mi-h"><span>' + h.label + '</span><b>' + h.value + '</b></div></div>'; }).join("") + '<div class="mi"><div class="mi-h"><span>' + s.depositLabel + '</span>' + vAmt(s.deposit) + '</div></div>'));
+		sub = [s.desc];
+	} else if (s.type === "membership") {
+		var open = qbJoinOpen(); sub = [open ? s.intro : s.introClosed];
+		out.push(vEl("mo", open ? s.joins.map(function (j) { return vItem(j.sub, j.main); }).join("") : '<div class="mi"><div class="mi-h"><b>' + s.joinClosedMain + '</b></div><div class="mi-d">' + s.joinClosedSub + '</div></div>'));
+		out.push(vEl("mc", '<h3>' + s.perksLabel + '</h3>'));
+		out.push(vEl("mg", s.perks.map(function (p) { return '<div class="mi"><div class="mi-h"><b>' + p.t + '</b></div><div class="mi-d">' + vHere(p.d) + '</div></div>'; }).join("")));
+	} else if (s.type === "course") {
+		s.stages.forEach(function (g, i) {
+			var li = function (h, a) { return a && a.length ? '<div class="cs-f"><span>' + h + '</span><p>' + a.join("<br>") + '</p></div>' : ''; };
+			var body = vEl("cs", '<div><p class="cs-d">' + (g.desc || "") + '</p>' + li(t.fit, g.fit) + li(t.no, g.unfit) + '</div><div>' + (g.modules ? '<ul>' + g.modules.map(function (m) { return '<li>' + m + '</li>'; }).join("") + '</ul>' : '') + '</div>'
+				+ (g.prices ? '<div class="cs-p">' + g.prices.map(function (p) { return '<div class="mi"><div class="mi-h"><b>' + p.l + '</b>' + vAmt(p.p) + '</div></div>'; }).join("") + '</div>' : '') + (g.soon ? '<p class="cs-d">' + g.soon + '</p>' : ''));
+			if (!g.modules) body.classList.add("one");
+			out.push(vAcc("course" + i, '<span><small>' + g.tag + (g.badge ? " · " + g.badge : "") + '</small>' + g.name + '</span>' + (g.prices ? vAmt(g.prices[0].p + (g.prices.length > 1 ? "+" : "")) : ''), [body]));
+		});
+	} else if (s.items) {
+		if (s.id === "rappreset" && sub.length === 4) { note(t.when, sub.slice(0, 1)); note(t.again, sub.slice(2, 3)); sub = [sub[1], sub[3]]; }
+		else if (s.id === "direction") note(t.diff, sub.splice(-1));
+		out.push(vEl("mg", s.items.map(function (m) { return vItem(m.title, m.price + (m.unit || ""), m.desc); }).join("")));
+	} else return;
+	pad.innerHTML = "";
+	if (sub.length) pad.appendChild(vEl("lead", sub.join(currentLang === "zh" ? "" : " ")));
+	out.forEach(function (e) { pad.appendChild(e); });
+	if (buy) pad.appendChild(buy); else if (s.type !== "membership" || qbJoinOpen()) vEnd(pad, s.id);
+	if (mast) pad.appendChild(mast);
+	if (notes.length) { var g = vEl("nts", ""); notes.forEach(function (n) { g.appendChild(n); }); pad.appendChild(g); }
 }
 function vToggle(id, force) {
 	var on = force || !vOpen[id]; vOpen[id] = on;
@@ -6920,7 +7057,7 @@ function vToggle(id, force) {
 	b.classList.toggle("on", on); b.inert = !on; m.setAttribute("aria-expanded", on);
 }
 function vCatalog() {
-	I18N[currentLang].services.forEach(function (s) { var el = document.getElementById("svc-" + s.id); if (el && !s.builder) vRow(el, s.id, s.title, vPrice(s)); });
+	I18N[currentLang].services.forEach(function (s) { var el = document.getElementById("svc-" + s.id); if (el && !s.builder) vRow(el, s.id, s.title, vPrice(s), s); });
 	var f = document.querySelector("#faq-container .faq-section"); if (f) vRow(f, "faq", vt().faq, "");
 	var bk = document.getElementById("svc-booking"); if (bk) bk.classList.add("in");
 }
@@ -6940,6 +7077,7 @@ function vHead() {
 function vShow(v, kind, id) {
 	var was = vNow, C = document.body.classList;
 	if (was === "home" && v !== "home") vHomeY = window.scrollY;
+	if (was === "order" && v !== "order") vStep = [vKind, qbFocus, qbState.mode]; // 记住走到哪一步，回来接着选
 	vNow = v; if (kind) vKind = kind;
 	["home", "more", "info", "order"].forEach(function (k) { C.toggle("v-" + k, k === v); });
 	C.remove("v-in"); void document.body.offsetWidth; C.add("v-in");
@@ -6958,7 +7096,8 @@ function vAim(id) {
 }
 var vAimM = false;
 // history.state.v 记住离首页几步，返回首页一次退到底；带 v 说明是站内走来的（刷新也在），不再重置已选内容
-function vPush(url) { history.pushState({ v: ((history.state && history.state.v) || 0) + 1 }, "", url); }
+// o：从预约页走过来的，返回时回预约页那一步，不退到首页
+function vPush(url) { history.pushState({ v: ((history.state && history.state.v) || 0) + 1, o: vNow === "order" ? 1 : 0 }, "", url); }
 function vUrl(kind) { return location.pathname + (kind ? "?order=" + kind : ""); }
 function vGo(e, k, id) {
 	if (e.metaKey || e.ctrlKey || e.shiftKey) return true;
@@ -6982,20 +7121,50 @@ entryGo = function (target) {
 	else if (target === "browse" && vNow !== "home") vHome();
 };
 function vHome() {
-	if (history.state && history.state.v) { history.go(-history.state.v); return; }
+	if (history.state && history.state.v) { history.go(history.state.o && vNow !== "order" ? -1 : -history.state.v); return; }
 	history.replaceState(null, "", vUrl()); vShow("home");
 }
 window.addEventListener("popstate", function () {
 	var m = location.search.match(/order=(mix|rec)/);
 	if (document.getElementById("qbo")) qbOrderClose();
-	if (m) { vState(m[1], true); vShow("order", m[1]); renderQuoteBuilder(); }
+	if (document.getElementById("dm")) { vDmHide(); return; }
+	if (m) { vState(m[1], true); if (vStep && vStep[0] === m[1]) { qbFocus = vStep[1]; if (vStep[1] !== "rec") qbState.mode = vStep[2]; } vShow("order", m[1]); renderQuoteBuilder(); }
 	else if (!/q=/.test(location.hash)) vShow(vSubOf() || "home", "", vHash());
 });
+// 预约时点会员的「?」：说明在原地弹出，报价和步骤都不动；后退键也只关掉它
+var vStep = null, vDmFrom = null;
+function vDmOpen() {
+	var src = document.querySelector("#cat-daomen .cat-in"); if (!src || document.getElementById("dm")) return;
+	var el = document.createElement("div"), pad = src.cloneNode(true), s = I18N[currentLang].services.filter(function (x) { return x.id === "daomen"; })[0];
+	pad.querySelectorAll(".book-cta, .cat-buy").forEach(function (b) { b.remove(); });
+	pad.querySelectorAll("[id]").forEach(function (b) { b.removeAttribute("id"); });
+	el.className = "qbo dm"; el.id = "dm";
+	el.innerHTML = '<div class="qbo-back"></div><div class="qbo-sheet" role="dialog" aria-modal="true" aria-labelledby="dm-t"><div class="qbo-grab"></div><div class="qbo-t" id="dm-t">' + vName(s.title) + '</div><div class="dm-in"></div><button type="button" class="qb-cta">' + { zh: "关闭", en: "Close", ko: "닫기" }[currentLang] + '</button></div>';
+	el.querySelector(".dm-in").appendChild(pad);
+	vDmFrom = document.activeElement; vPush(location.pathname + location.search + location.hash);
+	document.body.appendChild(el); document.documentElement.classList.add("qbo-lock");
+	var x = el.querySelector(".qb-cta"); x.onclick = el.querySelector(".qbo-back").onclick = function () { history.back(); };
+	x.focus({ preventScroll: true });
+	requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("on"); }); });
+}
+function vDmHide() {
+	var el = document.getElementById("dm"); if (!el) return;
+	el.removeAttribute("id"); el.classList.remove("on"); document.documentElement.classList.remove("qbo-lock");
+	setTimeout(function () { el.remove(); }, 320);
+	if (vDmFrom && vDmFrom.isConnected) vDmFrom.focus({ preventScroll: true });
+}
+document.addEventListener("keydown", function (e) {
+	var d = document.getElementById("dm");
+	if (d && e.key === "Escape") history.back();
+	else if (d && e.key === "Tab") { e.preventDefault(); d.querySelector(".qb-cta").focus(); }
+	else if (e.key === "Enter" && e.target.classList && e.target.classList.contains("qb-help")) { e.preventDefault(); e.stopPropagation(); e.target.click(); }
+}, true);
 var vScroll0 = qbScrollTo;
 qbScrollTo = function (id) {
 	var k = id === "faq-container" ? "faq" : (id.match(/^svc-(\w+)/) || [])[1];
 	if (!k) return vScroll0(id);
 	if (k === "booking") { if (vNow !== "order") { vPush(vUrl("mix")); vShow("order", "mix"); } else window.scrollTo({ top: 0, behavior: vStill() ? "instant" : "smooth" }); return; }
+	if (k === "daomen" && vNow === "order") { vDmOpen(); return; }
 	var p = vPage(k); if (vNow !== p) { vPush(location.pathname + "?p=" + p + "#svc-" + k); vShow(p, "", k); } else vAim(k);
 };
 secJump = qbScrollTo;
@@ -7105,6 +7274,12 @@ if (qbEdit) {
 		vShow("order", k); renderQuoteBuilder();
 	};
 }
+// 文字小修：两处「付款 FAQ」指向、半角冒号、问卷里两个「复制」分清楚
+I18N.zh.ctaLabel = "联系我们：CookDao";
+I18N.zh.services.forEach(function (s) { if (s.id === "flow") s.steps.forEach(function (x) { x.d = x.d.replace("详见付款 FAQ", "详见常见问题"); }); });
+var svRender0 = svRender, svCopy0 = svCopy;
+svRender = function () { svRender0.apply(this, arguments); var b = document.getElementById("sv-copy"); if (b) b.textContent = "复制优惠码"; };
+svCopy = function (c) { svCopy0(c); setTimeout(function () { var b = document.getElementById("sv-copy"); if (b) b.textContent = "复制优惠码"; }, 2050); };
 
 document.addEventListener("DOMContentLoaded", function() {
 	qbSnapshotPrices(); // 必须在任何报价渲染之前
