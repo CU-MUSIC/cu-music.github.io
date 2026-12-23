@@ -7003,6 +7003,27 @@ qbRecReveal=function(sel){
 	return _vRecReveal(sel);
 };
 
+/* 改单：照订单原来的选择打开。录音不清掉，原日期过了也留着；这台设备记住的会员、首单、上次选择都不带进来 */
+if (qbEdit) {
+	var vEdQ = false, vEdDay = "", vDecode0 = qbDecodeState, vDayOk0 = qbRecDayOk;
+	qbRecDayOk = function (iso) { return !!iso && iso === vEdDay || vDayOk0(iso); };
+	qbIsRemembered = qbNewbieUsed = qbRestoreState = function () { return false; };
+	qbRememberMember = function () {};
+	qbDecodeState = function (str) {
+		var s = {};
+		try { s = JSON.parse(decodeURIComponent(escape(atob(str)))).s || {}; } catch (e) {}
+		if (s.rec && /^\d{4}-\d{2}-\d{2}$/.test(s.rec.d || "")) vEdDay = s.rec.d;
+		vEdQ = vDecode0(str);
+		if (vEdQ && s.preset === null) qbState.preset = null;
+		return vEdQ;
+	};
+	entryGo = function () {
+		var k = vEdQ && qbState.rec ? "rec" : "mix";
+		vState(k, vEdQ); if (!vEdQ) qbFocus = "rec"; // 没存选择的老单从「要不要录音」问起
+		vShow("order", k); renderQuoteBuilder();
+	};
+}
+
 document.addEventListener("DOMContentLoaded", function() {
 	qbSnapshotPrices(); // 必须在任何报价渲染之前
 	qbInitTheme();
