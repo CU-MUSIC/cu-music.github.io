@@ -310,7 +310,7 @@ async function songKey(pw) {
    记住过密码的设备再打开，歌名直接清晰显示，不做这些效果 */
 const scr = (() => {
   const el = document.getElementById('lt'), first = !store.get(PW_KEY);
-  el.textContent = S.title;
+  el.textContent = S.title || 'CU MUSIC';   // 没解锁：服务端不给歌名，先放公司名
   const blur = px => el.style.setProperty('--b', px + 'px');
   if (first) { el.classList.add('bl'); blur(12); }
   const nudge = () => { el.classList.remove('nd'); void el.offsetWidth; el.classList.add('nd'); };
@@ -366,10 +366,27 @@ pin.addEventListener('input', () => {
   $('#ask').classList.remove('err'); $('#ask').textContent = '输入密码收听';
   if (pin.value.length === 4) tryUnlock(pin.value, true);
 });
+// 解锁页拿到的是不带歌名、报价的数据：密码在本机验证通过后，带着它读一次完整数据，歌名出来，再刷新进播放页
+const minePws = () => [store.get(PW_KEY), PJ_KEY && store.get(PJ_KEY), PJ_KEY && store.get(PJ_KEY + ':last')];
+async function openLocked(pw, spw) {
+  let j = null; try { j = await window.cuRead(SONG_LIVE.url, [spw, pw], SONG_LIVE.hd); } catch (e) {}
+  if (!j || !j.ok || !j.song || j.song.locked) {   // 密码是对的，只是没读到：不删记住的密码
+    $('#lock').classList.remove('busy'); noQuick(); pin.value = ''; dots.forEach(x => x.classList.remove('on')); scr.fail();
+    $('#ask').textContent = '网络不稳，请再输一次密码'; $('#ask').classList.add('err'); return;
+  }
+  store.set(PW_KEY, spw); if (PJ_KEY && pw) store.set(PJ_KEY + ':last', pw); accessPing(1);
+  if (store.get(PW_KEY) !== spw) try { history.replaceState({ ...(history.state || {}), cupw: spw }, ''); } catch (e) {}
+  const lt = $('#lt'); lt.textContent = j.song.title; document.title = j.song.title;
+  if (!QUICK) { splash(); if (j.song.artist) { const by = $('#by'); by.classList.add('hi'); by.textContent = '欢迎，' + j.song.artist; }
+    await new Promise(r => setTimeout(r, 650)); await Promise.all([scr.decode(), coverIn()]); await new Promise(r => setTimeout(r, 250)); }
+  if (!PRE) try { sessionStorage.setItem('review:quick', JSON.stringify({ s: S.slug, play: QUICK_PLAY, sid, y: 0 })); } catch (e) {}
+  document.body.style.transition = 'opacity .16s'; document.body.style.opacity = '0'; setTimeout(() => location.reload(), 170);
+}
 async function tryUnlock(pw, typed) {
   $('#lock').classList.add('busy'); pin.blur();
   try {
     const { key, pw: spw } = await songKey(pw);           // 密码错会在这里抛错
+    if (S.locked) return await openLocked(pw, spw);
     store.set(PW_KEY, spw); if (PJ_KEY && pw) store.set(PJ_KEY + ':last', pw); accessPing(1);   // 同项目切到下一首时先试这个
     document.title = S.title;
     // S.token（微信推送钥匙）不再解：2026-12-18 起不发微信
@@ -626,7 +643,7 @@ function fsNav() {   // 全屏里的切歌按钮和「下一首」提示（项�
 async function loadPlaylist() {
   if (!S.project) return;
   try {
-    const j = await (await fetch(API_BASE + '/pj?s=' + S.project.slug + '&tok=' + (store.get('review:tok') || ''), { cache: 'no-store', headers: store.get('insights:key') ? { Authorization: 'Bearer ' + store.get('insights:key') } : {} })).json();   // 你自己的设备带上管理密钥，申请制项目不用批准自己也能看到列表
+    const j = await window.cuRead(API_BASE + '/pj?s=' + S.project.slug + '&tok=' + (store.get('review:tok') || ''), minePws(), store.get('insights:key') ? { Authorization: 'Bearer ' + store.get('insights:key') } : {});   // 你自己的设备带上管理密钥，申请制项目不用批准自己也能看到列表
     const T = j.ok ? j.project.tracks.filter(t => !t.locked) : []; if (T.length < 2) return;   // 没对你开放的曲目不进列表
     PL = T; fsNav(); setTimeout(preloadNext, 2500);
     askName(new Set(T.flatMap(t => String(t.artist || '').split(/[、,，\/&]/).map(x => x.trim()).filter(Boolean))).size > 1);
@@ -638,7 +655,7 @@ async function loadPlaylist() {
       <span class="n">${String(i + 1).padStart(2, '0')}</span><span class="t">${esc(t.title)}${t.artist ? `<i>${esc(t.artist)}</i>` : ''}</span><span class="m">${fmt(t.dur)}</span></a>`;
     const idx = new Map(T.map((t, i) => [t, i])), mine = names.length ? T.filter(same) : [], rest = names.length ? T.filter(t => !same(t)) : T;
     mine.sort((x, y) => (y.slug === S.slug) - (x.slug === S.slug));
-    el.innerHTML = `<button type="button" class="plh"><span>${esc(j.project.title)}</span><i>${T.length} 首<b class="plc"></b></i></button>`
+    el.innerHTML = `<button type="button" class="plh"><span>${esc(j.project.title || S.project.title || "播放列表")}</span><i>${T.length} 首<b class="plc"></b></i></button>`
       + (mine.length ? `<div class="plg">${esc(S.artist)}</div>` + mine.map(t => row(t, idx.get(t))).join('') + (rest.length ? '<div class="plg">其他</div>' : '') : '')
       + rest.map(t => row(t, idx.get(t))).join('');
     if (matchMedia('(max-width:1179px)').matches) el.classList.add('collapsed');   // 窄屏默认收起，只留一行标题；宽屏浮在右侧
@@ -1326,8 +1343,8 @@ async function liveCheck() {
   liveBusy = true; liveAt = Date.now();
   try {
     const tok = store.get('review:tok') || '', hp = store.get('review:hp') || '';
-    const j = await (await fetch(SONG_LIVE.api + '/rs?s=' + S.slug + (tok ? '&tok=' + tok : '') + (/^[0-9a-f]{24}$/.test(hp) ? '&hp=' + hp : ''), { cache: 'no-store' })).json();
-    if (!j.ok || !j.song) return;
+    const j = await window.cuRead(SONG_LIVE.api + '/rs?s=' + S.slug + (tok ? '&tok=' + tok : '') + (/^[0-9a-f]{24}$/.test(hp) ? '&hp=' + hp : ''), minePws());
+    if (!j.ok || !j.song || j.song.locked) return;
     try {   // 进度有变化（刀大厨改了阶段 / 预计时间）：当场换掉进度条，客户不用刷新
       const np = j.song.prog;
       if (np && S.prog && JSON.stringify(np) !== JSON.stringify(S.prog)) { S.prog = np; const sp = document.querySelector('.sprog'); if (sp) sp.outerHTML = progHtml(S.prog); try { renderUrge(); renderOk(); renderFee(); } catch (e) {} }
@@ -3296,7 +3313,8 @@ function askName(multi) {
     if (WK) fetch(API_BASE + '/lself', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: WK, slug: S.slug, lid, name: v }) }).catch(() => {}); };
   setTimeout(() => inp.focus(), 100);
 }
-const visits = (+store.get('review:visits:' + S.slug) || 0) + 1; store.set('review:visits:' + S.slug, visits);
+const HAND = (QSTATE && QSTATE.sid) || '';   // 刚在解锁页输对密码刷新进来的：还是同一次访问，不重复记
+const visits = (+store.get('review:visits:' + S.slug) || 0) + (HAND ? 0 : 1); store.set('review:visits:' + S.slug, visits);
 const ua = navigator.userAgent;
 // 来源：在哪个 App 里打开的（App 内置浏览器会在 UA 里留名字）；也认链接上的 ?from=xxx
 const app = /Barcelona/i.test(ua) ? 'Threads' : /Instagram/i.test(ua) ? 'Instagram' : /FBAN|FBAV|FB_IAB/i.test(ua) ? 'Facebook' : /MicroMessenger/i.test(ua) ? '微信'
@@ -3315,7 +3333,7 @@ function beacon(title, body) {
 }
 /* 同一份数据存进 stats.cumusic.work，给 insights 看板用 */
 const STATS = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787/e' : 'https://stats.cumusic.work/e';
-const sid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const sid = HAND || Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 // 访问记录：不管听没听，打开页面记一次（0 打开了），输对密码再记一次（1 查看了）。你自己的设备不记
 const PRE_PINGS = [];
 const accessPing = state => {
@@ -3324,7 +3342,7 @@ const accessPing = state => {
   fetch(API_BASE + '/v', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
     body: JSON.stringify({ sid, lid, kind: 'song', slug: S.slug, state, device, visit: visits }) }).catch(() => {});
 };
-accessPing(0);
+if (!HAND) accessPing(0);
 // force：评论有变化时也要同步；sent：点了「发送给刀大厨」
 function track(i, force, sent, ovs) {
   i = +i; const s = stats[i] || (i === vi ? st() : null), v = V[i]; if (!WK || ME || CV || !s) return;
@@ -3848,7 +3866,7 @@ function lyrEdit() {
   draw();
 }
 if (IS_OWNER) { const b = $('#ownLyr'); if (b) b.onclick = lyrEdit; }
-let tries = [...new Set([S.auto, saved, PJ_KEY && store.get(PJ_KEY), PJ_KEY && store.get(PJ_KEY + ':last')].filter(Boolean))];   // S.auto：申请制项目批准后服务端给的密码
+let tries = [...new Set([S.auto, saved, (() => { try { return history.state && history.state.cupw; } catch (e) { return ''; } })(), PJ_KEY && store.get(PJ_KEY), PJ_KEY && store.get(PJ_KEY + ':last')].filter(Boolean))];   // S.auto：申请制项目批准后服务端给的密码
 if (S.open || (S.project && S.project.open && S.project.wrap && !saved)) tryUnlock('', false);   // 不设密码：直接进
 else if (tries.length) tryUnlock(tries.shift(), false);
 else { noQuick(); setTimeout(focusPin, 300); }

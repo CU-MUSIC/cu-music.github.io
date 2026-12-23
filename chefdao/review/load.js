@@ -9,7 +9,7 @@
   sp.removeItem = function (k) { return this === ls ? D0.call(sessionStorage, 'cv:' + k) : D0.call(this, k); };
   const F = window.fetch.bind(window);
   window.fetch = (u, o) => { const m = String((o && o.method) || (u && u.method) || 'GET').toUpperCase(), s = typeof u === 'string' ? u : (u && u.url) || '';
-    return m !== 'GET' && m !== 'HEAD' && s.startsWith('https://stats.cumusic.work') ? Promise.resolve(new Response('{"ok":true}', { status: 200, headers: { 'Content-Type': 'application/json' } })) : F(u, o); };
+    return m !== 'GET' && m !== 'HEAD' && s.startsWith('https://stats.cumusic.work') && !/^https:\/\/stats\.cumusic\.work\/(rs|pj)\?/.test(s) ? Promise.resolve(new Response('{"ok":true}', { status: 200, headers: { 'Content-Type': 'application/json' } })) : F(u, o); };
   navigator.sendBeacon = () => true;
 } catch (e) {} })();
 // 网络兜底 + 走 Bunny CDN：Cloudflare 免费版把韩国、国内分到洛杉矶（音频几十 KB/s，国内接口平均 4 秒、常失败），Bunny 有首尔 / 东京 / 香港节点
@@ -18,7 +18,7 @@
 (() => { if (window.__cuNet) return; window.__cuNet = 1; const F = window.fetch.bind(window), H = 'https://stats.cumusic.work', CDN = 'https://cumusic-audio.b-cdn.net';
   const auth = h => !!h && !!(typeof h.get === 'function' ? h.get('Authorization') : (h.Authorization || h.authorization));
   window.fetch = (u, o = {}) => { const s = typeof u === 'string' ? u : (u && u.url) || '';
-    if (!s.startsWith(H) || o.signal || (o.method && o.method !== 'GET')) return F(u, o);
+    if (!s.startsWith(H) || o.signal || (o.method && o.method !== 'GET' && !/^\/(rs|pj)\?/.test(s.slice(H.length)))) return F(u, o);   // /rs、/pj 用 POST 带密码，也是只读，一样走超时重发
     const go = (url, cr, ms) => { const ac = new AbortController(), t = ms && setTimeout(() => ac.abort(), ms);
       return F(url, { ...o, credentials: cr, signal: ac.signal }).then(r => { clearTimeout(t); if (!r.ok && url !== s) throw new Error('cdn ' + r.status); return r; }, e => { clearTimeout(t); throw e; }); };
     const direct = () => go(s, o.credentials || 'same-origin', 10000).catch(e => e && e.name === 'AbortError' ? go(s, 'include', 0) : Promise.reject(e));
@@ -26,6 +26,14 @@
     if (p.startsWith('/ra/')) return go(CDN + p, 'omit', 8000).catch(direct);
     // 接口不走 Bunny：Bunny 会忽略 ?s= 把不同歌的回复当成同一份缓存（2026-11-10 出过事），只有 /ra/ 音频走 Bunny
     return direct(); }; })();
+// 读歌曲 / 项目信息：把这台设备记住的密码放在正文里带过去（不进网址）。密码对不上时，服务端只给解锁页要用的东西，歌名、报价这些都不给
+window.cuRead = async (url, pws, headers = {}) => {
+  try {
+    const j = await (await fetch(url, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'text/plain', ...headers }, body: JSON.stringify({ pws: [...new Set(pws.filter(Boolean))].slice(0, 4) }) })).json();
+    if (j && (j.ok || j.e)) return j;
+  } catch (e) {}
+  return (await fetch(url, { cache: 'no-store', headers })).json();
+};
 // 审听页加载器：歌曲数据从 stats.cumusic.work 读（音频是加密的，要输密码才能听），然后交给共用播放器 player.js
 //   <script src="../load.js" data-slug="wubu"></script>   老歌，网址 review/wubu/ 不变
 //   <script src="../load.js"></script>                    看板新建的歌，网址 review/s/#码
@@ -67,8 +75,10 @@
     let tok = ''; try { tok = localStorage.getItem('review:tok') || ''; } catch (e) {}
     let hp = ''; try { hp = localStorage.getItem('review:hp') || ''; } catch (e) {}   // 助理设备：带上助理钥匙，共享给他的歌直接解锁
     const cvk = window.__cuCV && window.__cuKey ? window.__cuKey : '';   // 客户视角：带钥匙但加 cv=1，服务端按客户看到的给数据
-    const r = await fetch(API + '/rs?s=' + slug + (tok ? '&tok=' + tok : '') + (cvk ? '&cv=1' : '') + (/^[0-9a-f]{24}$/.test(hp) && !owner ? '&hp=' + hp : ''), { cache: 'no-store', headers: owner || cvk ? { Authorization: 'Bearer ' + (owner || cvk) } : {} });
-    const j = await r.json();
+    const url = API + '/rs?s=' + slug + (tok ? '&tok=' + tok : '') + (cvk ? '&cv=1' : '') + (/^[0-9a-f]{24}$/.test(hp) && !owner ? '&hp=' + hp : ''), hd = owner || cvk ? { Authorization: 'Bearer ' + (owner || cvk) } : {};
+    const had = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, once = (() => { try { return (history.state && history.state.cupw) || ''; } catch (e) { return ''; } })();   // once：本机存不了密码的浏览器，解锁后刷新靠它接上
+    let j = await window.cuRead(url, [had('review:pw:' + slug), once], hd);
+    if (j.ok && j.song.locked && j.song.project) { const k = 'review:pj:' + j.song.project.slug, pws = [had(k), had(k + ':last')]; if (pws[0] || pws[1]) j = await window.cuRead(url, pws, hd); }   // 单曲密码没记过：用记住的项目密码再读一次
     if (!j.ok && j.e === 'archived') return fail('archived');
     if (!j.ok && j.e === 'approval') return fail(j.state === 'locked' ? 'locked' : 'approval', j.project && j.project.url);
     if (!j.ok) return fail('missing');
@@ -79,7 +89,7 @@
       d.style.cssText = 'position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:99;padding:6px 14px;border-radius:99px;background:rgba(232,201,138,.16);border:1px solid rgba(232,201,138,.4);color:#e8c98a;font:500 13px/1.4 -apple-system,"PingFang SC",sans-serif;white-space:nowrap;pointer-events:none'; pills.push(d); }
     if (j.song.adue && !j.song.helper) { const t = new Date(j.song.adue), d = document.createElement('div'); d.className = 'adue'; d.textContent = '已交付 · 将于 ' + (t.getMonth() + 1) + ' 月 ' + t.getDate() + ' 日归档';
     d.style.cssText = 'position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:99;padding:6px 14px;border-radius:99px;background:rgba(232,201,138,.16);border:1px solid rgba(232,201,138,.4);color:#e8c98a;font:500 13px/1.4 -apple-system,"PingFang SC",sans-serif;white-space:nowrap;pointer-events:none'; pills.push(d); }   // 已交付、14 天后自动归档：客户和你都看到归档日期
-    window.SONG = j.song; window.SONG_LIVE = { api: API };   // SONG_LIVE：可以在页面里上传 / 删除版本
+    window.SONG = j.song; window.SONG_LIVE = { api: API, url, hd };   // SONG_LIVE：可以在页面里上传 / 删除版本
     document.title = 'CU MUSIC';   // 歌名等输对密码再显示
     if (!window.cuLoud) await new Promise((ok, no) => { const q = document.createElement('script'); q.src = player.replace('player.js', 'loud.js'); q.onload = ok; q.onerror = no; document.head.appendChild(q); });   // 播放响度（项目设置），播放器要先有它
     const s = document.createElement('script'); s.src = player;

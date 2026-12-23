@@ -220,7 +220,7 @@ body:has(.epbar.in) .app,body:has(.epbar.in) main{padding-bottom:96px}
 (() => { if (window.__cuNet) return; window.__cuNet = 1; const F = window.fetch.bind(window), H = 'https://stats.cumusic.work', CDN = 'https://cumusic-audio.b-cdn.net';
   const auth = h => !!h && !!(typeof h.get === 'function' ? h.get('Authorization') : (h.Authorization || h.authorization));
   window.fetch = (u, o = {}) => { const s = typeof u === 'string' ? u : (u && u.url) || '';
-    if (!s.startsWith(H) || o.signal || (o.method && o.method !== 'GET')) return F(u, o);
+    if (!s.startsWith(H) || o.signal || (o.method && o.method !== 'GET' && !/^\/(rs|pj)\?/.test(s.slice(H.length)))) return F(u, o);   // /rs、/pj 用 POST 带密码，也是只读，一样走超时重发
     const go = (url, cr, ms) => { const ac = new AbortController(), t = ms && setTimeout(() => ac.abort(), ms);
       return F(url, { ...o, credentials: cr, signal: ac.signal }).then(r => { clearTimeout(t); if (!r.ok && url !== s) throw new Error('cdn ' + r.status); return r; }, e => { clearTimeout(t); throw e; }); };
     const direct = () => go(s, o.credentials || 'same-origin', 10000).catch(e => e && e.name === 'AbortError' ? go(s, 'include', 0) : Promise.reject(e));
@@ -236,6 +236,15 @@ try { if (window.top === window && localStorage.getItem('insights:key') && !/[?&
 try { if (matchMedia('(display-mode: standalone)').matches && localStorage.getItem('insights:key')) { const bk = document.createElement('a'); bk.href = '/chefdao/review/insights/'; bk.textContent = '‹ Insights';
   bk.style.cssText = 'position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:12px;z-index:98;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);color:#d8d6d2;font:500 13px -apple-system,"PingFang SC",sans-serif;text-decoration:none;backdrop-filter:blur(8px)'; document.body.appendChild(bk); } } catch (e) {}
 const slug = location.hash.slice(1).replace(/[^a-z0-9]/g, ''), m = document.getElementById('m');
+// 读歌曲 / 项目信息：记住的密码放在正文里带过去（不进网址）。密码对不上时，服务端只给解锁页要用的东西（和 load.js 里那份一样）
+const read = async (url, pws, headers = {}) => {
+  try {
+    const j = await (await fetch(url, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'text/plain', ...headers }, body: JSON.stringify({ pws: [...new Set(pws.filter(Boolean))].slice(0, 4) }) })).json();
+    if (j && (j.ok || j.e)) return j;
+  } catch (e) {}
+  return (await fetch(url, { cache: 'no-store', headers })).json();
+};
+const once = (() => { try { return (history.state && history.state.cupw) || ''; } catch (e) { return ''; } })();   // 本机存不了密码的浏览器，解锁后刷新靠它接上
 const esc = x => String(x || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
@@ -293,7 +302,7 @@ let archived = false;
 const tok = (() => { let t = ls.get('review:tok'); if (!t || !/^[A-Za-z0-9]{24,64}$/.test(t)) { t = ''; const a = crypto.getRandomValues(new Uint8Array(32)); for (const b of a) t += 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 56]; ls.set('review:tok', t); } return t; })();
 let approvalInfo = null;
 try { let owner = null; try { owner = localStorage.getItem('insights:key'); } catch (e) {}
-  const j = await (await fetch(API + '/pj?s=' + slug + '&tok=' + tok, { cache: 'no-store', headers: owner ? { Authorization: 'Bearer ' + owner } : {} })).json();
+  const j = await read(API + '/pj?s=' + slug + '&tok=' + tok, [ls.get('review:pj:' + slug), once], owner ? { Authorization: 'Bearer ' + owner } : {});
   if (j.e === 'archived') archived = true;
   if (j.e === 'approval') approvalInfo = j;
   if (!j.ok) throw 0; P = j.project;
@@ -307,7 +316,7 @@ try { let owner = null; try { owner = localStorage.getItem('insights:key'); } ca
     if (box) { const g = t.prog || { s: -1 }; sel.value = String(g.s); box.querySelector('input[type=date]').value = g.due || ''; box.querySelector('.rn').value = g.r || 0; nx.querySelectorAll('input[data-k]').forEach(x => { x.value = (g.eta || {})[x.dataset.k] || ''; }); }
     return true; } }; }
 catch (e) { if (approvalInfo) return approvalGate(approvalInfo); return pjErr(archived ? 'archived' : 'missing'); }
-document.title = P.title;
+document.title = P.title || 'CU MUSIC';   // 没解锁：服务端不给项目名
 if (P.cover) { const sc = document.createElement('script'); sc.src = '../tint.js?v=20261114a'; sc.onload = () => window.cuTint(API + P.cover); document.head.appendChild(sc); }
 if (P.archived) { const d = document.createElement('div'); d.textContent = '已归档 · 客户打不开，只有你的设备能看';
   d.style.cssText = 'position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:99;padding:6px 14px;border-radius:99px;background:rgba(232,201,138,.16);border:1px solid rgba(232,201,138,.4);color:#e8c98a;font:500 13px/1.4 -apple-system,"PingFang SC",sans-serif;white-space:nowrap;pointer-events:none'; document.body.appendChild(d); }
@@ -315,16 +324,17 @@ if (P.adue) { const t = new Date(P.adue), d = document.createElement('div'); d.c
     d.style.cssText = 'position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:99;padding:6px 14px;border-radius:99px;background:rgba(232,201,138,.16);border:1px solid rgba(232,201,138,.4);color:#e8c98a;font:500 13px/1.4 -apple-system,"PingFang SC",sans-serif;white-space:nowrap;pointer-events:none'; document.body.appendChild(d); }   // 已交付、14 天后自动归档：客户和你都看到归档日期
 setTimeout(tilt, 0);
 // 访问记录：打开了项目页记一次（0 打开了），输对密码再记一次（1 查看了）。你自己的设备（存了看板钥匙）不记
-const sid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const HAND = (() => { try { const q = JSON.parse(sessionStorage.getItem('review:epul') || 'null'); sessionStorage.removeItem('review:epul'); return q && q.s === slug ? q.sid : ''; } catch (e) { return ''; } })();   // 刚输对密码刷新进来的：还是同一次访问，不重复记
+const sid = HAND || Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 let lid = ls.get('review:lid'); if (!lid) { lid = Math.random().toString(36).slice(2, 5).toUpperCase(); ls.set('review:lid', lid); }
 const ua = navigator.userAgent, app = /Barcelona/i.test(ua) ? 'Threads' : /Instagram/i.test(ua) ? 'Instagram' : /MicroMessenger/i.test(ua) ? '微信' : /xhsdiscover|XiaoHongShu/i.test(ua) ? '小红书' : /aweme|douyin/i.test(ua) ? '抖音' : / QQ\//.test(ua) ? 'QQ' : /KAKAOTALK/i.test(ua) ? 'KakaoTalk' : '';
 const device = (/iPhone|iPad/.test(ua) ? 'iPhone' : /Android/.test(ua) ? '安卓' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : '设备') + (app ? ' · ' + app : '');
-const nv = (+ls.get('review:visits:ep:' + slug) || 0) + 1; ls.set('review:visits:ep:' + slug, nv);
+const nv = (+ls.get('review:visits:ep:' + slug) || 0) + (HAND ? 0 : 1); ls.set('review:visits:ep:' + slug, nv);
 const accessPing = state => {
   if (ls.get('insights:key') || ls.get('review:me') === '1' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
   fetch(API + '/v', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ sid, lid, kind: 'ep', slug, state, device, visit: nv }) }).catch(() => {});
 };
-accessPing(0);
+if (!HAND) accessPing(0);
 let myName = ls.get('review:name') || ''; const apName = !myName && ls.get('review:ap:name') || '';
 if (apName) { myName = apName.slice(0, 30); ls.set('review:name', myName); fetch(API + '/lself', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, lid, name: myName }) }).catch(() => {}); }   // 之前申请时填过 ID：直接沿用，同时告诉后台这台设备叫什么
 const showMe = () => { const b = document.getElementById('meName'); if (!b) return; b.textContent = myName ? '我是 ' + myName : '留个名字'; b.classList.toggle('set', !!myName); };
@@ -350,7 +360,7 @@ if (singerSet.size > 1 && !myName && !ls.get('insights:key') && ls.get('review:m
 } 
 
 m.innerHTML = '<div class="cv" style="background-image:url(' + (P.cover ? API + P.cover : '/chefdao/assets/dao-cover.png') + ')"></div>'
-  + '<div class="kind">' + esc(P.kind === 'single' && P.tracks.length > 1 ? 'Singles' : KIND[P.kind] || '') + (P.tracks.length ? ' · ' + P.tracks.length + ' 首' : '') + '</div><h1>' + esc(P.title) + '</h1>' + (P.artist ? '<div class="ar">' + esc(P.artist) + '</div>' : '') + '<button class="mename" id="meName"></button>'
+  + '<div class="kind">' + esc(P.kind === 'single' && P.tracks.length > 1 ? 'Singles' : KIND[P.kind] || '') + (P.tracks.length ? ' · ' + P.tracks.length + ' 首' : '') + '</div><h1>' + esc(P.title || 'CU MUSIC') + '</h1>' + (P.artist ? '<div class="ar">' + esc(P.artist) + '</div>' : '') + '<button class="mename" id="meName"></button>'
   + '<div id="gate"><div class="ask" id="ask">输入密码收听</div><div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>'
   + '<input class="pin" id="pin" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="密码"></div><div id="list"></div>';
 // 项目设置（只有你的设备）：右上角按钮，面板在 settings.js，点开才加载
@@ -521,8 +531,8 @@ function epCtx() {   // 第一次点播放时建（手机要在点击里建 / �
   return EP.ctx;
 }
 async function epSong(t) {   // 歌的信息 + 最新版本（不算 REF）
-  const j = await (await fetch(API + '/rs?s=' + t.slug + '&tok=' + tok, { cache: 'no-store', headers: ls.get('insights:key') ? { Authorization: 'Bearer ' + ls.get('insights:key') } : {} })).json();
-  if (!j.ok) throw new Error('song'); const S = j.song, v = S.versions.filter(x => !/^REF[23]?$/.test(x.ver)).pop(); if (!v) throw new Error('empty');
+  const j = await read(API + '/rs?s=' + t.slug + '&tok=' + tok, [ls.get('review:pw:' + t.slug), t.spw, ls.get('review:pj:' + slug), once], ls.get('insights:key') ? { Authorization: 'Bearer ' + ls.get('insights:key') } : {});
+  if (!j.ok || j.song.locked) throw new Error('song'); const S = j.song, v = S.versions.filter(x => !/^REF[23]?$/.test(x.ver)).pop(); if (!v) throw new Error('empty');
   return { S, v };
 }
 async function epPlain(t, S, v) {   // 下载 + 解密，→ 原始音频文件
@@ -812,19 +822,31 @@ async function payPanel() {
     + '<div class="pygo' + (go ? ' on' : '') + '">' + (go ? '定金已收齐，可以开工' : '还差 ' + (nPeople - nDep) + ' 位定金 ¥' + depDue + '，收齐再开工') + '</div>' + blocks;
   document.getElementById('list').appendChild(el);
 }
+// 解锁页拿到的是不带项目名、曲目的数据：密码验证通过后带着它读一次，歌名出来，再刷新进曲目页
+async function enter(pw, claim) {
+  await Promise.race([claim, new Promise(r => setTimeout(r, 4000))]);   // 先等这台设备登记好再读
+  let j = null; try { j = await read(API + '/pj?s=' + slug + '&tok=' + tok, [pw], ls.get('insights:key') ? { Authorization: 'Bearer ' + ls.get('insights:key') } : {}); } catch (e) {}
+  if (!j || !j.ok || j.project.locked) { ask.textContent = '网络不稳，请再输一次密码'; ask.classList.add('err'); pin.value = ''; dots.forEach(x => x.classList.remove('on')); return; }
+  ls.set('review:pj:' + slug, pw); accessPing(1);
+  if (ls.get('review:pj:' + slug) !== pw) try { history.replaceState({ ...(history.state || {}), cupw: pw }, ''); } catch (e) {}
+  try { sessionStorage.setItem('review:epul', JSON.stringify({ s: slug, sid })); } catch (e) {}
+  const h = m.querySelector('h1'); if (h) h.textContent = j.project.title; document.title = j.project.title;
+  await new Promise(r => setTimeout(r, 350));
+  document.body.style.transition = 'opacity .16s'; document.body.style.opacity = '0'; setTimeout(() => location.reload(), 170);
+}
 pin.addEventListener('input', async () => {
   pin.value = pin.value.replace(/\D/g, '').slice(0, 4);
   dots.forEach((d, i) => d.classList.toggle('on', i < pin.value.length));
   ask.classList.remove('err'); ask.textContent = '输入密码收听';
   if (pin.value.length < 4) return;
   const pw = pin.value; pin.blur();
-  const key = await ok(pw); if (key) { try { const ik = ls.get('insights:key'); fetch(API + '/ap/claim', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(ik ? { Authorization: 'Bearer ' + ik } : {}) }, body: JSON.stringify({ project: slug, tok, pass: pw, name: ls.get('review:name') || '', lid: ls.get('review:lid') || '', device: apDevice() }) }).catch(() => {}); } catch (x) {} return open(pw, key); }   // 首位设备锁定：第一个输对密码的设备放行，之后项目转申请制
+  const key = await ok(pw); if (key) { let cl = null; try { const ik = ls.get('insights:key'); cl = fetch(API + '/ap/claim', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(ik ? { Authorization: 'Bearer ' + ik } : {}) }, body: JSON.stringify({ project: slug, tok, pass: pw, name: ls.get('review:name') || '', lid: ls.get('review:lid') || '', device: apDevice() }) }).catch(() => {}); } catch (x) {} return P.locked ? enter(pw, cl) : open(pw, key); }   // 首位设备锁定：第一个输对密码的设备放行，之后项目转申请制
   ask.textContent = '密码不对，再试一次'; ask.classList.add('err');
   const d = document.getElementById('dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
   setTimeout(() => { pin.value = ''; dots.forEach(x => x.classList.remove('on')); focus(); }, 420);
 });
 if (P.only) return open('', null);   // 只开放了几首：不用项目密码，直接进
-const saved = P.auto || (P.open ? '' : ls.get('review:pj:' + slug)), sk = saved !== null && await ok(saved);   // 申请制：批准后服务端给的密码直接解锁
+const saved = P.auto || (P.open ? '' : ls.get('review:pj:' + slug) || once || null), sk = !P.locked && saved !== null && await ok(saved);   // 申请制：批准后服务端给的密码直接解锁
 if (sk) open(saved, sk); else setTimeout(focus, 300);
 })();
 </script>
