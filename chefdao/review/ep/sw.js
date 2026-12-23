@@ -10,7 +10,7 @@ self.addEventListener('push', e => e.waitUntil((async () => {
     if (sub) { const j = await (await fetch(API + '/cpush/last?e=' + await sha16(sub.endpoint), { cache: 'no-store' })).json(); if (j.ok && j.title) n = { title: j.title, body: j.body || '', url: j.url || n.url }; }
   } catch (err) {}
   try { if (self.navigator.setAppBadge) await self.navigator.setAppBadge(1); } catch (err) {}
-  await self.registration.showNotification(n.title, { body: n.body, icon: '/chefdao/assets/cu-180.png', data: { url: n.url }, tag: 'cu-ver-' + Date.now() });
+  await self.registration.showNotification(n.title, { body: n.body, icon: '/chefdao/assets/dao-icon-180.png', data: { url: n.url }, tag: 'cu-ver-' + Date.now() });
 })()));
 self.addEventListener('notificationclick', e => { e.notification.close(); const url = (e.notification.data && e.notification.data.url) || '/chefdao/review/ep/';
   e.waitUntil((async () => { const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });

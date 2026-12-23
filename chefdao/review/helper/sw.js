@@ -9,7 +9,7 @@ self.addEventListener('push', e => e.waitUntil((async () => {
     const sub = await self.registration.pushManager.getSubscription();
     if (sub) { const j = await (await fetch(API + '/hp/plast?e=' + await sha16(sub.endpoint), { cache: 'no-store' })).json(); if (j.ok && j.title) n = { title: j.title, body: j.body || '', url: j.url || n.url }; }
   } catch (err) {}
-  await self.registration.showNotification(n.title, { body: n.body, icon: '/chefdao/assets/insights-192.png', badge: '/chefdao/assets/insights-32.png', data: { url: n.url }, tag: 'cu-helper', renotify: true });
+  await self.registration.showNotification(n.title, { body: n.body, icon: '/chefdao/assets/dao-icon-192.png', badge: '/chefdao/assets/dao-badge-96.png', data: { url: n.url }, tag: 'cu-helper', renotify: true });
 })()));
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil((async () => {
   const url = (e.notification.data && e.notification.data.url) || '/chefdao/review/helper/';
