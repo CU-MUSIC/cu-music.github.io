@@ -7298,6 +7298,13 @@ qbApplyFocus = function () {
 		if (p.length === 2) e.innerHTML = '<span class="nw">' + qbOrderEsc(p[0]) + '</span><span class="nw nw2">' + qbOrderEsc(p[1]) + "</span>";
 	});
 };
+// 交付后的修改要收费：流程最后一步原来只写「7 天内提出」，像免费。金额与常见问题「交付后微调」一条相同，改价时两处一起改
+[["zh", "修改意见请于交付后 <strong>7 天内</strong>提出。", "交付后微调：<strong>7 天内 ¥100 / 次</strong>，7 天后 ¥200 / 次；结构性修改（重新编曲、更换段落、大量编辑）¥150 / 小时。"],
+ ["en", "Revision notes are accepted <strong>within 7 days</strong> of delivery.", "Post-delivery tweaks: <strong>$15 each within 7 days</strong>, $30 after; structural changes (re-arrangement, section swaps, heavy editing) $25/hr."],
+ ["ko", "수정 의견은 납품 후 <strong>7일 이내</strong>에 접수됩니다.", "납품 후 미세 조정: <strong>7일 이내 ₩20,000/회</strong>, 이후 ₩40,000/회. 구조적 변경(재편곡, 구간 교체, 대량 편집) ₩30,000/시간."]
+].forEach(function (r) {
+	I18N[r[0]].services.forEach(function (s) { if (s.id === "flow") s.steps.forEach(function (x) { x.d = x.d.replace(r[1], r[2]); }); });
+});
 
 document.addEventListener("DOMContentLoaded", function() {
 	qbSnapshotPrices(); // 必须在任何报价渲染之前
