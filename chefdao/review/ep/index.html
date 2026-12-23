@@ -182,7 +182,7 @@ body.kb .kind{margin-top:12px}body.kb h1{font-size:20px}body.kb .ask{margin-top:
 .dropov b{font-size:20px;color:#e6e4e0;font-weight:600}.dropov span{font-size:14px;color:#a9a6a0}
 .dropov .dbar{display:none;width:240px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}.dropov.busy .dbar{display:block}
 .dropov .dbar i{display:block;height:100%;width:0;background:#d6d3cd;transition:width .2s}
-.epbar{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));z-index:80;transform:translate(-50%,140%);width:min(560px,calc(100% - 24px));display:flex;align-items:center;gap:10px;padding:10px 10px 10px 10px;border-radius:16px;background:rgba(34,36,40,.86);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 14px 40px rgba(0,0,0,.4);overflow:hidden;transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.epbar{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));z-index:80;transform:translate(-50%,calc(140% + env(safe-area-inset-bottom,0px)));width:min(560px,calc(100% - 24px));display:flex;align-items:center;gap:10px;padding:10px 10px 10px 10px;border-radius:16px;background:rgba(34,36,40,.86);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 14px 40px rgba(0,0,0,.4);overflow:hidden;transition:transform .42s cubic-bezier(.2,.8,.2,1)}
 .epbar.in{transform:translate(-50%,0)}
 .epbar .epp{position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.08);cursor:pointer}.epbar .epp::before{content:'';position:absolute;inset:-6px 0 -8px}
 .epbar .epp i{display:block;height:100%;width:0;background:#ebe9e5}
@@ -231,7 +231,7 @@ body:has(.epbar.in) .app,body:has(.epbar.in) main{padding-bottom:96px}
 (async () => {
 const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://stats.cumusic.work';
 // 你自己的设备：整页交给审听外壳（见 load.js）
-try { if (window.top === window && localStorage.getItem('insights:key') && !/[?&]noshell\b/.test(location.search)) { const sh = document.createElement('script'); sh.src = '../shell.js?v=20261217a'; document.head.appendChild(sh); return; } } catch (e) {}
+try { if (window.top === window && localStorage.getItem('insights:key') && !/[?&]noshell\b/.test(location.search)) { const sh = document.createElement('script'); sh.src = '../shell.js?v=20261223b'; document.head.appendChild(sh); return; } } catch (e) {}
 // 在独立应用窗口里打开审听页：左上角给一个返回看板的小标签（只有你自己的设备才有）
 try { if (matchMedia('(display-mode: standalone)').matches && localStorage.getItem('insights:key')) { const bk = document.createElement('a'); bk.href = '/chefdao/review/insights/'; bk.textContent = '‹ Insights';
   bk.style.cssText = 'position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:12px;z-index:98;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);color:#d8d6d2;font:500 13px -apple-system,"PingFang SC",sans-serif;text-decoration:none;backdrop-filter:blur(8px)'; document.body.appendChild(bk); } } catch (e) {}
@@ -656,7 +656,7 @@ function epBarTime() { const p = document.getElementById('epP'), d = epDur(); if
 // 你的设备：把音频拖到项目页任意位置就加进这个项目。文件名里的歌名和已有曲目一样 → 作为那首的新版本；不一样 → 新建一首（密码跟项目一样）
 function dropAdd() {
   const key = ls.get('insights:key'); let pjInfo = null, libP = null, busy = false;
-  const lib = () => libP || (libP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../upload.js?v=20261217a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
+  const lib = () => libP || (libP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../upload.js?v=20261223b'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
   const ov = document.createElement('div'); ov.className = 'dropov'; ov.innerHTML = '<div><b>松手加进《' + esc(P.title) + '》</b><span id="dropMsg">同名的歌作为新版本，其他新建曲目</span><i class="dbar"><i id="dropBar"></i></i></div>'; document.body.appendChild(ov);
   const isAudio = e => [...(e.dataTransfer && e.dataTransfer.items || [])].some(x => x.kind === 'file');
   let depth = 0;
@@ -850,7 +850,7 @@ const saved = P.auto || (P.open ? '' : ls.get('review:pj:' + slug) || once || nu
 if (sk) open(saved, sk); else setTimeout(focus, 300);
 })();
 </script>
-<script>try { if (window.top === window && !document.getElementById('cuStage') && localStorage.getItem('insights:key') && /[?&]noshell\b/.test(location.search)) { const s = document.createElement('script'); s.src = '../side.js?v=20261217a'; document.body.appendChild(s); } } catch (e) {}</script>
+<script>try { if (window.top === window && !document.getElementById('cuStage') && localStorage.getItem('insights:key') && /[?&]noshell\b/.test(location.search)) { const s = document.createElement('script'); s.src = '../side.js?v=20261223b'; document.body.appendChild(s); } } catch (e) {}</script>
 <script src="/chefdao/ux.js" data-pg="ep" defer></script>
 </body>
 </html>

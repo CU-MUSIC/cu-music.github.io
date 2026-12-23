@@ -24,8 +24,13 @@ html.cu-bar #cuStage{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 #cuStage iframe.bg{visibility:hidden;pointer-events:none}
 #cuBar{position:fixed;z-index:65;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));height:62px;
   display:flex;align-items:center;gap:14px;padding:0 14px 0 9px;border-radius:16px;background:#1b1b1e;border:1px solid rgba(236,234,230,.07);box-shadow:0 8px 30px rgba(0,0,0,.45);
-  color:#e8e6e2;font:13px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;transform:translateY(calc(100% + 20px));transition:transform .26s cubic-bezier(.3,.7,.2,1),left .22s}
-html.cu-bar #cuBar{transform:none}
+  color:#e8e6e2;font:13px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;transform:translateY(calc(100% + 20px + env(safe-area-inset-bottom,0px)));visibility:hidden;transition:transform .26s cubic-bezier(.3,.7,.2,1),left .22s,visibility 0s .26s}
+html.cu-bar #cuBar{transform:none;visibility:visible;transition-delay:0s}
+/* 从主屏幕的 Insights 进来：iOS 把页面高度少算一截（正好是顶部安全区），底下空出黑带。改用 100vh 定高，底部的东西从顶上往下量 */
+html.cu-app,html.cu-app body{height:100vh}
+html.cu-app #cuStage,html.cu-app #cuSide,html.cu-app #cuSideMask{bottom:auto;height:100vh}
+html.cu-app.cu-bar #cuStage{bottom:auto;height:calc(100vh - 80px - env(safe-area-inset-bottom,0px))}
+html.cu-app #cuBar{bottom:auto;top:calc(100vh - 74px - env(safe-area-inset-bottom,0px))}
 html.cu-side-pin #cuBar{left:${W + 12}px}
 #cuBar button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;flex:none}
 #cuBar .cv{flex:none;width:44px;height:44px;border-radius:8px;background:#2a2a2e url(/chefdao/assets/dao-cover.png) center/cover;display:grid;place-items:center;color:#5c5a58}
@@ -63,6 +68,7 @@ html.cu-side-pin #cuBar{left:${W + 12}px}
   #cuBar .pg{display:block}
 }`;
   document.head.appendChild(css);
+  if (OWNER && navigator.standalone) document.documentElement.classList.add('cu-app');   // 只有 iPhone 主屏幕 App 有这个值
 
   const stage = document.createElement('div'); stage.id = 'cuStage';
   const bar = document.createElement('div'); bar.id = 'cuBar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', '播放');
