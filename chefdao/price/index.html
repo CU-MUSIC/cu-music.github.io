@@ -7305,6 +7305,22 @@ qbApplyFocus = function () {
 ].forEach(function (r) {
 	I18N[r[0]].services.forEach(function (s) { if (s.id === "flow") s.steps.forEach(function (x) { x.d = x.d.replace(r[1], r[2]); }); });
 });
+// 默认交付＝成品母带＋一版简易 TV Mix（人声调小，刀大厨 12-23 定：包含在内）。常见问题、流程最后一步、review/flow 三处一致
+[["zh", "默认交付成品母带一个版本，", "默认交付成品母带，并附一版简易 TV Mix，", "现场版 / TV Mix、纯伴奏（Instrumental）：提前告知可一并交付，不另计费", ["简易 TV Mix（现场版，人声调小）×1，已包含", "纯伴奏（Instrumental）：提前告知可一并交付，不另计费"], "交付成品母带，", "交付成品母带和简易 TV Mix（人声调小），"],
+ ["en", "One version by default — the final master, ", "The final master plus a simple TV mix, ", "TV mix (vocal over instrumental) and instrumental: <strong>ask in advance and they come with it</strong>, no extra charge", ["<strong>Simple TV mix ×1</strong> (live version, vocals turned down) — included", "Instrumental: <strong>ask in advance and it comes with it</strong>, no extra charge"], "The final master is delivered with credits", "The final master and a simple TV mix (vocals turned down) are delivered with credits", " — that's the default delivery", " — included"],
+ ["ko", "기본은 완성 마스터 한 가지입니다. ", "기본으로 완성 마스터와 간단한 TV 믹스를 드립니다. ", "TV 믹스(보컬+반주), 인스트루멘탈: <strong>미리 말씀해 주시면 함께 드립니다</strong>, 추가 요금 없음", ["<strong>간단한 TV 믹스 ×1</strong>(라이브용, 보컬 볼륨을 낮춘 버전) — 기본 포함", "인스트루멘탈: <strong>미리 말씀해 주시면 함께 드립니다</strong>, 추가 요금 없음"], "완성 마스터를 납품합니다", "완성 마스터와 간단한 TV 믹스(보컬 볼륨을 낮춘 버전)를 납품합니다", " — 기본 납품 내용입니다", " — 기본 포함"]
+].forEach(function (r) {
+	(function walk(o) {
+		if (!o || typeof o !== "object") return;
+		if (o.a && Array.isArray(o.list) && o.a.indexOf(r[1]) === 0) {
+			o.a = o.a.replace(r[1], r[2]);
+			var i = o.list.indexOf(r[3]); if (i > -1) o.list.splice(i, 1, r[4][0], r[4][1]);
+			if (r[7]) o.list[0] = o.list[0].replace(r[7], r[8]);
+		}
+		Object.keys(o).forEach(function (k) { walk(o[k]); });
+	})(I18N[r[0]]);
+	I18N[r[0]].services.forEach(function (s) { if (s.id === "flow") s.steps.forEach(function (x) { x.d = x.d.replace(r[5], r[6]); }); });
+});
 
 document.addEventListener("DOMContentLoaded", function() {
 	qbSnapshotPrices(); // 必须在任何报价渲染之前
