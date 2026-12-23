@@ -7305,21 +7305,32 @@ qbApplyFocus = function () {
 ].forEach(function (r) {
 	I18N[r[0]].services.forEach(function (s) { if (s.id === "flow") s.steps.forEach(function (x) { x.d = x.d.replace(r[1], r[2]); }); });
 });
-// 默认交付＝成品母带＋一版简易 TV Mix（人声调小，刀大厨 12-23 定：包含在内）。常见问题、流程最后一步、review/flow 三处一致
-[["zh", "默认交付成品母带一个版本，", "默认交付成品母带，并附一版简易 TV Mix，", "现场版 / TV Mix、纯伴奏（Instrumental）：提前告知可一并交付，不另计费", ["简易 TV Mix（现场版，人声调小）×1，已包含", "纯伴奏（Instrumental）：提前告知可一并交付，不另计费"], "交付成品母带，", "交付成品母带和简易 TV Mix（人声调小），"],
- ["en", "One version by default — the final master, ", "The final master plus a simple TV mix, ", "TV mix (vocal over instrumental) and instrumental: <strong>ask in advance and they come with it</strong>, no extra charge", ["<strong>Simple TV mix ×1</strong> (live version, vocals turned down) — included", "Instrumental: <strong>ask in advance and it comes with it</strong>, no extra charge"], "The final master is delivered with credits", "The final master and a simple TV mix (vocals turned down) are delivered with credits", " — that's the default delivery", " — included"],
- ["ko", "기본은 완성 마스터 한 가지입니다. ", "기본으로 완성 마스터와 간단한 TV 믹스를 드립니다. ", "TV 믹스(보컬+반주), 인스트루멘탈: <strong>미리 말씀해 주시면 함께 드립니다</strong>, 추가 요금 없음", ["<strong>간단한 TV 믹스 ×1</strong>(라이브용, 보컬 볼륨을 낮춘 버전) — 기본 포함", "인스트루멘탈: <strong>미리 말씀해 주시면 함께 드립니다</strong>, 추가 요금 없음"], "완성 마스터를 납품합니다", "완성 마스터와 간단한 TV 믹스(보컬 볼륨을 낮춘 버전)를 납품합니다", " — 기본 납품 내용입니다", " — 기본 포함"]
+// 默认交付（刀大厨 12-23 定）：贴唱＝成品＋简易 TV Mix；分轨＝再加一版纯伴奏；分轨文件（Stems）另加 ¥100 / 首，其他额外导出仍 ¥150 / 小时
+// 常见问题、流程最后一步、分轨报价备注、review/flow 四处一致，改价时一起改
+[{ l: "zh", a: ["默认交付成品母带一个版本，24-bit / 48kHz 无损（WAV / MP3 / M4A）：", "默认交付如下，24-bit / 48kHz 无损（WAV / MP3 / M4A），并附制作信息（Credits）："],
+	top: ["<strong>贴唱混音</strong>：成品母带 ×1、简易 TV Mix ×1（人声调小）", "<strong>分轨混音</strong>：成品母带 ×1、简易 TV Mix ×1、纯伴奏 ×1", "分轨混音加购分轨文件（Stems）：+¥100 / 首"],
+	ex: ["额外导出（分轨 / Acapella", "额外导出（Acapella"],
+	f: ["交付成品母带，", "交付成品母带和简易 TV Mix（人声调小），分轨混音另含纯伴奏，"],
+	n: ["分轨文件导出不含在默认交付内，交付后可按 ¥150 / 小时加购。", "默认交付成品母带、简易 TV Mix 和纯伴奏；分轨文件（Stems）+¥100 / 首。"] },
+ { l: "en", a: ["One version by default — the final master, 24-bit / 48kHz lossless (WAV / MP3 / M4A):", "Included by default, 24-bit / 48kHz lossless (WAV / MP3 / M4A):"],
+	top: ["<strong>Vocal Mix</strong>: final master ×1, simple TV mix ×1 (vocals turned down)", "<strong>Multitrack Mix</strong>: final master ×1, simple TV mix ×1, instrumental ×1", "Stem files, Multitrack Mix only: +$15 / song"],
+	ex: ["Extra exports (stems / acapella", "Extra exports (acapella"],
+	f: ["The final master is delivered with credits", "The final master and a simple TV mix (vocals turned down) are delivered with credits, plus an instrumental for Multitrack Mix,"],
+	n: ["Stem file export is not part of the default delivery; it can be added after delivery at $25 / hour.", "Delivery includes the final master, a simple TV mix and an instrumental; stem files are +$15 / song."] },
+ { l: "ko", a: ["기본은 완성 마스터 한 가지입니다. 24-bit / 48kHz 무손실(WAV / MP3 / M4A):", "기본 납품 내용입니다. 24-bit / 48kHz 무손실(WAV / MP3 / M4A):"],
+	top: ["<strong>보컬 믹스</strong>: 완성 마스터 ×1, 간단한 TV 믹스 ×1(보컬 볼륨을 낮춘 버전)", "<strong>멀티트랙 믹스</strong>: 완성 마스터 ×1, 간단한 TV 믹스 ×1, 인스트루멘탈 ×1", "멀티트랙 믹스 스템 파일(Stems) 추가: +₩20,000 / 곡"],
+	ex: ["추가 익스포트(스템 / 아카펠라", "추가 익스포트(아카펠라"],
+	f: ["완성 마스터를 납품합니다", "완성 마스터와 간단한 TV 믹스(보컬 볼륨을 낮춘 버전)를 납품하며, 멀티트랙 믹스에는 인스트루멘탈이 포함됩니다"],
+	n: ["스템 파일 내보내기는 기본 납품에 포함되지 않으며, 납품 후 시간당 ₩30,000으로 추가할 수 있습니다.", "완성 마스터, 간단한 TV 믹스, 인스트루멘탈이 기본 포함되며, 스템 파일은 곡당 +₩20,000입니다."] }
 ].forEach(function (r) {
+	var z = I18N[r.l];
 	(function walk(o) {
 		if (!o || typeof o !== "object") return;
-		if (o.a && Array.isArray(o.list) && o.a.indexOf(r[1]) === 0) {
-			o.a = o.a.replace(r[1], r[2]);
-			var i = o.list.indexOf(r[3]); if (i > -1) o.list.splice(i, 1, r[4][0], r[4][1]);
-			if (r[7]) o.list[0] = o.list[0].replace(r[7], r[8]);
-		}
+		if (o.a === r.a[0]) { o.a = r.a[1]; o.list = r.top.concat(o.list.slice(2).map(function (t) { return t.replace(r.ex[0], r.ex[1]); })); }
 		Object.keys(o).forEach(function (k) { walk(o[k]); });
-	})(I18N[r[0]]);
-	I18N[r[0]].services.forEach(function (s) { if (s.id === "flow") s.steps.forEach(function (x) { x.d = x.d.replace(r[5], r[6]); }); });
+	})(z);
+	z.quote.stemsNote = z.quote.stemsNote.replace(r.n[0], r.n[1]);
+	z.services.forEach(function (s) { if (s.id === "flow") s.steps.forEach(function (x) { x.d = x.d.replace(r.f[0], r.f[1]); }); });
 });
 
 document.addEventListener("DOMContentLoaded", function() {
