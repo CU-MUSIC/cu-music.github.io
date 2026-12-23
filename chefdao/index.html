@@ -887,7 +887,7 @@ function revealContent() {
   initTilt();
   requestAnimationFrame(() => document.getElementById('scroll-cue').classList.add('visible'));
   // 直接打开 #all / #about 的不算看过开场
-  if (!/^#(all|about)$/.test(location.hash)) try { localStorage.setItem('chefdao_visited_2', '1'); } catch (e) {}
+  if (!/^#(all|about)$/.test(location.hash)) try { sessionStorage.setItem('chefdao_visited_2', '1'); } catch (e) {}
 }
 
 /* ========= Intro Animation ========= */
@@ -1207,7 +1207,7 @@ const hs = (() => {
 // instead of just returning null — guard it so a blocked visitor still
 // gets the intro animation instead of a dead page.
 function hasVisited() {
-  try { return !!localStorage.getItem('chefdao_visited_2'); } catch (e) { return false; }
+  try { return !!sessionStorage.getItem('chefdao_visited_2'); } catch (e) { return false; }
 }
 
 document.addEventListener('DOMContentLoaded', () => {

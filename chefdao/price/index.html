@@ -1122,7 +1122,6 @@ button,a{-webkit-tap-highlight-color:transparent}
 .back-nav:hover{border-color:var(--text-primary);color:var(--text-primary)}.back-nav:active{transform:scale(.94)}
 body:not(.v-home) .back-nav{display:flex}
 .v-set{grid-area:1/2;display:flex;align-items:center;justify-content:flex-end;gap:4px}
-.v-home .v-set{grid-area:1/1/2/3}
 .lang-switcher{display:flex;gap:0;margin:0;padding:0;border:0;border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .lang-btn,.theme-btn{position:relative;display:flex;align-items:center;justify-content:center;min-width:40px;height:44px;padding:0 7px;border:0;border-radius:0;background:none!important;color:var(--text-dim);font:400 15px/1 var(--font);letter-spacing:0;box-shadow:none!important;transition:color .2s}
 .lang-btn::after,.theme-btn::after{display:none}
@@ -1134,7 +1133,7 @@ body:not(.v-home) .back-nav{display:flex}
 .hero{grid-column:1/-1;margin:0;padding:0;text-align:left}
 .hero h1{font:900 42px/1.2 var(--head);letter-spacing:0;text-shadow:none!important;margin:0;color:var(--text-primary);overflow-wrap:anywhere;text-wrap:balance}
 .v-order .hero h1{font-size:36px}
-@media(min-width:900px){.v-head{margin-bottom:48px}.hero h1{font-size:64px}.v-order .hero h1{font-size:44px}.v-order .v-head{margin-bottom:32px}.v-home .hero{grid-area:1/1}.v-home .v-set{grid-area:1/2;align-self:end}.v-home .v-head{grid-template-columns:1fr auto}}
+@media(min-width:900px){.v-head{margin-bottom:48px}.hero h1{font-size:64px}.v-order .hero h1{font-size:44px}.v-order .v-head{margin-bottom:32px}}
 html[lang^="en"] .hero h1,html[lang^="ko"] .hero h1{font-size:38px}
 @media(min-width:900px){html[lang^="en"] .hero h1,html[lang^="ko"] .hero h1{font-size:56px}html .v-order .hero h1{font-size:44px!important}}
 
@@ -1144,12 +1143,16 @@ body:not(.v-order) #svc-booking,body:not(.v-order) #ord-link,.v-home #services-c
 .v-order .service-section:not(#svc-booking),.v-more .p-info,.v-info .p-more{display:none!important}
 
 /* 大卡和窄卡 */
-#home-big{display:grid;gap:14px}
-.card{display:block;width:100%;padding:0;text-align:left;color:inherit;font:inherit;text-decoration:none;cursor:pointer;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);transition:border-color .2s,transform .25s var(--ease)}
-.card canvas{display:block;width:100%;height:150px}
-.card .ft{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:0 22px 22px}
-.card .nm{display:block;font:900 30px/1.25 var(--head)}.card .ds{display:block;margin-top:6px;font-size:16px;line-height:1.5;color:var(--text-secondary)}
-html[lang^="en"] .card .nm,html[lang^="ko"] .card .nm{font-size:26px}
+#home-big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{display:flex;flex-direction:column;align-items:flex-start;width:100%;min-height:208px;padding:20px 18px 18px;text-align:left;color:inherit;font:inherit;cursor:pointer;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);transition:border-color .2s,transform .25s var(--ease)}
+.card .nm{font:900 32px/1.2 var(--head)}.card .ds{margin:8px 0 18px;font-size:16px;line-height:1.5;color:var(--text-secondary)}
+.card .go{align-self:stretch;margin-top:auto;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:var(--cta-bg);color:var(--cta-fg);font:900 17px/1 var(--head)}
+html[lang^="en"] .card .nm{font-size:20px}html[lang^="en"] .card .ds{font-size:15px}@media(max-width:374px){html[lang^="en"] .card .nm{font-size:16px}.card{padding:18px 16px 16px}.card .ds{font-size:15px}}html[lang^="ko"] .card .nm{font-size:28px}
+/* 首页整行大字标，代替标题 */
+#mark{display:block;width:100%;margin-bottom:34px;fill:var(--text-primary);overflow:hidden}
+body:not(.v-home) #mark{display:none}
+.v-home .v-head{display:block;height:0;margin:0;overflow:hidden}
+#content-nav.big .nav-dao{visibility:hidden}
 .ar{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--green-line);display:flex;align-items:center;justify-content:center;color:var(--text-primary);transition:border-color .2s}
 .ar svg{transition:transform .3s var(--ease)}
 .cat{display:flex;align-items:center;gap:14px;width:100%;min-height:92px;padding:16px 22px;text-align:left;text-decoration:none;color:var(--text-primary);background:none;border:0;cursor:pointer;font:inherit}
@@ -1160,9 +1163,9 @@ html[lang^="en"] .card .nm,html[lang^="ko"] .card .nm{font-size:26px}
 .service-section,.v-card{scroll-margin-top:calc(var(--hd) + 16px)}
 .v-card{margin:0 0 14px!important;padding:0!important;max-width:none!important;overflow:hidden}
 .cat[aria-expanded="true"] .ar svg{transform:rotate(90deg)}
-@media(hover:hover){.card:hover,#home-nav .cat:hover,#ord-link .cat:hover,.v-card:hover{border-color:var(--border-hover)}.card:hover .ar svg,#home-nav .cat:hover .ar svg,#ord-link .cat:hover .ar svg{transform:translateX(4px)}}
+@media(hover:hover){.card:hover,#home-nav .cat:hover,#ord-link .cat:hover,.v-card:hover{border-color:var(--border-hover)}#home-nav .cat:hover .ar svg,#ord-link .cat:hover .ar svg{transform:translateX(4px)}}
 .card:active,#home-nav .cat:active,#ord-link .cat:active{transform:scale(.985)}
-@media(min-width:900px){#home-big{grid-template-columns:1fr 1fr;gap:20px}.card canvas{height:260px}.card .ft{padding:0 36px 36px}.card .nm{font-size:44px}html[lang^="en"] .card .nm,html[lang^="ko"] .card .nm{font-size:34px}.card .ds{font-size:18px}.ar{width:56px;height:56px}
+@media(min-width:900px){#mark{margin-bottom:44px}.v-home .container{padding-top:calc(var(--hd) + 32px)}#home-big{gap:20px}.card{min-height:250px;padding:32px 36px 32px}html .card .nm{font-size:44px!important}.card .ds{font-size:18px;margin-bottom:24px}.card .go{height:52px;border-radius:26px;font-size:19px}.ar{width:56px;height:56px}
 #home-nav{grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}.cat{min-height:112px;padding:20px 36px}.cat .nm{font-size:26px}.cat .pr b{font-size:28px}.v-card{margin-bottom:20px!important}.v-card .ar{width:48px;height:48px}.v-card .cat{min-height:104px}}
 /* 展开 */
 .cat-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s var(--ease)}.cat-b.on{grid-template-rows:1fr}
@@ -1286,7 +1289,7 @@ footer{display:flex;flex-direction:column-reverse}
 .qbo-f input,.qbo-f textarea,.qb-fallback{border:1px solid var(--border);border-radius:18px;background:var(--bg);font-size:16px}.qbo-t{font-size:22px}
 .sv-row,.sv-num{border-radius:22px;border:1px solid var(--border);background:none}.sv-row.on,.sv-num.on{border-color:var(--text-primary);background:none;color:var(--text-primary)}
 
-@media(prefers-reduced-motion:no-preference){.v-in #home-big>*,.v-in #home-nav>*,.v-in .v-card{animation:vin .5s var(--ease) both}.v-in :is(#home-big>:nth-child(2),#home-nav>*,.v-card:nth-child(n+2)){animation-delay:.06s}@keyframes vin{from{transform:translateY(18px)}to{transform:none}}}
+@media(prefers-reduced-motion:no-preference){.v-in #mark path{animation:vup .76s var(--ease) both}.v-in #mark path:nth-child(2){animation-delay:.09s}.v-in #mark path:nth-child(3){animation-delay:.18s}@keyframes vup{from{transform:translateY(74px)}to{transform:none}}.v-in #home-big>*,.v-in #home-nav>*,.v-in .v-card{animation:vin .5s var(--ease) both}.v-in :is(#home-big>:nth-child(2),#home-nav>*,.v-card:nth-child(n+2)){animation-delay:.06s}@keyframes vin{from{transform:translateY(18px)}to{transform:none}}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* 修正与细节 */
 .lang-btn.active{border:0!important}.back-nav::before{display:none!important}
@@ -1296,13 +1299,13 @@ footer{display:flex;flex-direction:column-reverse}
 .qb-pay{margin-top:14px}
 /* 语言放顶栏，和主页一样 */
 .v-set .lang-switcher:not(.cur-switcher){display:none}
-#content-nav .lang{position:relative;display:flex;align-items:center;justify-content:flex-end;height:48px;min-width:36px;font-size:14px;color:var(--text-dim)}
+#content-nav .lang{position:relative;display:flex;align-items:center;justify-content:flex-end;height:48px;min-width:36px;color:var(--text-secondary)}
+#content-nav .lang svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5}
+#content-nav .theme-btn{height:48px;color:var(--text-secondary)}#content-nav .theme-btn:hover{color:var(--text-primary)}
 #content-nav .lang:hover{color:var(--text-primary)}
 #content-nav .lang select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 #content-nav .lang:has(select:focus-visible){outline:2px solid var(--text-primary);border-radius:8px}
 @media(max-width:374px){#content-nav .nav-dao svg{width:70px}#content-nav .lang{min-width:30px}}
-/* 首页手机：标题和明暗键同一行 */
-.v-home .hero{grid-area:1/1}.v-home .v-set{grid-area:1/2}
 @media(max-width:899px){.v-card .cat{padding:16px 18px;gap:10px;min-height:84px}.v-card .cat .nm{font-size:18px}.v-card .pr b{font-size:19px}.v-card .ar{width:34px;height:34px}.v-card .cat-in{padding:4px 18px 22px}}
 .qb-bd-line{gap:16px}.qb-bd-line .qb-bd-val{white-space:normal;text-align:right;min-width:0}
 :root[lang^="ko"]{--head:-apple-system,"SF Pro Display","Apple SD Gothic Neo",sans-serif}
@@ -1316,6 +1319,15 @@ html[lang^="ko"] body{word-break:keep-all;overflow-wrap:anywhere}
 @media(max-width:374px){.qb-rc-grid{column-gap:0}.qb-rc-n{min-width:34px;height:34px;padding:0}}
 
 .qbo-sheet .qbo-open{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;height:auto;margin-top:10px;padding:8px 20px;border:1px solid var(--green-line);border-radius:24px;background:none;color:var(--text-primary);font:500 16px/1.3 var(--font);text-decoration:none}
+/* 首页一条中轴：大 DAO、两张卡、两个入口、问卷、联系全部居中，左右对称（12-23） */
+.card{align-items:center;text-align:center}
+.v-home #home-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+#home-nav .cat{justify-content:center;text-align:center;min-height:84px;padding:14px 10px}#home-nav .ar{display:none}#home-nav .cat .nm{flex:none;max-width:100%;font-size:19px;text-wrap:balance}
+.gate-survey{justify-content:center;text-align:center;min-height:84px;padding:14px 18px}.gate-survey-a{display:none}.gate-survey-t{align-items:center}.gate-survey-t span{text-wrap:balance}
+.v-home .floating-cta{text-align:center}.v-home footer{text-align:center;align-items:center}
+@media(max-width:374px){#home-nav .cat .nm{font-size:17px}}
+@media(min-width:900px){#home-nav .cat{min-height:104px;padding:20px 24px}#home-nav .cat .nm{font-size:26px}.gate-survey{min-height:104px;padding:20px 36px}.v-home .floating-cta{margin-top:32px}.v-home .floating-btn{min-width:320px}}
+.v-home :is(.card .ds,#home-nav .nm,.gate-survey-t span){word-break:keep-all;text-wrap:balance}.v-home .floating-btn{box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -1334,9 +1346,10 @@ html[lang^="ko"] body{word-break:keep-all;overflow-wrap:anywhere}
 	<a class="nav-link" data-n="0" href="/chefdao/#works"></a>
 	<a class="nav-link" data-n="1" href="/chefdao/#about"></a>
 	<a class="nav-link active" data-n="2" href="/chefdao/price/" aria-current="page"></a>
-	<label class="lang"><span id="lang-now" aria-hidden="true">中</span><select id="lang-pick" aria-label="语言 Language 언어" onchange="switchLang(this.value)"><option value="zh">中文</option><option value="en">English</option><option value="ko">한국어</option></select></label>
+	<button class="theme-btn" id="theme-btn" onclick="qbToggleTheme()" aria-label="Theme"></button><label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4" ry="9.2"/><path d="M2.8 12h18.4M4.3 7h15.4M4.3 17h15.4"/></svg><select id="lang-pick" aria-label="语言 Language 언어" onchange="switchLang(this.value)"><option value="zh">中文</option><option value="en">English</option><option value="ko">한국어</option></select></label>
 </nav>
 <div class="container">
+	<svg id="mark" viewBox="7.4 2 265.6 71.2" role="img" aria-label="DAO"><path d="M7.4 72L7.4 3.2L47.4 3.2Q60.2 3.2 69.5 7.2Q78.8 11.2 83.8 18.9Q88.8 26.6 88.8 37.6Q88.8 48.6 83.8 56.3Q78.8 64 69.5 68Q60.2 72 47.4 72ZM32.1 54.9L45.9 54.9Q50 54.9 53.2 53.7Q56.4 52.5 58.7 50.3Q61 48.2 62.2 45.2Q63.4 42.3 63.4 38.7L63.4 36.3Q63.4 32.7 62.2 29.8Q61 26.9 58.7 24.8Q56.4 22.6 53.2 21.4Q50 20.3 45.9 20.3L32.1 20.3Z"/><path d="M88.1 72L121.4 3.2L148.6 3.2L181.9 72L155.4 72L151.3 62.9L117.6 62.9L113.6 72ZM125.1 45.8L143.8 45.8L139 34.2Q138.7 33.4 138.2 32Q137.7 30.7 137.1 29Q136.5 27.3 136 25.6Q135.4 23.9 134.9 22.5L134.2 22.5Q133.6 24.2 132.8 26.4Q132 28.6 131.2 30.7Q130.5 32.8 129.9 34.2Z"/><path d="M227.1 73.2Q213 73.2 202.7 68.9Q192.4 64.6 186.8 56.6Q181.2 48.7 181.2 37.6Q181.2 26.5 186.8 18.5Q192.4 10.5 202.7 6.2Q213 2 227.1 2Q241.3 2 251.6 6.2Q261.8 10.5 267.4 18.5Q273 26.5 273 37.6Q273 48.7 267.4 56.6Q261.8 64.6 251.6 68.9Q241.3 73.2 227.1 73.2ZM227.1 56.1Q231.8 56.1 235.6 54.8Q239.4 53.6 242.1 51.2Q244.8 48.9 246.2 45.7Q247.6 42.5 247.6 38.7L247.6 36.3Q247.6 32.5 246.2 29.3Q244.8 26.2 242.1 23.9Q239.4 21.6 235.6 20.3Q231.8 19.1 227.1 19.1Q222.4 19.1 218.6 20.3Q214.8 21.6 212.1 23.9Q209.4 26.2 208 29.3Q206.6 32.5 206.6 36.3L206.6 38.7Q206.6 42.5 208 45.7Q209.4 48.9 212.1 51.2Q214.8 53.6 218.6 54.8Q222.4 56.1 227.1 56.1Z"/></svg>
 	<div class="v-head">
 	<div class="top-bar">
 		<a id="back-link" href="https://cumusic.work/chefdao/" class="back-nav">← Back to Works</a>
@@ -1351,7 +1364,6 @@ html[lang^="ko"] body{word-break:keep-all;overflow-wrap:anywhere}
 			<button class="lang-btn cur-btn" data-cur="ko" onclick="switchCur('ko')" aria-label="KRW">₩</button>
 			<button class="lang-btn cur-btn" data-cur="en" onclick="switchCur('en')" aria-label="USD">$</button>
 		</div>
-		<button class="theme-btn" id="theme-btn" onclick="qbToggleTheme()" aria-label="Theme"></button>
 		</div>
 	</div>
 	<div class="hero">
@@ -1361,8 +1373,8 @@ html[lang^="ko"] body{word-break:keep-all;overflow-wrap:anywhere}
 	</div>
 	</div>
 	<div id="home-big">
-		<button class="card" id="big-rec" onclick="bookGo('rec')"><canvas data-art="rec" aria-hidden="true"></canvas><span class="ft"><span><span class="nm"></span><span class="ds"></span></span><i class="ar"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 2.5 12.5 9 6 15.5"/></svg></i></span></button>
-		<button class="card" id="big-mix" onclick="bookGo('mix')"><canvas data-art="mix" aria-hidden="true"></canvas><span class="ft"><span><span class="nm"></span><span class="ds"></span></span><i class="ar"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 2.5 12.5 9 6 15.5"/></svg></i></span></button>
+		<button class="card" id="big-rec" onclick="bookGo('rec')"><span class="nm"></span><span class="ds"></span><span class="go"></span></button>
+		<button class="card" id="big-mix" onclick="bookGo('mix')"><span class="nm"></span><span class="ds"></span><span class="go"></span></button>
 	</div>
 	<div id="home-nav"></div>
 	<nav class="sec-nav" id="sec-nav" aria-label="Sections"><div class="sec-nav-in" id="sec-nav-in"></div></nav>
@@ -6785,9 +6797,9 @@ function qbEditSave() {
 // ══ 2026-12-23 新外观的视图层：只管「哪一页、怎么摆」，不碰价格、折扣和计算 ══
 // 首页（录音 / 混音母带 / 更多服务 / 流程与常见问题）→ 预约页（?order=mix|rec）→ 次级页（?p=more|info）
 var VT = {
-	zh: { home: "服务", rec: "录音", mix: "混音母带", recD: "棚内、监制、外派", mixD: "贴唱、分轨、人声制作", more: "更多服务", info: "流程与常见问题", recL: "场地与价目", from: " 起", faq: "常见问题", back: "返回", nav: ["作品", "关于", "服务报价"] },
-	en: { home: "Services", rec: "Recording", mix: "Mixing & Mastering", recD: "Studio, direction, on-location", mixD: "Vocal, multitrack, vocal production", more: "More services", info: "Process & FAQ", recL: "Studios & rates", from: "+", faq: "FAQ", back: "Back", nav: ["Works", "About", "Pricing"] },
-	ko: { home: "서비스", rec: "레코딩", mix: "믹싱 · 마스터링", recD: "스튜디오, 디렉팅, 출장", mixD: "보컬, 멀티트랙, 보컬 프로덕션", more: "더 많은 서비스", info: "프로세스 · FAQ", recL: "스튜디오 · 가격", from: "부터", faq: "FAQ", back: "뒤로", nav: ["작업", "소개", "가격"] }
+	zh: { home: "服务", rec: "录音", mix: "混音", book: "预约", recD: "棚内、监制、外派", mixD: "母带、人声制作", more: "更多服务", info: "流程与\u200b常见问题", recL: "场地与价目", from: " 起", faq: "常见问题", back: "返回", nav: ["作品", "关于", "服务报价"] },
+	en: { home: "Services", rec: "Recording", mix: "Mixing", book: "Book", recD: "Studio, on-location", mixD: "Mastering, vocal production", more: "More services", info: "Process & FAQ", recL: "Studios & rates", from: "+", faq: "FAQ", back: "Back", nav: ["Works", "About", "Pricing"] },
+	ko: { home: "서비스", rec: "레코딩", mix: "믹싱", book: "예약", recD: "스튜디오, 디렉팅, 출장", mixD: "마스터링, 보컬 프로덕션", more: "더 많은 서비스", info: "프로세스 · FAQ", recL: "스튜디오 · 가격", from: "부터", faq: "FAQ", back: "뒤로", nav: ["작업", "소개", "가격"] }
 };
 var V_AR = '<i class="ar"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 2.5 12.5 9 6 15.5"/></svg></i>';
 function vt() { return VT[currentLang] || VT.zh; }
@@ -6870,36 +6882,6 @@ function vCatalog() {
 	var f = document.querySelector("#faq-container .faq-section"); if (f) vRow(f, "faq", vt().faq, "");
 	var bk = document.getElementById("svc-booking"); if (bk) bk.classList.add("in");
 }
-// ── 首页两张卡上的线条画：录音是声波，混音是五轨并成一轨 ──
-function vArt(c, t) {
-	var w = c.clientWidth, h = c.clientHeight, g = c.getContext("2d"), D = Math.min(window.devicePixelRatio || 1, 2), i;
-	if (!w) return;
-	if (c.width !== Math.round(w * D) || c.height !== Math.round(h * D)) { c.width = Math.round(w * D); c.height = Math.round(h * D); }
-	g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, w, h); g.lineCap = "round";
-	g.strokeStyle = document.documentElement.getAttribute("data-theme") === "light" ? "#161617" : "#ecebe8";
-	var m = h / 2, pd = w > 400 ? 36 : 22, iw = w - pd * 2, wd = w > 400 ? 4 : 3;
-	if (c.dataset.art === "rec") {
-		var gp = w > 400 ? 11 : 8.5, n = Math.floor(iw / gp);
-		g.lineWidth = wd; g.beginPath();
-		for (i = 0; i <= n; i++) { var x = i * .19 - t * 1.1, v = Math.abs(Math.sin(x) * Math.sin(x * .37 + 1) * .8 + Math.sin(x * 2.7) * .22), l = Math.max(.5, v * h * .33); g.moveTo(pd + i * gp, m - l); g.lineTo(pd + i * gp, m + l); }
-		g.stroke(); return;
-	}
-	for (var j = 0; j < 5; j++) {
-		g.lineWidth = wd * .62; g.beginPath();
-		for (i = 0; i <= 90; i++) { var u = i / 90, q = Math.max(0, Math.min(1, (u - .18) / .5)), s = 1 - q * q * (3 - 2 * q), y = m + (j - 2) * h * .155 * s + Math.sin(u * (9 + j * 4.3) - t * (1.1 + j * .22) + j * 1.7) * h * (.05 * s) + Math.sin(u * 15 - t * 1.6) * h * .15 * (1 - s); g[i ? "lineTo" : "moveTo"](pd + u * iw, y); }
-		g.stroke();
-	}
-}
-var vArtOn = 0;
-function vArtDraw(ms) {
-	var cs = document.querySelectorAll("#home-big canvas"), H = window.innerHeight, seen = false;
-	for (var i = 0; i < cs.length; i++) { var r = cs[i].getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < H) { seen = true; vArt(cs[i], vStill() ? 2.2 : ms / 1000); } }
-	return seen;
-}
-function vArtLoop(ms) { vArtOn = 0; if (vNow !== "home" || document.hidden) return; vArtDraw(ms); if (!vStill()) vArtOn = requestAnimationFrame(vArtLoop); }
-function vArtGo() { if (!vArtOn) vArtOn = requestAnimationFrame(vArtLoop); }
-document.addEventListener("visibilitychange", vArtGo); window.addEventListener("resize", vArtGo);
-
 // ── 页面标题、入口卡、顶栏文字 ──
 function vHead() {
 	var t = vt(), T = I18N[currentLang], rec = vKind === "rec", i;
@@ -6907,8 +6889,8 @@ function vHead() {
 	document.getElementById("back-link").setAttribute("aria-label", t.back);
 	document.getElementById("back-link").innerHTML = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 2.5 5.5 9l6.5 6.5"/></svg>';
 	var nl = document.querySelectorAll("#content-nav [data-n]"); for (i = 0; i < nl.length; i++) nl[i].textContent = t.nav[+nl[i].dataset.n];
-	document.getElementById("lang-pick").value = currentLang; document.getElementById("lang-now").textContent = { zh: "中", en: "EN", ko: "한" }[currentLang] || "中";
-	["rec", "mix"].forEach(function (k) { var c = document.getElementById("big-" + k); c.querySelector(".nm").textContent = t[k]; c.querySelector(".ds").textContent = t[k + "D"]; });
+	document.getElementById("lang-pick").value = currentLang;
+	["rec", "mix"].forEach(function (k) { var c = document.getElementById("big-" + k); c.querySelector(".nm").textContent = t[k]; c.querySelector(".ds").textContent = t[k + "D"]; c.querySelector(".go").textContent = t.book; });
 	document.getElementById("home-nav").innerHTML = ["more", "info"].map(function (k) { return '<a class="cat" href="?p=' + k + '" onclick="return vGo(event,\'' + k + '\')"><span class="nm">' + t[k] + '</span>' + V_AR + '</a>'; }).join("");
 	var id = rec ? "recording" : "mixing";
 	document.getElementById("ord-link").innerHTML = '<a class="cat" href="?p=more#svc-' + id + '" onclick="return vGo(event,\'more\',\'' + id + '\')"><span class="nm">' + (rec ? t.recL : (QBM_T[currentLang] || QBM_T.zh).title) + '</span>' + V_AR + '</a>';
@@ -6920,7 +6902,6 @@ function vShow(v, kind, id) {
 	["home", "more", "info", "order"].forEach(function (k) { C.toggle("v-" + k, k === v); });
 	C.remove("v-in"); void document.body.offsetWidth; C.add("v-in");
 	vHead(); vNavShow();
-	if (v === "home") vArtGo();
 	if (was) { qbScrollCancel(); window.scrollTo({ top: v === "home" ? vHomeY : 0, behavior: "instant" }); }
 	if (id) vAim(id);
 }
@@ -7001,12 +6982,14 @@ render = function (lang) {
 };
 // 地址栏颜色跟新底色走
 var vTheme0 = qbApplyTheme;
-qbApplyTheme = function (t) { vTheme0(t); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", t === "light" ? "#f3f3f2" : "#0a0a0b"); vArtGo(); };
+qbApplyTheme = function (t) { vTheme0(t); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", t === "light" ? "#f3f3f2" : "#0a0a0b"); };
 // 顶栏：和主页一样，往下滑收起，往上滑出来
 var vNavY = 0;
-function vNavShow() { var n = document.getElementById("content-nav"); n.classList.remove("up"); n.classList.toggle("solid", window.scrollY > 8); vNavY = window.scrollY; }
+// 首页大字标还看得见时，顶栏不再放小的
+function vNavMark() { var m = document.getElementById("mark").getBoundingClientRect(); document.getElementById("content-nav").classList.toggle("big", m.height > 0 && m.bottom > document.getElementById("content-nav").offsetHeight); }
+function vNavShow() { var n = document.getElementById("content-nav"); vNavMark(); n.classList.remove("up"); n.classList.toggle("solid", window.scrollY > 8); vNavY = window.scrollY; }
 window.addEventListener("scroll", function () {
-	var y = window.scrollY, n = document.getElementById("content-nav"); n.classList.toggle("solid", y > 8);
+	var y = window.scrollY, n = document.getElementById("content-nav"); n.classList.toggle("solid", y > 8); vNavMark();
 	if (Math.abs(y - vNavY) < 6) return;
 	n.classList.toggle("up", y > vNavY && y > 120); vNavY = y;
 }, { passive: true });
