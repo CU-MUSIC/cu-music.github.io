@@ -422,7 +422,7 @@ button.album-compact { cursor:default; }
 .ab-photo { margin:0; border-radius:32px; overflow:hidden; background:#121214; }
 .ab-photo img { display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; }
 .ab-say { font-size:clamp(28px,3vw,42px); line-height:1.3; font-weight:600; text-wrap:balance; }
-.view .ab-lead { margin-top:26px; font-size:18px; line-height:1.8; color:#a3a3a8; }
+.view .ab-lead { margin-top:26px; font-size:18px; line-height:1.8; color:#a3a3a8; } .view .ab-lead + .ab-lead { margin-top:18px; }
 .ab-nums { display:grid; grid-template-columns:1.2fr 1fr; gap:80px; margin-top:200px; }
 .ab-nums b { display:block; font-family:var(--head); font-weight:900; font-size:134px; line-height:1; } .ab-nums div:first-child b { margin-left:-.07em; }
 .ab-nums p { margin-top:18px; font-size:20px; line-height:1.4; }
@@ -533,6 +533,8 @@ button.album-compact { cursor:default; }
     <div>
       <p class="ab-say" data-i18n="role">音频工程师与制作人</p>
       <p class="ab-lead" data-i18n="lead"></p>
+      <p class="ab-lead" data-i18n="bio2"></p>
+      <p class="ab-lead" data-i18n="bio3"></p>
     </div>
   </div>
   <div class="ab hm ab-nums">
@@ -855,7 +857,7 @@ const ABOUT_I18N = {
     s3_n:'115,000,000+', s3_k:'总播放量',
     chma:'CHMA 中文说唱音乐奖', ncm:'网易云音乐', nom:'提名', r1:'最佳流行说唱专辑', r2:'最佳陷阱说唱专辑', r3:'年度单曲', r4:'年度热门专辑', r4e:'第 6 名', r5:'上海榜 TOP 1',
     role:'音频工程师与制作人',
-    lead:'现居韩国首尔，和制作人、词曲作者 Uin 共同创立 CU MUSIC。2022 年至今参与制作逾⁠百⁠首⁠作⁠品，横跨 Hip‑Hop、R&B 和流行。',
+    lead:'刀大厨（ChefDao）是现居韩国首尔的音频工程师与制作人，从事混音、录音和人声制作。2022 年至今参与制作逾⁠百⁠首⁠作⁠品，横跨 Hip‑Hop、R&B 和流行。', bio2:'本科就读于华东师范大学心理学专业，之后转向音乐，从录音棚入行，先后在长沙、上海发展。代表作有 Rapeter 的专辑《IMGOOD别担心我》，担任录音和人声制作。该专辑获 CHMA 最佳流行说唱专辑提名，位列网易云音乐年度热门专辑第 6 名。', bio3:'现为世宗大学实用音乐系研究生，方向为音频工程。与制作人、词曲作者 Uin 共同创立 CU MUSIC。',
     s1_k:'钻石单曲', s1_c:'网易云单曲\n播放 1000 万⁠+', s2_k:'铂金单曲', s2_c:'网易云单曲\n播放 500 万⁠+',
     book:'微信 Cookdao', toast:'微信号已复制 · Cookdao'
   },
@@ -865,7 +867,7 @@ const ABOUT_I18N = {
     s3_n:'115,000,000+', s3_k:'Total streams',
     chma:'CHMA Chinese Hip-Hop Music Awards', ncm:'NetEase Cloud Music', nom:'Nominated', r1:'Best Pop Rap Album', r2:'Best Trap Album', r3:'Single of the Year', r4:'Top Albums of the Year', r4e:'#6', r5:'Shanghai chart #1',
     role:'Audio Engineer & Producer',
-    lead:'Based in Seoul, South Korea. Co-founder of CU MUSIC with producer and songwriter Uin. Since 2022, 100+ songs across Hip‑Hop, R&B, Pop and beyond.',
+    lead:'ChefDao is an audio engineer and producer based in Seoul, South Korea, working in mixing, recording and vocal production. Credits since 2022 cover 100+ songs across Hip‑Hop, R&B, Pop and beyond.', bio2:'ChefDao studied psychology at East China Normal University before turning to music, starting out in recording studios and working in Changsha and Shanghai. Notable credits include recording and vocal production on Rapeter’s album IMGOOD别担心我, which was nominated for Best Pop Rap Album at the CHMA and ranked #6 on NetEase Cloud Music’s Top Albums of the Year.', bio3:'ChefDao is currently a graduate student in applied music at Sejong University, focusing on audio engineering, and is the co-founder of CU MUSIC with producer and songwriter Uin.',
     s1_k:'Diamond singles', s1_c:'10M+ plays each\non NetEase', s2_k:'Platinum singles', s2_c:'5M+ plays each\non NetEase',
     book:'WeChat Cookdao', toast:'WeChat ID copied · Cookdao'
   },
@@ -875,7 +877,7 @@ const ABOUT_I18N = {
     s3_n:'115,000,000+', s3_k:'누적 재생',
     chma:'CHMA 중국어 힙합 음악상', ncm:'넷이즈 클라우드 뮤직', nom:'노미네이트', r1:'최우수 팝 랩 앨범', r2:'최우수 트랩 앨범', r3:'올해의 싱글', r4:'연간 인기 앨범', r4e:'6위', r5:'상하이 차트 1위',
     role:'오디오 엔지니어 & 프로듀서',
-    lead:'서울을 기반으로 활동합니다. 프로듀서 겸 송라이터 Uin과 함께 CU MUSIC을 공동 설립했고, 2022년부터 힙합, R&B, 팝 등 다양한 장르에서 100곡 이상의 작업에 참여했습니다.',
+    lead:'ChefDao는 서울을 기반으로 활동하는 오디오 엔지니어 겸 프로듀서로, 믹싱과 레코딩, 보컬 프로덕션을 맡고 있다. 2022년부터 힙합, R&B, 팝 등 다양한 장르에서 100곡 이상의 작업에 참여했다.', bio2:'화둥사범대학교에서 심리학을 전공한 뒤 음악으로 진로를 바꿔 녹음실에서 일을 시작했고, 창사와 상하이에서 활동했다. 대표작으로는 레코딩과 보컬 프로덕션을 맡은 Rapeter의 앨범 《IMGOOD别担心我》이 있다. 이 앨범은 CHMA 최우수 팝 랩 앨범 후보에 올랐고, 넷이즈 클라우드 뮤직 연간 인기 앨범 6위를 기록했다.', bio3:'현재 세종대학교 대학원에서 실용음악을 전공하며 오디오 엔지니어링을 공부하고 있다. 프로듀서 겸 송라이터 Uin과 함께 CU MUSIC을 공동 설립했다.',
     s1_k:'다이아몬드 싱글', s1_c:'넷이즈 곡당 1,000만+ 재생', s2_k:'플래티넘 싱글', s2_c:'넷이즈 곡당 500만+ 재생',
     book:'위챗 Cookdao', toast:'위챗 ID 복사됨 · Cookdao'
   }
