@@ -2403,9 +2403,13 @@ const LU = {}, lkey = i => 'review:lufs:' + String(V[i].audio).split('/').pop();
 V.forEach((v, i) => { if (Number.isFinite(v.lufs)) LU[i] = v.lufs; else { const c = +store.get(lkey(i)); if (c < 0) LU[i] = c; } });
 let REF = null, refBuf = null, refNode = null, refAt = 0, refOff = 0, AB = 'mix';
 let refD = 0, cmpLu = null;   // 对比片段：B 的位置 = A 的位置 + refD；cmpLu 是两段重叠部分各自的响度（整首和片段比响度没意义）
+// iPhone 切走后音频处理可能停在 suspended 或 interrupted：回到页面、重新点播放时都唤醒
+function wake() { if (actx && actx.state !== 'running' && actx.state !== 'closed') actx.resume().catch(() => {}); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !a.paused) wake(); });
 function graph() {
-  if (actx) { if (actx.state === 'suspended') actx.resume(); return true; }
+  if (actx) { wake(); return true; }
   try {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // iPhone：静音键 / 锁屏 / 切应用也照常出声
     const AC = window.AudioContext || window.webkitAudioContext; actx = new AC();
     outN = CL.out(actx, () => applyGains());   // 限幅器只在放大时工作
     srcN = actx.createMediaElementSource(a); gainN = actx.createGain(); srcN.connect(gainN); gainN.connect(outN.input);
@@ -3014,6 +3018,7 @@ $('#raList').addEventListener('click', e => {
 $('#loud').onclick = () => { loudBefore = null; LOUD = LMODES[(LMODES.indexOf(LOUD) + 1) % LMODES.length]; if (LOUD) { graph(); if (LOUD === 'min') measureAll(); } applyGains(); };
 // 记住了开着：第一次点播放时（有用户手势）接上
 $('#play').addEventListener('click', () => { if ((LOUD || REF) && graph()) { if (LOUD === 'min') measureAll(); applyGains(); } }, true);
+a.addEventListener('play', wake);
 a.addEventListener('play', () => { if (LOUD && !actx && graph()) { if (LOUD === 'min') measureAll(); applyGains(); } });   // 空格键、连播这类没点播放按钮的开始播放
 // 项目设置（只有你的设备）：面板在 settings.js，点开才加载
 if ($('#setBtn')) $('#setBtn').onclick = async () => {

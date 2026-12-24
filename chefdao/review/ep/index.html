@@ -527,7 +527,7 @@ window.cuLoud.onset((sl, v) => { if (sl !== slug) return; P.loud = v; epL = wind
 function epCtx() {   // 第一次点播放时建（手机要在点击里建 / 唤醒）
   if (!EP.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; EP.ctx = new AC(); EP.out = window.cuLoud.out(EP.ctx, () => epGains());
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} }   // iPhone：静音键 / 锁屏也照常出声
-  if (EP.ctx.state === 'suspended') EP.ctx.resume().catch(() => {});
+  if (EP.ctx.state !== 'running' && EP.ctx.state !== 'closed') EP.ctx.resume().catch(() => {});
   return EP.ctx;
 }
 async function epSong(t) {   // 歌的信息 + 最新版本（不算 REF）
@@ -603,6 +603,7 @@ setInterval(() => {
   if (!epPlaying()) return;
   const s = EP.st, t = epTime(); if (s && epLast != null) { const d = t - epLast; if (d > 0 && d < 1.5) { s.sec += d; s.bins[Math.min(59, Math.floor(t / (s.dur || 1) * 60))] += d; } } epLast = t; epBarTime();
 }, 100);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && EP.on) epCtx(); });
 EP.a.addEventListener('seeking', () => { epLast = null; });
 EP.a.addEventListener('pause', () => { if (EP.mode === 'el') { epSend(); epBarUi(); } }); EP.a.addEventListener('play', () => { if (EP.mode === 'el') epBarUi(); });
 EP.a.addEventListener('ended', () => { if (EP.mode !== 'el') return; if (EP.st) EP.st.ends++; epSend(); if (EP.i + 1 < EP.list.length) epGo(EP.i + 1); else { EP.i = -1; epBarUi(); } });
