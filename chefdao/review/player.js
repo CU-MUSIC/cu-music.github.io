@@ -1685,7 +1685,7 @@ $('#cta').onclick = async () => {
   const html = '<p><b>《' + esc(S.title) + '》' + esc(cur.ver) + '</b> · ' + notes.length + ' 条</p>'
     + notes.map(o => '<p><b>' + fmtR(o) + '</b>　' + esc(o.m) + '</p>').join('')
     + (ov ? '<p><b>整体：</b>' + esc(ov) + '</p>' : '')
-    + '<p><a href="' + location.href.split('#')[0] + '">打开审听页</a></p>';
+    + '<p><a href="' + location.href.split('#')[0] + '">打开项目页面</a></p>';
   try {
     const r = await fetch('https://www.pushplus.plus/send', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token: PUSH, title: '《' + S.title + '》' + vname(cur) + ' 反馈 · ' + notes.length + ' 条', content: html, template: 'html' }) });
@@ -2242,7 +2242,7 @@ function ownerTools() {
       setTimeout(() => softReload(r.ver), 300);
     } catch (e) { own.classList.remove('busy'); busy(/HTTP|^[a-z]+$/.test(e.message) ? '没传成功（' + e.message + '），再试一次' : e.message); }
   }
-  // 发给客户的 REF：和版本一样加密上传，客户的审听页就能直接切换对比
+  // 发给客户的 REF：和版本一样加密上传，客户的项目页面就能直接切换对比
   const rb = document.createElement('button'); rb.className = 'press'; rb.textContent = REFVS.length < 3 ? '上传 REF 给客户（' + REFVS.length + ' / 3）' : '换 REF（客户可见）';
   const rf = document.createElement('input'); rf.type = 'file'; rf.accept = 'audio/*,.m4a,.mp3,.wav,.aif,.aiff'; rf.hidden = true;
   rb.onclick = () => rf.click(); own.appendChild(rb); own.appendChild(rf);
