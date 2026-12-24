@@ -1317,7 +1317,7 @@ footer{display:flex;flex-direction:column-reverse}
 .mg{grid-template-columns:1fr 1fr;column-gap:48px}.mg>.mc+.mc{margin-top:0}
 .mi-p b,.rt-p b{font-size:26px}
 .rt-r{grid-template-columns:1fr 170px 250px;align-items:center;gap:24px;padding:20px 0}.rt-hd{display:grid;padding:0 0 10px;border:0;font-size:15px;color:var(--text-secondary)}.rt-hd span+span,.rt-p{text-align:right}
-.rt-n{grid-column:auto}.rt-p i{display:none}.rt-p{display:flex;flex-direction:row-reverse;align-items:baseline;gap:12px}
+.rt-n{grid-column:auto}.rt-p i{display:none}.rt-p{display:flex;flex-flow:row-reverse wrap;align-items:baseline;column-gap:12px}.rt-p em{flex:0 0 100%}
 .cs{grid-template-columns:1fr 1fr;gap:28px 48px}.cs.one{grid-template-columns:1fr}.cs.one>div:nth-child(2){display:none}.cs-p{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:48px}.cs-p .mi{padding:16px 0 0}}
 .faq-item{border-radius:0;background:none;border:0;border-top:1px solid var(--border)}.faq-question{min-height:60px;padding:14px 0;font-size:16px}.faq-q-text{font-size:16px}.faq-num{display:none}.faq-answer-inner{padding:0 0 20px;font-size:16px;line-height:1.75}
 /* 母带 */
@@ -1495,6 +1495,9 @@ html[lang^="en"] .v-order .hero h1{font-size:20px!important}
 /* 录音步骤：场地、时长、日期三块，场地一行一个带单价 */
 .v-place{flex-direction:column;flex-wrap:nowrap}.v-place .qb-chip{width:100%;min-height:56px;border-radius:28px;padding:8px 20px 8px 16px}
 .vp-n{flex:1;min-width:0}.vp-p{white-space:nowrap;font-size:15px;color:var(--text-secondary)}.v-place .active .vp-p{color:var(--text-primary)}
+.vp-n small,.vp-p small{display:block;margin-top:2px;font-size:14px;line-height:1.4;font-weight:400;color:var(--text-secondary)}.vp-n small{text-wrap:balance}.vp-p{text-align:right}.v-place .qb-chip{padding-top:10px;padding-bottom:10px}
+.vp-tip{margin:14px 0 0;font-size:15px;line-height:1.7;color:var(--text-secondary)}
+.rt-p em{display:block;font-style:normal;font-size:14px;line-height:1.5;color:var(--text-secondary);white-space:nowrap}
 .v-sub{margin:30px 0 14px;font-size:16px;font-weight:600;line-height:1.5;color:var(--text-primary)}
 .qb-member.v-sw{margin-top:28px;text-align:left}.qb-member.v-sw+.v-sw{margin-top:12px}.v-sw>span:first-child{min-width:0;flex:1}
 .v-sw .qb-member-sub{display:block;font-size:15px;line-height:1.5;color:var(--text-secondary);text-wrap:pretty}
@@ -7075,16 +7078,16 @@ function vTidy(pad, s) {
 	var note = function (h, a) { if (a.nodeType || a.length) notes.push(vAcc(s.id + "-" + notes.length, '<span>' + h + '</span>', [a.nodeType ? a : vPs(a)])); };
 	if (buy) buy.textContent = buy.textContent.replace(/\s*→$/, "");
 	if (s.type === "recording") {
-		var L = s.locations[0], rn = L.ratesNote.split("<br>"), nt = vSent(s.note), out3 = L.packs[2].label.split(" · ")[0];
-		out.push(vEl("rt", '<div class="rt-r rt-hd"><span></span><span>' + t.hr + '</span><span>' + t.h3 + '</span></div>' + L.rates.map(function (r, i) {
+		var L = s.locations[0], rn = L.ratesNote.split("<br>"), nt = vSent(s.note);
+		out.push(vEl("rtb", '<div class="rt-r rt-hd"><span></span><span>' + t.hr + '</span><span>' + t.h3 + '</span></div>' + L.rates.map(function (r, i) {
 			var k = L.packs[i], n = r.label.split(" · ");
-			return '<div class="rt-r"><div class="rt-n"><b>' + n[0] + '</b><small>' + n.slice(1).join(" · ") + '</small></div><div class="rt-p"><i>' + t.hr + '</i><b>' + r.price.replace(/\/hr$/, "") + '</b></div><div class="rt-p"><i>' + t.h3 + '</i><b>' + k.price + '</b><s>' + k.was + '</s></div></div>';
+			return '<div class="rt-r"><div class="rt-n"><b>' + n[0] + '</b><small>' + n.slice(1).join(" · ") + '</small></div><div class="rt-p"><i>' + t.hr + '</i><b>' + r.price.replace(/\/hr$/, "") + '</b>' + (r.add ? '<em>' + r.add + '</em>' : '') + '</div><div class="rt-p"><i>' + t.h3 + '</i><b>' + k.price + '</b><s>' + k.was + '</s>' + (r.add ? '<em>' + r.add + '</em>' : '') + '</div></div>';
 		}).join("")));
 		out.push(vEl("fx", t.facts.map(function (f) { return '<span>' + f + '</span>'; }).join("")));
 		var perk = rn[1].match(/^<strong>(.*?)<\/strong>[：:]\s*(.*)$/);
 		note(t.pack, vSent(L.packNote).concat(vSent(vCap(L.overtime.replace(/<\/?strong>/g, ""))), nt.slice(1, 2)));
 		note(perk[1], vSent(perk[2]).map(vCap));
-		note(out3, vSent(rn[0].replace(/<\/?strong>/g, "")));
+		note(t.out, vSent(rn[0].replace(/<\/?strong>/g, "")));
 		note(t.place, vSent(L.venue.replace(" · ", currentLang === "zh" ? "。" : "\n")).concat(nt.slice(0, 1), nt.slice(2)).join("\n").split("\n").map(vCap));
 		note(s.rulesTitle, vEl("nt", s.rules.map(function (r) { return '<div>' + r + '</div>'; }).join("")));
 	} else if (s.type === "mixintro") {
@@ -7228,7 +7231,9 @@ qbRecSlotOk = function (t, h, iso) {
 	if (!(typeof t === "number" && t >= REC_OPEN && t + h <= REC_CLOSE && t * 2 % 1 === 0)) return false;
 	iso = iso || (qbState.rec && qbState.rec.d);
 	if (qbIsOwner()) return true;
-	for (var k = t; k < t + h; k += 0.5) if (qbRecHourBusy(iso, k)) return false;
+	// 练习室前面多占 1 小时（路程 20 + 架设 20 分钟），后面多占半小时（收拾 10 + 路程 20 分钟）
+	var pr = vIsPr(), a = pr ? Math.max(REC_OPEN, t - 1) : t, z = pr ? Math.min(REC_CLOSE, t + h + 0.5) : t + h;
+	for (var k = a; k < z; k += 0.5) if (qbRecHourBusy(iso, k)) return false;
 	return true;
 };
 qbRecNear = function (iso, h, t) {
@@ -7353,7 +7358,7 @@ renderQuoteBuilder = function () {
 	var nav = document.querySelector("#qb-mount .qbf-nav"), pr = document.querySelector("#qb-mount .qb-prog");
 	if (nav && pr && nav.querySelector(".qb-cta")) { nav.insertBefore(pr, nav.querySelector(".qb-cta")); nav.classList.add("v-bar"); }
 	var bk = nav && nav.querySelector(".qbf-back"); if (bk && nav.classList.contains("v-bar")) bk.setAttribute("aria-label", bk.textContent);
-	vTracks(); vRecStep(); vBill(); vFit();
+	vTracks(); vRecStep(); vPlace(); vBill(); vFit();
 };
 // 混音类型示意图：同一首歌，贴唱的伴奏是合好的一整块，分轨的每件乐器各占一轨；下面人声两边一样
 // 每轨写「起点 长度」，单位是整首歌的百分比
@@ -7436,15 +7441,21 @@ qbRecReveal=function(sel){
    从录音进来，直接选场地；要不要接着混音是最后一个开关。从混音进来，第一步就是混音类型，要录音打开开关才多这一步。
    只有改老单（当时没存选择）保留原来那道问题，因为真的不知道要不要录音 */
 var V_RT = {
-	zh: { place: "录音方式 · 首尔", len: "时长", mix: "录完接着混音", mixD: "录音满 {min}、定金一起付，混音立减 {off}", rec: "还需要录音", recD: "首尔，2 小时起订", hint: "选场地和时长，2 小时起订。录音满 ¥600 并与混音定金一起付，混音立减 {off}。" },
-	en: { place: "Session type · Seoul", len: "Length", mix: "Mix it afterwards", mixD: "{off} off the mix when recording reaches {min} and deposits are paid together", rec: "Add a recording session", recD: "In Seoul, 2-hour minimum", hint: "Pick a location and length. 2-hour minimum; recording of $90 or more with the deposits paid together takes {off} off the mix." },
-	ko: { place: "녹음 방식 · 서울", len: "녹음 길이", mix: "녹음 후 믹스까지", mixD: "녹음 {min} 이상, 계약금 함께 결제 시 믹스 {off} 할인", rec: "녹음도 필요해요", recD: "서울, 최소 2시간", hint: "장소와 시간을 고르세요. 최소 2시간, 녹음 ₩120,000 이상이며 계약금을 함께 결제하면 믹스 {off} 할인." }
+	zh: { place: "录音地点 · 首尔", len: "时长", mix: "录完接着混音", mixD: "录音满 {min}、定金一起付，混音立减 {off}", rec: "还需要录音", recD: "首尔，2 小时起订", hint: "选地点和时长，2 小时起订。录音满 ¥600 并与混音定金一起付，混音立减 {off}。" },
+	en: { place: "Location · Seoul", len: "Length", mix: "Mix it afterwards", mixD: "{off} off the mix when recording reaches {min} and deposits are paid together", rec: "Add a recording session", recD: "In Seoul, 2-hour minimum", hint: "Pick a location and length. 2-hour minimum; recording of $90 or more with the deposits paid together takes {off} off the mix." },
+	ko: { place: "녹음 장소 · 서울", len: "녹음 길이", mix: "녹음 후 믹스까지", mixD: "녹음 {min} 이상, 계약금 함께 결제 시 믹스 {off} 할인", rec: "녹음도 필요해요", recD: "서울, 최소 2시간", hint: "장소와 시간을 고르세요. 최소 2시간, 녹음 ₩120,000 이상이며 계약금을 함께 결제하면 믹스 {off} 할인." }
 };
 ["zh", "en", "ko"].forEach(function (l) { I18N[l].quote.hints.rec = V_RT[l].hint; });
 function vAsk() { return !!qbEdit && !vEdQ; }
 var vSteps0 = qbSteps, vSetRec0 = qbSetRec, vReset0 = qbReset;
 qbSteps = function () { var s = vSteps0(); return vAsk() || qbState.rec ? s : s.filter(function (k) { return k !== "rec"; }); };
-qbSetRec = function (o) { if (o < 0 && !vAsk()) vRecOff(); else vSetRec0(o); };
+qbSetRec = function (o) {
+	if (o < 0 && !vAsk()) return vRecOff();
+	// 换地点后原来的时间放不下了（练习室要多留路程和架设），就清掉重选
+	var rs = qbState.rec;
+	if (o >= 0 && rs && rs.t != null && qbRecSlotOk(rs.t, rs.h, rs.d)) { rs.o = o; if (!qbRecSlotOk(rs.t, rs.h, rs.d)) { rs.t = null; if (!qbRecDayOk(rs.d)) rs.d = null; } }
+	vSetRec0(o);
+};
 qbReset = function () { vReset0(); if (vKind === "rec" && !vAsk()) { vState("rec"); renderQuoteBuilder(); } };
 function vRecOff() { qbState.rec = null; if (qbState.mode === "rec") qbState.mode = "vocal"; if (qbFocus === "rec") qbFocusGo("mode", true); else renderQuoteBuilder(); }
 function vRecOn() { if (!qbState.rec) qbState.rec = { o: 0, h: 2 }; qbFocusGo("rec", true); }
@@ -7462,13 +7473,123 @@ function vRecStep() {
 	ch[0].remove(); ph[0].remove();
 	el.querySelector(".qb-label-t").textContent = t.place;
 	ch[1].classList.add("v-place");
-	Array.prototype.forEach.call(ch[1].children, function (b, i) { b.innerHTML = '<span class="vp-n">' + b.innerHTML.replace(/^[^·]*· /, "") + '</span><span class="vp-p">' + qbFmt(q, q.recOpts[i].rate) + ' / ' + q.recHrUnitShort + '</span>'; });
+	Array.prototype.forEach.call(ch[1].children, function (b, i) { var o = q.recOpts[i]; b.innerHTML = '<span class="vp-n">' + b.innerHTML.replace(/^[^·]*· /, "") + '<small>' + V_PL[currentLang].d[i] + '</small></span><span class="vp-p">' + qbFmt(q, o.rate) + ' / ' + q.recHrUnitShort + (o.add ? '<small>' + V_PL[currentLang].per.replace("{a}", qbFmt(q, o.add)) + '</small>' : '') + '</span>'; });
 	st.insertAdjacentHTML("beforebegin", '<div class="v-sub">' + t.len + '</div>');
 	if (ph[1]) { ph[1].className = "v-sub"; ph[1].removeAttribute("style"); }
 	var line = el.querySelector(".qb-chipline"), d = q.recOpts[rs.o].perk ? t.mixD.replace("{min}", qbFmt(q, q.recPerkMin)).replace("{off}", qbFmt(q, q.recPerk)) : "";
 	if (line) { d = line.innerHTML; line.remove(); }
 	if (vKind === "rec" || qbEdit) el.insertAdjacentHTML("beforeend", vSw(!only, "qbSetRecOnly(" + !only + ")", t.mix, d));
 	if (!only && (vKind === "mix" || qbEdit)) el.insertAdjacentHTML("beforeend", recSw);
+}
+
+/* 录音地点（刀大厨 12-24）：选了地点，设备和价格就跟着定。
+   序号兼容老单和分享链接：0 原棚内 → 家庭工作室，1 监制，2 原外派 → 客户自订录音棚，3、4 是新增。显示按 V_PO 的顺序。
+   练习室的 add 是一次性费用：录几小时都只加一次，随定金付，不算进「录音满 ¥600」的门槛 */
+var V_PO = [0, 3, 4, 2, 1], V_PR = 4;
+var V_PL = {
+	zh: { n: ["首尔 · 家庭工作室", 0, "首尔 · 客户自订录音棚", "首尔 · 大学路录音棚", "首尔 · 练习室"], add: 150,
+		d: ["设备齐全", "含场地与录音", "棚内有设备，棚费另付", "设备齐全，需提前 1 天确认", "刀大厨带全套设备过去"],
+		per: "+ {a} / 次", kit: "带全套设备（一次性）",
+		tip: "限家庭工作室附近的练习室，单程约 20 分钟。场地由客户预订和付费，约 {v} / 时。请比录音多订半小时：开始前 20 分钟架设，结束后 10 分钟收拾，不算录音时长。", v: 25,
+		dep: "录音必须先付 2 小时和设备费（{x}）作定金，超出的时长录完结算。",
+		depR: ["录音 2 小时 {r}", "录音 2 小时和设备费 {r}"],
+		ask: "场地：客户预订，比录音多订半小时（前 20 分钟架设，后 10 分钟收拾）",
+		out: "练习室与客户自订录音棚", facts: ["2 小时起订", "地点都在首尔", "大学路录音棚需提前 1 天确认"],
+		note: "练习室限家庭工作室附近，单程约 20 分钟；场地由客户预订和付费，约 ¥25 / 时。刀大厨带全套设备过去，每次加 ¥150，录几小时都只加一次。请比录音多订半小时，用来架设和收拾，不算录音时长。客户自订的录音棚需设备齐全，刀大厨只带录音电脑，棚费另付；单程超过 45 分钟，每多 30 分钟加 ¥50 交通费。",
+		sw: [["（棚内、监制、外派、3H SESSION 均适用）", "（所有地点、监制、3H SESSION 均适用）"], ["（棚内或监制 2 小时、外派 3 小时）", "（家庭工作室、大学路或监制 2 小时，练习室或自订录音棚 3 小时；设备费不计入）"]],
+		ot: [["棚内 ¥150", "家庭工作室和大学路 ¥150"], ["外派 ¥100", "练习室和自订录音棚 ¥100"]],
+		timing: "；练习室从设备架好开始" },
+	en: { n: ["Seoul · Home studio", 0, "Seoul · Client-booked studio", "Seoul · Daehakro studio", "Seoul · Practice room"], add: 25,
+		d: ["Fully equipped", "Venue and recording included", "Studio has the gear; studio fee separate", "Fully equipped, confirmed 1 day ahead", "ChefDao brings the full kit"],
+		per: "+ {a} per visit", kit: "Full recording kit (one-time)",
+		tip: "Practice rooms near the home studio only, about 20 minutes one way. The client books and pays for the room, around {v}/hr. Please book 30 minutes more than the session: 20 to set up before, 10 to pack up after. Neither counts as recording time.", v: 4,
+		dep: "Recording: the first 2 hours and the kit fee ({x}) are paid up front as the deposit; any extra time settles after the session.",
+		depR: ["2 hrs of recording {r}", "2 hrs of recording and the kit fee {r}"],
+		ask: "Room: booked by the client, 30 minutes longer than the session (20 to set up, 10 to pack up)",
+		out: "Practice rooms and client-booked studios", facts: ["2-hour minimum", "All in Seoul", "Daehakro confirmed 1 day ahead"],
+		note: "Practice rooms must be near the home studio, about 20 minutes one way; the client books and pays for the room, around $4/hr. ChefDao brings the full kit for $25 per visit, charged once however long the session. Please book 30 minutes more than the session for setup and pack-up; it does not count as recording time. A client-booked studio needs its own gear; ChefDao brings the recording laptop only and the studio fee is separate. Trips over 45 minutes one way add $8 per extra 30 minutes.",
+		sw: [["(studio, direction, on-location and 3H SESSION all count)", "(every location, direction and 3H SESSION all count)"], ["(2 hours of studio or direction, 3 hours on-location)", "(2 hours at the home studio, Daehakro or with direction, 3 hours in a practice room or client-booked studio; the kit fee does not count)"]],
+		ot: [["studio $25", "home studio and Daehakro $25"], ["on-location $18", "practice room and client-booked studio $18"]],
+		timing: "; in a practice room it starts once the gear is set up" },
+	ko: { n: ["서울 · 홈 스튜디오", 0, "서울 · 고객 예약 스튜디오", "서울 · 대학로 스튜디오", "서울 · 연습실"], add: 30000,
+		d: ["장비 완비", "장소·녹음 포함", "스튜디오 장비 사용, 대관료 별도", "장비 완비, 하루 전 확정", "ChefDao가 장비 일체를 지참"],
+		per: "+ {a} / 회", kit: "장비 일체 지참 (1회)",
+		tip: "홈 스튜디오 근처 연습실만 가능합니다(편도 약 20분). 연습실은 고객이 예약·결제하며 시간당 약 {v}입니다. 녹음보다 30분 더 예약해 주세요. 시작 전 20분 설치, 종료 후 10분 정리이며 녹음 시간에 포함되지 않습니다.", v: 5000,
+		dep: "녹음은 처음 2시간 분과 장비비({x})를 계약금으로 먼저 결제하며, 초과 시간은 녹음 후 정산합니다.",
+		depR: ["녹음 2시간 {r}", "녹음 2시간과 장비비 {r}"],
+		ask: "장소: 고객 예약, 녹음보다 30분 길게 (설치 20분, 정리 10분)",
+		out: "연습실과 고객 예약 스튜디오", facts: ["최소 2시간", "모두 서울", "대학로는 하루 전 확정"],
+		note: "연습실은 홈 스튜디오 근처만 가능하며 편도 약 20분입니다. 연습실은 고객이 예약·결제하며 시간당 약 ₩5,000입니다. ChefDao가 장비 일체를 지참하며, 녹음 시간과 관계없이 1회 ₩30,000이 추가됩니다. 설치와 정리를 위해 녹음보다 30분 더 예약해 주세요. 이 시간은 녹음 시간에 포함되지 않습니다. 고객 예약 스튜디오는 장비가 갖춰져 있어야 합니다. ChefDao는 녹음용 노트북만 지참하며 대관료는 별도입니다. 편도 45분을 넘으면 30분당 ₩10,000이 추가됩니다.",
+		sw: [["(스튜디오·디렉팅·출장·3H SESSION 모두 적용)", "(모든 장소·디렉팅·3H SESSION 적용)"], ["(스튜디오·디렉팅 2시간, 출장 3시간)", "(홈 스튜디오·대학로·디렉팅 2시간, 연습실·고객 예약 스튜디오 3시간, 장비비 제외)"]],
+		ot: [["스튜디오 ₩30,000", "홈 스튜디오·대학로 ₩30,000"], ["출장 ₩20,000", "연습실·고객 예약 스튜디오 ₩20,000"]],
+		timing: ", 연습실은 장비 설치가 끝난 시점부터 계산합니다" }
+};
+function vIsPr() { return !!qbState.rec && qbState.rec.o === V_PR; }
+["zh", "en", "ko"].forEach(function (l) {
+	var p = V_PL[l], q = I18N[l].quote, o = q.recOpts, s = I18N[l].services.filter(function (x) { return x.id === "recording"; })[0], L = s.locations[0];
+	var sw = function (x, a) { a.forEach(function (w) { if (x.indexOf(w[0]) < 0) console.error("录音文案没对上", l, w[0]); x = x.replace(w[0], w[1]); }); return x; };
+	var opt = function (i, r, x) { var z = { name: p.n[i], rate: r.rate, perk: true }; for (var k in x) z[k] = x[k]; return z; };
+	q.recOpts = [opt(0, o[0], {}), o[1], opt(2, o[2], { travel: true }), opt(3, o[0], { lead: true }), opt(4, o[2], { travel: true, add: p.add })];
+	// 练习室和别的地点说的不一样：两套都存进文案表（切币种时金额一起换算），用的时候 vPrSync 按地点取
+	if (q.depositNoteRec.indexOf(p.depR[0]) < 0) console.error("录音定金文案没对上", l);
+	q.pl = { add: p.add, room: p.v, travel: q.recTravel, dep: q.recDepNote, depR: q.depositNoteRec };
+	// 价目：五行，名称在前、说明在后
+	var nm = function (i) { return (p.n[i] || o[1].name).replace(/^[^·]*· /, ""); }, lab = function (i) { return i === 1 ? L0.rates[1].label : nm(i) + " · " + p.d[i]; }, L0 = { rates: L.rates, packs: L.packs }, src = [0, 1, 2, 0, 2];
+	L.rates = V_PO.map(function (i) { var r = { label: lab(i), price: L0.rates[src[i]].price }; if (i === V_PR) r.add = p.per.replace("{a}", qbFmt(q, p.add)); return r; });
+	L.packs = V_PO.map(function (i) { var k = L0.packs[src[i]]; return { label: i === 1 ? k.label : nm(i) + " · 3H", was: k.was, price: k.price }; });
+	L.ratesNote = p.note + "<br>" + sw(L.ratesNote.split("<br>")[1], p.sw);
+	L.overtime = sw(L.overtime, p.ot);
+	s.rules[0] += p.timing;
+	V_ST[l].facts = p.facts; V_ST[l].out = p.out;
+});
+function vPrTip(q) { return V_PL[currentLang].tip.replace("{v}", qbFmt(q, q.pl.room)); }
+function vPrSync(q) {
+	if (!q.pl) return;
+	var on = vIsPr(), p = V_PL[currentLang];
+	q.recTravel = on ? "" : q.pl.travel;
+	q.recDepNote = on ? p.dep.replace("{x}", qbFmt(q, q.recOpts[V_PR].rate * 2 + q.pl.add)) : q.pl.dep;
+	q.depositNoteRec = on ? q.pl.depR.replace(p.depR[0], p.depR[1]) : q.pl.depR;
+}
+var vCompute0 = qbCompute, vQuoteText0 = qbQuoteText, vBooked0 = qbBookedText;
+qbCompute = function (q) {
+	vPrSync(q);
+	var c = vCompute0(q), a = c.recOpt && c.recOpt.add;
+	if (a) { c.recAdd = a; c.rec += a; c.total += a; c.recDeposit += a; c.deposit += a; }
+	return c;
+};
+// 复制出去的报价：写清一次性设备费和场地要多订半小时
+qbQuoteText = function () {
+	var x = vQuoteText0(); if (!vIsPr()) return x;
+	var q = I18N[currentLang].quote, p = V_PL[currentLang] || V_PL.zh, o = q.recOpts[V_PR], h = Math.max(2, qbState.rec.h || 2), a = qbFmt(q, q.pl.add);
+	if (qbState.mode === "rec") { var ln = o.name + " · " + h + q.recHrUnit; return x.replace(ln, ln + "\n" + p.kit + " +" + a + "\n" + p.ask); }
+	var it = qbFmt(q, o.rate) + "/" + q.recHrUnitShort + " × " + h;
+	return x.replace(it, it + " + " + a + " " + p.kit).replace(q.recAskMix, function (m) { return m + "\n" + p.ask; });
+};
+// 刀大厨发给客户的确认单
+qbBookedText = function (paid) {
+	var x = vBooked0(paid); if (!vIsPr()) return x;
+	return x.replace("计时：从进棚准备开始，到录音与文件整理完成离开为止", "计时：从设备架好开始，到录音与文件整理完成为止")
+		.replace(/(\n▍费用)/, "\n▍场地\n　练习室由客户预订和付费\n　请比录音多订半小时：开始前 20 分钟架设，结束后 10 分钟收拾\n$1");
+};
+// 地点按顺序排；练习室的一次性费用单独写一行，客户一眼看懂多出来的是什么
+function vPlace() {
+	var m = document.getElementById("qb-mount"), q = I18N[currentLang].quote, p = V_PL[currentLang] || V_PL.zh, rs = qbState.rec, el = m.querySelector('[data-qstep="rec"]');
+	if (!rs) return;
+	var a = qbFmt(q, q.pl.add), bx = el && el.querySelectorAll(".qb-chips")[vAsk() ? 1 : 0], kids = bx ? Array.prototype.slice.call(bx.children) : [];
+	if (kids.length === V_PO.length) V_PO.forEach(function (i) { bx.appendChild(kids[i]); });
+	if (rs.o !== V_PR) return;
+	if (bx) {
+		bx.insertAdjacentHTML("afterend", '<p class="vp-tip">' + vPrTip(q) + '</p>');
+		var eq = el.querySelector(".qb-stepper > .qb-perhead"), o = q.recOpts[V_PR];
+		if (eq) eq.textContent = eq.textContent.replace(/ = .*$/, " + " + a + " = " + qbFmt(q, Math.round(o.rate * rs.h) + q.pl.add));
+	}
+	var head = q.recLine + " · " + q.recOpts[V_PR].name;
+	Array.prototype.forEach.call(m.querySelectorAll(".qb-summary .qb-bd-line"), function (e) {
+		if (e.firstElementChild.textContent.indexOf(head) !== 0) return;
+		var v = e.querySelector(".qb-bd-val"), pre = v.textContent.charAt(0) === "+" ? "+" : "";
+		v.textContent = pre + qbFmt(q, Math.round(q.recOpts[V_PR].rate * Math.max(2, rs.h)));
+		e.insertAdjacentHTML("afterend", '<div class="qb-bd-line"><span>' + p.kit + '</span><span class="qb-bd-val">+' + a + '</span></div>');
+	});
 }
 
 /* 改单：照订单原来的选择打开。录音不清掉，原日期过了也留着；这台设备记住的会员、首单、上次选择都不带进来 */
