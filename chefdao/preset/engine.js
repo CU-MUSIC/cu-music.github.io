@@ -93,9 +93,10 @@ async function level(au, role, onp) {
     s.pk = peakOf(a, b);
   }
   const real = S.filter(s => !s.frag);
+  for (const s of real) s.g = Math.min(gmax, Math.pow(10, (tgt - s.lu) / 20));   // 正常段先算完：排在前面的碎片要借后面段的增益
   for (const s of S) {
-    if (!s.frag) s.g = Math.min(gmax, Math.pow(10, (tgt - s.lu) / 20));
-    else if (real.length) { const c = (s.a + s.b) / 2; s.g = real.reduce((x, y) => Math.abs((y.a + y.b) / 2 - c) < Math.abs((x.a + x.b) / 2 - c) ? y : x).g; }
+    if (!s.frag) continue;
+    if (real.length) { const c = (s.a + s.b) / 2; s.g = real.reduce((x, y) => Math.abs((y.a + y.b) / 2 - c) < Math.abs((x.a + x.b) / 2 - c) ? y : x).g; }
     else s.g = Number.isFinite(s.lu) && s.lu > -70 ? Math.min(Math.pow(10, 12 / 20), Math.pow(10, (tgt - s.lu) / 20)) : 1;
   }
   let limited = 0;

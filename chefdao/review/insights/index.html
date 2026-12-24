@@ -1970,7 +1970,7 @@ let DEMO_BUSY = false;
 async function demoOwner(file, client) {
   if (DEMO_BUSY || document.querySelector('.cdm')) return;
   const need = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => no(new Error('组件没加载出来，换个网络再试')); document.head.appendChild(sc); });
-  try { if (!window.AL) await need('/chefdao/preset/engine.js?v=20261224b'); if (!window.cuDemo) await need('/chefdao/review/helper/demo.js?v=20261224b'); } catch (e) { alert(e.message); return; }
+  try { if (!window.AL) await need('/chefdao/preset/engine.js?v=20261225a'); if (!window.cuDemo) await need('/chefdao/review/helper/demo.js?v=20261224b'); } catch (e) { alert(e.message); return; }
   cuDemo.ui({ file, client, api: API, key: KEY, owner: true, onBusy: b => { DEMO_BUSY = b; },
     onDone: async r => { let sh = ''; if (r.project) { await lib('/hp/share', { name: 'hanp', project: r.project, on: 1 }); sh = '，已共享给助理'; } await libReload(); return sh; },
     onOpen: r => { if (r.project) openProject(r.project); } });
