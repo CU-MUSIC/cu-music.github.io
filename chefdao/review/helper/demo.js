@@ -36,8 +36,14 @@ async function open(file, client) {
   const AL = window.AL; if (!AL) throw new Error('算法没加载出来，刷新再试');
   const list = await unzip(file); if (!list.length) throw new Error('压缩包里没找到音频（wav / aif / mp3 / m4a）');
   if (list.length > 40) throw new Error('分轨太多（' + list.length + ' 条），先在电脑上精简');
-  return { title: titleOf(file.name) || '未命名', client: client || null, tracks: list.map(x => ({ name: x.file.name, path: x.path, role: AL.guess(x.file.name), file: x.file })) };
+  // 压缩包里常带参考曲 / 小样：按文件名和子文件夹名认出来，默认不勾（列表里能勾回来）
+  const dirs = list.map(x => String(x.path || '').split('/').slice(0, -1));
+  let top = 0; while (dirs[0][top] != null && dirs.every(d => d[top] === dirs[0][top])) top++;   // 所有文件共有的外层文件夹不算
+  const tracks = list.map((x, i) => { const dir = dirs[i].slice(top).join('/'); return { name: x.file.name, path: x.path, dir, role: AL.guess(x.file.name), file: x.file, skip: REF.test(dir + '/' + x.file.name.replace(/\.[^.]+$/, '')) }; });
+  if (tracks.every(t => t.skip)) tracks.forEach(t => { t.skip = false; });
+  return { title: titleOf(file.name) || '未命名', client: client || null, tracks };
 }
+const REF = /(^|[^a-z])(demo|ref|refs|reference|rough|guide)([^a-z]|$)|参考|小样|原曲|原唱|成品|试听|导唱/i;
 
 // 采样率不同的分轨统一到多数的那个（OfflineAudioContext 重采样）
 async function resample(au, sr) {
@@ -80,7 +86,7 @@ async function vocalChain(data, sr) {
 }
 
 async function run(z, o) {
-  const AL = window.AL, step = o.step || (() => {}), bar = o.bar || (() => {}), use = z.tracks.filter(t => t.role);
+  const AL = window.AL, step = o.step || (() => {}), bar = o.bar || (() => {}), use = z.tracks.filter(t => t.role && !t.skip);
   if (!use.length) throw new Error('没有可用的分轨');
   if (!use.some(t => t.role !== 'INST')) throw new Error('只有伴奏，没有人声');
   // 1) 逐条：读 → 假立体声转单声道 → Auto Level（LV / BV -23、INST -20，和 Auto Level 页一样）
@@ -173,10 +179,15 @@ function css() {
 .cdm-t{font-size:20px;font-weight:700;line-height:1.3;word-break:break-all}.cdm-d{font-size:14px;color:#8a8884;line-height:1.6}
 .cdm-pick{padding:34px 16px;border-radius:16px;border:1.5px dashed rgba(236,234,230,.16);text-align:center;color:#a3a19d;line-height:1.7;width:100%;transition:background .2s}.cdm-pick:hover{background:rgba(236,234,230,.05)}
 .cdm-rows{display:flex;flex-direction:column;gap:6px}
-.cdm-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:rgba(236,234,230,.06);font-size:14px;animation:cdmi .35s cubic-bezier(.22,1,.36,1) both}
-.cdm-r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cdm-r button{min-width:54px;padding:3px 10px;border-radius:999px;background:rgba(236,234,230,.14);font-size:13px;font-weight:600}
-.cdm-r button.q{background:rgba(232,201,138,.18);color:#e8c98a}.cdm-r button.x{background:none;color:#8a8884;box-shadow:0 0 0 1px rgba(236,234,230,.09) inset}
+.cdm-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:rgba(236,234,230,.06);font-size:14px;animation:cdmi .35s cubic-bezier(.22,1,.36,1) both;transition:background .25s}
+.cdm-r .cdm-u{display:flex;gap:10px;align-items:center;text-align:left;min-width:0;min-height:36px}
+.cdm-u span{min-width:0;word-break:break-all;line-height:1.4;transition:opacity .25s}.cdm-u small{display:block;font-size:12px;color:#8a8884}
+.cdm-u i{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(236,234,230,.3) inset;display:flex;align-items:center;justify-content:center;transition:background .2s,box-shadow .2s}
+.cdm-u i::after{content:"";width:5px;height:9px;margin-top:-2px;border:solid #121213;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .2s}
+.cdm-u[aria-checked="true"] i{background:#ebe9e5;box-shadow:none}.cdm-u[aria-checked="true"] i::after{transform:rotate(45deg) scale(1)}
+.cdm-r.off{background:rgba(236,234,230,.025)}.cdm-r.off .cdm-u span{opacity:.45}
+.cdm-r .cdm-role{min-width:58px;padding:5px 10px;border-radius:999px;background:rgba(236,234,230,.14);font-size:13px;font-weight:600;transition:opacity .25s,background .2s}
+.cdm-r .cdm-role.q{background:rgba(232,201,138,.18);color:#e8c98a}.cdm-r .cdm-role:disabled{opacity:0;pointer-events:none}
 .cdm-go{width:100%;padding:13px;border-radius:14px;background:#ebe9e5;color:#121213;font-size:16px;font-weight:600}.cdm-go:disabled{opacity:.6}
 .cdm-bar{height:5px;border-radius:3px;background:rgba(236,234,230,.085);overflow:hidden}.cdm-bar b{display:block;height:100%;width:2%;background:#ebe9e5;transition:width .25s}
 .cdm-ok{font-size:34px;line-height:1}.cdm-err{color:#e9a19a;font-size:15px;line-height:1.6}
@@ -200,22 +211,29 @@ function ui(o) {
   async function start(f, cl) {
     B.innerHTML = '<div class="cdm-d">正在解压…</div>';
     let z; try { z = await open(f, cl); } catch (e) { return fail(e.message || '读不了这个压缩包'); }
-    z.tracks.forEach(t => { t.skip = false; });
-    const unk = () => z.tracks.filter(t => !t.role && !t.skip).length;
-    const paint = () => { B.innerHTML = `<div><div class="cdm-t">${esc(z.title)}</div><div class="cdm-d">${z.tracks.length} 条分轨 · 项目名用压缩包名${z.client ? ' · 客户 demo：' + esc(z.client.name) : ' · 没带客户 demo，只出干声 demo'}</div></div>
-      <div class="cdm-rows">${z.tracks.map((t, i) => `<div class="cdm-r" style="animation-delay:${Math.min(i, 12) * 30}ms"><span>${esc(t.name)}</span><button data-i="${i}" class="${t.skip ? 'x' : t.role ? '' : 'q'}">${t.skip ? '不用' : t.role || '? 点选'}</button></div>`).join('')}</div>
-      ${unk() ? `<div class="cdm-d">有 ${unk()} 条认不出角色，点标签选 LV（主人声）/ BV（和声）/ INST（伴奏）</div>` : ''}<button class="cdm-go" id="cG"${unk() ? ' disabled' : ''}>出 Demo</button>`;
-      B.querySelectorAll('.cdm-r button').forEach(b => b.onclick = () => { const t = z.tracks[+b.dataset.i], n = t.skip ? 'LV' : t.role === 'LV' ? 'BV' : t.role === 'BV' ? 'INST' : t.role === 'INST' ? 'SKIP' : 'LV'; t.skip = n === 'SKIP'; t.role = t.skip ? '' : n; paint(); });
-      $e('#cG').onclick = go; };
+    // 总是先停在这张列表：勾掉参考 / 小样，点右边标签改角色，再点「出 Demo」
+    B.innerHTML = `<div><div class="cdm-t">${esc(z.title)}</div><div class="cdm-d">${z.tracks.length} 个音频 · 项目名用压缩包名${z.client ? ' · 客户 demo：' + esc(z.client.name) : ' · 没带客户 demo，只出干声 demo'}</div></div>
+      <div class="cdm-rows">${z.tracks.map((t, i) => `<div class="cdm-r" data-i="${i}" style="animation-delay:${Math.min(i, 12) * 30}ms"><button class="cdm-u" role="checkbox"><i></i><span>${esc(t.name)}${t.dir ? `<small>${esc(t.dir)}</small>` : ''}</span></button><button class="cdm-role"></button></div>`).join('')}</div>
+      <div class="cdm-d" id="cH"></div><button class="cdm-go" id="cG"></button>`;
+    const sync = () => {
+      B.querySelectorAll('.cdm-r').forEach(r => { const t = z.tracks[+r.dataset.i], u = r.querySelector('.cdm-u'), ro = r.querySelector('.cdm-role');
+        r.classList.toggle('off', t.skip); u.setAttribute('aria-checked', !t.skip); ro.textContent = t.role || '选角色'; ro.className = 'cdm-role' + (t.role ? '' : ' q'); ro.disabled = t.skip; });
+      const use = z.tracks.filter(t => !t.skip), unk = use.filter(t => !t.role).length, vox = use.some(t => t.role === 'LV' || t.role === 'BV'), g = $e('#cG');
+      $e('#cH').textContent = unk ? `${unk} 条还没有角色：LV 主人声 / BV 和声 / INST 伴奏` : '';
+      g.disabled = !!unk || !vox; g.textContent = !use.length ? '先勾选轨道' : !unk && !vox ? '还缺人声轨' : `用 ${use.length} 条出 Demo`;
+    };
+    B.querySelectorAll('.cdm-r').forEach(r => { const t = z.tracks[+r.dataset.i];
+      r.querySelector('.cdm-u').onclick = () => { t.skip = !t.skip; sync(); };
+      r.querySelector('.cdm-role').onclick = () => { t.role = t.role === 'LV' ? 'BV' : t.role === 'BV' ? 'INST' : 'LV'; sync(); }; });
+    $e('#cG').onclick = go;
     async function go() {
-      z.tracks.forEach(t => { if (t.skip) t.role = ''; });
       busyF(true); B.innerHTML = `<div class="cdm-t">${esc(z.title)}</div><div class="cdm-d" id="cT">准备中…</div><div class="cdm-bar"><b id="cBar"></b></div><div class="cdm-d">别关页面，约 1–2 分钟</div>`;
       try { const r = await run(z, { api: o.api, tok: o.tok, key: o.key, owner: !!o.owner, step: t => { const x = $e('#cT'); if (x) x.textContent = t; }, bar: p => { const x = $e('#cBar'); if (x) x.style.width = Math.round(p * 100) + '%'; } });
         let extra = ''; if (o.onDone) { try { extra = (await o.onDone(r)) || ''; } catch (e) { extra = '（共享给助理没成功，到项目里手动点一下）'; } }
         busyF(false); B.innerHTML = `<div class="cdm-ok">✓</div><div class="cdm-t">《${esc(r.title)}》Demo 已上传</div><div class="cdm-d">已建成新项目：${r.client ? 'V1 客户 demo + V2 干声 demo' : 'V1 干声 demo'}（${r.tracks} 条分轨混成）${esc(extra)}</div><button class="cdm-go" id="cO">打开项目</button>`;
         $e('#cO').onclick = () => { el.remove(); if (o.onOpen) o.onOpen(r); };
       } catch (e) { console.error(e); fail(/[一-龥]/.test(e.message || '') ? e.message : '没做成，换个网络再试一次'); } }
-    paint(); if (!unk()) go();
+    sync();
   }
   if (o.file) start(o.file, o.client); else pickZip();
   return el;
