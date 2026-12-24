@@ -810,7 +810,7 @@ const dur = () => (isFinite(a.duration) && a.duration) || cur.duration;
 let hover = null, t0 = 0, lastT = 0, lastAt = 0, started = false;
 const ease = x => 1 - Math.pow(1 - x, 3);
 let scrub = null;                        // 正在拖播放条时，手指所在的时间；松手才真的跳过去
-const scrubEnd = keep => { const t = scrub; scrub = null; curTime.at = 0; if (keep && t !== null) seek(t); };
+const scrubEnd = keep => { const t = scrub; scrub = null; sfxStop(); curTime.at = 0; if (keep && t !== null) seek(t); };
 function curTime() {                     // 播放时用时钟插值，播放头不跳
   if (scrub !== null) return scrub;
   // 平滑时钟：自己按真实时间往前走，再慢慢贴近 currentTime（它更新得粗，直接用会一顿一顿、甚至往回跳）；差太多（拖动 / 跳转）直接对齐
@@ -954,7 +954,42 @@ function draw(now) {
 const frac = e => { const r = cv.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); };
 // iPhone Safari 不理会 preload：刚载入时还没读出时长（readyState 0），这时设 currentTime 会被丢掉、从头放。先记下来，读出时长后再跳
 let pendSeek = null;
-const scrubTo = t => { scrub = Math.min(dur(), Math.max(0, t)); };   // 拖动中只挪播放头，不碰声音（每动一下就跳一次会发出碎响、发卡）
+const scrubTo = t => { scrub = Math.min(dur(), Math.max(0, t)); if (!sfx) sfxStart(); };
+/* 拖动时的磁带声：往前拖是快进、往回拖是倒带，拖得越快音调越高，手指停住就没声。用整首解码后的单声道一小段一小段地放 */
+let sfx = null, SFXB = null;   // SFXB：{ i 版本, p: Promise<{fwd, rev}> }
+const sfxLoad = i => { if (!SFXB || SFXB.i !== i) { SFXB = { i, p: (async () => {
+  const bytes = READY[i] ? await (await fetch(READY[i])).arrayBuffer() : (await plainOf(i)).slice().buffer;
+  const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new C(1, 22050, 22050);
+  const b = await new Promise((ok, no) => { const q = oc.decodeAudioData(bytes, ok, no); if (q && q.catch) q.catch(no); });
+  const fwd = oc.createBuffer(1, b.length, b.sampleRate), rev = oc.createBuffer(1, b.length, b.sampleRate), m = fwd.getChannelData(0);
+  for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let n = 0; n < m.length; n++) m[n] += d[n] / b.numberOfChannels; }
+  rev.getChannelData(0).set(m); rev.getChannelData(0).reverse();
+  return { fwd, rev };
+})() }; SFXB.p.catch(() => { SFXB = null; }); } return SFXB.p; };
+let sfxCtx = null;
+function sfxStart() {
+  const me = sfx = { buf: null, pos: null, timer: 0 };
+  let ctx = actx;
+  try { if (ctx) wake(); else { ctx = sfxCtx || (sfxCtx = new (window.AudioContext || window.webkitAudioContext)()); ctx.resume(); } } catch (e) { return; }   // 要在手指按下的这一刻开，iPhone 才放得出声
+  sfxLoad(vi).then(b => { if (sfx === me) me.buf = b; }).catch(() => {});
+  const STEP = .05;
+  me.timer = setInterval(() => {
+    if (!me.buf || scrub === null) return;
+    const to = pvLocked() ? Math.min(scrub, PV_SEC) : scrub;
+    if (me.pos === null) { me.pos = to; return; }
+    const d = to - me.pos; if (Math.abs(d) < .03) return;
+    a.muted = true;   // 开始拖了才把原来的声音静掉
+    const back = d < 0, rate = Math.min(4, Math.max(.5, Math.abs(d) / STEP)), len = STEP * 1.3, span = len * rate, full = me.buf.fwd.duration;
+    if (Math.abs(d) > span) me.pos = to - Math.sign(d) * span;   // 拖得很远：跟到手指跟前
+    const src = ctx.createBufferSource(), g = ctx.createGain(), now = ctx.currentTime, vol = (gainN && gainN.gain.value) || 1;
+    src.buffer = back ? me.buf.rev : me.buf.fwd; src.playbackRate.value = rate;
+    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(vol, now + .012); g.gain.setValueAtTime(vol, now + len - .012); g.gain.linearRampToValueAtTime(0, now + len);
+    src.connect(g); g.connect(ctx === actx ? outN.input : ctx.destination);
+    src.start(now, Math.max(0, Math.min(full - .01, back ? full - me.pos : me.pos))); src.stop(now + len);
+    me.pos = to;
+  }, STEP * 1000);
+}
+function sfxStop() { if (!sfx) return; clearInterval(sfx.timer); sfx = null; setTimeout(() => { if (!sfx) a.muted = false; }, 80); }   // 晚一点放开，跳转完才出声
 const seek = t => { t = Math.min(dur(), Math.max(0, t));
   if (a.readyState < 1 && a.src) { pendSeek = t; if (a.networkState !== 2) try { a.load(); } catch (e) {} }
   a.currentTime = t; lastT = a.currentTime; lastAt = performance.now(); };
