@@ -11,8 +11,8 @@ window.cuVP = C => {
   const IP = ic('M8 5v14l11-7z'), IS = ic('M7 5h4v14H7zM13 5h4v14h-4z'), PL = ic('M12 5v14M5 12h14'), au = C.audio;
   // 每个字的起止时间按当前版本算；切版本只变时间，第几句第几个字不变
   const mk = () => { const off = C.off(), dur = C.dur() || 1; return C.lines.map((x, i) => {
-    const txt = String(x.x || '').trim(), nx = C.lines.slice(i + 1).find(y => y.t != null), t = x.t == null ? null : x.t + off, e = t == null ? null : Math.min(nx ? nx.t + off : dur, t + 12);
-    const tok = x.w && x.w.map(u => u[0]).join('') === x.x ? x.w.map(u => ({ x: u[0], s: t + u[1], e: t + u[1] + Math.max(.12, u[2]) })) : (txt.match(/[A-Za-z0-9'’\-]+\s*|\s+|[^\sA-Za-z0-9]/g) || []).map((c, j, a) => ({ x: c, s: t == null ? null : t + (e - t) * j / a.length, e: t == null ? null : t + (e - t) * (j + 1) / a.length }));
+    const src = String(x.x || '').split(' // ')[0], txt = src.trim(), nx = C.lines.slice(i + 1).find(y => y.t != null), t = x.t == null ? null : x.t + off, e = t == null ? null : Math.min(nx ? nx.t + off : dur, t + 12);
+    const tok = x.w && x.w.map(u => u[0]).join('') === src ? x.w.map(u => ({ x: u[0], s: t + u[1], e: t + u[1] + Math.max(.12, u[2]) })) : (txt.match(/[A-Za-z0-9'’\-]+\s*|\s+|[^\sA-Za-z0-9]/g) || []).map((c, j, a) => ({ x: c, s: t == null ? null : t + (e - t) * j / a.length, e: t == null ? null : t + (e - t) * (j + 1) / a.length }));
     return { txt, t, e, tok, w: !!x.w, hd: GAP.test(txt) || /^[\[【(（].*[\]】)）]$/.test(txt) };
   }); };
   let L = mk();

@@ -3525,10 +3525,14 @@ async function lyrInit(key) {
 // 段落（Verse / Hook / 歌手名）插在歌词里：每段标在它开始后的第一句前面，点段名 = 跳到这一段
 // 歌词里自己写了「削面」「Cam」这种歌手 / 段落名的一行：和上面的段名重复，藏起来
 const lyrSame = (n, x) => { const f = v => String(v || '').toLowerCase().replace(/[\s\[\]【】()（）:：]/g, ''); const a = f(n), b = f(x); return !!b && a.includes(b); };
+// 一行里「原文 // 翻译」：翻译小字放在原文下面，逐字高亮、引用、悬浮条都只用原文
+const lyrMain = x => String((x && x.x) || '').split(' // ')[0];
+const lyrTr = x => String((x && x.x) || '').split(' // ').slice(1).join(' // ');
 // 逐字歌词：x.w = [[字/词, 距这句开头的秒, 唱多久]]（本机对齐服务 DTW 给的）
 function lyrWordsHtml(x) {
-  if (!x.w || x.t == null || x.w.map(u => u[0]).join('') !== x.x) return esc(x.x);   // 没有逐字时间 / 歌词改过：整句显示
-  return x.w.map(u => `<span class="wd">${esc(u[0])}</span>`).join('');
+  const tr = lyrTr(x) ? `<small class="ltr">${esc(lyrTr(x))}</small>` : '';
+  if (!x.w || x.t == null || x.w.map(u => u[0]).join('') !== lyrMain(x)) return esc(lyrMain(x)) + tr;   // 没有逐字时间 / 歌词改过：整句显示
+  return x.w.map(u => `<span class="wd">${esc(u[0])}</span>`).join('') + tr;
 }
 function lyrRows(L) {
   const head = {}, off = lyrOff();
@@ -3552,7 +3556,7 @@ function lyrDraw() {
 // 悬浮条那一行：正在唱的歌词；前奏 / 间奏 / 没歌词时显示歌名 · 版本
 let miniTxt = null;
 function miniLine(force) {
-  const L = LYR && LYR.lines, x = L && lyrIdx >= 0 && L[lyrIdx] ? String(L[lyrIdx].x || '').trim() : '';
+  const L = LYR && LYR.lines, x = L && lyrIdx >= 0 && L[lyrIdx] ? lyrMain(L[lyrIdx]).trim() : '';
   const t = x && !/^[-–—·.。…\s]+$/.test(x) ? x : S.title + ' · ' + vname(cur);
   if (t === miniTxt && !force) return; miniTxt = t;
   // 有歌词：上面小字歌名 · 版本，下面大字正在唱的那句；没唱的时候（前奏 / 间奏）大字行显示「♪」
@@ -3560,13 +3564,13 @@ function miniLine(force) {
   $('#mt').textContent = S.title + ' · ' + vname(cur);
   [$('#mly'), $('#plyrT')].forEach(el => { el.textContent = has ? (ly ? t : '♪') : ''; el.classList.toggle('rest', !ly); el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); });
 }
-const curLine = () => { const L = LYR && LYR.lines, x = L && lyrIdx >= 0 && L[lyrIdx] ? String(L[lyrIdx].x || '').trim() : ''; return x && !/^[-–—·.。…\s]+$/.test(x) ? x : ''; };
+const curLine = () => { const L = LYR && LYR.lines, x = L && lyrIdx >= 0 && L[lyrIdx] ? lyrMain(L[lyrIdx]).trim() : ''; return x && !/^[-–—·.。…\s]+$/.test(x) ? x : ''; };
 // 点一句跳过去；「评论」对这一句写意见（全屏里点评论会先退出全屏）
 // 对这一句写评论：时间点锁在这句开头，引用这句歌词
 function lyrNote(x) {
   const t = Math.max(0, x.t + lyrOff());
   lyrFullClose(); { const pf = $('#plfs'); if (pf && pf._close) { if (!a.paused) a.pause(); pf._close(); } } seek(t); locked = Math.floor(t); lockedE = locked; ePin = false; $('#stamp').classList.add('locked'); endUi();
-  const q = '「' + x.x.slice(0, 30) + '」'; if (!txt.value.startsWith(q)) txt.value = q + ' ' + txt.value; txt.focus(); txt.setSelectionRange(txt.value.length, txt.value.length); grow(txt);
+  const q = '「' + lyrMain(x).slice(0, 30) + '」'; if (!txt.value.startsWith(q)) txt.value = q + ' ' + txt.value; txt.focus(); txt.setSelectionRange(txt.value.length, txt.value.length); grow(txt);
   txt.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 function lyrBind(el, L) {
@@ -3597,7 +3601,7 @@ function tuneOpen() {
   const el = document.createElement('div'); el.className = 'tune'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '修音模式');
   el.innerHTML = `<div class="tu-sheet"><header class="tu-hd"><div><b>修音模式</b><small>点一句单句循环，点字标出问题</small></div><button class="tu-x press" aria-label="关闭">${tuneIcon('M6 6l12 12M18 6L6 18')}</button></header>
     <div class="tu-loop" hidden><span></span><button class="press" data-a="unloop">停止循环</button></div>
-    <div class="tu-body">${L.map((x, i) => x.t == null || !x.w || x.w.map(u => u[0]).join('') !== x.x ? '' :
+    <div class="tu-body">${L.map((x, i) => x.t == null || !x.w || x.w.map(u => u[0]).join('') !== lyrMain(x) ? '' :
       `<div class="tu-ln" data-i="${i}"><button class="tu-no press" aria-label="循环第 ${i + 1} 句">${String(i + 1).padStart(2, '0')}</button><div class="tu-ws">${x.w.map((u, k) => `<button class="tu-w" data-k="${k}">${esc(u[0])}</button>`).join('')}</div></div>`).join('')}</div>
     <div class="tu-tray" hidden><div class="tu-sel"><span class="tu-q"></span><span class="tu-t"></span></div>
       <div class="tu-tags">${TUNE_TAGS.map(([n, d]) => `<button class="tu-tag press" data-g="${n}" aria-pressed="false">${tuneIcon(d)}<span>${n}</span></button>`).join('')}</div>
@@ -3748,7 +3752,7 @@ function lyrFullOld() {
   requestAnimationFrame(() => { f.classList.add('in'); lyrIdx = -2; });
   setTimeout(() => { if ($('#lyfs') === f) document.documentElement.classList.add('lyfs-done'); }, 380);   // 全屏铺满后把背后的页面藏起来，手机少合成一整页
 }
-const VPV = '20261220f';   // 改了 vp/vp.js 或 vp.css 就换
+const VPV = '20261224tr';   // 改了 vp/vp.js 或 vp.css 就换
 async function vpOpen(f, tell) {
   if (!f || f._vpl) return; f._vpl = true;   // f._vpl：正在装或已经装上
   if (!window.cuVP) try { await Promise.all([['link', { rel: 'stylesheet', href: '../vp/vp.css?v=' + VPV }], ['script', { src: '../vp/vp.js?v=' + VPV }]].map(([t, o]) => new Promise((ok, no) => { const n = Object.assign(document.createElement(t), o); n.onload = ok; n.onerror = no; document.head.appendChild(n); }))); } catch (e) { f._vpl = false; if (tell) hud('没打开，检查网络再试'); return; }
