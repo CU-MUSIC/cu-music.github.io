@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0e0e0f">
-<title>项目进度</title>
+<title>项目进度｜刀大厨 ChefDao</title>
 <link rel="icon" href="/chefdao/assets/dao-icon.svg" type="image/svg+xml">
 <link rel="icon" href="/chefdao/assets/dao-icon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/chefdao/assets/dao-icon-180.png">
@@ -92,7 +92,7 @@ function show(d) {
   const last = steps.length - 1, k = Math.max(0, Math.min(last, d.stage | 0)), t = d.times || [], key = steps[k], dt = d.dates || {};
   const mode = (d.plan || '').split(' · ')[0];
   $('song').textContent = (d.song ? '《' + d.song + '》' : '订单 #' + d.no) + (mode ? ' · ' + mode : '');
-  document.title = (d.song ? '《' + d.song + '》' : '项目') + '进度';
+  document.title = (d.song ? '《' + d.song + '》' : '项目') + '进度｜刀大厨 ChefDao';
   $('m').className = d.cancelled ? 'off' : '';
   $('due').textContent = '';
   if (d.cancelled) {

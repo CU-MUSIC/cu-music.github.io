@@ -3,7 +3,24 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-	<title>价格 · ChefDao</title>
+	<title>服务报价｜刀大厨 ChefDao</title>
+<meta name="description" content="混音、录音、人声制作与母带的价格。选好服务就能看到总价，录音可以直接选日期和时间。">
+<link rel="canonical" href="https://cumusic.work/chefdao/price/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CU MUSIC">
+<meta property="og:title" content="服务报价｜刀大厨 ChefDao">
+<meta property="og:description" content="混音、录音、人声制作与母带的价格。选好服务就能看到总价，录音可以直接选日期和时间。">
+<meta property="og:url" content="https://cumusic.work/chefdao/price/">
+<meta property="og:image" content="https://cumusic.work/chefdao/assets/og-chefdao.png?v=dao3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="刀大厨 ChefDao：混音、录音、人声制作">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="服务报价｜刀大厨 ChefDao">
+<meta name="twitter:description" content="混音、录音、人声制作与母带的价格。选好服务就能看到总价，录音可以直接选日期和时间。">
+<meta name="twitter:image" content="https://cumusic.work/chefdao/assets/og-chefdao.png?v=dao3">
+<link rel="image_src" href="https://cumusic.work/chefdao/assets/og-chefdao-square.png?v=dao3">
+<meta itemprop="image" content="https://cumusic.work/chefdao/assets/og-chefdao-square.png?v=dao3">
 <meta name="theme-color" content="#0a0a0b">
 <link rel="icon" href="/chefdao/assets/dao-icon.svg" type="image/svg+xml">
 <link rel="icon" href="/chefdao/assets/dao-icon-32.png" type="image/png" sizes="32x32">
@@ -1461,6 +1478,13 @@ body:not(.v-home) #chat-link{padding-left:0}
 html[lang^="en"] #home-big .card .nm{font-size:36px}html[lang^="ko"] #home-big .card .nm{font-size:44px}
 }
 @media(max-width:374px){html[lang^="en"] #home-big .card .nm{font-size:30px}}
+/* 首屏对比的另一种：左右排。总面积、内容和上下排一样，只换方向 */
+@media(max-width:699px){
+.ab-b #home-big{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-height:min(420px,calc(100vh - var(--hd) - 100vw*.24 - 68px))}.ab-b #home-big .card{padding:20px 10px}
+.ab-b #home-big .card .nm{font-size:44px}html[lang^="en"] .ab-b #home-big .card .nm{font-size:calc((100vw - 92px)/12)}html[lang^="ko"] .ab-b #home-big .card .nm{font-size:36px}
+.ab-b #home-big .card .ds{text-wrap:balance;min-height:3em}
+}
+
 /* 预约页手机：返回、标题、货币并成一行，内容早点出来 */
 @media(max-width:899px){
 .v-order .v-head{grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px;margin-bottom:24px}
@@ -1482,6 +1506,23 @@ html[lang^="en"] .v-order .hero h1{font-size:20px!important}
 @media(max-width:480px){[data-qstep="lane"] .qb-seg-btn .qb-seg-name{flex-direction:column;align-items:flex-start}[data-qstep="lane"] .qb-seg-btn .qb-seg-price{word-break:keep-all}}
 /* 币种最后一个字和下面卡片的右边对齐（按钮点击范围不变） */
 .v-order .v-set{margin-right:-18px}@media(max-width:374px){.v-order .v-set{margin-right:-14px}}
+
+/* 录音选时间 */
+.qb-rc-grid{gap:4px}.qb-rc-d{justify-content:flex-end;gap:2px;padding:2px 0}.qb-rc-m{min-height:0;line-height:1.2;font-weight:500;letter-spacing:0;color:var(--text-dim)}
+.qb-rc-n{min-width:0;width:min(44px,100%);height:auto;aspect-ratio:1;padding:0;border-radius:50%;font-size:17px}.qb-rc-wd{font-weight:500;color:var(--text-dim)}
+.qb-rc-d.sun:not(.sel) .qb-rc-n{box-shadow:none;color:var(--text-dim)}.qb-rc-d.off{color:rgba(var(--ink),.24)}
+.qb-rc-d.sel .qb-rc-n,button.qb-rc-d.sel:hover .qb-rc-n{background:var(--cta-bg);color:var(--cta-fg)}.qb-rc-d.sel .qb-rc-m{color:var(--text-primary)}
+.qb-rc-sum.rt-h{min-height:1.7em;margin:20px 0 10px;font-size:16px;line-height:1.7;font-weight:500;color:var(--text-secondary)}.qb-rc-sum.rt-h.on{color:var(--text-primary)}
+.rt{display:grid;grid-template-columns:repeat(25,minmax(0,1fr))}.rt.in{animation:qbRise .4s var(--ease) 1}
+.rt-t{position:relative;min-width:0;height:60px;padding:0;border:0;border-radius:0;background:rgba(var(--ink),.07);color:var(--text-primary);font:500 16px/1 var(--font);font-variant-numeric:tabular-nums;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+.rt-t i{font-style:normal}.rt-t span{position:relative}
+.rt-t:first-child{border-radius:18px 0 0 18px}.rt-t:last-child{border-radius:0 18px 18px 0}
+.rt-t.busy,.rt-t.no{color:rgba(var(--ink),.28);cursor:default}.rt-t.busy span{text-decoration:line-through}
+.rt-t.on{background:rgba(var(--ink),.24)}.rt-t.a,.rt-t.z{background:var(--cta-bg);color:var(--cta-fg);font-weight:700}.rt-t.a{border-radius:18px 0 0 18px}.rt-t.z{border-radius:0 18px 18px 0}
+@media(hover:hover){.rt-t:not(:disabled):not(.on):hover{background:rgba(var(--ink),.2)}}
+@media(min-width:721px){.rt-t i{display:none}.rt-t.hf span{display:none}.rt-t.hf::before{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;border-radius:50%;background:currentColor;opacity:.45}.rt-t:not(:disabled):hover::after{content:attr(aria-label);position:absolute;z-index:2;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);padding:6px 10px;border-radius:10px;background:var(--cta-bg);color:var(--cta-fg);font-weight:600;pointer-events:none}}
+@media(max-width:720px){.rt{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:6px}.rt-t{height:48px}.rt-t:nth-child(5n+1){border-radius:16px 0 0 16px}.rt-t:nth-child(5n){border-radius:0 16px 16px 0}.rt-t.a:nth-child(5n),.rt-t.z:nth-child(5n+1){border-radius:16px}}
+@media(max-width:374px){.qb-rc-n{min-width:0;height:auto}.rt-t{font-size:15px}}
 </style>
 </head>
 <body>
@@ -7089,7 +7130,9 @@ function vCatalog() {
 	var bk = document.getElementById("svc-booking"); if (bk) bk.classList.add("in");
 }
 // ── 页面标题、入口卡、顶栏文字 ──
+var V_TITLE = {"zh": "服务报价｜刀大厨 ChefDao", "en": "Pricing | ChefDao", "ko": "가격 안내 | ChefDao"};
 function vHead() {
+	document.title = V_TITLE[currentLang] || V_TITLE.zh;
 	var t = vt(), T = I18N[currentLang], rec = vKind === "rec", i;
 	document.getElementById("hero-title").textContent = vNow === "home" ? t.home : vNow === "order" ? T[rec ? "bookRec" : "bookMix"].replace(/\s*→$/, "") : t[vNow];
 	document.getElementById("back-link").setAttribute("aria-label", t.back);
@@ -7111,7 +7154,25 @@ function vEnter() {
 	if (document.readyState === "complete") go(); else window.addEventListener("load", go);
 	setTimeout(go, 900);
 }
+// 首屏排法对比（12-24 起，只在手机）：a 上下排，b 左右排，一人一半，同一台设备一直看同一种。
+// 看到首页记 ab1:a / ab1:b，第一次点卡片记 go:rec / go:mix（隔了几秒），跟着原来的停留统计一起上报。?ab=a / ?ab=b 只用来预览，不计入
+if (navigator.webdriver && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) qbs.off = true; // 自动检查不算访问
+var vAb = (function () {
+	var f = (location.search.match(/[?&]ab=([ab])\b/) || [])[1], v = f || (qbs.off ? "a" : qbLsGet("cd_ab1"));
+	if (v !== "a" && v !== "b") { v = Math.random() < .5 ? "a" : "b"; qbLsSet("cd_ab1", v); }
+	document.body.classList.toggle("ab-b", v === "b");
+	return { v: v, on: !f, t: 0, go: false };
+})();
+function vAbSeen() {
+	if (vAb.t || !vAb.on || !matchMedia("(max-width:699px)").matches) return;
+	vAb.t = Date.now(); qbTrace.dw["ab1:" + vAb.v] = 1; qbs.dirty = true;
+}
+function vAbGo(kind) {
+	if (!vAb.t || vAb.go || vNow !== "home") return;
+	vAb.go = true; qbTrace.dw["go:" + kind] = Math.max(1, Math.round((Date.now() - vAb.t) / 1000)); qbStatHit("abgo");
+}
 function vShow(v, kind, id) {
+	if (v === "home") vAbSeen();
 	var was = vNow, C = document.body.classList;
 	if (was === "home" && v !== "home") vHomeY = window.scrollY;
 	if (was === "order" && v !== "order") vStep = [vKind, qbFocus, qbState.mode]; // 记住走到哪一步，回来接着选
@@ -7148,8 +7209,85 @@ function vState(kind, back) {
 	else { if (!back) qbState.rec = null; if (qbState.mode === "rec") qbState.mode = "vocal"; }
 	qbFocus = kind === "rec" ? "rec" : "mode"; qbFocusShown = null; qbFocusDir = 1;
 }
+// ===== 录音选时间：月份字不顶数字；选好日期后只显示那一天，点开始、再点结束，半小时一档 =====
+// 每个格子是一个时间点（10:00 … 22:00），格子之间才是时段。REC_BUSY 里存的是忙的半小时段起点（10、10.5…）
+var vRecEnd = false; // 已点开始、等着点结束
+function vHalf(b) { var o = {}; for (var k in b) o[k] = b[k] === "all" ? "all" : b[k].reduce(function (a, h) { a.push(h, h + 0.5); return a; }, []); return o; }
+qbRecBusyLoad = function () {
+	if (qbRecBusyAsked) return; qbRecBusyAsked = true;
+	fetch(QBS_API + "/recbusy", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+		if (!j || !j.ok || !j.b) return;
+		REC_BUSY = j.h || vHalf(j.b);
+		var rc = qbState.rec; if (!rc) return;
+		if (rc.d && !qbRecDayOk(rc.d)) { rc.d = null; rc.t = null; }
+		else if (rc.t != null && !qbRecSlotOk(rc.t, rc.h)) rc.t = null;
+		renderQuoteBuilder();
+	}).catch(function () {});
+};
+qbRecSlotOk = function (t, h, iso) {
+	if (!(typeof t === "number" && t >= REC_OPEN && t + h <= REC_CLOSE && t * 2 % 1 === 0)) return false;
+	iso = iso || (qbState.rec && qbState.rec.d);
+	if (qbIsOwner()) return true;
+	for (var k = t; k < t + h; k += 0.5) if (qbRecHourBusy(iso, k)) return false;
+	return true;
+};
+qbRecNear = function (iso, h, t) {
+	var best = null;
+	for (var c = REC_OPEN; c + h <= REC_CLOSE; c += 0.5) if (qbRecSlotOk(c, h, iso) && (best == null || Math.abs(c - t) < Math.abs(best - t))) best = c;
+	return best;
+};
+// 点到 t 能不能当结束：离开始 2–8 小时，中间没有不可约的时段
+function vRecEndOk(rs, t) { return rs.t != null && t - rs.t >= 2 && t - rs.t <= 8 && qbRecSlotOk(rs.t, t - rs.t, rs.d); }
+var vRecDay0 = qbRecDay;
+qbRecDay = function (iso) { if (qbState.rec && qbState.rec.d !== iso) vRecEnd = false; vRecDay0(iso); };
+qbRecTime = function (t) {
+	var rs = qbState.rec; if (!rs || !rs.d) return;
+	var end = vRecEnd && vRecEndOk(rs, t);
+	if (end) { rs.h = t - rs.t; vRecEnd = false; }
+	else {
+		if (!qbRecSlotOk(t, 2)) return;
+		// 从点的时间开始，保留原来选的时长；放不下就缩到放得下的最长
+		while (rs.h > 2 && !qbRecSlotOk(t, rs.h)) rs.h -= 0.5;
+		rs.t = t; vRecEnd = true;
+	}
+	qbRecAnim = "when"; renderQuoteBuilder(); qbRecAnim = "";
+	qbRecReveal(end && document.querySelector(".qbf-nav .qb-cta") ? ".qbf-nav .qb-cta" : ".qb-rc-sum");
+};
+qbRecWhenHtml = function (q, rs) {
+	qbRecBusyLoad();
+	var L = { zh: ["点开始时间", "再点结束时间"], en: ["Tap a start time", "Then tap an end time"], ko: ["시작 시간을 선택하세요", "종료 시간을 선택하세요"] }[currentLang] || ["Tap a start time", "Then tap an end time"];
+	var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], today = new Date(); today.setHours(0, 0, 0, 0);
+	var start = new Date(today); start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+	var html = '<div class="qb-perhead" style="margin:18px 0 8px">' + q.recWhenLabel + ' · ' + q.recWhenTz + '</div><div class="qb-rc"><div class="qb-rc-grid">';
+	for (var w = 0; w < 7; w++) html += '<span class="qb-rc-wd' + (w === 6 ? ' off' : '') + '">' + q.recWd[w] + '</span>';
+	for (var i = 0; i < REC_WEEKS * 7; i++) {
+		var d = new Date(start); d.setDate(start.getDate() + i);
+		var iso = qbRecIso(d), ok = qbRecDayOk(iso), num = d.getDate(), m = d.getMonth(), sel = rs.d === iso;
+		var cls = "qb-rc-d" + (ok ? "" : " off") + (ok && d.getDay() === 0 ? " sun" : "") + (+d === +today ? " today" : "") + (sel ? " sel" : "");
+		var inner = (i === 0 || num === 1 ? '<span class="qb-rc-m">' + (currentLang === "en" ? MON[m] : (m + 1) + (currentLang === "ko" ? "월" : "月")) + '</span>' : '') + '<span class="qb-rc-n">' + num + '</span>';
+		html += ok ? '<button type="button" class="' + cls + '"' + (sel ? ' aria-pressed="true"' : '') + ' onclick="qbRecDay(\'' + iso + '\')">' + inner + '</button>' : '<span class="' + cls + '">' + inner + '</span>';
+	}
+	html += '</div>';
+	// 一行字：先提示，选好就变成结果，位置不动
+	var when = qbRecWhenText(q, rs);
+	html += '<div class="qb-rc-sum rt-h' + (when ? " on" : "") + (qbRecAnim === "when" ? " in" : "") + '">' + (when ? (vRecEnd ? when + ' · ' + L[1] : '✓ ' + when + ' · ' + (qbRecSun(rs) ? q.recSunTag : q.recWhenOk)) : rs.d ? L[0] : q.recWhenPick) + '</div>';
+	if (rs.d) {
+		var own = qbIsOwner(), a = rs.t, z = a == null ? null : a + rs.h;
+		html += '<div class="rt' + (qbRecAnim === "slots" ? " in" : "") + '">';
+		for (var t = REC_OPEN; t <= REC_CLOSE; t += 0.5) {
+			var on = a != null && t >= a && t <= z, edge = t === a || t === z;
+			var busy = !on && t < REC_CLOSE && qbRecHourBusy(rs.d, t);
+			var can = own ? t < REC_CLOSE || vRecEnd && vRecEndOk(rs, t) : qbRecSlotOk(t, 2, rs.d) || vRecEnd && vRecEndOk(rs, t);
+			html += '<button type="button" class="rt-t' + (t % 1 ? " hf" : "") + (on ? " on" : "") + (edge ? t === a ? " a" : " z" : "") + (busy ? " busy" : "") + (can || on ? "" : " no") + '"' + (can || on ? ' onclick="qbRecTime(' + t + ')"' : ' disabled')
+				+ ' aria-label="' + qbRecHm(t) + '"' + (on ? ' aria-pressed="true"' : '') + '><span>' + Math.floor(t) + '<i>:' + (t % 1 ? "30" : "00") + '</i></span></button>';
+		}
+		html += '</div>';
+	}
+	html += rs.d && qbRecSun(rs) ? '<div class="qb-rc-sunnote">' + q.recSunPick + '</div>' : '';
+	return html + '</div>';
+};
 bookGo = function (kind) {
-	kind = kind === "rec" ? "rec" : "mix";
+	kind = kind === "rec" ? "rec" : "mix"; vAbGo(kind);
 	if (!qbEdit) vPush(vUrl(kind));
 	vState(kind); vShow("order", kind); renderQuoteBuilder();
 };
@@ -7290,6 +7428,7 @@ var _vRecReveal=qbRecReveal;
 qbRecReveal=function(sel){
 	var bar=document.querySelector(".qbf-nav.v-bar");
 	if(String(sel).indexOf(".qbf-nav")===0&&bar&&getComputedStyle(bar).position==="fixed") sel=".qb-rc-sum";
+	if(sel===".qb-rc-sum") sel=".rt"; // 结果行在时间格上面，露出整条时间格
 	return _vRecReveal(sel);
 };
 
