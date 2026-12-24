@@ -382,7 +382,7 @@ body.dzon .dzb{background:var(--fill-3)}
   // 上传：按需加载 upload.js（和看板同一份），进度写在这首歌的提交栏里；传的时候不让关弹层、不自动刷新
   /* 压缩包出 Demo：解压 → Auto Level → 混音 → 新建项目上传（算法 /chefdao/preset/engine.js，流程 demo.js） */
   const lib = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => no(new Error('组件没加载出来，换个网络再试')); document.head.appendChild(sc); });
-  const needDemo = async () => { if (!window.AL) await lib('/chefdao/preset/engine.js?v=20261225a'); if (!window.cuDemo) await lib('demo.js?v=20261224b'); };
+  const needDemo = async () => { if (!window.AL) await lib('/chefdao/preset/engine.js?v=20261225a'); if (!window.cuDemo) await lib('demo.js?v=20261225a'); };
   async function demoOpen(file, client) {
     if (UPING) return;
     try { await needDemo(); } catch (e) { alert(e.message); return; }

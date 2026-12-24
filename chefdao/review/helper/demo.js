@@ -41,6 +41,9 @@ async function open(file, client) {
   let top = 0; while (dirs[0][top] != null && dirs.every(d => d[top] === dirs[0][top])) top++;   // 所有文件共有的外层文件夹不算
   const tracks = list.map((x, i) => { const dir = dirs[i].slice(top).join('/'); return { name: x.file.name, path: x.path, dir, role: AL.guess(x.file.name), file: x.file, skip: REF.test(dir + '/' + x.file.name.replace(/\.[^.]+$/, '')) }; });
   if (tracks.every(t => t.skip)) tracks.forEach(t => { t.skip = false; });
+  // 有成对的左右伴奏时，其他伴奏（多半是同一段的另一份）默认不勾，列表里可以自己勾回来
+  const pairs = lrPairs(tracks).flat();
+  if (pairs.length) tracks.forEach(t => { if (t.role === 'INST' && !pairs.includes(t)) t.skip = true; });
   return { title: titleOf(file.name) || '未命名', client: client || null, tracks };
 }
 const REF = /(^|[^a-z])(demo|ref|refs|reference|rough|guide)([^a-z]|$)|参考|小样|原曲|原唱|成品|试听|导唱/i;
@@ -105,8 +108,22 @@ function wavePath(pk, max) {
   return d;
 }
 
+// 左右分开导出的伴奏（beat.L + beat.R）：名字只差左右后缀、各只有一条才算一对
+function lrPairs(list) {
+  const m = new Map();
+  for (const t of list) {
+    if (t.role !== 'INST' || t.skip) continue;
+    const x = /^(.+?)(?:[\s._\-(]+(l|r|left|right)|[\s._\-(]*(左|右))\)?(\.[^.]+)$/i.exec(t.name); if (!x) continue;
+    const key = [t.dir || '', x[1].toLowerCase(), x[4].toLowerCase()].join('/'), side = /^(l|left|左)$/i.test(x[2] || x[3]) ? 'L' : 'R';
+    const g = m.get(key) || m.set(key, { L: [], R: [] }).get(key); g[side].push(t);
+  }
+  return [...m.values()].filter(g => g.L.length === 1 && g.R.length === 1).map(g => [g.L[0], g.R[0]]);
+}
+
 async function run(z, o) {
   const AL = window.AL, step = o.step || (() => {}), bar = o.bar || (() => {}), use = z.tracks.filter(t => t.role && !t.skip);
+  // 成对的左右伴奏合成一条立体声：同一个增益，左在左、右在右
+  for (const [l, r] of lrPairs(use)) { use[use.indexOf(l)] = { role: 'INST', name: l.name + ' + ' + r.name, file: l.file, right: r }; use.splice(use.indexOf(r), 1); }
   if (!use.length) throw new Error('没有可用的分轨');
   if (!use.some(t => t.role !== 'INST')) throw new Error('只有伴奏，没有人声');
   // 1) 逐条：读 → 假立体声转单声道 → Auto Level（LV / BV -23、INST -20，和 Auto Level 页一样）
@@ -116,6 +133,11 @@ async function run(z, o) {
     step(`平衡 ${i + 1} / ${use.length} · ${t.role} · ${t.name}`); bar(.02 + f0 * .5);
     let au;
     try { au = await AL.decode(t.file); } catch (e) { throw new Error('读不了「' + t.name + '」，请导出 WAV'); }
+    if (t.right) {
+      let b; try { b = await AL.decode(t.right.file); } catch (e) { throw new Error('读不了「' + t.right.name + '」，请导出 WAV'); }
+      if (b.sr !== au.sr) use.splice(i + 1, 0, t.right);
+      else { const n = Math.max(au.n, b.n), side = d => { if (d.length === n) return d; const x = new Float32Array(n); x.set(d); return x; }; au = { sr: au.sr, ch: 2, n, data: [side(au.data[0]), side(b.data[b.ch - 1])] }; }
+    }
     AL.monoize(au);
     loudSecs(au.data, au.sr).forEach((v, s) => { if (v) heard[s] = 1; });
     let r; try { r = await AL.level(au, t.role, f => bar(.02 + (f0 + (f1 - f0) * f) * .5)); }
