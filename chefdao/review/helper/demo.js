@@ -85,18 +85,39 @@ async function vocalChain(data, sr) {
   return out;
 }
 
+// 按秒看有没有声音（峰值高于 -50 dBFS）
+function loudSecs(chs, sr) {
+  const n = chs[0].length, r = [];
+  for (let s = 0; s * sr < n; s++) { let on = 0; for (const d of chs) { for (let i = s * sr, e = Math.min(n, i + sr); i < e; i += 2) if (d[i] > .0032 || d[i] < -.0032) { on = 1; break; } if (on) break; } r.push(on); }
+  return r;
+}
+
+// 列表里的波形：逐条解码只留 160 个峰值点，不占内存
+async function shape(file) {
+  const au = await window.AL.decode(file), N = 160, pk = [];
+  let max = 0;
+  for (let i = 0; i < N; i++) { const a = Math.floor(i * au.n / N), b = Math.floor((i + 1) * au.n / N); let p = 0; for (const d of au.data) for (let j = a; j < b; j += 2) { const v = d[j] < 0 ? -d[j] : d[j]; if (v > p) p = v; } pk.push(p); if (p > max) max = p; }
+  return { pk, max, dur: au.n / au.sr, bad: au.bad || 0 };
+}
+function wavePath(pk, max) {
+  let d = '';
+  for (let i = 0; i < pk.length; i++) { const h = max ? Math.max(.6, Math.sqrt(pk[i] / max) * 15) : .6; d += `M${i + .5} ${(16 - h).toFixed(1)}V${(16 + h).toFixed(1)}`; }
+  return d;
+}
+
 async function run(z, o) {
   const AL = window.AL, step = o.step || (() => {}), bar = o.bar || (() => {}), use = z.tracks.filter(t => t.role && !t.skip);
   if (!use.length) throw new Error('没有可用的分轨');
   if (!use.some(t => t.role !== 'INST')) throw new Error('只有伴奏，没有人声');
   // 1) 逐条：读 → 假立体声转单声道 → Auto Level（LV / BV -23、INST -20，和 Auto Level 页一样）
-  const done = [];
+  const done = [], heard = [];   // heard：原始分轨里哪些秒有声音，混完对一遍，防止出一个没声音的成品
   for (let i = 0; i < use.length; i++) {
     const t = use[i], f0 = i / use.length, f1 = (i + 1) / use.length;
     step(`平衡 ${i + 1} / ${use.length} · ${t.role} · ${t.name}`); bar(.02 + f0 * .5);
     let au;
     try { au = await AL.decode(t.file); } catch (e) { throw new Error('读不了「' + t.name + '」，请导出 WAV'); }
     AL.monoize(au);
+    loudSecs(au.data, au.sr).forEach((v, s) => { if (v) heard[s] = 1; });
     let r; try { r = await AL.level(au, t.role, f => bar(.02 + (f0 + (f1 - f0) * f) * .5)); }
     catch (e) { if (e.message === 'silent') { continue; } throw e; }   // 整轨没声音：跳过
     if (t.role !== 'INST') { step(`人声链（低切 80Hz / 高频 +3dB / 压缩）${i + 1} / ${use.length}`); r.data = await vocalChain(r.data, au.sr); }
@@ -136,6 +157,9 @@ async function run(z, o) {
       for (let i = 0; i < N; i++) { const g = Math.min(sm[i], need[i]); L[i] *= g; R[i] *= g; }
     }
   }
+  const out = loudSecs([L, R], sr); let want = 0, have = 0;
+  heard.forEach((v, s) => { if (v) { want++; if (out[s]) have++; } });
+  if (!want || have < want * .8) throw new Error('混出来的 Demo 大部分没声音，没有上传。把波形不对的那条取消勾选，或让对方重新导出 WAV');
   const md = new Date(), stamp = String(md.getMonth() + 1).padStart(2, '0') + String(md.getDate()).padStart(2, '0');
   const demo = new File([wav32(L, R, sr)], `${z.title} Demo @ChefDao_V1_${stamp}.wav`, { type: 'audio/wav' });   // 文件名里的 Demo 让版本自动归到「Demo」
   // 5) 上传：助理 = 占位建歌 → 提交时才建项目（共享给他自己）；你自己（owner）= 第一版直接按标题新建，项目建好后共享给助理由调用方做
@@ -185,6 +209,8 @@ function css() {
 .cdm-u i{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(236,234,230,.3) inset;display:flex;align-items:center;justify-content:center;transition:background .2s,box-shadow .2s}
 .cdm-u i::after{content:"";width:5px;height:9px;margin-top:-2px;border:solid #121213;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .2s}
 .cdm-u[aria-checked="true"] i{background:#ebe9e5;box-shadow:none}.cdm-u[aria-checked="true"] i::after{transform:rotate(45deg) scale(1)}
+.cdm-w{grid-column:1/-1;min-width:0}.cdm-w svg{display:block;height:34px;width:100%;opacity:0;transition:opacity .35s,width .35s}.cdm-w path{stroke:#ebe9e5;stroke-width:.7;fill:none}
+.cdm-w small{display:block;font-size:12px;color:#8a8884;font-variant-numeric:tabular-nums}.cdm-w.on svg{opacity:.75}.cdm-w.warn small{color:#e8c98a}.cdm-r.off .cdm-w.on svg{opacity:.25}
 .cdm-r.off{background:rgba(236,234,230,.025)}.cdm-r.off .cdm-u span{opacity:.45}
 .cdm-r .cdm-role{min-width:58px;padding:5px 10px;border-radius:999px;background:rgba(236,234,230,.14);font-size:13px;font-weight:600;transition:opacity .25s,background .2s}
 .cdm-r .cdm-role.q{background:rgba(232,201,138,.18);color:#e8c98a}.cdm-r .cdm-role:disabled{opacity:0;pointer-events:none}
@@ -213,7 +239,7 @@ function ui(o) {
     let z; try { z = await open(f, cl); } catch (e) { return fail(e.message || '读不了这个压缩包'); }
     // 总是先停在这张列表：勾掉参考 / 小样，点右边标签改角色，再点「出 Demo」
     B.innerHTML = `<div><div class="cdm-t">${esc(z.title)}</div><div class="cdm-d">${z.tracks.length} 个音频 · 项目名用压缩包名${z.client ? ' · 客户 demo：' + esc(z.client.name) : ' · 没带客户 demo，只出干声 demo'}</div></div>
-      <div class="cdm-rows">${z.tracks.map((t, i) => `<div class="cdm-r" data-i="${i}" style="animation-delay:${Math.min(i, 12) * 30}ms"><button class="cdm-u" role="checkbox"><i></i><span>${esc(t.name)}${t.dir ? `<small>${esc(t.dir)}</small>` : ''}</span></button><button class="cdm-role"></button></div>`).join('')}</div>
+      <div class="cdm-rows">${z.tracks.map((t, i) => `<div class="cdm-r" data-i="${i}" style="animation-delay:${Math.min(i, 12) * 30}ms"><button class="cdm-u" role="checkbox"><i></i><span>${esc(t.name)}${t.dir ? `<small>${esc(t.dir)}</small>` : ''}</span></button><button class="cdm-role"></button><div class="cdm-w"><svg viewBox="0 0 160 32" preserveAspectRatio="none" aria-hidden="true"><path/></svg><small>读取中…</small></div></div>`).join('')}</div>
       <div class="cdm-d" id="cH"></div><button class="cdm-go" id="cG"></button>`;
     const sync = () => {
       B.querySelectorAll('.cdm-r').forEach(r => { const t = z.tracks[+r.dataset.i], u = r.querySelector('.cdm-u'), ro = r.querySelector('.cdm-role');
@@ -226,6 +252,20 @@ function ui(o) {
       r.querySelector('.cdm-u').onclick = () => { t.skip = !t.skip; sync(); };
       r.querySelector('.cdm-role').onclick = () => { t.role = t.role === 'LV' ? 'BV' : t.role === 'BV' ? 'INST' : 'LV'; sync(); }; });
     $e('#cG').onclick = go;
+    (async () => {   // 波形一条条画出来；开始出 Demo 或关掉弹层就停
+      const got = [];
+      for (let i = 0; i < z.tracks.length && el.isConnected && !busy; i++) {
+        const row = B.querySelector(`.cdm-r[data-i="${i}"]`); if (!row) return;
+        let w; try { w = await shape(z.tracks[i].file); } catch (e) { row.querySelector('.cdm-w small').textContent = '读不了，请导出 WAV'; continue; }
+        got.push({ row, w });
+        const long = Math.max(...got.map(g => g.w.dur)), silent = w.max < .0032, sec = Math.round(w.dur);
+        row.querySelector('path').setAttribute('d', wavePath(w.pk, silent ? 0 : w.max));
+        row.querySelector('.cdm-w small').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}${silent ? ' · 没有声音' : ''}${w.bad ? ' · 有坏数据，已清掉' : ''}`;
+        row.querySelector('.cdm-w').classList.add('on'); row.querySelector('.cdm-w').classList.toggle('warn', silent || !!w.bad);
+        got.forEach(g => { g.row.querySelector('svg').style.width = Math.max(4, g.w.dur / long * 100) + '%'; });   // 长短按同一把尺子
+        await window.AL.tick();
+      }
+    })();
     async function go() {
       busyF(true); B.innerHTML = `<div class="cdm-t">${esc(z.title)}</div><div class="cdm-d" id="cT">准备中…</div><div class="cdm-bar"><b id="cBar"></b></div><div class="cdm-d">别关页面，约 1–2 分钟</div>`;
       try { const r = await run(z, { api: o.api, tok: o.tok, key: o.key, owner: !!o.owner, step: t => { const x = $e('#cT'); if (x) x.textContent = t; }, bar: p => { const x = $e('#cBar'); if (x) x.style.width = Math.round(p * 100) + '%'; } });

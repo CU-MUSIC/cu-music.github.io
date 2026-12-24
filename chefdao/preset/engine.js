@@ -178,6 +178,13 @@ function parseHeader(buf, size) {
   }
   return null;
 }
+// 坏采样点（非数值 / 离谱的大数）清成 0：滤波器只要吃到一个，后面整段都会变成静音
+function clean(au) {
+  let bad = 0;
+  for (const d of au.data) for (let i = 0; i < d.length; i++) if (!(d[i] > -16 && d[i] < 16)) { d[i] = 0; bad++; }
+  au.bad = bad; return au;
+}
+
 async function decode(file) {
   const head = await file.slice(0, 1 << 16).arrayBuffer(), h = parseHeader(head, file.size);
   if (h && (h.kind === 'wav' ? (h.tag === 1 || h.tag === 3) : (h.comp === 'NONE' || h.comp === 'sowt'))) {
@@ -194,14 +201,14 @@ async function decode(file) {
       else throw new Error('fmt');
       data[c][i] = x;
     }
-    return { sr: h.sr, ch, n, data };
+    return clean({ sr: h.sr, ch, n, data });
   }
   // 其他格式：浏览器解码（会按浏览器采样率重采样）
   const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) throw new Error('fmt');
   const ctx = new Ctx();
   try {
     const ab = await ctx.decodeAudioData(await file.arrayBuffer());
-    return { sr: ab.sampleRate, ch: ab.numberOfChannels, n: ab.length, data: Array.from({ length: ab.numberOfChannels }, (_, i) => ab.getChannelData(i)) };
+    return clean({ sr: ab.sampleRate, ch: ab.numberOfChannels, n: ab.length, data: Array.from({ length: ab.numberOfChannels }, (_, i) => ab.getChannelData(i)) });
   } catch { throw new Error('fmt'); } finally { ctx.close?.(); }
 }
 
