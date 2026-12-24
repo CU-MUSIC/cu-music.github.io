@@ -809,7 +809,10 @@ const N = P.length;
 const dur = () => (isFinite(a.duration) && a.duration) || cur.duration;
 let hover = null, t0 = 0, lastT = 0, lastAt = 0, started = false;
 const ease = x => 1 - Math.pow(1 - x, 3);
+let scrub = null;                        // 正在拖播放条时，手指所在的时间；松手才真的跳过去
+const scrubEnd = keep => { const t = scrub; scrub = null; curTime.at = 0; if (keep && t !== null) seek(t); };
 function curTime() {                     // 播放时用时钟插值，播放头不跳
+  if (scrub !== null) return scrub;
   // 平滑时钟：自己按真实时间往前走，再慢慢贴近 currentTime（它更新得粗，直接用会一顿一顿、甚至往回跳）；差太多（拖动 / 跳转）直接对齐
   const t = a.currentTime, now = performance.now();
   if (a.paused || a.seeking || !curTime.at) { curTime.e = t; curTime.at = now; return t; }
@@ -951,6 +954,7 @@ function draw(now) {
 const frac = e => { const r = cv.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); };
 // iPhone Safari 不理会 preload：刚载入时还没读出时长（readyState 0），这时设 currentTime 会被丢掉、从头放。先记下来，读出时长后再跳
 let pendSeek = null;
+const scrubTo = t => { scrub = Math.min(dur(), Math.max(0, t)); };   // 拖动中只挪播放头，不碰声音（每动一下就跳一次会发出碎响、发卡）
 const seek = t => { t = Math.min(dur(), Math.max(0, t));
   if (a.readyState < 1 && a.src) { pendSeek = t; if (a.networkState !== 2) try { a.load(); } catch (e) {} }
   a.currentTime = t; lastT = a.currentTime; lastAt = performance.now(); };
@@ -983,7 +987,7 @@ setInterval(() => {
   loopPrev = a.currentTime;
 }, 40);
 let drag = false;
-cv.addEventListener('pointerdown', e => { drag = true; cv.setPointerCapture(e.pointerId); seek(snapT(frac(e) * dur())); });
+cv.addEventListener('pointerdown', e => { drag = true; cv.setPointerCapture(e.pointerId); scrubTo(snapT(frac(e) * dur())); });
 box.addEventListener('pointermove', e => {
   hover = frac(e); box.classList.add('hov');
   const tip = box.querySelector('.tip'), w = cv.clientWidth;
@@ -991,11 +995,11 @@ box.addEventListener('pointermove', e => {
   tip.textContent = near ? fmt(near.t) + ' · ' + (near.m.length > 16 ? near.m.slice(0, 16) + '…' : near.m) : fmt(hover * dur()) + (BPM ? ' · 第 ' + barNo(hover * dur()) + ' 小节' : '');
   tip.classList.toggle('note', !!near);
   tip.style.left = Math.min(w - tip.offsetWidth / 2, Math.max(tip.offsetWidth / 2, hover * w)) + 'px';
-  if (drag) seek(snapT(hover * dur()));
+  if (drag) scrubTo(snapT(hover * dur()));
 });
 const unhover = () => { hover = null; box.classList.remove('hov'); };
-cv.addEventListener('pointerup', e => { drag = false; if (e.pointerType !== 'mouse') unhover(); });
-cv.addEventListener('pointercancel', () => { drag = false; unhover(); });
+cv.addEventListener('pointerup', e => { drag = false; scrubEnd(true); if (e.pointerType !== 'mouse') unhover(); });
+cv.addEventListener('pointercancel', () => { drag = false; scrubEnd(false); unhover(); });
 box.addEventListener('pointerleave', () => { if (!drag) unhover(); });
 
 const toggle = () => { if ($('#play').disabled) return; a.paused ? a.play() : a.pause(); };
@@ -1627,10 +1631,11 @@ $('#cta').onclick = async () => {
 $('#mpp').onclick = toggle;
 const mbar = $('#mbar');
 let mdrag = false;
-const mseek = e => { const r = mbar.getBoundingClientRect(); seek(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * dur()); };
+const mseek = e => { const r = mbar.getBoundingClientRect(); scrubTo(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * dur()); };
 mbar.addEventListener('pointerdown', e => { mdrag = true; mbar.setPointerCapture(e.pointerId); mseek(e); });
 mbar.addEventListener('pointermove', e => { if (mdrag) mseek(e); });
-mbar.addEventListener('pointerup', () => mdrag = false);
+mbar.addEventListener('pointerup', () => { mdrag = false; scrubEnd(true); });
+mbar.addEventListener('pointercancel', () => { mdrag = false; scrubEnd(false); });
 // 底部悬浮条：有歌词时一直在，显示正在唱的那句，点一下进全屏歌词；没歌词时照旧（波形滚出屏幕才出现）
 let waveOut = false;
 const miniHasLyr = () => !!(LYR && LYR.lines && LYR.lines.some(x => x.t != null));
@@ -3731,8 +3736,8 @@ function playFull() {
   const wv = f.querySelector('.pwv'), c = wv.querySelector('canvas'), g = c.getContext('2d'), PPS = 12;
   let dg = null;
   wv.addEventListener('pointerdown', e => { dg = { x: e.clientX, t: curTime(), moved: false }; wv.setPointerCapture(e.pointerId); });
-  wv.addEventListener('pointermove', e => { if (!dg) return; const dx = e.clientX - dg.x; if (Math.abs(dx) > 3) { dg.moved = true; const h = wv.querySelector('.pdrag'); if (h) { h.remove(); store.set('review:plfsTip', '9'); } } if (dg.moved) seek(dg.t - dx / PPS); });
-  const up = () => { dg = null; }; wv.addEventListener('pointerup', up); wv.addEventListener('pointercancel', up);
+  wv.addEventListener('pointermove', e => { if (!dg) return; const dx = e.clientX - dg.x; if (Math.abs(dx) > 3) { dg.moved = true; const h = wv.querySelector('.pdrag'); if (h) { h.remove(); store.set('review:plfsTip', '9'); } } if (dg.moved) scrubTo(dg.t - dx / PPS); });
+  const up = e => { if (dg) scrubEnd(e.type === 'pointerup'); dg = null; }; wv.addEventListener('pointerup', up); wv.addEventListener('pointercancel', up);
   // 往下滑收起
   let sy = null; f.querySelector('.fhd').addEventListener('touchstart', e => { sy = e.touches[0].clientY; }, { passive: true });
   f.querySelector('.pcv').addEventListener('touchstart', e => { sy = e.touches[0].clientY; }, { passive: true });
