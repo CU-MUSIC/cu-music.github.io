@@ -769,9 +769,46 @@ async function fetchVersion(i, onp) {
       for (let o = 12; o + 24 <= b.length;) { const id = String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]), sz = dv.getUint32(o + 4, true);
         if (id === 'fmt ') { WFMT[i] = { rate: dv.getUint32(o + 12, true), bits: dv.getUint16(o + 22, true) }; if (i === vi) setTimeout(showMeta, 0); break; } o += 8 + sz + (sz & 1); }
     } catch (e) {}
-    return (READY[i] = URL.createObjectURL(new Blob([plain], { type: V[i].mime || 'audio/mpeg' })));
+    const loud = IOS ? await bake(i, plain).catch(() => null) : null;   // iPhone：响度直接做进音频，锁屏才有声
+    return (READY[i] = URL.createObjectURL(loud || new Blob([plain], { type: V[i].mime || 'audio/mpeg' })));
   })();
   try { return await urls[i]; } catch (e) { delete urls[i]; throw e; }
+}
+/* iPhone 锁屏 / 切应用时，网页音频处理通道会被停掉（进度在走、没声音）。所以不接那条通道：先把响度增益算进音频，交给系统播放器直接放 */
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const BAKED = {};   // 版本序号 → 已经做进音频里的 dB
+async function bake(i, plain) {
+  delete BAKED[i];
+  if (!LOUD || actx) return null;   // 原始响度，或已经接了处理通道（在听 REF）：用原文件
+  const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, rate = (WFMT[i] && WFMT[i].rate) || 44100, oc = new C(2, rate, rate);
+  const u8 = new Uint8Array(plain).slice();
+  const b = await new Promise((ok, no) => { const q = oc.decodeAudioData(u8.buffer, ok, no); if (q && q.catch) q.catch(no); });
+  if (LU[i] === undefined) { await libLufs(); LU[i] = await cuLufs(b); store.set(lkey(i), LU[i]); }
+  const known = V.map((v, k) => LU[k]).filter(Number.isFinite);
+  let db = CL.gain(LOUD === 'min' ? (known.length ? Math.min(...known) : null) : LT, LU[i]);
+  const ch = []; for (let c = 0; c < b.numberOfChannels && c < 2; c++) ch.push(b.getChannelData(c));
+  if (db > 0) { let pk = 0; for (const d of ch) for (let n = 0; n < d.length; n++) { const x = Math.abs(d[n]); if (x > pk) pk = x; }
+    db = Math.min(db, Math.max(0, CL.CEIL - 20 * Math.log10(pk || 1))); }   // 放大时不让峰值超过 -1
+  if (Math.abs(db) < .3) return null;
+  const nc = ch.length, len = b.length, bytes = len * nc * 2, out = new DataView(new ArrayBuffer(44 + bytes)), g = CL.lin(db) * 32767;
+  const tag = (o, t) => { for (let k = 0; k < 4; k++) out.setUint8(o + k, t.charCodeAt(k)); };
+  tag(0, 'RIFF'); out.setUint32(4, 36 + bytes, true); tag(8, 'WAVE'); tag(12, 'fmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, nc, true);
+  out.setUint32(24, b.sampleRate, true); out.setUint32(28, b.sampleRate * nc * 2, true); out.setUint16(32, nc * 2, true); out.setUint16(34, 16, true); tag(36, 'data'); out.setUint32(40, bytes, true);
+  const pcm = new Int16Array(out.buffer, 44);
+  for (let c = 0; c < nc; c++) { const d = ch[c]; for (let n = 0; n < len; n++) { const x = d[n] * g + Math.random() - Math.random(); pcm[n * nc + c] = x > 32767 ? 32767 : x < -32768 ? -32768 : Math.round(x); } }   // 带抖动的 16 位
+  BAKED[i] = db;
+  return new Blob([out.buffer], { type: 'audio/wav' });
+}
+// 响度开关 / 项目设置变了：重做当前这一版，接着原来的位置播
+async function rebake() {
+  const t = a.currentTime, playing = !a.paused, old = Object.values(READY), token = ++switching;
+  for (const k in urls) delete urls[k]; for (const k in READY) delete READY[k];
+  const url = await fetchVersion(vi);
+  if (token !== switching) return;
+  a.src = url; await new Promise(r => a.addEventListener('loadedmetadata', r, { once: true }));
+  a.currentTime = Math.min(t, dur() - .1); lastT = a.currentTime; lastAt = performance.now();
+  if (playing) a.play().catch(() => {});
+  old.forEach(u => URL.revokeObjectURL(u)); applyGains();
 }
 async function loadAudio(key) {
   KEY = key;
@@ -2500,7 +2537,7 @@ function applyGains() {
   btn.classList.toggle('on', LOUD); btn.setAttribute('aria-pressed', LOUD);
   $('#abMix').classList.toggle('on', AB === 'mix'); $('#abRef').classList.toggle('on', AB === 'ref');
   const head = LOUD === 'min' ? ' · 对齐最小' : LOUD === 'lufs' ? ' · ' + LT + ' LUFS' : '';
-  if (!gainN) { lab.textContent = head; return; }
+  if (!gainN) { const d = BAKED[vi]; lab.textContent = head + (LOUD && d !== undefined ? ' · ' + (d > 0 ? '+' : '') + d.toFixed(1) + ' dB' : ''); return; }
   const lA = cmpLu ? cmpLu.a : LU[vi], lB = cmpLu ? cmpLu.b : REF && REF.lufs;
   const all = cmpLu ? [lA, lB] : V.map((v, i) => LU[i]).concat(REF ? [REF.lufs] : []).filter(Number.isFinite);
   // 客户页没有响度按钮：听 REF / 对比版本时自动把两路对齐到小声那路（只往下调），一般听歌不动
@@ -2510,11 +2547,11 @@ function applyGains() {
   const target = pairOn ? (Number.isFinite(lA) && Number.isFinite(lB) ? Math.min(lA, lB) : null)
     : LOUD === 'min' && all.length ? Math.min(...all) : LOUD === 'lufs' ? LT : null;
   const db = l => CL.gain(target, l);
-  const now = actx.currentTime, mixDb = capped(db(lA)), refDb = REF ? (outN.ok ? db(lB) : Math.min(0, db(lB))) : 0;
+  const now = actx.currentTime, mixDb = capped(db(lA) - (BAKED[vi] || 0)), refDb = REF ? (outN.ok ? db(lB) : Math.min(0, db(lB))) : 0;
   route(); outN.boost(mixDb > 0 || refDb > 0);
   gainN.gain.setTargetAtTime(AB === 'mix' ? Math.pow(10, mixDb / 20) : 0, now, .008);
   refN.gain.setTargetAtTime(AB === 'ref' ? Math.pow(10, refDb / 20) : 0, now, .008);
-  const d = AB === 'ref' ? refDb : mixDb;
+  const d = AB === 'ref' ? refDb : mixDb + (BAKED[vi] || 0);
   lab.textContent = !LOUD ? '' : lA === undefined || (AB === 'ref' && !Number.isFinite(lB)) ? head + ' · 测量中'
     : LOUD === 'min' && Math.abs(d) < .05 ? head + ' · 基准' : head + ' · ' + (d > 0 ? '+' : '') + d.toFixed(1) + ' dB';
 }
@@ -3055,11 +3092,11 @@ $('#raList').addEventListener('click', e => {
   if (e.target.closest('.rax')) { RA.splice(i, 1); raZone = -2; raMan = null; raSave(); raList(); return; }
   seek(x.p); raMan = null; raZone = -2; setAB('ref'); if (a.paused && !$('#play').disabled) a.play();
 });
-$('#loud').onclick = () => { loudBefore = null; LOUD = LMODES[(LMODES.indexOf(LOUD) + 1) % LMODES.length]; if (LOUD) { graph(); if (LOUD === 'min') measureAll(); } applyGains(); };
+$('#loud').onclick = () => { loudBefore = null; LOUD = LMODES[(LMODES.indexOf(LOUD) + 1) % LMODES.length]; if (IOS && !actx) { applyGains(); rebake(); return; } if (LOUD) { graph(); if (LOUD === 'min') measureAll(); } applyGains(); };
 // 记住了开着：第一次点播放时（有用户手势）接上
-$('#play').addEventListener('click', () => { if ((LOUD || REF) && graph()) { if (LOUD === 'min') measureAll(); applyGains(); } }, true);
+$('#play').addEventListener('click', () => { if ((REF || (LOUD && !IOS)) && graph()) { if (LOUD === 'min') measureAll(); applyGains(); } }, true);
 a.addEventListener('play', wake);
-a.addEventListener('play', () => { if (LOUD && !actx && graph()) { if (LOUD === 'min') measureAll(); applyGains(); } });   // 空格键、连播这类没点播放按钮的开始播放
+a.addEventListener('play', () => { if (LOUD && !IOS && !actx && graph()) { if (LOUD === 'min') measureAll(); applyGains(); } });   // 空格键、连播这类没点播放按钮的开始播放
 // 项目设置（只有你的设备）：面板在 settings.js，点开才加载
 if ($('#setBtn')) $('#setBtn').onclick = async () => {
   try { if (!window.cuSettings) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../settings.js?v=1222a'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); } catch (e) { alert('没加载出来，检查网络再点一次'); return; }
@@ -3070,6 +3107,7 @@ if ($('#setBtn')) $('#setBtn').onclick = async () => {
 // 项目设置里改了响度：马上按新的来，之前临时点的作废
 CL.onset((sl, v) => { if (!S.project || S.project.slug !== sl) return; S.project.loud = v; const p = CL.parse(v); LT = p.t;
   if (loudBefore !== null) { loudBefore = p.m; LOUD = p.m || 'min'; } else LOUD = p.m;
+  if (IOS && !actx) { applyGains(); rebake(); return; }
   if (LOUD && !actx && !a.paused) graph(); if (LOUD === 'min') measureAll(); applyGains(); });
 applyGains();
 /* ───────── 母带数据：响度、真峰值、动态、立体声，和 REF 并排对比 ───────── */
@@ -3182,7 +3220,7 @@ render(); requestAnimationFrame(draw);
 /* ───────── 不提供下载：屏蔽右键 / 长按菜单 ───────── */
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('dragstart', e => e.preventDefault());
-if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: S.title, artist: 'CU MUSIC · ChefDao', artwork: [{ src: S.cover ? API_BASE + S.cover : location.origin + '/chefdao/assets/dao-cover.png', sizes: (S.cover ? '512x512' : '1024x1024') }] });   // 锁屏封面：有项目封面用封面，没有用 DAO 默认封面
+if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: S.title, artist: S.artist || '刀大厨 ChefDao', artwork: [{ src: S.cover ? API_BASE + S.cover : location.origin + '/chefdao/assets/dao-cover.png', sizes: (S.cover ? '512x512' : '1024x1024') }] });   // 锁屏封面：有项目封面用封面，没有用 DAO 默认封面
 
 /* ───────── 收听报告（Insights）：开始听、离开时的总结推到刀大厨微信 ─────────
    在自己设备上打开一次 #me 网址，这台设备就不再上报。 */
