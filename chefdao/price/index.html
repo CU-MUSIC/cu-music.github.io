@@ -1860,13 +1860,19 @@ function qbSyncPricing() {
 var RUSH_MIN_DAYS = 3;
 function qbRushRate(days) {
 	if (days < RUSH_MIN_DAYS) return null;
+	// 单曲贴唱只有「指定某一天」才收加急费，按第几天定档（标准交付不指定日期，永远不加）：
+	// 第 6 天起不加；第 4、5 天会员 +30%、非会员 +50%；第 3 天一律 +50%。档期紧时整体顺延 qbCapDays()。
+	if (!qbIsStems()) {
+		var d = days - qbCapDays();
+		if (d >= 6) return 0;
+		return qbHasMember() && d >= 4 ? 0.3 : 0.5;
+	}
 	// 按「砍掉了多少比例的等待」定价，不按绝对提前天数。
 	// 绝对天数在档期满时会塌成一大片同价：排期 25 天时，想快 5 天和想快 20 天
 	// 都落进最高档，可对我来说是两种工作量。比例定价在任何档期都摊得开。
 	var lead = qbStdLead() - qbCutoff();
 	var faster = lead - days;
 	if (faster <= 0) return 0;
-	if (!qbIsStems()) return 0.5; // 单曲贴唱：早于标准日一律 +50%；分轨仍按比例分档
 	var cut = faster / Math.max(1, lead); // 砍掉的等待占比
 	if (cut <= 0.25) return 0.15;
 	if (cut <= 0.50) return 0.30;
@@ -1949,10 +1955,6 @@ function qbDaysLabel(q, member) {
 }
 // 会员比标准快多少，用在「交付快 X」里
 function qbGainText(q) { return qbIsStems() ? q.weekOne : q.gainDays.replace("{d}", qbSch().stdMin - qbSch().memberMin); }
-function qbRushSpan() { // 加急可选的自然日区间
-	if (qbIsStems()) return [SCHEDULE.rushMin, SCHEDULE.rushMax];
-	return [SCHEDULE.rushMin, Math.max(SCHEDULE.rushMin, Math.min(SCHEDULE.rushMax, qbStdLead() - qbCutoff() - 1))];
-}
 function qbMemWeekLabel(q) {
 	if (!qbIsStems()) return qbDaysLabel(q, true);
 	var w = Math.max(1, Math.round((qbSch().memberMin + qbCapDays()) / 6));
@@ -2021,7 +2023,7 @@ var I18N = {
 				harmony: "按已录制的和声轨数量计算，不含编写与录制。",
 				count: "每多一位主唱，就多一层平衡与空间要安排。每位 +¥100。",
 				edit: "决定音准与节奏修到什么程度。每位主唱单独选。",
-				lane: "标准排正常队列；要更快就指定交付日期，早于标准自动算加急费。",
+				lane: "标准排正常队列；指定某一天交付另算，加急费自动显示。",
 				rec: "不需要就直接往下做混音；需要的话选场地。录音满 ¥600（2 小时起订）并与混音定金一起付，混音立减 {off}。",
 				extra: "可选。由制作人主导整首歌的创意方向。",
 				perks: "可选。符合哪项就打开哪项，价格和交付日期会跟着变。"
@@ -2120,7 +2122,7 @@ var I18N = {
 			laneLabel: "交付通道", laneFeeRate: 0.5, laneFeeLabel: "加急费 +50%",
 			lanes: [ { name: "标准交付" }, { name: "指定日期" } ],
 			laneStdSub: "{n} · {r}", laneRushSub: "3–5 天 · {r}",
-			weekNames: ["一周", "两周", "三周", "四周", "五周", "六周"], weekN: "{w} 周", weekOne: "一周", daysN: "{d} 个工作日", gainDays: " {d} 个工作日", calLgRushFlat: "加急 +50%",
+			weekNames: ["一周", "两周", "三周", "四周", "五周", "六周"], weekN: "{w} 周", weekOne: "一周", daysN: "{d} 个工作日", gainDays: " {d} 个工作日", calLgRushFlat: "指定日期加急费",
 			calWeek: ["一", "二", "三", "四", "五", "六", "日"],
 			calOffTip: "休", calLgBand: "预计交付", calLgWin: "无加急费", calLgRush: "加急 · 越早越贵", calLgOff: "周日休息", calLgBlocked: "太近，需微信",
 			calStdHint: "蓝框是预计交付的日子。想更早，直接点日历上的日期。",
@@ -2130,7 +2132,7 @@ var I18N = {
 			djSub: "会员优先排期，本单立省 {s} · 点此加入 ›",
 			laneStdGhost: "{n} · 当前不可选",
 			laneFast: "刀门会员走加速通道，{m}交付，比标准快 {g} 个工作日；",
-			laneNote: "标准 {n}（只休周日）。具体交付日看日历上的蓝框。{fastline}同一单里有一位会员，整单都加速。<br><br>工期自付定金当天起算；素材未齐，或任一版本超过 24 小时未反馈，交付日期顺延。<br><br>指定早于标准的交付日期，加急费 +50%；3 天内请微信确认。",
+			laneNote: "标准 {n}（只休周日）。具体交付日看日历上的蓝框。{fastline}同一单里有一位会员，整单都加速。<br><br>工期自付定金当天起算；素材未齐，或任一版本超过 24 小时未反馈，交付日期顺延。<br><br>标准交付不加钱，具体日期由排期决定。指定某一天交付另计加急费：刀门会员第 3 天 +50%、第 4–5 天 +30%；非会员第 3–5 天 +50%；第 6 天起不加。3 天内请微信确认。",
 			laneNoteStems: "标准 {n}（只休周日，一周按 6 个工作日算）。具体交付日看日历上的蓝框。{fastline}同一单里有一位会员，整单都加速。<br><br>工期自「素材齐全且方向确认版通过」当日起算，非自付定金起算。<br><br>指定更早的交付日期即按紧急度计加急费，越近越高；3 天内请微信确认。",
 			rushName: "加急费", laneSpecSub: "选具体日期 · 现算",
 			laneDatePrompt: "选择期望交付日期，自动计算加急费。",
@@ -2629,7 +2631,7 @@ var I18N = {
 				harmony: "Counts the harmony tracks already recorded. Writing and tracking are not included.",
 				count: "Each extra vocalist is another layer of balance to arrange. +$15 each.",
 				edit: "Sets how far pitch and timing get corrected. Chosen per vocalist.",
-				lane: "Standard joins the normal queue. Want it faster? Pick a date; the rush fee is added automatically.",
+				lane: "Standard joins the normal queue. Fixing a specific day is priced separately; any rush fee is shown automatically.",
 				rec: "Not needed? Skip straight to mixing. Need it? Pick a location. 2-hour minimum; recording of $90 or more with the deposits paid together takes {off} off the mix.",
 				extra: "Optional. The producer leads the creative direction of the whole song.",
 				perks: "Optional. Switch on whatever applies — price and delivery date update with it."
@@ -2726,7 +2728,7 @@ var I18N = {
 			laneLabel: "Delivery", laneFeeRate: 0.5, laneFeeLabel: "Rush fee +50%",
 			lanes: [ { name: "Standard" }, { name: "Pick a date" } ],
 			laneStdSub: "{n} · {r}", laneRushSub: "3–5 days · {r}",
-			weekNames: ["1 week", "2 weeks", "3 weeks", "4 weeks", "5 weeks", "6 weeks"], weekN: "{w} weeks", weekOne: "a week", daysN: "{d} working days", gainDays: "{d} working days", calLgRushFlat: "Rush +50%",
+			weekNames: ["1 week", "2 weeks", "3 weeks", "4 weeks", "5 weeks", "6 weeks"], weekN: "{w} weeks", weekOne: "a week", daysN: "{d} working days", gainDays: "{d} working days", calLgRushFlat: "Rush fee for a set date",
 			calWeek: ["M", "T", "W", "T", "F", "S", "S"],
 			calOffTip: "off", calLgBand: "Delivery window", calLgWin: "No rush fee", calLgRush: "Rush · earlier costs more", calLgOff: "Sundays off", calLgBlocked: "Too soon — message to confirm",
 			calStdHint: "The outlined days mark the delivery window. Tap any date for an earlier delivery.",
@@ -2736,7 +2738,7 @@ var I18N = {
 			djSub: "Members get scheduling priority. Saves {s} on this order · tap to join ›",
 			laneStdGhost: "{n} · unavailable now",
 			laneFast: "Daomen members take the fast lane — delivery in {m}, {g} working days ahead of standard; ",
-			laneNote: "Standard turnaround {n} (closed Sundays). The outlined days on the calendar are the delivery window. {fastline}one member on the order moves the whole order up.<br><br>The clock starts the day the deposit is paid; it moves back if material is incomplete or feedback on any version takes over 24 hours.<br><br>Any date earlier than standard adds a +50% rush fee. Under 3 days, message to confirm.",
+			laneNote: "Standard turnaround {n} (closed Sundays). The outlined days on the calendar are the delivery window. {fastline}one member on the order moves the whole order up.<br><br>The clock starts the day the deposit is paid; it moves back if material is incomplete or feedback on any version takes over 24 hours.<br><br>Standard delivery has no extra fee; the exact day follows the queue. Fixing a specific day adds a rush fee: Daomen members +50% for day 3 and +30% for days 4–5; non-members +50% for days 3–5; none from day 6. Under 3 days, message to confirm.",
 			laneNoteStems: "Standard turnaround {n} (closed Sundays; a week counts as 6 working days). The outlined days on the calendar are the delivery window. {fastline}one member on the order moves the whole order up.<br><br>The clock starts the day the material is complete and the direction check is signed off, not the day the deposit lands.<br><br>An earlier date adds a rush fee that scales with urgency: the closer, the higher. Under 3 days, message to confirm.",
 			rushName: "Rush fee", laneSpecSub: "Pick a date · auto-priced",
 			laneDatePrompt: "Choose a target delivery date. The rush fee is calculated automatically.",
@@ -3223,7 +3225,7 @@ var I18N = {
 				harmony: "이미 녹음해 오신 화음 트랙의 양을 계산합니다 — 작성·녹음 대행은 포함되지 않습니다.",
 				count: "보컬이 늘 때마다 조율할 밸런스가 한 층씩 늘어납니다. 1인당 +₩20,000.",
 				edit: "음정과 타이밍을 어디까지 다듬을지 정합니다. 보컬별 선택.",
-				lane: "표준은 정상 대기열. 더 빠르게 원하면 날짜를 지정하세요 — 긴급도에 따라 요금이 붙습니다.",
+				lane: "표준은 정상 대기열. 특정 날짜 지정은 별도이며, 긴급 요금은 자동으로 표시됩니다.",
 				rec: "필요 없으면 바로 믹스로 넘어가세요. 필요하면 장소를 고르세요. 최소 2시간, 녹음 ₩120,000 이상이며 계약금을 함께 결제하면 믹스 {off} 할인.",
 				extra: "선택 사항. 곡 전체의 크리에이티브 방향을 프로듀서가 이끕니다.",
 				perks: "선택 사항. 해당하는 항목만 켜세요. 가격과 납품일이 함께 바뀝니다."
@@ -3320,7 +3322,7 @@ var I18N = {
 			laneLabel: "납품 방식", laneFeeRate: 0.5, laneFeeLabel: "긴급 요금 +50%",
 			lanes: [ { name: "표준 납품" }, { name: "날짜 지정" } ],
 			laneStdSub: "{n} · {r}", laneRushSub: "3–5일 · {r}",
-			weekNames: ["1주", "2주", "3주", "4주", "5주", "6주"], weekN: "{w}주", weekOne: "1주", daysN: "영업일 {d}일", gainDays: "영업일 {d}일", calLgRushFlat: "긴급 +50%",
+			weekNames: ["1주", "2주", "3주", "4주", "5주", "6주"], weekN: "{w}주", weekOne: "1주", daysN: "영업일 {d}일", gainDays: "영업일 {d}일", calLgRushFlat: "날짜 지정 긴급 요금",
 			calWeek: ["월", "화", "수", "목", "금", "토", "일"],
 			calOffTip: "휴", calLgBand: "납품 예정", calLgWin: "긴급 요금 없음", calLgRush: "긴급 · 빠를수록 비쌈", calLgOff: "일요일 휴무", calLgBlocked: "너무 촉박 · 문의",
 			calStdHint: "테두리 표시가 납품 예정일입니다. 더 빠르게 원하시면 날짜를 눌러 주세요.",
@@ -3330,7 +3332,7 @@ var I18N = {
 			djSub: "회원 우선 배정 · 이 주문에서 {s} 절약 · 탭하여 가입 ›",
 			laneStdGhost: "{n} · 현재 선택 불가",
 			laneFast: "刀门 회원은 패스트 레인 — {m} 납품으로 표준보다 영업일 기준 {g}일 빠릅니다; ",
-			laneNote: "표준 {n}(일요일 휴무). 정확한 납품일은 달력의 테두리 표시를 확인해 주세요. {fastline}한 주문에 회원이 한 명만 있어도 전체가 빨라집니다.<br><br>기간은 계약금 입금일부터 산정됩니다. 소스가 완비되지 않았거나 어느 버전이든 24시간 넘게 의견이 없으면 납품일이 순연됩니다.<br><br>표준보다 이른 날짜를 지정하면 긴급 요금 +50%가 붙습니다. 3일 이내는 문의해 주세요.",
+			laneNote: "표준 {n}(일요일 휴무). 정확한 납품일은 달력의 테두리 표시를 확인해 주세요. {fastline}한 주문에 회원이 한 명만 있어도 전체가 빨라집니다.<br><br>기간은 계약금 입금일부터 산정됩니다. 소스가 완비되지 않았거나 어느 버전이든 24시간 넘게 의견이 없으면 납품일이 순연됩니다.<br><br>표준 납품은 추가 요금이 없고, 정확한 날짜는 일정에 따라 정해집니다. 특정 날짜를 지정하면 긴급 요금이 붙습니다: 刀门 회원은 3일째 +50%, 4–5일째 +30%; 비회원은 3–5일째 +50%; 6일째부터 없음. 3일 이내는 문의해 주세요.",
 			laneNoteStems: "표준 {n}(일요일 휴무, 1주 = 영업일 6일). 정확한 납품일은 달력의 테두리 표시를 확인해 주세요. {fastline}한 주문에 회원이 한 명만 있어도 전체가 빨라집니다.<br><br>기간은 소스가 완비되고 방향 확인본이 승인된 날부터 산정되며, 계약금 입금일 기준이 아닙니다.<br><br>더 이른 날짜를 지정하면 긴급도에 따라 요금이 붙고, 가까울수록 높아집니다. 3일 이내는 문의해 주세요.",
 			rushName: "긴급 요금", laneSpecSub: "날짜 선택 · 자동 계산",
 			laneDatePrompt: "희망 납품일을 선택하면 긴급 요금이 자동 계산됩니다.",
@@ -4245,7 +4247,7 @@ function qbJoinBeatsRush(q) {
 	var memRate = qbRushRate(days), after = qbCompute(q).total;
 	qbState.mem = keep;
 	var save = before - after;
-	if (save <= 0) return null;
+	if (save <= 0 || memRate >= nowRate) return null; // 费率没降（如第 3 天）就不说「降到」
 	return { save: save, free: memRate === 0, rate: Math.round((memRate || 0) * 100) };
 }
 // 交付是最后一步，确认日期后直接看报价单
@@ -5170,8 +5172,7 @@ function renderQuoteBuilder() {
 	// 晚 18:00 后下单当天排不进，cut=1 让整体顺延一天
 	var cut = qbCutoff();
 	var stdRange = qbFmtRange(qbAddWorkdays(qbStdMinDays()), qbAddWorkdays(qbStdMaxDays()), currentLang);
-	var rs = qbRushSpan();
-	var rushRange = rs[0] === rs[1] ? qbFmtDate(qbFmtISO(qbAddDays(rs[0] + cut)), currentLang) : qbFmtRange(qbAddDays(rs[0] + cut), qbAddDays(rs[1] + cut), currentLang);
+	var rushRange = qbFmtRange(qbAddDays(SCHEDULE.rushMin + cut), qbAddDays(SCHEDULE.rushMax + cut), currentLang);
 
 	// 交付通道（最后一步）
 	if (shown >= idx.lane) {
