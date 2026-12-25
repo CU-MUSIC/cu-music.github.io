@@ -59,6 +59,11 @@ function close() { layer.forEach(el => { el.classList.remove('on'); setTimeout((
 function show(els) { close(); els.forEach(el => document.body.appendChild(el)); layer = els; requestAnimationFrame(() => requestAnimationFrame(() => els.forEach(el => el.classList.add('on')))); }
 const copy = async (t, b, ok) => { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (x) {} a.remove(); } if (b) { const o = b.textContent; b.textContent = ok; setTimeout(() => { b.textContent = o; }, 1800); } };
 const link = () => location.origin + location.pathname + '#' + P.slug;
+// 桌面图标名：只放项目名。去掉括号、「 - 」「｜」后面的补充；还超长就按显示宽度截到约 6 个汉字 / 12 个字母
+const deskName = t => { const full = String(t || '').trim(), head = full.split(/\s*[(（\[【《｜|]|\s+[-–—·\/]\s+/)[0].trim() || full;
+  let w = 0, out = ''; for (const ch of head) { w += ch.charCodeAt(0) > 0x2e7f ? 2 : 1; if (w > 12) break; out += ch; }
+  if (out.length < head.length && /\w/.test(head[out.length]) && /\w$/.test(out) && out.includes(' ')) out = out.slice(0, out.lastIndexOf(' '));   // 英文不从单词中间截开
+  return out.trim() || 'CU MUSIC'; };
 
 function wechat() {   // 微信等 App 里：加不了主屏幕，指向右上角「···」
   const w = document.createElement('div'); w.className = 'cuw';
@@ -125,9 +130,9 @@ window.cuEpApp = async o => {
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   // 加到主屏幕时用：每个项目自己的 manifest（打开就是这个项目）、名字和图标用项目名、封面
   const add = (tag, at) => { const el = document.createElement(tag); Object.entries(at).forEach(([k, v]) => el.setAttribute(k, v)); document.head.appendChild(el); };
-  add('link', { rel: 'manifest', href: API + '/cpush/mf?p=' + P.slug, crossorigin: 'anonymous' });
+  add('link', { rel: 'manifest', href: API + '/cpush/mf?p=' + P.slug + '&n=' + encodeURIComponent(deskName(P.title)), crossorigin: 'anonymous' });
   add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }); add('meta', { name: 'mobile-web-app-capable', content: 'yes' });
-  add('meta', { name: 'apple-mobile-web-app-title', content: '刀·' + String(P.title || 'CU MUSIC').slice(0, 12) });   // 桌面图标名带「刀」：品牌在前，项目名太长时 iOS 截掉的是后面
+  add('meta', { name: 'apple-mobile-web-app-title', content: deskName(P.title) });
   add('meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' });
   if (P.cover) { document.querySelectorAll('link[rel=apple-touch-icon]').forEach(x => x.remove()); add('link', { rel: 'apple-touch-icon', href: API + P.cover }); }
   dots();
