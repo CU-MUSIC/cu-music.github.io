@@ -1093,6 +1093,7 @@ html.qbo-lock, html.qbo-lock body { overflow: hidden; }
 .qbo-pr button { flex-shrink: 0; padding: 0 16px; border-radius: 10px; border: 1px solid var(--green-line); background: var(--green-fill); color: var(--green-soft); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
 .qbo-pm { margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--text-secondary); min-height: 0; }
 .qbo-pm:empty { display: none; }
+.qb-code { margin: 0 0 4px; text-align: left; }
 .qbo-pm.ok { color: var(--green-soft); font-weight: 600; }
 .qbo-pm.err { color: var(--warn); }
 .qbo-ferr { margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--warn); }
@@ -4800,6 +4801,63 @@ function qbIsPristine() {
 	for (var i = 0; i < keys.length; i++) if (qbState[keys[i]] !== d[keys[i]]) return false;
 	return qbState.prods.join() === d.prods.join() && qbState.edits.join() === d.edits.join();
 }
+// ── 付款页上的优惠码 ─────────────────────────────────────────
+// 从预约页直接进来的客户在扫码前就要能用码，不然会按原价付定金。和下单表单共用 cd_promo；
+// 折扣仍由服务端算，这里只改显示：总价、尾款跟着减，定金超过券后价时压到券后价。
+var qbSum = { key: "", res: null, err: "", busy: false, draft: null };
+function qbSumCtx(c) {
+	return { code: String(qbLsGet("cd_promo") || svRefIn() || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 20),
+		total: c.total, mem: c.memCount || 0, old: (c.memCount || 0) - (c.joinCount || 0), nb: currentCur === "zh" ? c.newbie || 0 : 0, pre: c.total + (c.discount || 0) };
+}
+function qbSumKey(x) { return [x.code, currentCur, currentLang, x.total, x.mem, x.old, x.nb, x.pre].join("|"); }
+function qbSumView(c) { // 返回带券后金额的一份拷贝；没有生效的码就原样返回
+	var x = qbSumCtx(c);
+	if (!x.code) return c;
+	if (qbSum.key !== qbSumKey(x)) { qbSumCheck(x); return c; }
+	if (!qbSum.res) return c;
+	var v = {}; for (var k in c) v[k] = c[k];
+	v.promoCode = qbSum.res.code; v.promoOff = qbSum.res.off; v.total = qbSum.res.final;
+	v.deposit = Math.min(c.deposit, v.total); v.balance = v.total - v.deposit;
+	return v;
+}
+function qbSumCheck(x) {
+	var key = qbSumKey(x);
+	qbSum.key = key; qbSum.res = null; qbSum.err = ""; qbSum.busy = true;
+	fetch(QBS_API + "/promo?c=" + encodeURIComponent(x.code) + "&total=" + x.total + "&lang=" + currentCur
+		+ "&mem=" + x.mem + "&old=" + x.old + "&nb=" + x.nb + "&pre=" + x.pre + "&lid=" + encodeURIComponent(qbs.lid || ""))
+		.then(function (r) { return r.json(); })
+		.then(function (j) {
+			if (qbSum.key !== key) return;
+			var t = qbOrderT();
+			qbSum.busy = false;
+			if (j.ok) qbSum.res = { code: j.code, off: j.off, final: j.final };
+			else qbSum.err = (t["promo_" + j.e] || t.promoErr).replace("{min}", j.min || "");
+			renderQuoteBuilder();
+		})
+		.catch(function () { if (qbSum.key !== key) return; qbSum.busy = false; qbSum.err = qbOrderT().promoErr; renderQuoteBuilder(); });
+}
+function qbSumApply() {
+	var inp = document.getElementById("qb-code");
+	if (!inp) return;
+	qbLsSet("cd_promo", inp.value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 20));
+	qbSum.key = ""; qbSum.res = null; qbSum.err = ""; qbSum.draft = null;
+	renderQuoteBuilder();
+}
+function qbSumHtml(c, v) {
+	var t = qbOrderT(), code = qbSum.draft !== null ? qbSum.draft : qbSumCtx(c).code;
+	var msg = "", cls = "qbo-pm";
+	if (v.promoOff) { var sy = CUR_SYM[currentCur] || "¥"; msg = t.promoOk.replace("{off}", sy + v.promoOff.toLocaleString("en-US")).replace("{final}", sy + v.total.toLocaleString("en-US")); cls += " ok"; }
+	else if (qbSum.err) { msg = qbSum.err; cls += " err"; }
+	else if (qbSum.busy) msg = "…";
+	return '<div class="qbo-f qb-code"><span>' + t.promo + '</span><div class="qbo-pr">'
+		+ '<input id="qb-code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="' + t.promoPh + '" value="' + qbOrderEsc(code) + '" oninput="qbSum.draft=this.value" onkeydown="if(event.key===\'Enter\'){event.preventDefault();qbSumApply()}">'
+		+ '<button type="button" onclick="qbSumApply()">' + t.promoApply + '</button></div>'
+		+ '<div class="' + cls + '" role="status">' + msg + '</div></div>';
+}
+function qbSumLine(v, q) {
+	return v.promoOff ? '<div class="qb-bd-line discount"><span>' + (currentLang === "zh" ? "优惠码 " : "Promo ") + qbOrderEsc(v.promoCode) + '</span><span class="qb-bd-val">−' + qbFmt(q, v.promoOff) + '</span></div>' : '';
+}
+
 function renderQuoteBuilder() {
 	qbSyncPricing();
 	var mount = document.getElementById("qb-mount");
@@ -5225,18 +5283,21 @@ function renderQuoteBuilder() {
 
 	// 只录音：明细只有录音一行，交付日期换成「录音时间 · 微信确认档期」
 	if (done && c.recOnly) {
+		var rv = qbSumView(c);
 		html += '<div class="qb-step" data-qstep="summary">'
 			+ '<div class="qb-summary">'
 			+ '<div class="qb-bd-line"><span>' + q.recLine + ' · ' + c.recOpt.name + ' · ' + c.recH + q.recHrUnit + '</span><span class="qb-bd-val">' + qbFmt(q, c.rec) + '</span></div>'
 			+ (c.roundOff > 0 ? '<div class="qb-bd-line discount"><span>' + q.roundLine + '</span><span class="qb-bd-val">−' + qbFmt(q, c.roundOff) + '</span></div>' : '')
-			+ '<div class="qb-total-row"><span class="qb-total-label">' + q.totalLabel + '</span><span class="qb-total">' + qbFmt(q, c.total) + '</span></div>' + qbKrwLine(c.total)
+			+ qbSumLine(rv, q)
+			+ '<div class="qb-total-row"><span class="qb-total-label">' + q.totalLabel + '</span><span class="qb-total">' + qbFmt(q, rv.total) + '</span></div>' + qbKrwLine(rv.total)
 			+ '<div class="qb-bd-line deliver"><span>' + q.recOnlyWhen + '</span><span class="qb-bd-val">' + (qbRecWhenText(q, qbState.rec) ? qbRecWhenText(q, qbState.rec) + ' · ' + (qbRecSun(qbState.rec) ? q.recSunTag : q.recWhenOk) : q.recOnlyWhenV) + '</span></div>'
 			+ '<div class="qb-split">'
-			+ '<div class="qb-split-row deposit"><span>' + q.recDepLabel + '</span><span class="qb-split-val">' + qbFmt(q, c.deposit) + '</span></div>'
-			+ (c.balance > 0 ? '<div class="qb-split-row"><span>' + q.recBalLabel + '</span><span class="qb-split-val">' + qbFmt(q, c.balance) + '</span></div>' : '')
+			+ '<div class="qb-split-row deposit"><span>' + q.recDepLabel + '</span><span class="qb-split-val">' + qbFmt(q, rv.deposit) + '</span></div>'
+			+ (rv.balance > 0 ? '<div class="qb-split-row"><span>' + q.recBalLabel + '</span><span class="qb-split-val">' + qbFmt(q, rv.balance) + '</span></div>' : '')
 			+ qbWhy(q.depositWhy, q.recDepNote.replace("{d}", qbFmt(q, c.deposit)))
 			+ '</div></div>'
-			+ qbPayHtml(c)
+			+ qbSumHtml(c, rv)
+			+ qbPayHtml(rv)
 			+ '<button class="qb-cta" onclick="qbOrderOpen()">' + qbOrderT().btn + '</button>'
 			+ '<button class="qb-reset qb-copy" onclick="qbCopy()">' + q.cta + '</button>'
 			+ '<button class="qb-reset" onclick="qbReset()">' + q.reset + '</button>'
@@ -5315,11 +5376,13 @@ function renderQuoteBuilder() {
 		var fineHtml = '<details class="qb-fold"' + (qbState.fineOpen ? " open" : "") + ' ontoggle="qbState.fineOpen=this.open">'
 			+ '<summary>' + q.fineTitle + '</summary>'
 			+ '<div class="qb-fold-body"><div class="qb-fold-note">' + noteText + '</div></div></details>';
+		var v = qbSumView(c);
+		lines += qbSumLine(v, q);
 		var delivStr = c.fast ? qbFmtDate(qbState.targetDate, currentLang) : stdRange;
 			var splitHtml = '<div class="qb-split">'
 			+ (c.tasteFee > 0 ? '<div class="qb-split-row deposit"><span>' + (QBT_TASTE[currentLang] || QBT_TASTE.zh).fee + '</span><span class="qb-split-val">' + qbFmt(q, c.tasteFee) + '</span></div>' : '')
-			+ '<div class="qb-split-row deposit"><span>' + q.depositLabel + '</span><span class="qb-split-val">' + qbFmt(q, c.deposit - c.tasteFee) + (c.from ? "+" : "") + '</span></div>'
-			+ '<div class="qb-split-row"><span>' + q.balanceLabel + '</span><span class="qb-split-val">' + qbFmt(q, c.balance) + (c.from ? "+" : "") + '</span></div>'
+			+ '<div class="qb-split-row deposit"><span>' + q.depositLabel + '</span><span class="qb-split-val">' + qbFmt(q, Math.max(0, v.deposit - c.tasteFee)) + (c.from ? "+" : "") + '</span></div>'
+			+ '<div class="qb-split-row"><span>' + q.balanceLabel + '</span><span class="qb-split-val">' + qbFmt(q, v.balance) + (c.from ? "+" : "") + '</span></div>'
 			+ qbWhy(q.depositWhy, qbDepositNote(q, c))
 			// 先听后付入口（2026-12 试行，仅中文、单人）：看到报价后犹豫多半是怕不合心意，这里直接给低风险选项
 			+ (currentLang === "zh" && currentCur === "zh" && c.count === 1 ? qbWhy("先听后付 · 开工定金 ¥0（每月限 3 单）",
@@ -5327,13 +5390,14 @@ function renderQuoteBuilder() {
 			+ '</div>';
 		html += '<div class="qb-step" data-qstep="summary">'
 			+ '<div class="qb-summary">' + eq + lines
-			+ '<div class="qb-total-row"><span class="qb-total-label">' + q.totalLabel + '</span><span class="qb-total">' + qbFmt(q, c.total) + fromTag + '</span></div>' + qbKrwLine(c.total, c.from)
-			+ (c.count > 1 ? '<div class="qb-percap"><span>' + q.perHeadTotal + '</span><span class="qb-percap-v">' + qbFmt(q, Math.round(c.total / c.count)) + (c.from ? '+' : '') + '</span></div>' : '')
+			+ '<div class="qb-total-row"><span class="qb-total-label">' + q.totalLabel + '</span><span class="qb-total">' + qbFmt(q, v.total) + fromTag + '</span></div>' + qbKrwLine(v.total, c.from)
+			+ (c.count > 1 ? '<div class="qb-percap"><span>' + q.perHeadTotal + '</span><span class="qb-percap-v">' + qbFmt(q, Math.round(v.total / c.count)) + (c.from ? '+' : '') + '</span></div>' : '')
 			+ '<div class="qb-bd-line deliver' + (qbHasMember() ? ' fast' : '') + '"><span>' + q.copyDeliver
 				+ (qbHasMember() ? '<span class="qb-fast-tag">' + q.fastTag + '</span>' : '')
 				+ '</span><span class="qb-bd-val">' + delivStr + '</span></div>'
 				+ splitHtml + aaHtml + fineHtml + (qbState.taste ? '<div class="qb-taste-note">' + qbTasteText('note', q) + '</div>' : '') + '</div>'
-			+ qbPayHtml(c)
+			+ qbSumHtml(c, v)
+			+ qbPayHtml(v)
 			+ '<button class="qb-cta" onclick="qbOrderOpen()">' + qbOrderT().btn + '</button>'
 			+ (c.count > 1 ? '<button class="qb-share" onclick="qbShareLink()">' + q.share + '</button>' : '')
 			+ '<button class="qb-reset qb-copy" onclick="qbCopy()">' + q.cta + '</button>'
@@ -5356,10 +5420,11 @@ function renderQuoteBuilder() {
 	// 常驻价格条：滚到哪里，当前配置与总价都跟着。价格离开视野是最大的犹豫来源。
 	var barName = qbRapSetOn() ? qbSetsT().rapName : (qbState.preset === null ? q.presetCustom : q.presets[qbState.preset].name);
 	var barTxt = qbState.mode === "rec" && qbState.rec ? q.modeRec + " · " + qbState.rec.h + q.recHrUnit : (stems ? q.modeStems : q.modeVocal) + " · " + barName + " · " + qbState.count + q.countUnit;
-	var barVal = done ? qbFmt(q, c.total) + (c.from ? "+" : "") : "—";
+	var bv = done ? qbSumView(c) : c;
+	var barVal = done ? qbFmt(q, bv.total) + (c.from ? "+" : "") : "—";
 	var progHtml = '<div class="qb-prog live' + (done ? " done" : "") + '">'
 		+ '<span class="qb-prog-txt">' + barTxt + '</span>'
-		+ (done && qbKrwLine(c.total) ? '<span class="qb-prog-stack"><span class="qb-prog-total">' + barVal + '</span><span class="qb-prog-krw">' + qbKrwText(c.total, c.from) + '</span></span>' : '<span class="qb-prog-total">' + barVal + '</span>')
+		+ (done && qbKrwLine(bv.total) ? '<span class="qb-prog-stack"><span class="qb-prog-total">' + barVal + '</span><span class="qb-prog-krw">' + qbKrwText(bv.total, c.from) + '</span></span>' : '<span class="qb-prog-total">' + barVal + '</span>')
 		+ '<button class="qb-prog-jump" onclick="qbFocusGo(\'summary\')" aria-label="' + q.totalLabel + '">↓</button></div>';
 	// 还没开始选时，把上次的报价亮出来——回访客户不用从头再点一遍
 	var lastHtml = "";
@@ -5398,7 +5463,7 @@ function renderQuoteBuilder() {
 	// 被收回的步骤（改了前面的选择）忘掉它，下次再露面时重新淡入
 	for (var k in qbMounted) { if (!present[k]) delete qbMounted[k]; }
 	if (qbFocusOn) qbApplyFocus(mount, q);
-	qbPriceSync(done ? c.total : null, done && c.from ? '<span class="qb-from">' + q.fromSuffix + '</span>' : "", done && c.from);
+	qbPriceSync(done ? bv.total : null, done && c.from ? '<span class="qb-from">' + q.fromSuffix + '</span>' : "", done && c.from);
 	qbSaveState();
 	qbStatRender();
 }
@@ -5695,7 +5760,8 @@ function qbCopyBooked(paid, btn) {
 function qbCopy() {
 	var q = I18N[currentLang].quote;
 	var c = qbCompute(q);
-	var txt = qbQuoteText();
+	var txt = qbQuoteText(), pv = qbSumView(c);
+	if (pv.promoOff) txt += "\n" + (currentLang === "zh" ? "优惠码 " : "Promo ") + pv.promoCode + " −" + qbFmt(q, pv.promoOff) + " → " + qbFmt(q, pv.total);
 	var btn = document.querySelector(".qb-copy");
 	var flash = function (label) {
 		if (!btn) return;
