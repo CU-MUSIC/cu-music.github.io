@@ -68,6 +68,7 @@ body.kb .kind{margin-top:12px}body.kb h1{font-size:20px}body.kb .ask{margin-top:
 #list{width:100%}
 .list{width:100%;margin-top:30px;display:flex;flex-direction:column;border-top:.5px solid var(--hair)}
 /* 项目里有歌用了自己的封面（同一位歌手的几首单曲放一起）：序号换成每首歌的小封面 */
+.go1{display:block;width:100%;padding:13px 4px 4px;text-align:center;font-size:13.5px;line-height:1.7;color:var(--text-2);text-decoration:none}.go1 i{font-style:normal}
 .list.cvs .tr{grid-template-columns:46px 1fr auto;gap:12px;padding:11px 4px}
 .tr .n.tcv{width:46px;height:46px;border-radius:8px;background:#2b2e33 center/cover no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .tr{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;padding:15px 4px;border-bottom:.5px solid var(--hair);color:var(--text);text-decoration:none;text-align:left;
@@ -441,6 +442,8 @@ async function open(pw, key) {
     t.locked ? '<div class="tr lk" style="animation-delay:' + (i * 60) + 'ms" aria-label="未开放"><span class="n">' + String(i + 1).padStart(2, '0') + '</span><span class="t"><b style="width:' + Math.min(14, 3 + (t.n || 6) * .7).toFixed(1) + 'em"></b><b class="b2" style="width:' + (2.5 + (i * 37 % 4)) + 'em"></b></span><span class="m"><em><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>未开放</em></span></div>' :
     '<a class="tr" style="animation-delay:' + (i * 60) + 'ms" href="' + esc(t.url) + '">' + (P.tracks.some(x => x.cover) ? '<span class="n tcv" style="background-image:url(' + (t.cover || P.cover ? API + (t.cover || P.cover) : '/chefdao/assets/dao-cover.png') + ')"></span>' : '<span class="n">' + String(i + 1).padStart(2, '0') + '</span>') + '<span class="t">' + esc(t.title) + (t.artist ? '<i>' + esc(t.artist) + '</i>' : '') + progTag(t.prog, t.fin) + '</span><span class="m">' + fmt(t.dur) + (t.upd ? '<i style="display:block;font-style:normal;font-size:11px;color:var(--text-3);margin-top:2px">更新 ' + relTime(t.updTs, t.upd) + '</i>' : '') + '</span></a>').join('') + '</div>'
     : '<div class="empty">曲目还在准备中</div>')
+    // 只有一首歌：客户常停在封面页点播放，不知道歌名能点进去写反馈
+    + (P.tracks.length === 1 && playable.length ? '<a class="go1" href="' + esc(playable[0].url) + '">点上面的歌名，看歌词、写反馈 <i>›</i></a>' : '')
     + (FLOW[slug] ? '<a class="flowl" href="' + FLOW[slug] + '"><div><b>合作流程</b><span>每首怎么推进、怎么给反馈最快</span></div><i>›</i></a>' : '')
     // 已收款：整张收费的收款记录（Insights 项目里记的），合计 + 每一笔
     + (P.paid && P.paid.length ? '<div class="paidc"><div class="ph"><b>已收款</b><em>¥' + P.paid.reduce((s, x) => s + (+x[1] || 0), 0).toLocaleString('zh-CN') + '</em></div>'
@@ -449,7 +452,7 @@ async function open(pw, key) {
   const pa = document.getElementById('pa');
   if (pa) pa.onclick = e => { e.stopPropagation(); epPlay(playable, 0); };
   // 正在项目页里播的那首：点进去曲目页接着放，不从头来
-  document.querySelectorAll('#list .tr').forEach(r => r.addEventListener('click', () => { const x = EP.list[EP.i];
+  document.querySelectorAll('#list .tr, #list .go1').forEach(r => r.addEventListener('click', () => { const x = EP.list[EP.i];
     if (x && r.getAttribute('href') === x.url) try { sessionStorage.setItem('review:quick', JSON.stringify({ s: x.slug, play: epPlaying(), t: epTime() })); epToggle(false); } catch (er) {} }));
   try { if (window.cuEpApp) window.cuEpApp({ api: API, slug, title: P.title, cover: P.cover, tracks: P.tracks }); } catch (e) {}   // 客户：新版本红点 + 添加到主屏幕 / 开启通知（app.js）
   if (ls.get('insights:key')) {
