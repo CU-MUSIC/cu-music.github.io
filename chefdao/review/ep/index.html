@@ -662,7 +662,7 @@ function dropAdd() {
   const key = ls.get('insights:key'); let pjInfo = null, libP = null, busy = false;
   const lib = () => libP || (libP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../upload.js?v=20261223b'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
   const ov = document.createElement('div'); ov.className = 'dropov'; ov.innerHTML = '<div><b>松手加进《' + esc(P.title) + '》</b><span id="dropMsg">同名的歌作为新版本，其他新建曲目</span><i class="dbar"><i id="dropBar"></i></i></div>'; document.body.appendChild(ov);
-  const isAudio = e => [...(e.dataTransfer && e.dataTransfer.items || [])].some(x => x.kind === 'file');
+  const isAudio = e => [...(e.dataTransfer && e.dataTransfer.types || [])].includes('Files');   // Safari 拖动途中 items 可能是空的，types 一直有
   let depth = 0;
   addEventListener('dragenter', e => { if (busy || !isAudio(e)) return; e.preventDefault(); depth++; ov.classList.add('on'); });
   addEventListener('dragover', e => { if (isAudio(e)) e.preventDefault(); });
