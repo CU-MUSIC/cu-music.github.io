@@ -275,6 +275,7 @@ let PUSH = '', WK = '', notes = [], locked = null;
 let REPLIES = new Map();
 let MSGS = [];   // 评论下的对话 [{ ver, t, m, who: 'c'|'o', text, ts }]
 let ONOTES = [];   // 刀大厨自己的评论（歌手端显示，来自 /cr）
+let FBQ = {};   // 各版本最后一次有新意见的时间（来自 /cr，自己刚写的当场更新）
 let FBV = null;   // 各版本有没有人写过意见（来自 /cr）：2 = 别人写的还在，1 = 写过；null = 还没读到，先不显示自动确认倒计时
 let OTHERS = [], othersSeen = new Set();   // 开了「大家可见」的歌：其他人的评论（只读，来自 /cr）
 const IS_OWNER = !!store.get('insights:key');
@@ -1179,7 +1180,10 @@ function loadNotes() {
 }
 loadNotes();
 let syncT = 0;
-const save = () => { store.set(dataKey(vi), JSON.stringify({ notes, overall: ovFull(), ovt: $('#overall').value, tags: ovSaved })); markSeg();
+const save = () => {
+  try { const o = JSON.parse(store.get(dataKey(vi)) || '{}'), had = new Set((o.notes || []).map(x => x.m)), ov = ovFull();   // 有新写的内容才重新计时，删除不算
+    if (notes.some(x => !had.has(x.m)) || (ov && ov !== (o.overall || ''))) FBQ[V[vi].ver] = Date.now(); } catch (e) {}
+  store.set(dataKey(vi), JSON.stringify({ notes, overall: ovFull(), ovt: $('#overall').value, tags: ovSaved })); markSeg();
   clearTimeout(syncT); syncT = setTimeout(() => track(vi, true), 1500); ownerPush(vi); };
 // 你自己的评论默认同步给歌手：每次改动后把这个版本的评论整批发到服务端（歌手输对密码后在评论区看到「刀大厨」）
 let ownT = {};
@@ -1361,7 +1365,7 @@ async function loadReplies() {
   try {
     const j = await (await fetch(API_BASE + '/cr?s=' + S.slug + '&lid=' + lid + '&k=' + encodeURIComponent(WK), { cache: 'no-store' })).json();
     if (!j.ok) return;
-    FBV = j.fbv || {};
+    FBV = j.fbv || {}; FBQ = j.fbq || {};
     REPLIES = new Map(j.replies.map(x => [rk(x.ver, x.t, x.m), x]));
     ONOTES = j.onotes || [];
     OTHERS = j.others || [];
@@ -1579,6 +1583,10 @@ const autoInfo = ext => {
   if (cur !== V[V.length - 1] || !cur.ts || !S.prog || S.prog.s !== 4) return null;
   return { left: winH() * 36e5 + (ext ? 864e5 : 0) - (Date.now() - cur.ts), ext };
 };
+// 写了意见但没点「反馈写完了」：最后一条意见后 24 小时自动确认（和 worker.js 的 QUIET 一致）
+const QUIET = 864e5;
+const quietTxt = () => { const at = FBQ[cur.ver] || 0, g = S.prog; if (!g || g.s !== 4 || cur !== V[V.length - 1] || at <= ((g.at && g.at[4]) || 0)) return '';
+  const l = Math.min(QUIET, at + QUIET - Date.now()); return l <= 0 ? '即将' : (l > QUIET - 6e4 ? '24 小时' : leftTxt(l)) + '后'; };
 const leftTxt = ms => { const m = Math.ceil(ms / 6e4), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mi = m % 60; return d ? d + ' 天 ' + h + ' 小时' : h ? h + ' 小时 ' + mi + ' 分' : mi + ' 分钟'; };
 // 客户这边：刀大厨上传了最终文件就在确认区上方提示，按当前能不能下载给对应的按钮
 function finUi() {
@@ -1606,6 +1614,7 @@ async function renderOk() {
     // 客户页的「这一版没有问题了」待审听时默认显示，不想让客户看到就在这里手动隐藏（prog.okx = 1）；客户点了「反馈已完毕」也在这里看到
     const fbd = okAll.filter(x => x.ver === 'fb:' + cur.ver);
     if (fbd.length) { bar.hidden = false; bar.textContent = (bar.textContent ? bar.textContent + ' · ' : '') + '📝 ' + fbd.map(x => x.name || '歌手').join('、') + ' 已表示 ' + vname(cur) + ' 反馈完毕'; }
+    if (!fbd.length && !mine.length && FBV && FBV[cur.ver] === 2 && quietTxt()) { bar.hidden = false; bar.className = 'okbar auto'; bar.textContent = '⏳ ' + quietTxt() + '自动确认反馈已写完，转修改中'; }
     if (S.prog && cur === V[V.length - 1] && S.prog.s === 4) {
       const on = !S.prog.okx; bar.hidden = false; bar.insertAdjacentHTML('beforeend', '<button type="button" class="okown' + (on ? ' on' : '') + '">客户页「整首歌通过」：' + (on ? '已显示 · 点击隐藏' : '已隐藏 · 点击显示') + '</button>');
       bar.querySelector('.okown').onclick = async () => { const g = S.prog, n = { ...g, okx: on ? 1 : 0 };
@@ -1638,7 +1647,7 @@ async function renderOk() {
     : auto ? '<span>✓ 超过反馈时限无意见，已视为没有意见，进入母带交付流程。有想法随时写在下面，会作为交付后微调处理</span>'
     : (() => { const hh = hint && !on ? '<div class="okhint">' + hint + '</div>' : '', txt = leftTxt(ai ? ai.left : 0) + '后自动确认' + (ai && ai.ext ? ' · 已延长 24 小时' : ''),
         late = ai && ai.left <= 432e5;
-      const fb = canFb ? (fbOn ? '<div class="fbok">✓ 已告诉刀大厨：这一版反馈写完了' + (OKN.need > 1 && (OKN.fgot || 0) < OKN.need && !(S.prog && S.prog.s === 7) ? '<br><small>还等其他歌手写完反馈（' + Math.max(1, OKN.fgot || 0) + '/' + OKN.need + '），再开始修改</small>' : '') + '</div>' : '<button type="button" class="fbbtn">反馈写完了，开始修改</button>') : dimFb ? '<button type="button" class="fbbtn dim">反馈写完了，开始修改</button>' : '';
+      const fb = canFb ? (fbOn ? '<div class="fbok">✓ 已告诉刀大厨：这一版反馈写完了' + (OKN.need > 1 && (OKN.fgot || 0) < OKN.need && !(S.prog && S.prog.s === 7) ? '<br><small>还等其他歌手写完反馈（' + Math.max(1, OKN.fgot || 0) + '/' + OKN.need + '），再开始修改</small>' : '') + '</div>' : '<button type="button" class="fbbtn">反馈写完了，开始修改</button>' + (quietTxt() ? '<div class="okcd">' + quietTxt() + '自动确认这一版反馈已写完</div>' : '')) : dimFb ? '<button type="button" class="fbbtn dim">反馈写完了，开始修改</button>' : '';
       const btn = !showOk ? '' : '<button type="button" class="okbtn">整首歌通过，可以交付</button>' + (ai ? '<div class="okcd' + (late ? ' late' : '') + '">' + txt + '</div>' : '');
       // 两个按钮写明按下去的结果，不写「没有问题了」（分不清是整首没问题，还是除了提过的都没问题）；这一版有意见时「反馈写完了」是主按钮，「整首歌通过」只留一行小字
       return (showOk ? hh : '') + (canFb && !fbOn ? fb + btn : btn + fb) + (showOk && late && !ai.ext ? '<button type="button" class="okext">还需要时间？延长 24 小时</button>' : ''); })();
