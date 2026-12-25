@@ -767,7 +767,7 @@ function progPanel() {
   const save = async (i, s, due, rManual) => {
     const t = P.tracks[i], oldS = t.prog ? t.prog.s : -1, rr = rManual !== undefined ? rManual : ((t.prog && t.prog.r) || 0) + (s === 7 && oldS !== 7 ? 1 : 0);   // 每进入一次「修改中」算一轮
     const eta = {}; el.querySelectorAll('input[data-e="' + i + '"]').forEach(x => { if (x.value) eta[x.dataset.k] = x.value; });   // 各环节预计完成，没填就按上一版往后 2 个工作日自动算
-    const prog = s < 0 ? null : { s, due, r: rr, at: (t.prog && t.prog.at) || {}, eta };
+    const prog = s < 0 ? null : { s, due, r: rr, at: (t.prog && t.prog.at) || {}, eta, okx: t.prog && t.prog.okx ? 1 : 0 };
     try {
       const r = await fetch(API + '/radm/meta', { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: t.slug, prog }) });
       if (!(await r.json()).ok) throw 0;

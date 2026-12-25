@@ -70,7 +70,7 @@ function progHtml(g) {   // 进度：项目页里改的阶段，这里只显示
     const ST = ['待付款', '准备中', '编辑中', g.s === 6 ? '人声制作中' : '混音中', g.s === 7 ? '修改中 · 第 ' + (g.r || 1) + ' 轮' : g.s === 4 && g.r ? '待审听 · 第 ' + (g.r + 1) + ' 轮' : '待审听', g.s === 8 ? '交付结算' : '已交付'];
     const W = [3.4, 1, .7, .55];   // 当前阶段占最宽，离得越远越窄（透视感）
     // 外卖进度单：先一行大字说此刻在哪，再一行说明（几点进入这一步），下面才是细进度条；在做的阶段轻轻呼吸，已交付 / 待付款不动
-    const live = g.s > 0 && g.s !== 5, SUB = ['付款后安排排期', '已收款，正在检查素材', '正在进行音频编辑', '正在混音', '新一版已完成，请审听', '最终文件已交付', '正在做人声制作', '正在按意见修改', '已确认没有问题，结清尾款后交付'], at = g.at && g.at[g.s];
+    const live = g.s > 0 && g.s !== 5, SUB = ['付款后安排排期', '已收款，正在检查素材', '正在进行音频编辑', '正在混音', '新一版已完成，请审听', '最终文件已交付', '正在做人声制作', '正在按意见修改', '整首歌已确认通过，结清尾款后交付'], at = g.at && g.at[g.s];
     // 只做混音、母带另找人（设了 Final）：交付结算 / 已交付都显示「混音定稿」；文件等整张专辑整理好再一起交母带，不按单曲算已交
     if (typeof V !== 'undefined' && V.some(v => v.fin)) { ST[5] = '混音定稿'; SUB[8] = '结清尾款后，随专辑一起交给母带工程师'; SUB[5] = '尾款已结清，随专辑一起交给母带工程师'; }
     const head = `<div class="sphead"><b>${live ? '<i class="spdot"></i>' : ''}${ST[cur]}</b><span>${SUB[g.s] || ''}${at ? ' · ' + relTime(at) : ''}</span></div>`;
@@ -1585,7 +1585,7 @@ function finUi() {
   const sz = S.final.size >= 1e9 ? (S.final.size / 1e9).toFixed(1) + 'GB' : Math.max(1, Math.round(S.final.size / 1048576)) + 'MB';
   const [t, sub, btn] = DL.on ? ['最终文件已就绪', S.final.name + ' · ' + sz, '下载']
     : DL.trust && payConfirmed() ? ['最终文件已上传', (() => { const n = oweList().reduce((x, y) => x + y.a, 0); return n ? '付款 ' + yuan(n) + ' 后即可领取' : '付款后即可领取'; })(), '付款领取']
-    : DL.trust ? ['最终文件已准备好', '确认这一版没问题后，即可付款领取', '']
+    : DL.trust ? ['最终文件已准备好', '确认整首歌通过后，即可付款领取', '']
     : ['最终文件已上传', '结清费用后开放下载', ''];
   el.hidden = false; el.innerHTML = '<div><b>' + t + '</b><span>' + esc(sub) + '</span></div>' + (btn ? '<button class="press">' + btn + '</button>' : '');
   const b = el.querySelector('button'); if (b) b.onclick = () => $('#dlBtn').click();
@@ -1600,19 +1600,19 @@ async function renderOk() {
     if (S.prog && S.prog.s === 8 && !mine.length) { bar.hidden = false; bar.className = 'okbar auto done'; bar.textContent = '⏱ 无反馈已自动确认，交付结算中'; return; }
     const ai = !mine.length && !notes.length ? autoInfo(okAll.some(x => x.ver === 'ext:' + cur.ver)) : null;
     bar.hidden = !mine.length && !ai; if (ai) bar.className = 'okbar auto' + (ai.left <= 0 ? ' done' : '');
-    bar.textContent = mine.length ? '✓ ' + mine.map(x => x.name || '歌手').join('、') + ' 已确认 ' + vname(cur) + ' 没有问题' : ai ? (ai.left <= 0 ? '✓ 超过反馈时限无意见，已视为无意见，可进入母带交付' : '⏳ 自动确认倒计时 ' + leftTxt(ai.left) + (ai.ext ? ' · 已延长 24 小时' : '')) : '';
-    // 客户页的「这一版没有问题了」默认不显示，这里手动开（早期版本用不上）；客户点了「反馈已完毕」也在这里看到
+    bar.textContent = mine.length ? '✓ ' + mine.map(x => x.name || '歌手').join('、') + ' 已确认 ' + vname(cur) + ' 整首通过' : ai ? (ai.left <= 0 ? '✓ 超过反馈时限无意见，已视为无意见，可进入母带交付' : '⏳ 自动确认倒计时 ' + leftTxt(ai.left) + (ai.ext ? ' · 已延长 24 小时' : '')) : '';
+    // 客户页的「这一版没有问题了」待审听时默认显示，不想让客户看到就在这里手动隐藏（prog.okx = 1）；客户点了「反馈已完毕」也在这里看到
     const fbd = okAll.filter(x => x.ver === 'fb:' + cur.ver);
     if (fbd.length) { bar.hidden = false; bar.textContent = (bar.textContent ? bar.textContent + ' · ' : '') + '📝 ' + fbd.map(x => x.name || '歌手').join('、') + ' 已表示 ' + vname(cur) + ' 反馈完毕'; }
-    if (S.prog && cur === V[V.length - 1] && [4, 7].includes(S.prog.s)) {
-      const on = !!S.prog.okb; bar.hidden = false; bar.insertAdjacentHTML('beforeend', '<button type="button" class="okown' + (on ? ' on' : '') + '">客户页「没有问题了」：' + (on ? '已显示 · 点击隐藏' : '已隐藏 · 点击显示') + '</button>');
-      bar.querySelector('.okown').onclick = async () => { const g = S.prog, n = { ...g, okb: on ? 0 : 1 };
+    if (S.prog && cur === V[V.length - 1] && S.prog.s === 4) {
+      const on = !S.prog.okx; bar.hidden = false; bar.insertAdjacentHTML('beforeend', '<button type="button" class="okown' + (on ? ' on' : '') + '">客户页「整首歌通过」：' + (on ? '已显示 · 点击隐藏' : '已隐藏 · 点击显示') + '</button>');
+      bar.querySelector('.okown').onclick = async () => { const g = S.prog, n = { ...g, okx: on ? 1 : 0 };
         try { const r = await fetch(API_BASE + '/radm/meta', { method: 'POST', headers: { Authorization: 'Bearer ' + store.get('insights:key'), 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: S.slug, prog: n }) }); if (!(await r.json()).ok) throw 0; S.prog = n; renderOk(); } catch (e) { hud('没保存上，检查网络再试'); } };
     }
     return;
   }
   if (!okLoaded) { okLoaded = true; try { const j = await (await fetch(API_BASE + '/okq?s=' + S.slug + '&lid=' + lid + '&v=' + encodeURIComponent(cur.ver), { cache: 'no-store' })).json(); (j.mine || []).forEach(x => { OKS[x.ver] = x.ts; }); OKN = { need: j.need || 1, got: j.got || 0, fgot: j.fgot || 0 }; } catch (e) {} }
-  if (S.prog && S.prog.s === 8 && cur === V[V.length - 1]) { bar.hidden = false; bar.className = 'okbar settle'; bar.innerHTML = '<div class="okset"><b>交付结算</b>已确认没有问题。结清尾款后，即交付成品。</div>';
+  if (S.prog && S.prog.s === 8 && cur === V[V.length - 1]) { bar.hidden = false; bar.className = 'okbar settle'; bar.innerHTML = '<div class="okset"><b>交付结算</b>整首歌已确认通过。结清尾款后，即交付成品。</div>';
     // 点错了：还没领最终文件前可以撤回自己的确认，退回待审听（刀大厨会收到推送）
     if (OKS[cur.ver] && !store.get('review:got:' + S.slug)) { bar.insertAdjacentHTML('beforeend', '<button type="button" class="okundo">撤回确认</button>');
       bar.querySelector('.okundo').onclick = async () => { const v = cur.ver, u = bar.querySelector('.okundo'); u.disabled = true; u.textContent = '撤回中…';
@@ -1623,26 +1623,29 @@ async function renderOk() {
         } catch (e) { u.disabled = false; u.textContent = '撤回确认'; hud('没撤回成功，检查网络再试'); } }; }
     return; }
   const pg = S.prog, rn = pg && pg.s === 4 ? (pg.r || 0) + 1 : 0, hint = rn >= 4 ? '第 ' + rn + ' 轮 · 反馈时限 24 小时' : '';
-  const latest = cur === V[V.length - 1], fbOn = !!OKS['fb:' + cur.ver], showOk = !!OKS[cur.ver] || !!(S.prog && S.prog.okb && S.prog.s !== 7 && !fbOn)
-    || !!(latest && DL.trust && S.final && !(S.prog && S.prog.s === 7) && !fbOn);   // 开了自助领取、也传了最终文件：最新版一定给客户确认按钮，不然领取栏写着「确认后付款领取」却没处点（出逃计划没设进度时卡住过）   // 「没有问题了」要你手动打开才对客户显示；修改中 / 已点反馈完毕时不显示（意见还没改完，不能同时“没问题”）
+  const latest = cur === V[V.length - 1], fbOn = !!OKS['fb:' + cur.ver], showOk = !!OKS[cur.ver] || !!(latest && S.prog && S.prog.s === 4 && !S.prog.okx && !fbOn)
+    || !!(latest && DL.trust && S.final && !(S.prog && S.prog.s === 7) && !fbOn);   // 开了自助领取、也传了最终文件：最新版一定给客户确认按钮，不然领取栏写着「确认后付款领取」却没处点（出逃计划没设进度时卡住过）   // 「没有问题了」待审听的最新版默认显示，你可以手动隐藏；修改中 / 已点反馈完毕时不显示（意见还没改完，不能同时“没问题”）
   const canFb = latest && S.prog && ([4, 7].includes(S.prog.s) || fbOn) &&   // 每位歌手各点各的：别人点过转成修改中，你这边照样能点
     (fbOn || notes.length || ovFull());
+  const dimFb = latest && !canFb && !!S.prog && S.prog.s === 4;   // 待审听、还没写意见：按钮先灰着露出来，点一下跳到评论框
   const v = cur.ver, on = !!OKS[v], ai = !on && !notes.length && !ovFull() ? autoInfo(!!OKS['ext:' + v]) : null, auto = ai && ai.left <= 0;
-  bar.hidden = false; bar.className = 'okbar' + (on || auto ? ' done' : '');
-  bar.innerHTML = on ? '<span>✓ 你已确认 ' + esc(v) + ' 没有问题' + (OKN.need > 1 ? '，等其他歌手也确认后进入交付结算' : '，可以准备交付') + '</span><button type="button" class="okundo">撤回</button>'
+  bar.hidden = false; bar.className = 'okbar' + (on || auto ? ' done' : canFb && !fbOn ? ' hasfb' : '');
+  bar.innerHTML = on ? '<span>✓ 已确认 ' + esc(v) + ' 整首通过' + (OKN.need > 1 ? '，等其他歌手也确认后进入交付结算' : '，可以准备交付') + '</span><button type="button" class="okundo">撤回</button>'
     : auto ? '<span>✓ 超过反馈时限无意见，已视为没有意见，进入母带交付流程。有想法随时写在下面，会作为交付后微调处理</span>'
     : (() => { const hh = hint && !on ? '<div class="okhint">' + hint + '</div>' : '', txt = leftTxt(ai ? ai.left : 0) + '后自动确认' + (ai && ai.ext ? ' · 已延长 24 小时' : ''),
         f = ai ? Math.max(0, Math.min(1, ai.left / (winH() * 36e5 + (ai.ext ? 864e5 : 0)))) : 0;
-      const fb = canFb ? (fbOn ? '<div class="fbok">✓ 已告诉刀大厨：这一版反馈已完毕' + (OKN.need > 1 && (OKN.fgot || 0) < OKN.need && !(S.prog && S.prog.s === 7) ? '<br><small>还等其他歌手反馈完毕（' + Math.max(1, OKN.fgot || 0) + '/' + OKN.need + '），再开始修改</small>' : '') + '</div>' : '<button type="button" class="fbbtn">这一版反馈已完毕</button>') : '';
-      const btn = !showOk ? '' : '<button type="button" class="okbtn' + (ai ? ' cd' + (ai.left <= 432e5 ? ' late' : '') : '') + '">✓ 这一版没有问题了' + (ai ? '<small>' + txt + '</small><i class="okbar2"><b style="width:' + (f * 100).toFixed(1) + '%"></b></i>' : '') + '</button>';
-      return (showOk ? hh : '') + btn + fb + (showOk && ai && !ai.ext && ai.left <= 432e5 ? '<button type="button" class="okext">还需要时间？延长 24 小时</button>' : ''); })();
+      const fb = canFb ? (fbOn ? '<div class="fbok">✓ 已告诉刀大厨：这一版反馈写完了' + (OKN.need > 1 && (OKN.fgot || 0) < OKN.need && !(S.prog && S.prog.s === 7) ? '<br><small>还等其他歌手写完反馈（' + Math.max(1, OKN.fgot || 0) + '/' + OKN.need + '），再开始修改</small>' : '') + '</div>' : '<button type="button" class="fbbtn">反馈写完了，开始修改</button>') : dimFb ? '<button type="button" class="fbbtn dim">反馈写完了，开始修改</button>' : '';
+      const btn = !showOk ? '' : '<button type="button" class="okbtn' + (ai ? ' cd' + (ai.left <= 432e5 ? ' late' : '') : '') + '">✓ 整首歌通过，可以交付' + (ai ? '<small>' + txt + '</small><i class="okbar2"><b style="width:' + (f * 100).toFixed(1) + '%"></b></i>' : '') + '</button>';
+      // 两个按钮写明按下去的结果，不写「没有问题了」（分不清是整首没问题，还是除了提过的都没问题）；写过意见时「反馈写完了」排前面
+      return (showOk ? hh : '') + (canFb && !fbOn ? fb + btn : btn + fb) + (showOk && ai && !ai.ext && ai.left <= 432e5 ? '<button type="button" class="okext">还需要时间？延长 24 小时</button>' : ''); })();
   if (!bar.innerHTML) bar.hidden = true;
   const set = async flag => { if (flag) OKS[v] = Date.now(); else delete OKS[v]; renderOk();
     try { const j = await (await fetch(API_BASE + '/ok', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: S.slug, k: WK, ver: v, lid, on: flag ? 1 : 0 }) })).json();
       if (j.s && S.prog && S.prog.s !== j.s) { S.prog = { ...S.prog, s: j.s, at: { ...(S.prog.at || {}), [j.s]: Date.now() } };   // 人齐了转交付结算 / 撤回退回待审听：当场换掉进度条、确认区、尾款
         const sp = document.querySelector('.sprog'); if (sp) sp.outerHTML = progHtml(S.prog); renderOk(); renderFee(); }
     } catch (e) {} };
-  const b4 = bar.querySelector('.fbbtn'); if (b4) b4.onclick = async () => {   // 反馈写完了：服务端立刻转修改中、开始算下一版；页面上马上换成下一版预计
+  const b5 = bar.querySelector('.fbbtn.dim'); if (b5) b5.onclick = () => { $('#txt').focus(); hud('先写下想改的地方'); };
+  const b4 = bar.querySelector('.fbbtn:not(.dim)'); if (b4) b4.onclick = async () => {   // 反馈写完了：服务端立刻转修改中、开始算下一版；页面上马上换成下一版预计
     OKS['fb:' + v] = Date.now(); renderOk();   // 费用单上的歌手都点了，服务端才转修改中；只有自己一位时直接换
     const go = () => { if (S.prog && S.prog.s === 4 && cur === V[V.length - 1]) { const g = S.prog; g.s = 7; g.r = (g.r || 0) + 1; g.at = { ...(g.at || {}), 7: Date.now() };
       const sp = document.querySelector('.sprog'); if (sp) sp.outerHTML = progHtml(g); } renderOk(); };
@@ -3293,7 +3296,7 @@ $('#dlBtn').onclick = async () => {
   const b = $('#dlBtn'); if (b.dataset.busy) return;
   if (DL.on && S.final) { rateAsk(); store.set('review:got:' + S.slug, '1'); const el = document.createElement('a'); el.href = API_BASE + '/final?s=' + S.slug + '&k=' + encodeURIComponent(WK) + '&lid=' + lid + (IS_OWNER ? '&me=1' : ''); document.body.appendChild(el); el.click(); el.remove(); hud('开始下载：' + S.final.name, 3500); return; }   // 最终压缩包：浏览器直接下载，不经过内存
   if (DL.on && DL.link) { rateAsk(); store.set('review:got:' + S.slug, '1'); window.open(DL.link, '_blank', 'noopener'); fetch(API_BASE + '/dlreq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: S.slug, k: WK, lid, got: 1, ver: V[vi].ver }) }).catch(() => {}); return; }
-  if (!DL.on && DL.trust) { if (!payConfirmed()) return hud('确认「这一版没问题」后，可以付款领取最终文件', 4500); return paySheet(); }
+  if (!DL.on && DL.trust) { if (!payConfirmed()) return hud('点「整首歌通过」后，可以付款领取最终文件', 4500); return paySheet(); }
   if (!DL.on) {
     if (store.get('review:dlreq:' + S.slug) === '1') return hud(dlTip(), 4000);
     try { const j = await (await fetch(API_BASE + '/dlreq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: S.slug, k: WK, lid }) })).json();

@@ -905,6 +905,10 @@ html.lyfs-done #app,html.lyfs-done .mini,html.lyfs-done #mini{visibility:hidden}
 
 .fbbtn{flex:1 1 100%;min-height:52px;border:1px solid rgba(143,199,162,.5);border-radius:16px;background:rgba(143,199,162,.08);color:#9fd2b0;font:inherit;font-size:16px;font-weight:700}
 .fbbtn:active{transform:scale(.985)}
+.fbbtn{transition:opacity .25s,transform .15s}.fbbtn.dim{opacity:.45}
+/* 写过意见以后，主按钮换成「反馈写完了」，「整首歌通过」退成描边，防误点 */
+.okbar.hasfb .fbbtn{border-color:transparent;background:#8fc7a2;color:#10231a}
+.okbar.hasfb .okbtn{min-height:52px;border:1px solid rgba(143,199,162,.5);background:rgba(143,199,162,.08);color:#9fd2b0;font-size:16px;box-shadow:none}
 .fbok{flex:1 1 100%;padding:12px 16px;border-radius:14px;background:rgba(143,199,162,.12);color:#9fd2b0;font-size:15px;font-weight:600}
 .okown{flex:1 1 100%;margin-top:6px;min-height:38px;border:1px dashed rgba(201,178,122,.4);border-radius:12px;background:transparent;color:#cdb98a;font:inherit;font-size:13.5px}
 .okown.on{border-style:solid;color:#9fd2b0;border-color:rgba(143,199,162,.5)}

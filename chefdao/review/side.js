@@ -116,7 +116,7 @@ html.cu-side-open:not(.cu-side-pin) #cuSideMask{opacity:1;pointer-events:auto}
   try { const c = JSON.parse(ls.get('cu:side:lib') || 'null'); if (c && c.d) { DATA = c.d; draw(); } } catch (e) {}
   // 进度只有一份：侧栏和右边打开着的页面互相对齐，不会一个写「待审听」一个写「修改中」
   //   页面里变了（刚打开、刚改完）→ 马上写进侧栏；侧栏重新拉到更新的 → 让页面换掉进度卡
-  const sig = g => g ? JSON.stringify([g.s, g.r || 0, g.due || '', g.okb ? 1 : 0, ...['edit', 'vocal', 'mix', 'master', 'next'].map(k => (g.eta || {})[k] || '')]) : '';
+  const sig = g => g ? JSON.stringify([g.s, g.r || 0, g.due || '', g.okx ? 1 : 0, ...['edit', 'vocal', 'mix', 'master', 'next'].map(k => (g.eta || {})[k] || '')]) : '';
   const seen = new WeakMap(), chg = {};   // seen：每个页面上次的进度；chg：每首歌在页面里变动的时间
   const pages = () => { const out = [];
     for (const w of [window, ...[...document.querySelectorAll('#cuStage iframe')].map(f => f.contentWindow)]) try {
