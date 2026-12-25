@@ -9,7 +9,7 @@
 (() => {
   const G = new Proxy({}, { get: (_, k) => window.__ins[k] });   // 每次用的时候现取，拿到的是 index.html 里的当前值
   const css = `
-.wk-rec{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:-4px 0 10px}.wk-rec>div{background:var(--fill);border-radius:14px;padding:12px 14px;min-width:0}
+.wk-rec{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:-4px 0 10px}.wk-rec>div{background:var(--fill);border-radius:14px;padding:12px 14px;min-width:0}
 .wk-rec .lb{font-size:13px;color:var(--text-2)}.wk-rec .n{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}.wk-rec .d{font-size:12.5px;color:var(--text-3);margin-top:1px;font-variant-numeric:tabular-nums}
 .wk-wkb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px;padding:0 4px}.wk-wkb>div{display:flex;flex-direction:column;align-items:center;gap:4px}.wk-wkb .col{height:44px;width:100%;display:flex;align-items:flex-end}.wk-wkb .col i{display:block;width:100%;border-radius:4px;background:#f0894a;min-height:3px}.wk-wkb .col i.z{background:var(--fill-3)}.wk-wkb .col{flex-direction:column;justify-content:flex-end;gap:2px}.wk-wkb .col i.r{background:#e2dfd8}.wk-wkb .col i.e{background:#6e879c}.wk-wkb .col i.v{background:#b48ad8}
 .wk-rec .sp{display:flex;flex-direction:column;align-items:flex-start;margin:2px 0 1px}.wk-rec .sp button,.wk-lg button{background:none;padding:1px 0;font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums;color:#f0894a;cursor:pointer;line-height:1.5}.wk-rec .sp .r{color:#e2dfd8}.wk-rec .sp .e{color:#8fa9d6}.wk-rec .sp .v{color:#c3a0e2}.wk-rec .sp .on,.wk-lg .on{text-decoration:underline;text-underline-offset:3px}.wk-rec .sp .dim,.wk-lg .dim{opacity:.35}
@@ -34,22 +34,24 @@
 .wk-fold>summary>i{font-style:normal;flex:1}
 .wk-in{padding:0 2px 16px}
 .wk-h{font-size:13px;color:var(--text-3);margin:14px 0 2px;letter-spacing:.03em}
-.wk-nav{display:flex;align-items:center;gap:8px;margin:2px 0 14px}.wk-nav b{font-size:16px;font-weight:600;min-width:92px;text-align:center;font-variant-numeric:tabular-nums}
+.wk-nav{display:flex;align-items:center;gap:8px;margin:0 0 6px}.wk-nav b{font-size:16px;font-weight:600;min-width:92px;text-align:center;font-variant-numeric:tabular-nums}
 .wk-nav button{width:32px;height:32px;border-radius:50%;background:var(--fill);color:var(--text-2);font-size:17px;line-height:1}.wk-nav .now{width:auto;padding:0 14px;font-size:14px;margin-left:auto}
 .wk-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.wk-cards>div{background:var(--fill);border-radius:14px;padding:13px 14px;min-width:0}.wk-cards .tap{cursor:pointer}
 .wk-cards .lb{font-size:13px;color:var(--text-2)}.wk-cards .n{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}.wk-cards .n small{font-size:13px;font-weight:500;color:var(--text-3);letter-spacing:0;margin-left:4px}
 .wk-cards .bar{height:4px;border-radius:2px;background:var(--fill-3);margin:8px 0 6px;overflow:hidden}.wk-cards .bar i{display:block;height:100%;border-radius:2px;background:var(--pearl)}.wk-cards .d{font-size:12.5px;color:var(--text-3);font-variant-numeric:tabular-nums}
-.wk-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wk-cal .wd{font-size:12px;color:var(--text-3);text-align:center;padding-bottom:4px}
-.wk-cal button{position:relative;padding:2px 0 1px;border-radius:9px;display:flex;flex-direction:column;align-items:center;font-variant-numeric:tabular-nums;color:var(--text-2);min-width:0}
-.wk-cal .rg{position:relative;width:100%;max-width:43px;aspect-ratio:1/1;display:grid;place-items:center}.wk-cal .rg b{font-size:12.5px;font-weight:500}.wk-cal button.has .rg b{color:var(--text)}.wk-cal button i{font-style:normal;font-size:10.5px;line-height:12px;color:var(--text-2)}
-.wk-cal .rg svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}.wk-cal .rg svg circle{fill:none}.wk-cal .rg svg .r{stroke:#e2dfd8}.wk-cal .rg svg .e{stroke:#6e879c}.wk-cal .rg svg .m{stroke:#f0894a}.wk-cal .rg svg .v{stroke:#b48ad8}.wk-cal.anim svg .a{animation:wkring .9s cubic-bezier(.22,.8,.25,1) backwards}@keyframes wkring{from{stroke-dasharray:0 100}}@media (prefers-reduced-motion:reduce){.wk-cal.anim svg .a{animation:none}}
-.wk-cf{display:flex;gap:6px;margin:0 0 10px}.wk-cf button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 0;border-radius:999px;background:var(--fill);color:var(--text-2);font-size:13.5px;white-space:nowrap}.wk-cf button.on{background:var(--fill-3);color:var(--text);font-weight:600;box-shadow:inset 0 0 0 1.5px var(--pearl)}.wk-cf i{width:8px;height:8px;border-radius:50%;flex:none;background:#f0894a}.wk-cf i.r{background:#e2dfd8}.wk-cf i.e{background:#6e879c}.wk-cf i.v{background:#b48ad8}
-.wk-cal button.tdy{background:rgba(235,233,229,.10)}.wk-cal button.tdy b{color:var(--text);font-weight:700}.wk-cal button.on{box-shadow:0 0 0 1.5px var(--pearl) inset}.wk-cal button.fut{opacity:.4}.wk-cal .gap{visibility:hidden}
+.wk-hero{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:-12px 2px 8px}.wk-hero .lb{font-size:13px;color:var(--text-2)}.wk-hero .n{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.08;color:var(--text);font-variant-numeric:tabular-nums}
+.wk-grow{display:flex;align-items:center;gap:8px;margin:0 2px 8px}.wk-grow .g{flex:none;display:flex;height:8px;border-radius:4px;overflow:hidden}.wk-grow .g i{display:block;height:100%;background:#f0894a}.wk-grow .g i.r{background:#e2dfd8}.wk-grow .g i.e{background:#6e879c}.wk-grow .g i.v{background:#b48ad8}.wk-grow .g.anim{animation:wkgrow .9s cubic-bezier(.22,.8,.25,1) backwards}@keyframes wkgrow{from{width:0}}.wk-grow span{font-size:12.5px;color:var(--text-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.wk-cal{--ch:62px;--d:40px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.wk-cal .wd{font-size:12px;color:var(--text-3);text-align:center;padding-bottom:2px}
+.wk-cal button{position:relative;height:var(--ch);padding:13px 0 0;background:none;border-radius:10px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;min-width:0}
+.wk-cal s{position:absolute;top:0;left:1px;min-width:16px;height:14px;line-height:14px;padding:0 2px;border-radius:7px;text-decoration:none;font-size:11px;color:var(--text-2);text-align:center}
+.wk-cal .rg{position:relative;width:var(--d);height:var(--d);display:grid;place-items:center;border-radius:50%}.wk-cal .rg b{font-size:calc(var(--d) * .36);font-weight:700;color:#fff;letter-spacing:-.02em;line-height:1}.wk-cal .rg.solid b{color:var(--fg)}.wk-cal .rg.solid{background:var(--c)}
+.wk-cal .rg svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}.wk-cal .rg svg circle{fill:none;stroke-width:3.6}.wk-cal .rg svg .r{stroke:#e2dfd8}.wk-cal .rg svg .e{stroke:#6e879c}.wk-cal .rg svg .m{stroke:#f0894a}.wk-cal .rg svg .v{stroke:#b48ad8}.wk-cal.anim svg .a{animation:wkring .9s cubic-bezier(.22,.8,.25,1) backwards}@keyframes wkring{from{stroke-dasharray:0 100}}@media (prefers-reduced-motion:reduce){.wk-cal.anim svg .a,.wk-grow .g.anim{animation:none}}
+.wk-cf{display:flex;gap:6px;margin:0 0 8px}.wk-cf button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 0;border-radius:999px;background:var(--fill);color:var(--text-2);font-size:13.5px;white-space:nowrap}.wk-cf button.on{background:var(--fill-3);color:var(--text);font-weight:600;box-shadow:inset 0 0 0 1.5px var(--pearl)}.wk-cf i{width:8px;height:8px;border-radius:50%;flex:none;background:#f0894a}.wk-cf i.r{background:#e2dfd8}.wk-cf i.e{background:#6e879c}.wk-cf i.v{background:#b48ad8}
+.wk-cal button.tdy s{background:var(--pearl);color:var(--ink);font-weight:700}.wk-cal button.on{background:rgba(255,255,255,.10)}.wk-cal button.fut{opacity:.4}.wk-cal .gap{visibility:hidden}
 .wk-after{margin-top:22px}
-.wk-todo{margin:0 0 10px;padding:3px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
-.wk-todo>*{display:flex;gap:10px;align-items:center;height:25px;font-size:13px;color:inherit;text-decoration:none}
-.wk-todo b{flex:none;width:44px;font-weight:600;opacity:.55}
-.wk-todo span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-todo{margin:0 0 8px;border-radius:12px;background:rgba(255,255,255,.06)}
+.wk-todo>summary{list-style:none;cursor:pointer;display:flex;gap:8px;align-items:center;padding:0 12px;height:34px;font-size:14px}.wk-todo>summary::-webkit-details-marker{display:none}.wk-todo>summary span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wk-todo>summary::after{content:'›';color:var(--text-2);font-size:17px;transition:transform .15s}.wk-todo[open]>summary::after{transform:rotate(90deg)}
+.wk-todo>a,.wk-todo>div{display:block;padding:7px 12px;border-top:.5px solid var(--hair);font-size:14px;color:inherit;text-decoration:none}.wk-todo small{display:block;font-size:12.5px;color:var(--text-2)}
 .wk-day{margin-top:10px;background:var(--fill);border-radius:12px;padding:2px 12px}.wk-day .wk-row:first-child{border-top:0}
 .wk-al{padding:11px 0;border-top:.5px solid var(--hair)}.wk-al .t{display:flex;justify-content:space-between;gap:10px;font-size:15px}.wk-al .t b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wk-al .t span{font-size:13px;color:var(--text-2);white-space:nowrap}.wk-al .t span.warn{color:var(--red)}
 .wk-al .bar{height:4px;border-radius:2px;background:var(--fill-3);margin:7px 0 0;overflow:hidden}.wk-al .bar i{display:block;height:100%;background:var(--pearl);border-radius:2px}
@@ -64,14 +66,45 @@
   const yen = x => '¥' + Math.round(x).toLocaleString('en-US'), hr = x => (Math.round(x * 10) / 10) + 'h';
   const dur = x => { const t = Math.round(x * 6) * 10; if (t <= 0) return x > 0 ? '10分' : ''; const h = Math.floor(t / 60), m = t % 60; return h ? h + '小时' + (m ? m + '分' : '') : m + '分'; };   // 细一点的地方用：2小时20分
   const FULL = 6;   // 周柱状图顶格 = 6 小时（平时一天 1–3 小时，最多 5 个多小时）
-  // 一天一个圆环：总是一整圈，颜色按占比分段；做得越久环越粗（6 小时封顶）
+  // 一天一个圆环：每天一样大、一样粗、总是画满，颜色按占比分段（时长看中间的数字，不靠粗细）
   const ring = (v, only) => {
     const ks = ['r', 'e', 'm', 'v'].filter(k => (!only || only.includes(k)) && v[k] > 0.01), tot = ks.reduce((a, k) => a + v[k], 0);
     if (!tot) return '';
-    const w = 2.4 + Math.min(tot, 6) / 6 * 4.6, share = ks.map(k => Math.max(0.05, v[k] / tot)), all = share.reduce((a, x) => a + x, 0), gap = ks.length > 1 ? 1.2 : 0;
+    const share = ks.map(k => Math.max(0.05, v[k] / tot)), all = share.reduce((a, x) => a + x, 0), gap = ks.length > 1 ? 1.6 : 0;
     let at = 0;
-    return '<svg viewBox="0 0 40 40">' + ks.map((k, i) => { const len = share[i] / all * 100, o = `<circle class="a ${k}" cx="20" cy="20" r="${(19.5 - w / 2).toFixed(2)}" pathLength="100" stroke-width="${w.toFixed(2)}" ${ks.length > 1 ? `stroke-dasharray="${(len - gap).toFixed(2)} 100" stroke-dashoffset="${(-at).toFixed(2)}"` : ''}/>`; at += len; return o; }).join('') + '</svg>';
+    return '<svg viewBox="0 0 40 40">' + ks.map((k, i) => { const len = share[i] / all * 100, o = `<circle class="a ${k}" cx="20" cy="20" r="18" pathLength="100" ${ks.length > 1 ? `stroke-dasharray="${(len - gap).toFixed(2)} 100" stroke-dashoffset="${(-at).toFixed(2)}"` : ''}/>`; at += len; return o; }).join('') + '</svg>';
   };
+  // 只看一种类型时：实心圆，做得越久越亮（4 小时封顶）；数字按圆的明暗选黑或白
+  const KC = { r: [226, 223, 216], e: [110, 135, 156], m: [240, 137, 74], v: [180, 138, 216] };
+  const solid = (k, x) => {
+    const a = 0.42 + 0.58 * Math.min(x, 4) / 4, c = KC[k].map(n => Math.round(14 + (n - 14) * a));
+    const L = c.map(n => n / 255).map(n => n <= 0.04045 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4)).reduce((t, n, i) => t + n * [0.2126, 0.7152, 0.0722][i], 0);
+    return `--c:rgb(${c.join(',')});--fg:${1.05 / (L + 0.05) >= (L + 0.05) / 0.056 ? '#fff' : '#111'}`;
+  };
+  const num = x => String(Math.max(0.1, Math.round(x * 10) / 10));
+  // 打开时数字从 0 跳到当前值，每次打开只跳一次（中途重画接着跳；手机开了「减弱动态效果」直接显示）
+  let cuT0 = 0, todoOpen = false;
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const elapsed = () => cuT0 ? performance.now() - cuT0 : 0;
+  function countUp() {
+    const els = [...G.root.querySelectorAll('[data-cu]')]; if (!els.length) return;
+    if (!cuT0) cuT0 = performance.now();
+    const put = k => els.forEach(e => { e.textContent = hr(+e.dataset.cu * k); });
+    if (still() || elapsed() >= 900) return put(1);
+    const step = () => { const t = Math.min(1, elapsed() / 900); put(1 - Math.pow(1 - t, 3)); if (t < 1 && els[0].isConnected) requestAnimationFrame(step); };
+    step(); setTimeout(() => put(1), 950 - elapsed());   // 页面在后台时 rAF 不走，兜底写成最终值
+  }
+  // 日历铺满第一屏：按屏幕剩下的高度定每行高和圆的大小
+  function fitCal() {
+    const g = G.root.querySelector('.wk-cal'); if (!g) return;
+    const rows = +g.dataset.rows, tabs = document.querySelector('.tabs'), bar = tabs && getComputedStyle(tabs).position === 'fixed' ? tabs.offsetHeight : 0;
+    const td = G.root.querySelector('.wk-todo'), extra = td && td.open ? td.offsetHeight - td.querySelector('summary').offsetHeight : 0;   // 待办展开时不把日历挤小
+    const top = g.getBoundingClientRect().top + window.scrollY - extra, head = g.querySelector('.wd').offsetHeight;
+    const ch = Math.max(44, Math.min(94, Math.floor((window.innerHeight - bar - top - head - 6 - rows * 2) / rows)));
+    g.style.setProperty('--ch', ch + 'px');
+    g.style.setProperty('--d', Math.min(Math.floor((g.clientWidth - 12) / 7) - 3, ch - 14, 54) + 'px');
+  }
+  window.addEventListener('resize', fitCal);
   let ck = ls.get('insights:calkind') || '';   // 日历选中的类别，可多选（如 'me' = 混音+编辑，空 = 全部），记住上次选的
   let ringKey = '';   // 换了月份才重新画一遍入场动画
   const half = x => { if (!(x > 0)) return ''; const v = Math.round(x * 2) / 2; return v ? v + 'h' : '<0.5h'; };   // 日历格子、柱状图用：按半小时取整，2.5h / 3h
@@ -157,18 +190,21 @@
   const rowHtml = it => it.state === 'shelved' ? `<a class="wk-row" href="${G.esc(it.url || it.notion || '#')}" target="_blank" rel="noopener"><b>${G.esc(it.name)}</b><em>${G.esc(it.stage)}</em><small>${G.esc([it.artist, it.album, it.why].filter(Boolean).join(' · '))}</small></a>` : `<a class="wk-row" href="${G.esc(it.url || it.notion || '#')}" target="_blank" rel="noopener"><b>${G.esc(it.name)}</b><em class="${it.warn || it.nudge ? 'warn' : ''}">${G.esc(it.state === 'me' ? (it.due || it.stage) : it.stage + (it.wait != null ? ' · ' + (it.wait === 0 ? '今天' : it.wait + ' 天') : ''))}</em><small>${G.esc([it.artist, it.album, it.state === 'me' ? (it.why0 || it.why) : it.nudge ? '该催了' : ''].filter(Boolean).join(' · '))}</small></a>`;
   const fold = (id, title, right, nudge, body) => `<details class="wk-fold" data-wf="${id}"${ls.get('insights:wf:' + id) === '1' ? ' open' : ''}><summary><i>${title}</i><span class="${nudge ? 'nudge' : ''}">${right}</span></summary><div class="wk-in">${body}</div></details>`;
 
-  // 日历上面的「今天要处理的」：新留言、3 天内到期（含逾期 14 天内）、尾款，各一行；没有就整条不显示
+  // 「今天」「本月」下面的一行：新留言、3 天内到期（含逾期 14 天内）、没收款，按歌合并，平时只显示最急的那首
   function todoBox(all) {
-    const esc = G.esc, lines = [];
-    const byName = n => all.find(x => norm(x.name) === norm(n));
-    const line = (label, list, url) => { if (!list.length) return; const txt = list.slice(0, 2).join('、') + (list.length > 2 ? ' 等 ' + list.length + ' 个' : ''), body = `<b>${label}</b><span>${esc(txt)}</span>`;
-      lines.push(url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${body}</a>` : `<div>${body}</div>`); };
-    const cm = (TD && TD.comments) || [], c0 = cm[0] && byName(cm[0].title);
-    line('新留言', cm.map(c => c.title + (c.n > 1 ? '（' + c.n + ' 条）' : '')), c0 && c0.url);
-    const due = all.filter(x => (x.state === 'me' || x.state === 'assist') && x.dl).map(x => ({ x, left: -ago(x.dl) })).filter(d => d.left <= 3 && d.left >= -14).sort((a, b) => a.left - b.left);
-    line('快到期', due.map(d => d.x.name + (d.left < 0 ? ' 逾期 ' + -d.left + ' 天' : d.left === 0 ? ' 今天' : ' 还有 ' + d.left + ' 天')), due[0] && (due[0].x.url || due[0].x.notion));
-    line('没收款', ((TD && TD.owe) || []).map(o => o.title + ' ' + yen(o.left)));
-    return lines.length ? `<div class="wk-todo" aria-label="今天要处理的">${lines.join('')}</div>` : '';
+    const esc = G.esc, songs = new Map();
+    const get = name => { const k = norm(name); let o = songs.get(k); if (!o) { const x = all.find(y => norm(y.name) === k); songs.set(k, o = { name: x ? x.name : name, url: x ? (x.url || x.notion) : '', cm: 0, left: null, owe: 0 }); } return o; };
+    ((TD && TD.comments) || []).forEach(c => { get(c.title).cm += c.n || 1; });
+    all.filter(x => (x.state === 'me' || x.state === 'assist') && x.dl).forEach(x => { const left = -ago(x.dl); if (left <= 3 && left >= -14) get(x.name).left = left; });
+    ((TD && TD.owe) || []).forEach(o => { get(o.title).owe += o.left; });
+    const due = l => l < 0 ? '逾期 ' + -l + ' 天' : l === 0 ? '今天到期' : l === 1 ? '明天到期' : l + ' 天后到期';
+    const rank = o => Math.min(o.left == null ? 99 : o.left, o.cm ? 1.5 : 99, o.owe ? 9 : 99);   // 逾期 / 今天 / 明天 > 新留言 > 再过两三天 > 没收款
+    const list = [...songs.values()].sort((a, b) => rank(a) - rank(b));
+    if (!list.length) return '';
+    const t = list[0], head = t.left != null && rank(t) === t.left ? due(t.left) : t.cm && rank(t) === 1.5 ? t.cm + ' 条新留言' : '还有 ' + yen(t.owe) + ' 没收';
+    const rows = list.map(o => { const body = `<b>${esc(o.name)}</b><small>${esc([o.cm ? o.cm + ' 条留言' : '', o.left != null ? due(o.left) : '', o.owe ? '差 ' + yen(o.owe) : ''].filter(Boolean).join(' · '))}</small>`;
+      return o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${body}</a>` : `<div>${body}</div>`; }).join('');
+    return `<details class="wk-todo"${todoOpen ? ' open' : ''}><summary><span>《${esc(t.name)}》${head}${list.length > 1 ? '，还有 ' + (list.length - 1) + ' 首' : ''}</span></summary>${rows}</details>`;
   }
 
   window.renderWork = () => {
@@ -189,9 +225,11 @@
     if (!hasR) kf = '';
     const kc = k => k + (kf === k ? ' on' : kf ? ' dim' : '');
     const sp = x => hasR && x.h ? `<div class="sp">${KS.filter(k => x[k[0]] > 0.01).map(k => `<button class="${kc(k[0])}" data-wk="${k[0]}">${k[1]} ${half(x[k[0]])}</button>`).join('')}</div>` : '';   // 一行一项，只列做过的；点一项，下面柱状图只看这一项
-    const bar = `<div class="wk-rec"><div><div class="lb">今天</div><div class="n">${hr(dS.h)}</div><div class="d">${dS.n ? dS.n + ' 首' : '还没开工'}</div></div>
-      <div><div class="lb">本周</div><div class="n">${hr(wS.h)}</div><div class="d">${wS.n} 首${pS.h ? ' · 上周同期 ' + hr(pS.h) : ''}</div></div>
-      <div><div class="lb">本月</div><div class="n">${hr(mS.h)}</div><div class="d">${mDays.size} 天 · ${yen(now.inc)}</div></div></div>
+    const grow = !still() && elapsed() < 900, gf = Math.min(1, mS.h / 80);   // 条的长度 = 工时（每小时一样长，超过 80h 才压缩），不设目标、不留灰底
+    const hero = `<div class="wk-hero"><div><div class="lb">今天 · ${dS.n ? dS.n + ' 首' : '还没开工'}</div><div class="n" data-cu="${dS.h}">${hr(dS.h)}</div></div><div><div class="lb">本月</div><div class="n" data-cu="${mS.h}">${hr(mS.h)}</div></div></div>`
+      + (mS.h > 0 ? `<div class="wk-grow"><div class="g${grow ? ' anim' : ''}" style="width:calc((100% - 158px) * ${gf.toFixed(4)});animation-delay:-${Math.round(elapsed())}ms">${[['m', mS.m], ['e', mS.e], ['r', mS.r], ['v', mS.v]].filter(x => x[1] > 0.01).map(x => `<i class="${x[0]}" style="width:${(x[1] / mS.h * 100).toFixed(2)}%"></i>`).join('')}</div><span>${mDays.size} 天 · ${hr(mS.h)}，辛苦了</span></div>` : '');
+    const bar = `<div class="wk-rec"><div><div class="lb">本周</div><div class="n">${hr(wS.h)}</div><div class="d">${wS.n} 首${pS.h && wS.h >= pS.h ? ' · 上周同期 ' + hr(pS.h) : ''}</div></div>
+      <div><div class="lb">本月收入</div><div class="n">${yen(now.inc)}</div><div class="d">${now.n} 首交付</div></div></div>
       <div class="wk-wkb">${wd.map((x, i) => `<div class="${x.t ? 't' : ''}"><em>${(kf ? x[kf] : x.h) > 0.01 ? half(kf ? x[kf] : x.h) : ''}</em><div class="col">${(kf ? x[kf] : x.h) > 0.01 ? (kf ? [[kf === 'm' ? '' : kf, x[kf]]] : [['r', x.r], ['e', x.e], ['', x.m], ['v', x.v]]).filter(y => y[1] > 0.01).map(y => `<i class="${y[0]}" style="height:${Math.max(4, Math.min(100, y[1] / FULL * 100))}%"></i>`).join('') : '<i class="z" style="height:3px"></i>'}</div><span>${'一二三四五六日'[i]}</span></div>`).join('')}</div>${hasR && wS.h ? `<div class="wk-lg">${KS.map(k => `<button class="${kc(k[0])}" data-wk="${k[0]}"><i class="${k[0] === 'm' ? '' : k[0]}"></i>${k[1]}</button>`).join('')}${kf ? '<button data-wk="">看全部</button>' : ''}</div>` : ''}${loading ? '<div class="wk-bar"><span class="ld">刷新中…</span></div>' : ''}`;
     // ① 现在做这首 + 后面两首
     const top = me[0];
@@ -207,7 +245,7 @@
     const tI = target('inc'), tH = target('hr'), dH = S.hrs - P.hrs;
     const cards = `<div class="wk-cards">
       <div class="tap" data-wt="inc" title="点一下改月目标"><div class="lb">收入</div><div class="n">${yen(S.inc)}<small>/ ${yen(tI)}</small></div><div class="bar"><i style="width:${pct(S.inc, tI)}%"></i></div><div class="d">${S.n} 首交付${PF.inc ? ' · 上月 ' + yen(PF.inc) : ''}</div></div>
-      <div class="tap" data-wt="hr" title="点一下改工时目标"><div class="lb">工时</div><div class="n">${hr(S.hrs)}<small>/ ${tH}h</small></div><div class="bar"><i style="width:${pct(S.hrs, tH)}%"></i></div><div class="d">${S.nd} 天开工${P.hrs ? ' · 比上月同期 ' + (dH >= 0 ? '+' : '') + hr(dH) : ''}</div></div>
+      <div class="tap" data-wt="hr" title="点一下改工时目标"><div class="lb">工时</div><div class="n">${hr(S.hrs)}<small>/ ${tH}h</small></div><div class="bar"><i style="width:${pct(S.hrs, tH)}%"></i></div><div class="d">${S.nd} 天开工${P.hrs && dH >= 0 ? ' · 比上月同期 +' + hr(dH) : ''}</div></div>
       <div><div class="lb">混音时薪</div><div class="n">${S.rate ? yen(S.rate) : '—'}<small>/h</small></div><div class="d">${S.rate ? '按当月交付的歌算' : '还没有交付'}${PF.rate ? ' · 上月 ' + yen(PF.rate) : ''}</div></div>
       <div><div class="lb">在手</div><div class="n">${me.length + others.length}<small>首</small></div><div class="d">该你动 ${me.length} · 等别人 ${others.length}</div></div></div>`;
     const first = new Date(Y, M, 1), nd = new Date(Y, M + 1, 0).getDate(), lead = (first.getDay() + 6) % 7;
@@ -219,15 +257,16 @@
     let cal = ['一', '二', '三', '四', '五', '六', '日'].map(x => `<span class="wd">${x}</span>`).join('') + '<button class="gap"></button>'.repeat(lead);
     for (let d = 1; d <= nd; d++) { const k = Y + '-' + String(M + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'), h = S.days[k] || 0;
       const v = split(WK.rows, k, h), has = cur ? sum(v) > 0.01 : h > 0;
-      const fill = k <= today ? ring(v, cur) : '', tot = cur ? sum(v) : h;
-      cal += `<button data-wd="${k}" aria-label="${d} 日${has ? ' ' + dur(tot) : ''}" class="${has ? 'has ' : ''}${k === today ? 'tdy ' : ''}${k > today ? 'fut ' : ''}${k === day ? 'on' : ''}"><span class="rg">${fill}<b>${d}</b></span><i>${fill ? hr(Math.max(0.1, tot)) : ''}</i></button>`; }
+      const tot = cur ? sum(v) : h, on = has && k <= today;
+      const dot = !on ? '' : cur.length === 1 ? `<span class="rg solid" style="${solid(cur, tot)}"><b>${num(tot)}</b></span>` : `<span class="rg">${ring(v, cur)}<b>${num(tot)}</b></span>`;
+      cal += `<button data-wd="${k}" aria-label="${d} 日${has ? ' ' + dur(tot) : ''}" class="${has ? 'has ' : ''}${k === today ? 'tdy ' : ''}${k > today ? 'fut ' : ''}${k === day ? 'on' : ''}"><s>${d}</s>${dot}</button>`; }
     const anim = ringKey === Y + '-' + M + cur ? '' : ' anim'; ringKey = Y + '-' + M + cur;
     const hrsIn = (p, k) => { const h = p.d[k] || 0; return cur ? sum(split([p], k, h)) : h; };
     const dRows = day ? WK.rows.filter(p => p.d[day] && hrsIn(p, day) > (cur ? 0.01 : 0)).sort((a, b) => hrsIn(b, day) - hrsIn(a, day)) : [];
     const dayBox = day ? `<div class="wk-day">${dRows.length ? dRows.map(p => { const v = split([p], day, p.d[day]), parts = [['录音', v.r, 'r'], ['编辑', v.e, 'e'], ['混音', v.m, 'm'], ['修改', v.v, 'v']].filter(x => x[1] > 0.01 && (!cur || cur.includes(x[2]))); return `<div class="wk-row"><b>${G.esc(p.n)}</b><em>${dur(hrsIn(p, day))}</em>${parts.length > 1 || (hasR && parts.length && cur.length !== 1) ? `<small>${parts.map(x => x[0] + ' ' + dur(x[1])).join(' · ')}</small>` : ''}</div>`; }).join('') : '<div class="msg">这一天没有工时记录</div>'}</div>` : '';
     const delivered = S.list.map(({ p, amt, tag }) => `<a class="wk-row" href="https://www.notion.so/${p.id}" target="_blank" rel="noopener"><b>${G.esc(p.n)}</b><em>${yen(amt)}</em><small>${G.esc([tag ? tag + '（全款 ' + yen(p.net) + '）' : '', p.ar.join('、'), p.mix ? hr(p.mix) + (p.net ? ' · ' + yen(p.net / p.mix) + '/h' : '') : '没有工时记录'].filter(Boolean).join(' · '))}</small></a>`).join('');
     const calBody = `<div class="wk-nav"><button data-wm="-1" aria-label="上个月">‹</button><b>${Y} 年 ${M + 1} 月</b><button data-wm="1" aria-label="下个月">›</button>${isNow ? '' : '<button class="now" data-wm="0">本月</button>'}</div>
-      ${hasR && ckinds.length ? `<div class="wk-cf" role="group" aria-label="日历筛选">${[['', '全部'], ...chips].map(k => `<button data-ck="${k[0]}" class="${(k[0] ? cur.includes(k[0]) : !cur) ? 'on' : ''}" aria-pressed="${k[0] ? cur.includes(k[0]) : !cur}">${k[0] ? `<i class="${k[0]}"></i>` : ''}${k[1]}</button>`).join('')}</div>` : ''}<div class="wk-cal${anim}">${cal}</div>${dayBox}`;
+      ${hasR && ckinds.length ? `<div class="wk-cf" role="group" aria-label="日历筛选">${[['', '全部'], ...chips].map(k => `<button data-ck="${k[0]}" class="${(k[0] ? cur.includes(k[0]) : !cur) ? 'on' : ''}" aria-pressed="${k[0] ? cur.includes(k[0]) : !cur}">${k[0] ? `<i class="${k[0]}"></i>` : ''}${k[1]}</button>`).join('')}</div>` : ''}<div class="wk-cal${anim}" data-rows="${Math.ceil((lead + nd) / 7)}">${cal}</div>${dayBox}`;
     const numBody = `${cards}<div class="wk-h">${isNow ? '本月' : M + 1 + ' 月'}收入 · ${S.list.length} 首 · ${yen(S.inc)}</div>${delivered || '<div class="msg">这个月还没有收入</div>'}`;
     // ④ 专辑进度
     const am = {}; WK.rows.forEach(p => { if (single(p) || nCancel(p)) return; const g = am[p.al] || (am[p.al] = { name: p.al, total: 0, done: 0, last: '' }); g.total++; if (nDone(p)) g.done++; const l = last(p); if (l > g.last) g.last = l; });
@@ -235,7 +274,7 @@
     const alBody = albums.map(g => { const a = ago(g.last), stall = a != null && a >= 14; return `<div class="wk-al"><div class="t"><b>${G.esc(g.name)}</b><span class="${stall ? 'warn' : ''}">${g.done}/${g.total} 首 · ${a == null ? '还没开工' : a === 0 ? '今天动过' : a + ' 天' + (stall ? '没动了' : '前')}</span></div><div class="bar"><i style="width:${pct(g.done, g.total)}%"></i></div></div>`; }).join('');
     const stalled = albums.filter(g => { const a = ago(g.last); return a != null && a >= 14; }).length;
     const rpt = `<button class="wk-more" id="wkYear">${T0.getFullYear()} 年度总结 · 月报</button><div class="wk-rpt">推送到手机：<button data-rp="day">日报</button><button data-rp="week">周报</button><button data-rp="month">月报</button><span>每天 10:00 · 周日 21:00 · 每月 1 号</span></div>`;
-    return todoBox(all) + calBody + '<div class="wk-after">' + bar + '</div>' + nowCard + meList
+    return hero + todoBox(all) + calBody + '<div class="wk-after">' + bar + '</div>' + nowCard + meList
       + (sh.length ? fold('shelf', '搁置的', sh.length + ' 首 · 逾期很久没动', 0, sh.map(rowHtml).join('')) : '')
       + fold('wait', '等别人', others.length + ' 首' + (nudges ? ' · ' + nudges + ' 首该催了' : ''), nudges, waitBody)
       + fold('num', (isNow ? '本月' : M + 1 + ' 月') + '数字', yen(S.inc) + ' · ' + hr(S.hrs), 0, numBody)
@@ -254,5 +293,7 @@
       try { const j = await (await fetch(G.API + '/work/report?kind=' + k + '&send=1', { headers: { Authorization: 'Bearer ' + G.KEY } })).json(); b.textContent = nm; G.toast(j.ok ? (j.sent && j.sent.length ? nm + '已发到手机：' + j.title : nm + '已生成，但没有设备可推送') : '没发出去（' + (j.err || '') + '）', 3500); } catch (e) { b.textContent = nm; G.toast('没发出去，检查网络', 3000); } });
     const yr = q('#wkYear'); if (yr) yr.onclick = () => window.openReport(WK.rows);
     const al = q('#wkAll'); if (al) al.onclick = () => { allMe = !allMe; G.render(); };
+    const td = q('.wk-todo'); if (td) td.ontoggle = () => { todoOpen = td.open; };
+    countUp(); fitCal(); requestAnimationFrame(fitCal);
   };
 })();
