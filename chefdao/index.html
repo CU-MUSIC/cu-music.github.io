@@ -308,6 +308,10 @@ a:focus-visible, button:focus-visible { outline:2px solid #ecebe8; outline-offse
 .nav-link:hover, .nav-link.active { color:#ecebe8; }
 .lang { position:relative; display:flex; align-items:center; justify-content:flex-end; height:48px; min-width:44px; color:#a3a3a8; }
 .lang:hover { color:#ecebe8; }
+.nav-cart { position:relative; display:flex; align-items:center; justify-content:center; width:40px; height:48px; color:#ecebe8; }
+.nav-cart[hidden] { display:none; }
+.nav-cart svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.nav-cart::after { content:""; position:absolute; top:11px; right:6px; width:8px; height:8px; border-radius:50%; background:currentColor; box-shadow:0 0 0 2px #0a0a0b; }
 .lang svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.5; }
 .lang select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; }
 .lang:has(select:focus-visible) { outline:2px solid #ecebe8; border-radius:8px; }
@@ -317,6 +321,7 @@ a:focus-visible, button:focus-visible { outline:2px solid #ecebe8; outline-offse
   #nav-logo svg { width:84px; } .nav-link { padding:0 8px; }
 }
 @media (max-width:374px) { #content-nav, #content-nav.scrolled { padding:0 14px; } #nav-logo svg { width:70px; } .nav-link { font-size:15px; padding:0 6px; } .lang { min-width:36px; } }
+@media (max-width:600px) { .nav-cart { flex:0 0 36px; } #content-nav:has(.nav-cart:not([hidden])) .nav-link { padding:0 5px; } #content-nav:has(.nav-cart:not([hidden])) .lang { min-width:32px; } }
 @media (prefers-reduced-motion:reduce) { #content-nav, #content-nav.scrolled { transition:none; } }
 
 /* 开场里的标和按钮 */
@@ -502,6 +507,14 @@ button.album-compact { cursor:default; }
   <a href="#works" class="nav-link" data-tab="works" data-i18n="nav_w">作品</a>
   <a href="#about" class="nav-link" data-tab="about" data-i18n="nav_a">关于</a>
   <a href="/chefdao/price" class="nav-link nav-ext" data-i18n="nav_s">服务报价</a>
+  <a class="nav-cart" id="nav-cart" href="/chefdao/price/?cart=1" aria-label="购物车 Cart 장바구니" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 4h2.9l2.3 11.2h10.4l2.2-8H6.2"/><circle cx="9.3" cy="19.4" r="1.3"/><circle cx="16.9" cy="19.4" r="1.3"/></svg></a>
+  <script>
+  /* 购物车：价格页存着没下单的报价（30 天内）才出现，点开直接回到下单页 */
+  addEventListener('pageshow', function () {
+    var o = null; try { o = JSON.parse(localStorage.getItem('cd_cart')); } catch (e) {}
+    document.getElementById('nav-cart').hidden = !(o && o.v === 1 && o.s && Date.now() - o.t < 30 * 86400000);
+  });
+  </script>
   <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4" ry="9.2"/><path d="M2.8 12h18.4M4.3 7h15.4M4.3 17h15.4"/></svg>
     <select id="lang-pick" aria-label="语言 Language 언어"><option value="zh">中文</option><option value="en">English</option><option value="ko">한국어</option></select>
   </label>

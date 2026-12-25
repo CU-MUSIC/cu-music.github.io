@@ -1345,6 +1345,14 @@ footer{display:flex;flex-direction:column-reverse}
 #content-nav .lang svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5}
 #content-nav .theme-btn{height:48px;color:var(--text-secondary)}#content-nav .theme-btn:hover{color:var(--text-primary)}
 #content-nav .lang:hover{color:var(--text-primary)}
+/* 购物车：有存着的报价才出现，圆点表示里面有东西；手机顶栏窄，出现时收起「服务报价」（就是当前页） */
+#content-nav .nav-cart{position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:48px;padding:0;border:0;background:none;color:var(--text-primary);cursor:pointer;animation:cartIn .4s var(--ease)}
+#content-nav .nav-cart[hidden]{display:none}
+#content-nav .nav-cart svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#content-nav .nav-cart::after{content:"";position:absolute;top:11px;right:6px;width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px var(--bg)}
+@keyframes cartIn{from{opacity:0;transform:scale(.6)}}
+@media(prefers-reduced-motion:reduce){#content-nav .nav-cart{animation:none}}
+@media(max-width:600px){#content-nav:has(.nav-cart:not([hidden])) .nav-link.active{display:none}}
 #content-nav .lang select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 #content-nav .lang:has(select:focus-visible){outline:2px solid var(--text-primary);border-radius:8px}
 @media(max-width:374px){#content-nav .nav-dao svg{width:70px}#content-nav .lang{min-width:30px}}
@@ -1545,7 +1553,7 @@ html[lang^="en"] .v-order .hero h1{font-size:20px!important}
 	<a class="nav-link" data-n="0" href="/chefdao/#works"></a>
 	<a class="nav-link" data-n="1" href="/chefdao/#about"></a>
 	<a class="nav-link active" data-n="2" href="/chefdao/price/" aria-current="page"></a>
-	<button class="theme-btn" id="theme-btn" onclick="qbToggleTheme()" aria-label="Theme"></button><label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4" ry="9.2"/><path d="M2.8 12h18.4M4.3 7h15.4M4.3 17h15.4"/></svg><select id="lang-pick" aria-label="语言 Language 언어" onchange="switchLang(this.value)"><option value="zh">中文</option><option value="en">English</option><option value="ko">한국어</option></select></label>
+	<button type="button" class="nav-cart" id="nav-cart" onclick="vCartGo()" aria-label="购物车 Cart 장바구니" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 4h2.9l2.3 11.2h10.4l2.2-8H6.2"/><circle cx="9.3" cy="19.4" r="1.3"/><circle cx="16.9" cy="19.4" r="1.3"/></svg></button><button class="theme-btn" id="theme-btn" onclick="qbToggleTheme()" aria-label="Theme"></button><label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4" ry="9.2"/><path d="M2.8 12h18.4M4.3 7h15.4M4.3 17h15.4"/></svg><select id="lang-pick" aria-label="语言 Language 언어" onchange="switchLang(this.value)"><option value="zh">中文</option><option value="en">English</option><option value="ko">한국어</option></select></label>
 </nav>
 <div class="container">
 	<div id="mark" role="img" aria-label="DAO"><span><svg viewBox="7.4 2 265.6 71.2" aria-hidden="true"><path d="M7.4 72L7.4 3.2L52.6 3.2Q65.4 3.2 74.7 7.2Q84 11.2 89 18.9Q94 26.6 94 37.6Q94 48.6 89 56.3Q84 64 74.7 68Q65.4 72 52.6 72ZM32.1 54.9L51.1 54.9Q55.2 54.9 58.4 53.7Q61.6 52.5 63.9 50.3Q66.2 48.2 67.4 45.2Q68.6 42.3 68.6 38.7L68.6 36.3Q68.6 32.7 67.4 29.8Q66.2 26.9 63.9 24.8Q61.6 22.6 58.4 21.4Q55.2 20.3 51.1 20.3L32.1 20.3Z"/></svg></span><span><svg viewBox="7.4 2 265.6 71.2" aria-hidden="true"><path d="M93.3 72L126.6 3.2L153.8 3.2L187.1 72L160.6 72L156.5 62.9L122.8 62.9L118.8 72ZM130.3 45.8L149 45.8L144.2 34.2Q143.9 33.4 143.4 32Q142.9 30.7 142.3 29Q141.7 27.3 141.2 25.6Q140.6 23.9 140.1 22.5L139.4 22.5Q138.8 24.2 138 26.4Q137.2 28.6 136.4 30.7Q135.7 32.8 135.1 34.2Z"/></svg></span><span><svg viewBox="7.4 2 265.6 71.2" aria-hidden="true"><path d="M229.7 73.2Q218.2 73.2 207.9 68.9Q197.6 64.6 192 56.6Q186.4 48.7 186.4 37.6Q186.4 26.5 192 18.5Q197.6 10.5 207.9 6.2Q218.2 2 229.7 2Q241.3 2 251.6 6.2Q261.8 10.5 267.4 18.5Q273 26.5 273 37.6Q273 48.7 267.4 56.6Q261.8 64.6 251.6 68.9Q241.3 73.2 229.7 73.2ZM229.7 56.1Q233.53 56.1 236.63 54.8Q239.73 53.6 242.1 51.2Q244.8 48.9 246.2 45.7Q247.6 42.5 247.6 38.7L247.6 36.3Q247.6 32.5 246.2 29.3Q244.8 26.2 242.1 23.9Q239.73 21.6 236.63 20.3Q233.53 19.1 229.7 19.1Q225.87 19.1 222.77 20.3Q219.67 21.6 217.3 23.9Q214.6 26.2 213.2 29.3Q211.8 32.5 211.8 36.3L211.8 38.7Q211.8 42.5 213.2 45.7Q214.6 48.9 217.3 51.2Q219.67 53.6 222.77 54.8Q225.87 56.1 229.7 56.1Z"/></svg></span></div>
@@ -7013,7 +7021,7 @@ function qbOrderSend(e) {
 		.then(function (j) {
 			if (!j.ok && j.e === "promo") { btn.disabled = false; btn.textContent = t.send; var pm2 = document.getElementById("qbo-pm"); qbPromo = null; if (pm2) { pm2.className = "qbo-pm err"; pm2.textContent = t["promo_" + j.why] || t.promoErr; } return; }
 			if (!j.ok) { if (j.e === "field") { btn.disabled = false; btn.textContent = t.send; return qbOrderFieldErr("qbo-wx", t.errWechat); } return fail(j.status === 429 ? t.errRate : t.errNet); }
-			qbStatHit("ordered");
+			qbStatHit("ordered"); if (!qbMO) vCartClear();
 			var sh = document.querySelector("#qbo .qbo-sheet");
 			if (!sh) return;
 			if (!j.code) {
@@ -7448,8 +7456,33 @@ renderQuoteBuilder = function () {
 	var nav = document.querySelector("#qb-mount .qbf-nav"), pr = document.querySelector("#qb-mount .qb-prog");
 	if (nav && pr && nav.querySelector(".qb-cta")) { nav.insertBefore(pr, nav.querySelector(".qb-cta")); nav.classList.add("v-bar"); }
 	var bk = nav && nav.querySelector(".qbf-back"); if (bk && nav.classList.contains("v-bar")) bk.setAttribute("aria-label", bk.textContent);
-	vTracks(); vRecStep(); vPlace(); vBill(); vFit();
+	vTracks(); vRecStep(); vPlace(); vBill(); vFit(); vCartSave();
 };
+// ===== 购物车：走到最后一步就把整份选择存在本机，点顶栏购物车直接回到下单页；下单成功后清空 =====
+var LS_CART = "cd_cart", vCartDone = ""; // vCartDone：刚下过单的那份，切语言重画时不再存回去
+function vCart() {
+	try { var o = JSON.parse(qbLsGet(LS_CART)); return o && o.v === 1 && o.s && Date.now() - o.t < LS_MAX_AGE ? o : null; } catch (e) { return null; }
+}
+function vCartShow() { document.getElementById("nav-cart").hidden = !!qbEdit || !vCart(); }
+function vCartSave() {
+	if (!qbEdit && vNow === "order" && qbFocus === "summary" && qbComplete()) {
+		var s = JSON.stringify(qbState);
+		if (s !== vCartDone) { vCartDone = ""; qbLsSet(LS_CART, JSON.stringify({ v: 1, t: Date.now(), kind: vKind, diy: qbFocusDiy, s: qbState })); }
+	}
+	vCartShow();
+}
+function vCartClear() { vCartDone = JSON.stringify(qbState); qbLsSet(LS_CART, null); vCartShow(); }
+function vCartGo() {
+	var o = vCart(); if (!o) { vCartShow(); return; }
+	var kind = o.kind === "rec" ? "rec" : "mix", k;
+	if (vNow === "order") history.replaceState(history.state, "", vUrl(kind)); else vPush(vUrl(kind));
+	for (k in qbState) if (o.s.hasOwnProperty(k)) qbState[k] = o.s[k];
+	qbMigrateRec(o.s); qbState.help = {}; qbNormalizeState();
+	vKind = kind; qbFocusDiy = !!o.diy; qbFocusShown = null; qbFocusDir = 1; qbFocus = "summary";
+	// 隔了几天回来，原来选的加急日期可能已经来不及：停在那一步重选
+	var st = qbSteps(); for (k = 0; k < st.length; k++) if (!qbAnswered(st[k])) { qbFocus = st[k]; break; }
+	vShow("order", kind); renderQuoteBuilder();
+}
 // 混音类型示意图：同一首歌，贴唱的伴奏是合好的一整块，分轨的每件乐器各占一轨；下面人声两边一样
 // 每轨写「起点 长度」，单位是整首歌的百分比
 var V_INST = ["0 100", "12 38 56 44", "12 22 40 10 56 44", "0 24 28 22 56 20 80 20", "12 88", "28 22 78 22", "0 50 56 18", "40 10 56 44"], V_VOX = ["14 22 40 26 72 24", "40 26 72 24", "44 8 58 8 84 12"], vTrkSeen = false;
@@ -7501,6 +7534,7 @@ render = function (lang) {
 		if (q && !m && qbState.mode === "rec") m = [0, "rec"];
 		vShow(m || q || qbEdit ? "order" : vSubOf() || "home", m ? m[1] : "mix", m || q || qbEdit ? "" : id);
 		if (q && vKind === "rec" && !qbEdit) renderQuoteBuilder(); // 只录音的报价链接，画完才认出来，补画一次
+		if (/[?&]cart=1/.test(location.search)) { history.replaceState(null, "", location.pathname); vCartGo(); } // 从主页购物车进来
 	} else vHead();
 };
 // 地址栏颜色跟新底色走
