@@ -395,6 +395,7 @@ a.acc{color:inherit;text-decoration:none;cursor:pointer;transition:background-co
 /* ── 像 App：铃铛收通知设置、大标题、手机底部标签栏 ── */
 .ttl{flex:1 1 0;min-width:0}.ttl h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ttl .eyebrow{white-space:nowrap;display:flex;align-items:baseline;min-width:0}.ttl .eyebrow .ebw{min-width:0;overflow:hidden;text-overflow:ellipsis}.ttl .bv{text-transform:none;margin-left:4px;flex:none}@media(max-width:480px){.ttl .ebw{display:none}.ttl .bv{margin-left:0}}
 .top>.rfb{flex:none;margin:0 0 0 8px!important;align-self:center}
+.top{position:relative}.mfb svg{stroke-width:3!important}.mmenu{position:absolute;right:0;top:100%;margin-top:6px;z-index:30;min-width:164px;padding:6px;border-radius:14px;background:#262626;box-shadow:0 12px 32px rgba(0,0,0,.5)}.mmenu[hidden]{display:none}.mmenu .mi{margin:0;display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:9px;background:none;color:var(--text);font-size:14.5px;font-weight:400;text-align:left;text-decoration:none}.mmenu .mi:active{background:var(--fill-2)}.mmenu em{width:18px;font-style:normal;font-weight:800;text-align:center}.mmenu svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.mmenu .ofb.on{background:var(--fill-2);color:var(--text)}.mmenu .ofb.on::after{content:'✓';margin-left:auto}.mmenu .spin svg{animation:rfspin .7s linear infinite}
 .kofb{font-size:15px;font-weight:800;color:var(--ink)!important;background:var(--pearl)!important;text-decoration:none;font-family:"Apple SD Gothic Neo",-apple-system,sans-serif;transition:transform .15s}.kofb:active{transform:scale(.9)}
 .nfb{position:relative;margin-left:auto;margin-right:8px}.nfb+.ofb{margin-left:0}.nfb.on{background:var(--fill-3);color:var(--text)}
 .nfb i{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--red);display:none}.nfb.warn i{display:block}
@@ -533,13 +534,13 @@ button.av{cursor:pointer;padding:0}
 <script src="../upload.js?v=20261217a"></script>
 <script src="../reflib.js?v=20261109p"></script>
 <script src="report.js?v=261225"></script>
-<script src="work.js?v=261225e"></script>
+<script src="work.js?v=261225f"></script>
 <script src="money.js?v=261222e"></script>
 <script src="rec.js?v=261222a"></script>
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261225.2110';
+const BUILD = '261225.2125';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -574,6 +575,8 @@ let days = +store.get('insights:days') || 30, song = '', proj = '', ver = '', li
 // 2026-12-25：打开 Insights 先看工作日历；同一次打开里自动换新版刷新时留在原来那页
 let tab = (() => { try { return sessionStorage.getItem('insights:tabnow'); } catch (e) {} })() || 'work', ofilter = '';
 let oedit = 0, pmOpen = false; const odraft = {};   // 改单表单的草稿；优惠码默认折叠，展开状态记在内存里，刷新重画时保持
+let MOPEN = false;   // 右上角「更多」里：信息库、韩语、离线保存、刷新
+document.addEventListener('click', e => { const m = document.getElementById('mmenu'); if (!m) return; if (e.target.closest('#mfb')) MOPEN = !MOPEN; else if (MOPEN && !e.target.closest('#mmenu')) MOPEN = false; else return; m.hidden = !MOPEN; document.getElementById('mfb').setAttribute('aria-expanded', MOPEN); });
 let NOPEN = false;   // 通知设置收在铃铛里
 // 手机底部标签栏的图标（电脑上不显示）
 const TI = d => `<svg class="ti" viewBox="0 0 24 24">${d}</svg>`;
@@ -1007,7 +1010,7 @@ function render() {
   const TTL = Object.fromEntries(TABS), GR = groupOf(tab);
   try { sessionStorage.setItem('insights:tabnow', tab); } catch (e) {}
   if (KEY && tab !== useLast) { useLast = tab; USE.n[tab] = (USE.n[tab] || 0) + 1; useSave(); }
-  const head = `<div class="top"><div class="ttl"><div class="eyebrow"><span class="ebw">Insights</span> <span class="bv" title="页面版本号">v${BUILD}</span></div><h1>${TTL[tab] || 'Insights'}</h1></div><a class="rfb kofb" href="../read/" aria-label="信息库" title="信息库">文</a><a class="rfb kofb" href="../ko/" aria-label="韩语学习" title="韩语学习">한</a><button class="rfb nfb${NOPEN ? ' on' : ''}" id="nfb" aria-label="通知设置" title="通知设置"><svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i></i></button><button class="rfb ofb${OFF ? ' on' : ''}" id="ofb" aria-label="离线保存" title="${OFF ? '已离线保存在这台设备' : '离线保存：数据和封面存在这台设备，打开秒开'}"><svg viewBox="0 0 24 24"><path d="M12 4v10M7.5 9.5 12 14l4.5-4.5"/><path d="M5 17.5c0 1.4 1.1 2.5 2.5 2.5h9c1.4 0 2.5-1.1 2.5-2.5"/></svg></button><button class="rfb" id="rfb" aria-label="刷新" title="刷新"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></button>
+  const head = `<div class="top"><div class="ttl"><div class="eyebrow"><span class="ebw">Insights</span> <span class="bv" title="页面版本号">v${BUILD}</span></div><h1>${TTL[tab] || 'Insights'}</h1></div><button class="rfb nfb${NOPEN ? ' on' : ''}" id="nfb" aria-label="通知设置" title="通知设置"><svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i></i></button><button class="rfb mfb" id="mfb" aria-label="更多" aria-expanded="${MOPEN}" title="更多"><svg viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/></svg></button><div class="mmenu" id="mmenu" ${MOPEN ? '' : 'hidden'}><a class="mi" href="../read/" aria-label="信息库" title="信息库"><em>文</em><span>信息库</span></a><a class="mi" href="../ko/" aria-label="韩语学习" title="韩语学习"><em>한</em><span>韩语学习</span></a><button class="mi ofb${OFF ? ' on' : ''}" id="ofb" aria-label="离线保存" title="${OFF ? '已离线保存在这台设备' : '离线保存：数据和封面存在这台设备，打开秒开'}"><svg viewBox="0 0 24 24"><path d="M12 4v10M7.5 9.5 12 14l4.5-4.5"/><path d="M5 17.5c0 1.4 1.1 2.5 2.5 2.5h9c1.4 0 2.5-1.1 2.5-2.5"/></svg><span>离线保存</span></button><button class="mi" id="rfb" aria-label="刷新" title="刷新"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg><span>刷新</span></button></div>
     ${tab === 'feed' || tab === 'orders' || tab === 'lib' || tab === 'rlib' || tab === 'work' || tab === 'rec' || tab === 'money' ? '' : `<div class="seg" id="seg">${[7, 30, 90].map(d => `<button data-d="${d}" class="${d === days ? 'on' : ''}">${d} 天</button>`).join('')}</div>`}</div>
     <div class="nbar${NOPEN ? ' open' : ''}" id="nbar" hidden></div><div class="lout${NOPEN ? ' open' : ''}" id="lout"><button id="loutb">退出这台设备</button><span>清掉钥匙和本机缓存，下次要重新输钥匙</span>${useHtml()}</div><div class="missed" id="missed" hidden></div>
     <nav class="tabs" id="tabs">${TABS.filter(([k]) => !groupOf(k) || GROUPS[k]).map(([k, t]) => `<button data-t="${k}" class="${GROUPS[k] ? (GR === k ? 'on' : '') : tab === k ? 'on' : ''}">${TICON[k] || ''}<span class="tl">${GNAME[k] || t}</span>${(k === 'home' || k === 'orders') && nNew ? '<span class="dot">' + nNew + '</span>' : ''}</button>`).join('')}</nav><nav class="side" id="side">${SIDE.map(([g, ks, f], gi) => `<div class="sgp p${Math.min(gi, 1)}">` + (f ? `<button class="sg sgf" id="sgf">${g}<i>${SFOLD && !ks.includes(tab) ? '展开' : '收起'}</i></button>` : `<div class="sg">${g}</div>`) + (f && SFOLD && !ks.includes(tab) ? [] : ks).map(k => { const i = SIDEK.indexOf(k); return `<button data-t2="${k}" class="${tab === k ? 'on' : ''}">${TTL[k] === '工作' ? '工作日历' : TTL[k]}${k === 'orders' && nNew ? '<span class="dot">' + nNew + '</span>' : ''}${i >= 0 ? '<span class="k">' + (i + 1) + '</span>' : ''}</button>`; }).join('') + '</div>').join('')}</nav>${GR ? `<div class="seg subseg">${GROUPS[GR].map(k => `<button data-t2="${k}" class="${tab === k ? 'on' : ''}">${TTL[k]}${k === 'orders' && nNew ? ' <span class="dot" style="position:static;display:inline-block;vertical-align:middle">' + nNew + '</span>' : ''}</button>`).join('')}</div>` : ''}`;

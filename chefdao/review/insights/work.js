@@ -40,9 +40,10 @@
 .wk-cards .lb{font-size:13px;color:var(--text-2)}.wk-cards .n{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}.wk-cards .n small{font-size:13px;font-weight:500;color:var(--text-3);letter-spacing:0;margin-left:4px}
 .wk-cards .bar{height:4px;border-radius:2px;background:var(--fill-3);margin:8px 0 6px;overflow:hidden}.wk-cards .bar i{display:block;height:100%;border-radius:2px;background:var(--pearl)}.wk-cards .d{font-size:12.5px;color:var(--text-3);font-variant-numeric:tabular-nums}
 .wk-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wk-cal .wd{font-size:12px;color:var(--text-3);text-align:center;padding-bottom:4px}
-.wk-cal button{aspect-ratio:1/1;max-height:52px;border-radius:9px;background:rgba(235,233,229,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-variant-numeric:tabular-nums;color:var(--text-2);min-width:0}
-.wk-cal button b{font-size:13px;font-weight:500}.wk-cal button i{font-style:normal;font-size:11px;min-height:13px;opacity:.9}.wk-cal .l1{background:#2d2d2d;color:var(--text)}.wk-cal .l2{background:#494949;color:var(--text)}.wk-cal .l3{background:#6a6a6a;color:#f1efeb}.wk-cal .l4{background:#979797;color:var(--ink)}.wk-cal .l5{background:#cdcdcd;color:var(--ink)}
-.wk-cal button{position:relative;padding:0;justify-content:center}.wk-cal button.has{background:rgba(235,233,229,.04)}.wk-cal button svg{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);transform:rotate(-90deg);pointer-events:none}.wk-cal button svg circle{fill:none;stroke-width:3.6;stroke-linecap:round;stroke:currentColor}.wk-cal button svg .r{color:#e2dfd8}.wk-cal button svg .e{color:#6e879c}.wk-cal button svg .m{color:#f0894a}.wk-cal button svg .v{color:#b48ad8}.wk-cal button svg .v .two,.wk-cal button svg .v .tip{color:#ddc6f2}.wk-cal button svg.q circle{stroke-width:2.8}.wk-cal button svg .tk{opacity:.17}.wk-cal button svg .r .two,.wk-cal button svg .r .tip{color:#ffffff}.wk-cal button svg .e .two,.wk-cal button svg .e .tip{color:#aabfd0}.wk-cal button svg .m .two,.wk-cal button svg .m .tip{color:#ffc59c}.wk-cal button svg .sh{fill:#000;stroke:none;opacity:.55}.wk-cal button svg .tip,.wk-cal button svg .dot{fill:currentColor;stroke:none}.wk-cal.anim svg .a{animation:wkring .9s cubic-bezier(.22,.8,.25,1) backwards}@keyframes wkring{from{stroke-dasharray:0 100}}@media (prefers-reduced-motion:reduce){.wk-cal.anim svg .a{animation:none}}.wk-clg{justify-content:flex-start;margin:8px 2px 0}.wk-clg span{display:inline-flex;align-items:center}.wk-lg.wk-clg button{display:inline-flex;align-items:center;padding:8px 0;margin:-8px 0}.wk-clg i{background:#f0894a;border-radius:50%}.wk-cf{display:flex;gap:6px;margin:0 0 10px}.wk-cf button{flex:1;padding:7px 0;border-radius:999px;background:var(--fill);color:var(--text-2);font-size:13.5px}.wk-cf button.on{background:var(--pearl);color:var(--ink);font-weight:600}
+.wk-cal button{position:relative;padding:2px 0 1px;border-radius:9px;display:flex;flex-direction:column;align-items:center;font-variant-numeric:tabular-nums;color:var(--text-2);min-width:0}
+.wk-cal .rg{position:relative;width:100%;max-width:43px;aspect-ratio:1/1;display:grid;place-items:center}.wk-cal .rg b{font-size:12.5px;font-weight:500}.wk-cal button.has .rg b{color:var(--text)}.wk-cal button i{font-style:normal;font-size:10.5px;line-height:12px;color:var(--text-2)}
+.wk-cal .rg svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}.wk-cal .rg svg circle{fill:none}.wk-cal .rg svg .r{stroke:#e2dfd8}.wk-cal .rg svg .e{stroke:#6e879c}.wk-cal .rg svg .m{stroke:#f0894a}.wk-cal .rg svg .v{stroke:#b48ad8}.wk-cal.anim svg .a{animation:wkring .9s cubic-bezier(.22,.8,.25,1) backwards}@keyframes wkring{from{stroke-dasharray:0 100}}@media (prefers-reduced-motion:reduce){.wk-cal.anim svg .a{animation:none}}
+.wk-cf{display:flex;gap:6px;margin:0 0 10px}.wk-cf button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 0;border-radius:999px;background:var(--fill);color:var(--text-2);font-size:13.5px;white-space:nowrap}.wk-cf button.on{background:var(--fill-3);color:var(--text);font-weight:600;box-shadow:inset 0 0 0 1.5px var(--pearl)}.wk-cf i{width:8px;height:8px;border-radius:50%;flex:none;background:#f0894a}.wk-cf i.r{background:#e2dfd8}.wk-cf i.e{background:#6e879c}.wk-cf i.v{background:#b48ad8}
 .wk-cal button.tdy{background:rgba(235,233,229,.10)}.wk-cal button.tdy b{color:var(--text);font-weight:700}.wk-cal button.on{box-shadow:0 0 0 1.5px var(--pearl) inset}.wk-cal button.fut{opacity:.4}.wk-cal .gap{visibility:hidden}
 .wk-after{margin-top:22px}
 .wk-todo{margin:0 0 10px;padding:3px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
@@ -63,15 +64,14 @@
   const yen = x => '¥' + Math.round(x).toLocaleString('en-US'), hr = x => (Math.round(x * 10) / 10) + 'h';
   const dur = x => { const t = Math.round(x * 6) * 10; if (t <= 0) return x > 0 ? '10分' : ''; const h = Math.floor(t / 60), m = t % 60; return h ? h + '小时' + (m ? m + '分' : '') : m + '分'; };   // 细一点的地方用：2小时20分
   const FULL = 6;   // 周柱状图顶格 = 6 小时（平时一天 1–3 小时，最多 5 个多小时）
-  const RING = [['m', 2, 17.9], ['e', 2, 13.9], ['r', 2, 9.9], ['v', 2, 9.9]];   // 日历三圈：类别、转满一圈的小时数、半径（外→内：混音、编辑、录音）
-  // 像 Apple 健身圆环：从 12 点顺时针画；超过一圈接着转第二圈，圈头压一个影子
-  const rings = (v, list) => '<svg' + (list.length > 3 ? ' class="q"' : '') + ' viewBox="0 0 40 40">' + list.map(([k, goal, R]) => {
-    const p = (v[k] || 0) / goal, at = (t, cls, rad) => `<circle class="${cls}" cx="${(20 + R * Math.cos(t * 2 * Math.PI)).toFixed(2)}" cy="${(20 + R * Math.sin(t * 2 * Math.PI)).toFixed(2)}" r="${rad}"/>`;
-    let o = `<g class="${k}"><circle class="tk" cx="20" cy="20" r="${R}"/>`;
-    o += `<circle class="a" cx="20" cy="20" r="${R}" pathLength="100"${p < 1 ? ` stroke-dasharray="${Math.max(0.1, p * 100).toFixed(2)} 100"` : ''}/>`;
-    if (p > 1.005) { const f = p % 1; o += `<circle class="a two" cx="20" cy="20" r="${R}" pathLength="100" stroke-dasharray="${Math.max(0.1, f * 100).toFixed(2)} 100"/>` + at(f + 1.5 / (2 * Math.PI * R), 'sh', 1.9) + at(f, 'tip', 1.8); }
-    return o + '</g>';
-  }).join('') + '</svg>';
+  // 一天一个圆环：总是一整圈，颜色按占比分段；做得越久环越粗（6 小时封顶）
+  const ring = (v, only) => {
+    const ks = ['r', 'e', 'm', 'v'].filter(k => (!only || only.includes(k)) && v[k] > 0.01), tot = ks.reduce((a, k) => a + v[k], 0);
+    if (!tot) return '';
+    const w = 2.4 + Math.min(tot, 6) / 6 * 4.6, share = ks.map(k => Math.max(0.05, v[k] / tot)), all = share.reduce((a, x) => a + x, 0), gap = ks.length > 1 ? 1.2 : 0;
+    let at = 0;
+    return '<svg viewBox="0 0 40 40">' + ks.map((k, i) => { const len = share[i] / all * 100, o = `<circle class="a ${k}" cx="20" cy="20" r="${(19.5 - w / 2).toFixed(2)}" pathLength="100" stroke-width="${w.toFixed(2)}" ${ks.length > 1 ? `stroke-dasharray="${(len - gap).toFixed(2)} 100" stroke-dashoffset="${(-at).toFixed(2)}"` : ''}/>`; at += len; return o; }).join('') + '</svg>';
+  };
   let ck = ls.get('insights:calkind') || '';   // 日历选中的类别，可多选（如 'me' = 混音+编辑，空 = 全部），记住上次选的
   let ringKey = '';   // 换了月份才重新画一遍入场动画
   const half = x => { if (!(x > 0)) return ''; const v = Math.round(x * 2) / 2; return v ? v + 'h' : '<0.5h'; };   // 日历格子、柱状图用：按半小时取整，2.5h / 3h
@@ -219,19 +219,15 @@
     let cal = ['一', '二', '三', '四', '五', '六', '日'].map(x => `<span class="wd">${x}</span>`).join('') + '<button class="gap"></button>'.repeat(lead);
     for (let d = 1; d <= nd; d++) { const k = Y + '-' + String(M + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'), h = S.days[k] || 0;
       const v = split(WK.rows, k, h), has = cur ? sum(v) > 0.01 : h > 0;
-      let list = RING.filter(x => (!cur || cur.includes(x[0])) && v[x[0]] > 0.01);   // 没做的类别不画圈
-      if (cur && cur.length < 4) list = list.map(x => [x[0], x[1], [17.9, 13.9, 9.9][cur.indexOf(x[0])]]);   // 选中的类别按顺序从外往里，每天位置不变
-      else if (list.length > 3) list = list.map((x, i) => [x[0], x[1], [18, 14.8, 11.6, 8.4][i]]);
-      else list = list.map(x => x[0] !== 'v' ? x : [x[0], x[1], [9.9, 13.9, 17.9].find(R => !list.some(y => y[0] !== 'v' && y[2] === R))]);   // 修改占空着的那一圈
-      const fill = k <= today && list.length ? rings(v, list) : '';
-      cal += `<button data-wd="${k}" aria-label="${d} 日${has ? ' ' + dur(cur ? sum(v) : h) : ''}" class="${has ? 'has ' : ''}${k === today ? 'tdy ' : ''}${k > today ? 'fut ' : ''}${k === day ? 'on' : ''}">${fill}<b>${d}</b></button>`; }
+      const fill = k <= today ? ring(v, cur) : '', tot = cur ? sum(v) : h;
+      cal += `<button data-wd="${k}" aria-label="${d} 日${has ? ' ' + dur(tot) : ''}" class="${has ? 'has ' : ''}${k === today ? 'tdy ' : ''}${k > today ? 'fut ' : ''}${k === day ? 'on' : ''}"><span class="rg">${fill}<b>${d}</b></span><i>${fill ? hr(Math.max(0.1, tot)) : ''}</i></button>`; }
     const anim = ringKey === Y + '-' + M + cur ? '' : ' anim'; ringKey = Y + '-' + M + cur;
     const hrsIn = (p, k) => { const h = p.d[k] || 0; return cur ? sum(split([p], k, h)) : h; };
     const dRows = day ? WK.rows.filter(p => p.d[day] && hrsIn(p, day) > (cur ? 0.01 : 0)).sort((a, b) => hrsIn(b, day) - hrsIn(a, day)) : [];
     const dayBox = day ? `<div class="wk-day">${dRows.length ? dRows.map(p => { const v = split([p], day, p.d[day]), parts = [['录音', v.r, 'r'], ['编辑', v.e, 'e'], ['混音', v.m, 'm'], ['修改', v.v, 'v']].filter(x => x[1] > 0.01 && (!cur || cur.includes(x[2]))); return `<div class="wk-row"><b>${G.esc(p.n)}</b><em>${dur(hrsIn(p, day))}</em>${parts.length > 1 || (hasR && parts.length && cur.length !== 1) ? `<small>${parts.map(x => x[0] + ' ' + dur(x[1])).join(' · ')}</small>` : ''}</div>`; }).join('') : '<div class="msg">这一天没有工时记录</div>'}</div>` : '';
     const delivered = S.list.map(({ p, amt, tag }) => `<a class="wk-row" href="https://www.notion.so/${p.id}" target="_blank" rel="noopener"><b>${G.esc(p.n)}</b><em>${yen(amt)}</em><small>${G.esc([tag ? tag + '（全款 ' + yen(p.net) + '）' : '', p.ar.join('、'), p.mix ? hr(p.mix) + (p.net ? ' · ' + yen(p.net / p.mix) + '/h' : '') : '没有工时记录'].filter(Boolean).join(' · '))}</small></a>`).join('');
     const calBody = `<div class="wk-nav"><button data-wm="-1" aria-label="上个月">‹</button><b>${Y} 年 ${M + 1} 月</b><button data-wm="1" aria-label="下个月">›</button>${isNow ? '' : '<button class="now" data-wm="0">本月</button>'}</div>
-      ${hasR && ckinds.length > 1 ? `<div class="wk-cf" role="group" aria-label="日历筛选">${[['', '全部'], ...chips].map(k => `<button data-ck="${k[0]}" class="${(k[0] ? cur.includes(k[0]) : !cur) ? 'on' : ''}" aria-pressed="${k[0] ? cur.includes(k[0]) : !cur}">${k[1]}</button>`).join('')}</div>` : ''}<div class="wk-cal${anim}">${cal}</div>${hasR ? `<div class="wk-lg wk-clg">${chips.map(k => `<button data-ck="${k[0]}" class="${cur && !cur.includes(k[0]) ? 'dim' : ''}"><i class="${k[0] === 'm' ? '' : k[0]}"></i>${k[1]}</button>`).join('')}<span style="margin-left:auto">满一圈 = 2 小时</span></div>` : ''}${dayBox}`;
+      ${hasR && ckinds.length ? `<div class="wk-cf" role="group" aria-label="日历筛选">${[['', '全部'], ...chips].map(k => `<button data-ck="${k[0]}" class="${(k[0] ? cur.includes(k[0]) : !cur) ? 'on' : ''}" aria-pressed="${k[0] ? cur.includes(k[0]) : !cur}">${k[0] ? `<i class="${k[0]}"></i>` : ''}${k[1]}</button>`).join('')}</div>` : ''}<div class="wk-cal${anim}">${cal}</div>${dayBox}`;
     const numBody = `${cards}<div class="wk-h">${isNow ? '本月' : M + 1 + ' 月'}收入 · ${S.list.length} 首 · ${yen(S.inc)}</div>${delivered || '<div class="msg">这个月还没有收入</div>'}`;
     // ④ 专辑进度
     const am = {}; WK.rows.forEach(p => { if (single(p) || nCancel(p)) return; const g = am[p.al] || (am[p.al] = { name: p.al, total: 0, done: 0, last: '' }); g.total++; if (nDone(p)) g.done++; const l = last(p); if (l > g.last) g.last = l; });
