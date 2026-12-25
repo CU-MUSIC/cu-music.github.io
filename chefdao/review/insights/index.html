@@ -539,7 +539,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261225.2017';
+const BUILD = '261225.2025';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -2072,6 +2072,16 @@ function planPaste(F, r) {
   return { rows, warns };
 }
 /* feepaste:end */
+// 这个项目的客户通知状态（只在 Insights 里看）。「送达」「点开」都是客户手机回报的，没回报不等于没收到
+function notifLine(n) {
+  const at = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  if (!n || (!n.subs.length && !n.sa.length)) return '客户通知：还没有人开' + (n && n.mine ? `（自己 ${n.mine} 台不算）` : '');
+  const out = [n.subs.length ? `客户通知已开 ${n.subs.length} 台：${n.subs.map(s => `${esc(s.dev)}（${at(s.at)}）`).join('、')}` : '客户通知：还没有人开'];
+  if (n.subs.length) out.push(n.last ? `最近一次推送 ${at(n.last)} · ${n.last < 1798197951000 && !n.got && !n.open ? '那时还没记送达和点开' : (n.got ? '送达 ' + at(n.got) : '没有送达回报') + ' · ' + (n.open ? '点开 ' + at(n.open) : '没有点开记录')}` : '还没推送过');
+  if (n.sa.length) out.push(`加了桌面但没开通知 ${n.sa.length} 台`);
+  if (n.mine) out.push(`自己 ${n.mine} 台不算`);
+  return out.join('<br>');
+}
 function openProject(slug) {
   const old = document.getElementById('pj'); if (old) old.remove();
   const p = LIB.projects.find(x => x.slug === slug); if (!p) return;
@@ -2089,6 +2099,7 @@ function openProject(slug) {
     <button type="button" class="ghost" id="pjEm">用苹果 emoji 做封面</button>
     <input type="file" id="pjFile" accept="image/*" hidden>
     <div class="pjlink"><code>${esc(p.url.replace('https://', ''))}</code><button type="button" id="pjCopy">复制链接和密码</button><a href="${esc(p.url)}" target="_blank" rel="noopener">打开</a></div>
+    <div class="dim" style="margin:6px 0 2px;line-height:1.7">${notifLine(p.notif)}</div>
     <div class="sect">曲目<span>${p.tracks.length} 首${p.tracks.filter(t => trackNo(t) !== null).length >= 2 ? '<button type="button" class="pjsort" id="pjSort">按序号排</button>' : ''}</span></div>
     <div class="pjtr">${p.tracks.map((t, i) => `<div><span class="n">${String(i + 1).padStart(2, '0')}</span><span style="position:relative"><button type="button" class="tcv ${t.cover ? 'own' : p.cover ? 'pj' : ''}" data-cv="${i}" title="${t.cover ? '换这首歌的封面（图片或 emoji）' : '给这首歌单独设封面：图片或 emoji（不设就用项目封面）'}" style="${t.cover || p.cover ? `background-image:url('${esc(API + (t.cover || p.cover))}')` : ''}">${t.cover || p.cover ? '' : '＋'}</button>${t.cover ? `<button type="button" class="tcvx" data-cvx="${i}" aria-label="去掉这首歌的封面">×</button>` : ''}</span><span class="t">${esc(t.title)} <i>${t.versions} 版</i>${p.mode === 'approve' ? `<button type="button" class="solo${t.solo ? ' on' : ''}" data-solo="${i}">${t.solo ? '✓ 单曲凭密码可进' : '单曲凭密码可进'}</button>` : ''}</span>
       <button data-mv="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="上移">↑</button><button data-mv="${i}" data-d="1" ${i < p.tracks.length - 1 ? '' : 'disabled'} aria-label="下移">↓</button><button data-hp="${i}" title="共享给助理 hanp：他的工作台里能看到这首歌（看不到价格和下载）">助理</button><button data-sh="${i}">分享</button><button data-rn="${i}">改名</button><button data-rm="${i}">移出</button></div>`).join('') || '<div class="dim">还没有曲目</div>'}</div>
