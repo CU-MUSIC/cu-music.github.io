@@ -1403,3 +1403,18 @@ html.tune-on{overflow:hidden}
 /* 歌词翻译行：原文下面的小字 */
 .lyr .ln .ltr,.lyfs .ln .ltr{display:block;font-size:.72em;line-height:1.45;font-weight:500;opacity:.7}
 .lyr .ln.on .wd~.ltr,.lyfs .ln.on .wd~.ltr{-webkit-text-fill-color:currentColor}
+/* iPhone 从主屏图标打开：black-translucent 下可视高度比屏幕短一个状态栏（WebKit 313800），底下那条放不了内容，只能靠页面底色填。
+   全屏播放时页面底色换成播放器底色、播放器最下面渐变到同一个色，接缝看不出；标题离状态栏远一点，避开系统的渐糊 */
+@media (display-mode:standalone) and (max-width:600px){
+  html.lyfs-on,html.lyfs-on body{background:#141518}
+  .plfs::after{content:'';position:absolute;left:0;right:0;bottom:0;height:96px;background:linear-gradient(rgba(20,21,24,0),#141518);pointer-events:none;z-index:0}
+  .plfs>.fhd,.plfs>.pbody{z-index:1}
+  .lyfs .fhd{padding-top:max(16px,calc(env(safe-area-inset-top,0px) + 14px))}
+  .plfs .plyrs .ln{padding-right:70px}
+}
+/* 矮屏手机（13 mini 这类）：歌词框 / 封面缩一点，让「写评论」整个露出来，不用再往下滑 */
+@media (max-width:600px) and (max-height:780px){
+  .plfs .plyrs{height:min(37vh,400px);padding-top:13vh;padding-bottom:13vh}
+  .plfs .pcv{width:min(100%,39vh,400px)}
+  .plfs .pcol{gap:12px}
+}
