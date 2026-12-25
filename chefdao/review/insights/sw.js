@@ -36,4 +36,4 @@ self.addEventListener('push', e => e.waitUntil((async () => {
   } catch (err) {}
   await self.registration.showNotification(n.title, { body: n.body, icon: '/chefdao/assets/dao-icon-192.png', badge: '/chefdao/assets/dao-badge-96.png', data: { url: n.url }, silent: n.silent, tag: 'cu-' + Date.now() });
 })()));
-self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(self.clients.openWindow(e.notification.data && e.notification.data.url || '/chefdao/review/insights/')); });
+self.addEventListener('notificationclick', e => { e.notification.close(); let u = e.notification.data && e.notification.data.url || '/chefdao/review/insights/'; if (/review\/insights\/$/.test(u)) u += '#feed'; e.waitUntil(self.clients.openWindow(u)); });

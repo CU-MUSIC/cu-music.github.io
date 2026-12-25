@@ -533,13 +533,13 @@ button.av{cursor:pointer;padding:0}
 <script src="../upload.js?v=20261217a"></script>
 <script src="../reflib.js?v=20261109p"></script>
 <script src="report.js?v=261225"></script>
-<script src="work.js?v=261225c"></script>
+<script src="work.js?v=261225d"></script>
 <script src="money.js?v=261222e"></script>
 <script src="rec.js?v=261222a"></script>
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261225.2025';
+const BUILD = '261225.2055';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -562,13 +562,17 @@ store.set('review:me', '1');
 const UPTO = (/[#&]up=([a-z0-9-]{1,40})/.exec(location.hash) || [])[1] || '';   // 项目页点「＋ 加曲目」带过来：打开就进这个项目的上传窗
 const m = /[#&]k=([\w-]+)/.exec(location.hash);
 if (m) { store.set('insights:key', m[1]); history.replaceState(null, '', location.pathname); }
-if (/orders/.test(location.hash)) store.set('insights:tab', 'orders');
-if (/rlib/.test(location.hash)) { store.set('insights:tab', 'rlib'); history.replaceState(null, '', location.pathname); }
-else if (/#money/.test(location.hash)) { store.set('insights:tab', 'money'); history.replaceState(null, '', location.pathname); }   // 主屏幕「记账」快捷方式
-else if (/#work/.test(location.hash)) { store.set('insights:tab', 'work'); history.replaceState(null, '', location.pathname); }   // 日报 / 周报推送点开直接到工作页
+const goTab = t => { tab = t; store.set('insights:tab', t); };
+if (UPTO) goTab('lib');
+if (/#feed/.test(location.hash)) { goTab('feed'); history.replaceState(null, '', location.pathname); }   // 点手机通知进来看动态
+if (/orders/.test(location.hash)) goTab('orders');
+if (/rlib/.test(location.hash)) { goTab('rlib'); history.replaceState(null, '', location.pathname); }
+else if (/#money/.test(location.hash)) { goTab('money'); history.replaceState(null, '', location.pathname); }   // 主屏幕「记账」快捷方式
+else if (/#work/.test(location.hash)) { goTab('work'); history.replaceState(null, '', location.pathname); }   // 日报 / 周报推送点开直接到工作页
 let KEY = store.get('insights:key');
 let days = +store.get('insights:days') || 30, song = '', proj = '', ver = '', lis = '', data = null, pdata = null;
-let tab = store.get('insights:tab') || 'feed', ofilter = '';
+// 2026-12-25：打开 Insights 先看工作日历；同一次打开里自动换新版刷新时留在原来那页
+let tab = (() => { try { return sessionStorage.getItem('insights:tabnow'); } catch (e) {} })() || 'work', ofilter = '';
 let oedit = 0, pmOpen = false; const odraft = {};   // 改单表单的草稿；优惠码默认折叠，展开状态记在内存里，刷新重画时保持
 let NOPEN = false;   // 通知设置收在铃铛里
 // 手机底部标签栏的图标（电脑上不显示）
@@ -579,12 +583,12 @@ const TICON = { money: TI('<rect x="3.5" y="6" width="17" height="13" rx="3"/><p
   home: TI('<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.4 2.3 3.5 5 3.5 8s-1.1 5.7-3.5 8c-2.4-2.3-3.5-5-3.5-8s1.1-5.7 3.5-8"/>'),
   feed: TI('<path d="M3.5 12h4l2.5-6.5 4 13 2.5-6.5h4"/>'),
   orders: TI('<path d="M6.5 3.5h11v17l-2.75-1.6L12 20.5l-2.75-1.6L6.5 20.5z"/><path d="M9.5 8.5h5M9.5 12h5"/>') };
-const TABS = [['feed', '动态'], ['work', '工作'], ['rec', '录音档期'], ['orders', '订单'], ['lib', 'Library'], ['listen', '审听'], ['rlib', '参考库'], ['money', '记账'], ['home', '主页'], ['price', '价格页'], ['beat', '伴奏'], ['survey', '问卷']];
+const TABS = [['work', '工作'], ['feed', '动态'], ['rec', '录音档期'], ['orders', '订单'], ['lib', 'Library'], ['listen', '审听'], ['rlib', '参考库'], ['money', '记账'], ['home', '主页'], ['price', '价格页'], ['beat', '伴奏'], ['survey', '问卷']];
 // 底部只放 5 个：工作 · 记账 · 项目 · 订单 · 网站；项目和网站点进去再用上面的小切换（记住上次停在哪个）
 const GROUPS = { work: ['work', 'rec'], lib: ['lib', 'listen', 'rlib'], home: ['home', 'price', 'beat', 'survey', 'orders'] }, GNAME = { work: '工作', lib: '项目', home: '网站' };
 // 左侧导航的分组（电脑宽屏）：顺序即数字键 1–9
 // 常用在最上面（数字键 1–5），偶尔用的在中间，网站数据默认收起
-const SIDE0 = [['常用', ['feed', 'work', 'lib', 'listen', 'money']], ['更多', ['rec', 'rlib', 'home', 'orders', 'price', 'beat', 'survey'], 1]];   // 不常用的都收进「更多」，默认隐藏
+const SIDE0 = [['常用', ['work', 'feed', 'lib', 'listen', 'money']], ['更多', ['rec', 'rlib', 'home', 'orders', 'price', 'beat', 'survey'], 1]];   // 不常用的都收进「更多」，默认隐藏
 let SIDE = SIDE0, SIDEK = [];
 let SFOLD = store.get('insights:sidefold') !== '0';
 // 使用记录（只存在这台设备）：每页打开次数 + 实际停留秒数（窗口在前台、2 分钟内有操作才算），铃铛里看
@@ -635,7 +639,7 @@ function sideOrder() {
     store.set('insights:sideorder', JSON.stringify(o));
   }
   const ALL = SIDE0.flatMap(g => g[1]);
-  if (o && o.top && o.top.length) o = { ...o, top: ['feed', ...o.top.filter(k => k !== 'feed').slice(0, 4)] };   // 动态永远排第一
+  if (o && o.top && o.top.length) o = { ...o, top: ['work', 'feed', ...o.top.filter(k => k !== 'feed' && k !== 'work').slice(0, 3)] };   // 工作日历永远排第一，动态第二
   SIDE = o && o.top && o.top.length ? [['常用', o.top], ['更多', ALL.filter(k => !o.top.includes(k)), 1]] : SIDE0;
   SIDEK = SIDE.filter(g => !g[2]).flatMap(g => g[1]);
 }
@@ -1001,6 +1005,7 @@ function render() {
   const opened = [...root.querySelectorAll('details[open][data-id]')].map(d => d.dataset.id);
   const nNew = pdata ? pdata.orders.filter(OFILTERS[0][2]).length : 0;
   const TTL = Object.fromEntries(TABS), GR = groupOf(tab);
+  try { sessionStorage.setItem('insights:tabnow', tab); } catch (e) {}
   if (KEY && tab !== useLast) { useLast = tab; USE.n[tab] = (USE.n[tab] || 0) + 1; useSave(); }
   const head = `<div class="top"><div class="ttl"><div class="eyebrow"><span class="ebw">Insights</span> <span class="bv" title="页面版本号">v${BUILD}</span></div><h1>${TTL[tab] || 'Insights'}</h1></div><a class="rfb kofb" href="../read/" aria-label="信息库" title="信息库">文</a><a class="rfb kofb" href="../ko/" aria-label="韩语学习" title="韩语学习">한</a><button class="rfb nfb${NOPEN ? ' on' : ''}" id="nfb" aria-label="通知设置" title="通知设置"><svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i></i></button><button class="rfb ofb${OFF ? ' on' : ''}" id="ofb" aria-label="离线保存" title="${OFF ? '已离线保存在这台设备' : '离线保存：数据和封面存在这台设备，打开秒开'}"><svg viewBox="0 0 24 24"><path d="M12 4v10M7.5 9.5 12 14l4.5-4.5"/><path d="M5 17.5c0 1.4 1.1 2.5 2.5 2.5h9c1.4 0 2.5-1.1 2.5-2.5"/></svg></button><button class="rfb" id="rfb" aria-label="刷新" title="刷新"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></button>
     ${tab === 'feed' || tab === 'orders' || tab === 'lib' || tab === 'rlib' || tab === 'work' || tab === 'rec' || tab === 'money' ? '' : `<div class="seg" id="seg">${[7, 30, 90].map(d => `<button data-d="${d}" class="${d === days ? 'on' : ''}">${d} 天</button>`).join('')}</div>`}</div>
