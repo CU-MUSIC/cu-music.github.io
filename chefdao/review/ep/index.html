@@ -454,6 +454,10 @@ async function open(pw, key) {
   // 正在项目页里播的那首：点进去曲目页接着放，不从头来
   document.querySelectorAll('#list .tr, #list .go1').forEach(r => r.addEventListener('click', () => { const x = EP.list[EP.i];
     if (x && r.getAttribute('href') === x.url) try { sessionStorage.setItem('review:quick', JSON.stringify({ s: x.slug, play: epPlaying(), t: epTime() })); epToggle(false); } catch (er) {} }));
+  // 点「回复了你的留言」通知进来（?go=歌.版本.秒）：直接开那首歌，跳到那条留言的时间点
+  const go = /^([a-z0-9]+)\.(V\d{1,3})\.(\d+(?:\.\d+)?)$/.exec(new URLSearchParams(location.search).get('go') || '');
+  if (go) { history.replaceState(null, '', location.pathname + location.hash); const x = P.tracks.find(t => t.slug === go[1]);
+    if (x && x.url) { const u = new URL(x.url, location.href); u.searchParams.set('at', go[2] + '-' + go[3]); location.href = u.href; } }
   try { if (window.cuEpApp) window.cuEpApp({ api: API, slug, title: P.title, cover: P.cover, tracks: P.tracks }); } catch (e) {}   // 客户：新版本红点 + 添加到主屏幕 / 开启通知（app.js）
   if (ls.get('insights:key')) {
     // 你的设备：曲目列表下面「＋ 加曲目」，跳到 Insights 直接打开这个项目的上传窗
