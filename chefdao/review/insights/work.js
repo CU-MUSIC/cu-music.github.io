@@ -45,6 +45,10 @@
 .wk-cal button{position:relative;padding:0;justify-content:center}.wk-cal button.has{background:rgba(235,233,229,.04)}.wk-cal button svg{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);transform:rotate(-90deg);pointer-events:none}.wk-cal button svg circle{fill:none;stroke-width:3.6;stroke-linecap:round;stroke:currentColor}.wk-cal button svg .r{color:#e2dfd8}.wk-cal button svg .e{color:#6e879c}.wk-cal button svg .m{color:#f0894a}.wk-cal button svg .v{color:#b48ad8}.wk-cal button svg .v .two,.wk-cal button svg .v .tip{color:#ddc6f2}.wk-cal button svg.q circle{stroke-width:2.8}.wk-cal button svg .tk{opacity:.17}.wk-cal button svg .r .two,.wk-cal button svg .r .tip{color:#ffffff}.wk-cal button svg .e .two,.wk-cal button svg .e .tip{color:#aabfd0}.wk-cal button svg .m .two,.wk-cal button svg .m .tip{color:#ffc59c}.wk-cal button svg .sh{fill:#000;stroke:none;opacity:.55}.wk-cal button svg .tip,.wk-cal button svg .dot{fill:currentColor;stroke:none}.wk-cal.anim svg .a{animation:wkring .9s cubic-bezier(.22,.8,.25,1) backwards}@keyframes wkring{from{stroke-dasharray:0 100}}@media (prefers-reduced-motion:reduce){.wk-cal.anim svg .a{animation:none}}.wk-clg{justify-content:flex-start;margin:8px 2px 0}.wk-clg span{display:inline-flex;align-items:center}.wk-lg.wk-clg button{display:inline-flex;align-items:center;padding:8px 0;margin:-8px 0}.wk-clg i{background:#f0894a;border-radius:50%}.wk-cf{display:flex;gap:6px;margin:0 0 10px}.wk-cf button{flex:1;padding:7px 0;border-radius:999px;background:var(--fill);color:var(--text-2);font-size:13.5px}.wk-cf button.on{background:var(--pearl);color:var(--ink);font-weight:600}
 .wk-cal button.tdy{background:rgba(235,233,229,.10)}.wk-cal button.tdy b{color:var(--text);font-weight:700}.wk-cal button.on{box-shadow:0 0 0 1.5px var(--pearl) inset}.wk-cal button.fut{opacity:.4}.wk-cal .gap{visibility:hidden}
 .wk-after{margin-top:22px}
+.wk-todo{margin:0 0 10px;padding:3px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
+.wk-todo>*{display:flex;gap:10px;align-items:center;height:25px;font-size:13px;color:inherit;text-decoration:none}
+.wk-todo b{flex:none;width:44px;font-weight:600;opacity:.55}
+.wk-todo span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk-day{margin-top:10px;background:var(--fill);border-radius:12px;padding:2px 12px}.wk-day .wk-row:first-child{border-top:0}
 .wk-al{padding:11px 0;border-top:.5px solid var(--hair)}.wk-al .t{display:flex;justify-content:space-between;gap:10px;font-size:15px}.wk-al .t b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wk-al .t span{font-size:13px;color:var(--text-2);white-space:nowrap}.wk-al .t span.warn{color:var(--red)}
 .wk-al .bar{height:4px;border-radius:2px;background:var(--fill-3);margin:7px 0 0;overflow:hidden}.wk-al .bar i{display:block;height:100%;background:var(--pearl);border-radius:2px}
@@ -76,8 +80,15 @@
   const since = ts => ts ? Math.max(0, Math.floor((Date.now() - ts) / 864e5)) : null;
   const dayTxt = n => n == null ? '' : n === 0 ? '今天' : n === 1 ? '昨天' : n + ' 天前';
 
+  let TD = null; try { TD = JSON.parse(ls.get('insights:todo') || 'null'); } catch (e) { TD = null; }
+  async function loadTodo() {
+    try {
+      const j = await (await fetch(G.API + '/radm/todo', { headers: { Authorization: 'Bearer ' + G.KEY } })).json();
+      if (j.ok) { TD = j; ls.set('insights:todo', JSON.stringify(j)); if (G.tab === 'work' && !G.typing()) G.render(); }
+    } catch (e) {}
+  }
   async function load(fresh) {
-    if (loading) return; loading = true; asked = true;
+    if (loading) return; loading = true; asked = true; loadTodo();
     try {
       const j = await (await fetch(G.API + '/work' + (fresh ? '?fresh=1' : ''), { headers: { Authorization: 'Bearer ' + G.KEY } })).json();
       if (j.ok) { WK = j; err = ''; ls.set('insights:work', JSON.stringify(j)); } else err = j.err || 'err';
@@ -145,6 +156,20 @@
   // ── 界面 ──
   const rowHtml = it => it.state === 'shelved' ? `<a class="wk-row" href="${G.esc(it.url || it.notion || '#')}" target="_blank" rel="noopener"><b>${G.esc(it.name)}</b><em>${G.esc(it.stage)}</em><small>${G.esc([it.artist, it.album, it.why].filter(Boolean).join(' · '))}</small></a>` : `<a class="wk-row" href="${G.esc(it.url || it.notion || '#')}" target="_blank" rel="noopener"><b>${G.esc(it.name)}</b><em class="${it.warn || it.nudge ? 'warn' : ''}">${G.esc(it.state === 'me' ? (it.due || it.stage) : it.stage + (it.wait != null ? ' · ' + (it.wait === 0 ? '今天' : it.wait + ' 天') : ''))}</em><small>${G.esc([it.artist, it.album, it.state === 'me' ? (it.why0 || it.why) : it.nudge ? '该催了' : ''].filter(Boolean).join(' · '))}</small></a>`;
   const fold = (id, title, right, nudge, body) => `<details class="wk-fold" data-wf="${id}"${ls.get('insights:wf:' + id) === '1' ? ' open' : ''}><summary><i>${title}</i><span class="${nudge ? 'nudge' : ''}">${right}</span></summary><div class="wk-in">${body}</div></details>`;
+
+  // 日历上面的「今天要处理的」：新留言、3 天内到期（含逾期 14 天内）、尾款，各一行；没有就整条不显示
+  function todoBox(all) {
+    const esc = G.esc, lines = [];
+    const byName = n => all.find(x => norm(x.name) === norm(n));
+    const line = (label, list, url) => { if (!list.length) return; const txt = list.slice(0, 2).join('、') + (list.length > 2 ? ' 等 ' + list.length + ' 个' : ''), body = `<b>${label}</b><span>${esc(txt)}</span>`;
+      lines.push(url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${body}</a>` : `<div>${body}</div>`); };
+    const cm = (TD && TD.comments) || [], c0 = cm[0] && byName(cm[0].title);
+    line('新留言', cm.map(c => c.title + (c.n > 1 ? '（' + c.n + ' 条）' : '')), c0 && c0.url);
+    const due = all.filter(x => (x.state === 'me' || x.state === 'assist') && x.dl).map(x => ({ x, left: -ago(x.dl) })).filter(d => d.left <= 3 && d.left >= -14).sort((a, b) => a.left - b.left);
+    line('快到期', due.map(d => d.x.name + (d.left < 0 ? ' 逾期 ' + -d.left + ' 天' : d.left === 0 ? ' 今天' : ' 还有 ' + d.left + ' 天')), due[0] && (due[0].x.url || due[0].x.notion));
+    line('没收款', ((TD && TD.owe) || []).map(o => o.title + ' ' + yen(o.left)));
+    return lines.length ? `<div class="wk-todo" aria-label="今天要处理的">${lines.join('')}</div>` : '';
+  }
 
   window.renderWork = () => {
     if (!asked) load(!!WK);
@@ -214,7 +239,7 @@
     const alBody = albums.map(g => { const a = ago(g.last), stall = a != null && a >= 14; return `<div class="wk-al"><div class="t"><b>${G.esc(g.name)}</b><span class="${stall ? 'warn' : ''}">${g.done}/${g.total} 首 · ${a == null ? '还没开工' : a === 0 ? '今天动过' : a + ' 天' + (stall ? '没动了' : '前')}</span></div><div class="bar"><i style="width:${pct(g.done, g.total)}%"></i></div></div>`; }).join('');
     const stalled = albums.filter(g => { const a = ago(g.last); return a != null && a >= 14; }).length;
     const rpt = `<button class="wk-more" id="wkYear">${T0.getFullYear()} 年度总结 · 月报</button><div class="wk-rpt">推送到手机：<button data-rp="day">日报</button><button data-rp="week">周报</button><button data-rp="month">月报</button><span>每天 10:00 · 周日 21:00 · 每月 1 号</span></div>`;
-    return calBody + '<div class="wk-after">' + bar + '</div>' + nowCard + meList
+    return todoBox(all) + calBody + '<div class="wk-after">' + bar + '</div>' + nowCard + meList
       + (sh.length ? fold('shelf', '搁置的', sh.length + ' 首 · 逾期很久没动', 0, sh.map(rowHtml).join('')) : '')
       + fold('wait', '等别人', others.length + ' 首' + (nudges ? ' · ' + nudges + ' 首该催了' : ''), nudges, waitBody)
       + fold('num', (isNow ? '本月' : M + 1 + ' 月') + '数字', yen(S.inc) + ' · ' + hr(S.hrs), 0, numBody)
