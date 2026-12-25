@@ -14,8 +14,9 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (u.origin !== location.origin) return;
-  const key = u.origin + u.pathname;   // 不管 ?v= 后缀，每个文件只存一份
-  const net = async c => { const res = await fetch(r); if (res.ok) await c.put(key, res.clone()); return res; };
+  // 每个文件只存一份。脚本和样式带上 ?v= 版本号认：换了号就直接取新的，不拿旧脚本配新页面
+  const ver = /\.(js|css)$/.test(u.pathname) && u.searchParams.get('v'), key = u.origin + u.pathname + (ver ? '?v=' + ver : '');
+  const net = async c => { const res = await fetch(r); if (res.ok) { if (ver) await c.delete(key, { ignoreSearch: true }); await c.put(key, res.clone()); } return res; };
   if (r.cache === 'no-store' || u.searchParams.has('r')) {
     e.respondWith((async () => { const c = await caches.open(PAGE); try { return await net(c); } catch (err) { const hit = await c.match(key); if (hit) return hit; throw err; } })());
     return;
