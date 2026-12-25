@@ -275,6 +275,7 @@ let PUSH = '', WK = '', notes = [], locked = null;
 let REPLIES = new Map();
 let MSGS = [];   // 评论下的对话 [{ ver, t, m, who: 'c'|'o', text, ts }]
 let ONOTES = [];   // 刀大厨自己的评论（歌手端显示，来自 /cr）
+let FBV = null;   // 各版本有没有人写过意见（来自 /cr）：2 = 别人写的还在，1 = 写过；null = 还没读到，先不显示自动确认倒计时
 let OTHERS = [], othersSeen = new Set();   // 开了「大家可见」的歌：其他人的评论（只读，来自 /cr）
 const IS_OWNER = !!store.get('insights:key');
 const DL = S.dl || { on: 0, wm: 1 };   // on 允许客户下载（下载的是原文件）；wm 客户播放时叠合唱水印防内录（见下面「播放水印」）
@@ -1358,15 +1359,16 @@ function drawNotice() {
 async function loadReplies() {
   if (!WK) return;
   try {
-    const j = await (await fetch(API_BASE + '/cr?s=' + S.slug + '&k=' + encodeURIComponent(WK), { cache: 'no-store' })).json();
+    const j = await (await fetch(API_BASE + '/cr?s=' + S.slug + '&lid=' + lid + '&k=' + encodeURIComponent(WK), { cache: 'no-store' })).json();
     if (!j.ok) return;
+    FBV = j.fbv || {};
     REPLIES = new Map(j.replies.map(x => [rk(x.ver, x.t, x.m), x]));
     ONOTES = j.onotes || [];
     OTHERS = j.others || [];
     MSGS = j.msgs || [];
     NOTICE = (j.notice && j.notice.text) || ''; drawNotice(); VP = j.vp || VP; vpUi();
     verCheck(); newsCheck();
-    render();
+    render(); renderOk();
   } catch (e) {}
 }
 // 进页面提醒：刀大厨回复 / 处理了你的评论、或在评论下给你发了消息 → 顶部一条提示（点了跳到那条）+ 那条评论前小红点；看过的状态记在本机
@@ -1598,7 +1600,7 @@ async function renderOk() {
     if (okAll === null || Date.now() - okAt > 55000) { okAt = Date.now(); okAll = okAll || []; try { const j = await (await fetch(API_BASE + '/okq?s=' + S.slug, { headers: { Authorization: 'Bearer ' + store.get('insights:key') }, cache: 'no-store' })).json(); if (j.all) okAll = j.all; } catch (e) {} }
     const mine = okAll.filter(x => x.ver === cur.ver); bar.hidden = !mine.length; bar.className = 'okbar done';
     if (S.prog && S.prog.s === 8 && !mine.length) { bar.hidden = false; bar.className = 'okbar auto done'; bar.textContent = '⏱ 无反馈已自动确认，交付结算中'; return; }
-    const ai = !mine.length && !notes.length ? autoInfo(okAll.some(x => x.ver === 'ext:' + cur.ver)) : null;
+    const ai = !mine.length && !notes.length && FBV && !FBV[cur.ver] ? autoInfo(okAll.some(x => x.ver === 'ext:' + cur.ver)) : null;
     bar.hidden = !mine.length && !ai; if (ai) bar.className = 'okbar auto' + (ai.left <= 0 ? ' done' : '');
     bar.textContent = mine.length ? '✓ ' + mine.map(x => x.name || '歌手').join('、') + ' 已确认 ' + vname(cur) + ' 整首通过' : ai ? (ai.left <= 0 ? '✓ 超过反馈时限无意见，已视为无意见，可进入母带交付' : '⏳ 自动确认倒计时 ' + leftTxt(ai.left) + (ai.ext ? ' · 已延长 24 小时' : '')) : '';
     // 客户页的「这一版没有问题了」待审听时默认显示，不想让客户看到就在这里手动隐藏（prog.okx = 1）；客户点了「反馈已完毕」也在这里看到
@@ -1625,19 +1627,21 @@ async function renderOk() {
   const pg = S.prog, rn = pg && pg.s === 4 ? (pg.r || 0) + 1 : 0, hint = rn >= 4 ? '第 ' + rn + ' 轮 · 反馈时限 24 小时' : '';
   const latest = cur === V[V.length - 1], fbOn = !!OKS['fb:' + cur.ver], showOk = !!OKS[cur.ver] || !!(latest && S.prog && S.prog.s === 4 && !S.prog.okx && !fbOn)
     || !!(latest && DL.trust && S.final && !(S.prog && S.prog.s === 7) && !fbOn);   // 开了自助领取、也传了最终文件：最新版一定给客户确认按钮，不然领取栏写着「确认后付款领取」却没处点（出逃计划没设进度时卡住过）   // 「没有问题了」待审听的最新版默认显示，你可以手动隐藏；修改中 / 已点反馈完毕时不显示（意见还没改完，不能同时“没问题”）
+  const mineFb = notes.length > 0 || !!ovFull(), anyFb = mineFb || !!(FBV && FBV[cur.ver] === 2);   // 别人写的意见也算这一版有反馈
   const canFb = latest && S.prog && ([4, 7].includes(S.prog.s) || fbOn) &&   // 每位歌手各点各的：别人点过转成修改中，你这边照样能点
-    (fbOn || notes.length || ovFull());
+    (fbOn || mineFb || (S.prog.s === 4 && anyFb));
   const dimFb = latest && !canFb && !!S.prog && S.prog.s === 4;   // 待审听、还没写意见：按钮先灰着露出来，点一下跳到评论框
-  const v = cur.ver, on = !!OKS[v], ai = !on && !notes.length && !ovFull() ? autoInfo(!!OKS['ext:' + v]) : null, auto = ai && ai.left <= 0;
+  const v = cur.ver, on = !!OKS[v], ai = !on && !mineFb && FBV && !FBV[v] ? autoInfo(!!OKS['ext:' + v]) : null, auto = ai && ai.left <= 0;
   bar.hidden = false; bar.className = 'okbar' + (on || auto ? ' done' : canFb && !fbOn ? ' hasfb' : '');
+  if (bar.dataset.st && bar.dataset.st !== v + bar.className + fbOn) bar.classList.add('sw'); bar.dataset.st = v + bar.className.replace(' sw', '') + fbOn;   // 状态变了才淡入，每分钟重画不闪
   bar.innerHTML = on ? '<span>✓ 已确认 ' + esc(v) + ' 整首通过' + (OKN.need > 1 ? '，等其他歌手也确认后进入交付结算' : '，可以准备交付') + '</span><button type="button" class="okundo">撤回</button>'
     : auto ? '<span>✓ 超过反馈时限无意见，已视为没有意见，进入母带交付流程。有想法随时写在下面，会作为交付后微调处理</span>'
     : (() => { const hh = hint && !on ? '<div class="okhint">' + hint + '</div>' : '', txt = leftTxt(ai ? ai.left : 0) + '后自动确认' + (ai && ai.ext ? ' · 已延长 24 小时' : ''),
-        f = ai ? Math.max(0, Math.min(1, ai.left / (winH() * 36e5 + (ai.ext ? 864e5 : 0)))) : 0;
+        late = ai && ai.left <= 432e5;
       const fb = canFb ? (fbOn ? '<div class="fbok">✓ 已告诉刀大厨：这一版反馈写完了' + (OKN.need > 1 && (OKN.fgot || 0) < OKN.need && !(S.prog && S.prog.s === 7) ? '<br><small>还等其他歌手写完反馈（' + Math.max(1, OKN.fgot || 0) + '/' + OKN.need + '），再开始修改</small>' : '') + '</div>' : '<button type="button" class="fbbtn">反馈写完了，开始修改</button>') : dimFb ? '<button type="button" class="fbbtn dim">反馈写完了，开始修改</button>' : '';
-      const btn = !showOk ? '' : '<button type="button" class="okbtn' + (ai ? ' cd' + (ai.left <= 432e5 ? ' late' : '') : '') + '">✓ 整首歌通过，可以交付' + (ai ? '<small>' + txt + '</small><i class="okbar2"><b style="width:' + (f * 100).toFixed(1) + '%"></b></i>' : '') + '</button>';
-      // 两个按钮写明按下去的结果，不写「没有问题了」（分不清是整首没问题，还是除了提过的都没问题）；写过意见时「反馈写完了」排前面
-      return (showOk ? hh : '') + (canFb && !fbOn ? fb + btn : btn + fb) + (showOk && ai && !ai.ext && ai.left <= 432e5 ? '<button type="button" class="okext">还需要时间？延长 24 小时</button>' : ''); })();
+      const btn = !showOk ? '' : '<button type="button" class="okbtn">整首歌通过，可以交付</button>' + (ai ? '<div class="okcd' + (late ? ' late' : '') + '">' + txt + '</div>' : '');
+      // 两个按钮写明按下去的结果，不写「没有问题了」（分不清是整首没问题，还是除了提过的都没问题）；这一版有意见时「反馈写完了」是主按钮，「整首歌通过」只留一行小字
+      return (showOk ? hh : '') + (canFb && !fbOn ? fb + btn : btn + fb) + (showOk && late && !ai.ext ? '<button type="button" class="okext">还需要时间？延长 24 小时</button>' : ''); })();
   if (!bar.innerHTML) bar.hidden = true;
   const set = async flag => { if (flag) OKS[v] = Date.now(); else delete OKS[v]; renderOk();
     try { const j = await (await fetch(API_BASE + '/ok', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: S.slug, k: WK, ver: v, lid, on: flag ? 1 : 0 }) })).json();
