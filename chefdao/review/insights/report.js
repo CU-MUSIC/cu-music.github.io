@@ -2,7 +2,7 @@
    数据就是「工作」页读到的 Notion 项目库（work.js 传进来的 rows）。交付 = 结束日期在这段里且没取消；收入按开始 / 结束日期各一半。
    分享图只放数量和时长：不带收入、歌名、客户名。 */
 (() => {
-  const G3 = { m: '#e8e8ea', e: '#8e8e93', r: '#48484a' }, NAME = { m: '混音', e: '编辑', r: '录音' }, KS = ['m', 'e', 'r'];
+  const G3 = { m: '#e8e8ea', e: '#8e8e93', r: '#48484a', v: '#636368' }, NAME = { m: '混音', e: '编辑', r: '录音', v: '修改' }, KS = ['m', 'e', 'r', 'v'];
   const FONT = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&family=Inter:wght@400;500;600&display=swap';
   const SANS = 'Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif';
   const css = `.rp{position:fixed;top:0;right:0;bottom:0;left:0;z-index:999;background:#121212;color:#e8e8ea;overflow:auto;-webkit-overflow-scrolling:touch;font-family:${SANS};font-feature-settings:"tnum";line-height:1.6;-webkit-font-smoothing:antialiased;animation:rpin .4s cubic-bezier(.2,.8,.2,1)}
@@ -57,12 +57,12 @@
   const dayNo = s => Math.round(Date.parse(s + 'T00:00:00Z') / 864e5), isoNo = n => new Date(n * 864e5).toISOString().slice(0, 10);
 
   function stats(rows, pre) {   // pre = '2026-' 或 '2026-11-'
-    const days = {}, songs = [], artists = {}, T = { m: 0, e: 0, r: 0 }; let done = 0, inc = 0, mi = 0, mh = 0, untimed = 0;
+    const days = {}, songs = [], artists = {}, T = { m: 0, e: 0, r: 0, v: 0 }; let done = 0, inc = 0, mi = 0, mh = 0, untimed = 0;
     const In = d => !!d && d.startsWith(pre);
     rows.forEach(p => {
       let h = 0;
-      for (const k in p.d) { if (!In(k)) continue; const v = p.d[k], r = Math.min(v, (p.dr && p.dr[k]) || 0), e = Math.min(v - r, (p.de && p.de[k]) || 0), m = v - r - e;
-        const d = days[k] || (days[k] = { m: 0, e: 0, r: 0, h: 0 }); d.r += r; d.e += e; d.m += m; d.h += v; T.r += r; T.e += e; T.m += m; h += v; }
+      for (const k in p.d) { if (!In(k)) continue; const v = p.d[k], r = Math.min(v, (p.dr && p.dr[k]) || 0), e = Math.min(v - r, (p.de && p.de[k]) || 0), x = Math.min(v - r - e, (p.dv && p.dv[k]) || 0), m = v - r - e - x;
+        const d = days[k] || (days[k] = { m: 0, e: 0, r: 0, v: 0, h: 0 }); d.r += r; d.e += e; d.v += x; d.m += m; d.h += v; T.r += r; T.e += e; T.v += x; T.m += m; h += v; }
       const off = /取消/.test(p.st), fin = !off && In(p.ed);
       if (fin) { done++; if (!(p.h > 0)) untimed++; if (p.mix > 0 && p.net > 0) { mi += p.net; mh += p.mix; } }
       if (!off) inc += p.sd && p.ed ? (In(p.sd) ? p.net / 2 : 0) + (In(p.ed) ? p.net / 2 : 0) : p.ed ? (In(p.ed) ? p.net : 0) : In(p.sd) ? p.net / 2 : 0;
@@ -77,7 +77,7 @@
     cyc.sort((a, b) => a - b);
     const ks = Object.keys(days).sort(); let run = 0, best = 0, prev = 0;
     ks.forEach(k => { const x = dayNo(k); run = x === prev + 1 ? run + 1 : 1; prev = x; best = Math.max(best, run); });
-    return { days, nd: ks.length, T, h: T.m + T.e + T.r, done, inc, rate: mh > 0 ? mi / mh : 0, untimed, streak: best,
+    return { days, nd: ks.length, T, h: T.m + T.e + T.r + T.v, done, inc, rate: mh > 0 ? mi / mh : 0, untimed, streak: best,
       songs: songs.sort((a, b) => b.h - a.h), ot: { n: otN, ok: otOk }, cyc: cyc.length ? cyc[Math.floor(cyc.length / 2)] : null, late: lateM ? { m: lateM, k: lateK } : null, lateN: lateD.size, artists: Object.entries(artists).sort((a, b) => b[1] - a[1]) };
   }
 
@@ -106,9 +106,9 @@
       x.fillStyle = '#2c2c2e'; x.fillRect(90, y, 900, 2); });
     // 2 时间花在哪
     card(2, '时间花在哪', S.nd ? '开工日平均 ' + n1(S.h / S.nd) + ' 小时' : '', (x, F) => { big(x, F, String(Math.round(S.h)), '小时', 680);
-      let y = 790; KS.forEach(k => { const p = S.h ? S.T[k] / S.h : 0;
+      let y = 790; const ks = KS.filter(k => k !== 'v' || S.T.v > 0), gap = ks.length > 3 ? 112 : 140; ks.forEach(k => { const p = S.h ? S.T[k] / S.h : 0;
         F(600, 44); x.fillStyle = '#e8e8ea'; x.textAlign = 'left'; x.fillText(NAME[k], 90, y); x.textAlign = 'right'; F(500, 40); x.fillStyle = '#a1a1a6'; x.fillText(Math.round(S.T[k]) + ' 小时 · ' + Math.round(p * 100) + '%', 990, y); x.textAlign = 'left';
-        x.fillStyle = '#242426'; x.fillRect(90, y + 30, 900, 16); x.fillStyle = G3[k]; x.fillRect(90, y + 30, Math.max(p > 0 ? 16 : 0, 900 * p), 16); y += 140; });
+        x.fillStyle = '#242426'; x.fillRect(90, y + 30, 900, 16); x.fillStyle = G3[k]; x.fillRect(90, y + 30, Math.max(p > 0 ? 16 : 0, 900 * p), 16); y += gap; });
       if (S.late) { F(400, 36); x.fillStyle = '#86868b'; x.fillText('最晚收工', 90, y + 10); F(600, 40); x.fillStyle = '#e8e8ea'; x.textAlign = 'right'; x.fillText(hhmm(S.late.m) + (S.lateN ? ' · 过了午夜 ' + S.lateN + ' 天' : ''), 990, y + 10); x.textAlign = 'left'; } });
     // 3 每个月（全年才有）
     if (!o.sel) card(3, o.busy ? '最忙的是 ' + o.busy.i + ' 月' : '每个月', o.busy ? o.busy.i + ' 月工作 ' + Math.round(o.busy.s.h) + ' 小时，交付 ' + o.busy.s.done + ' 首' : '', (x, F) => {
@@ -179,7 +179,7 @@
           <div class="rp-num"><b data-n="${S.done}">0</b><small>首</small></div><p class="rp-sub">开工 ${S.nd} 天 · 工作 ${n1(S.h)} 小时</p></section>
         <div class="rp-grid rp-fade" style="animation-delay:120ms">${tile('开工', S.nd, 0, '天', S.streak > 1 ? '最长连续 ' + S.streak + ' 天' : '')}${tile('工作', S.h, 1, '小时', S.nd ? '开工日平均 ' + n1(S.h / S.nd) + ' 小时' : '')}${tile('合作艺人', S.artists.length, 0, '位', esc(S.artists.slice(0, 2).map(a => a[0]).join('、')))}${four ? tile(...four) : '<div></div>'}</div>
         <section class="rp-fade" style="animation-delay:200ms"><h2>时间花在哪</h2><div class="rp-split">${KS.map((k, i) => `<i style="background:${G3[k]};width:${S.h ? S.T[k] / S.h * 100 : 0}%;animation-delay:${300 + i * 80}ms"></i>`).join('')}</div>
-          ${KS.map(k => `<div class="rp-row"><span><i style="background:${G3[k]}"></i>${NAME[k]}</span><b>${n1(S.T[k])} 小时 · ${pc(k)}%</b></div>`).join('')}</section>
+          ${KS.filter(k => k !== 'v' || S.T.v > 0).map(k => `<div class="rp-row"><span><i style="background:${G3[k]}"></i>${NAME[k]}</span><b>${n1(S.T[k])} 小时 · ${pc(k)}%</b></div>`).join('')}</section>
         ${sel ? '' : `<section class="rp-fade" style="animation-delay:260ms"><h2>每个月</h2><div class="rp-bars">${months.map((m, i) => `<div><div class="rp-c" style="animation-delay:${350 + i * 40}ms">${KS.map(k => `<i style="background:${G3[k]};height:${m.s.T[k] / top * 100}%"></i>`).join('')}</div><div class="${m === busy ? 'rp-t' : ''}">${m.i}</div></div>`).join('')}</div></section>`}
         ${S.ot.n || S.cyc != null ? `<section><h2>交付</h2>${S.ot.n ? `<div class="rp-row"><span>按截止日期交付</span><b>${S.ot.ok} / ${S.ot.n} 首 · ${pctS(S.ot.ok, S.ot.n)}</b></div>` : ''}${S.cyc != null ? `<div class="rp-row"><span>从开工到交付（中位数）</span><b>${S.cyc} 天</b></div>` : ''}<div data-yrd></div></section>` : '<div data-yrd></div>'}
         <div data-yra></div>
