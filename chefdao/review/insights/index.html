@@ -406,6 +406,7 @@ a.acc{color:inherit;text-decoration:none;cursor:pointer;transition:background-co
 .top{position:relative}.mfb svg{stroke-width:3!important}.mmenu{position:absolute;right:0;top:100%;margin-top:6px;z-index:30;min-width:164px;padding:6px;border-radius:14px;background:#262626;box-shadow:0 12px 32px rgba(0,0,0,.5)}.mmenu[hidden]{display:none}.mmenu .mi{margin:0;display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:9px;background:none;color:var(--text);font-size:14.5px;font-weight:400;text-align:left;text-decoration:none}.mmenu .mi:active{background:var(--fill-2)}.mmenu em{width:18px;font-style:normal;font-weight:800;text-align:center}.mmenu svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.mmenu .ofb.on{background:var(--fill-2);color:var(--text)}.mmenu .ofb.on::after{content:'✓';margin-left:auto}.mmenu .spin svg{animation:rfspin .7s linear infinite}
 .kofb{font-size:15px;font-weight:800;color:var(--ink)!important;background:var(--pearl)!important;text-decoration:none;font-family:"Apple SD Gothic Neo",-apple-system,sans-serif;transition:transform .15s}.kofb:active{transform:scale(.9)}
 .nfb{position:relative;margin-left:auto;margin-right:8px}.nfb+.ofb{margin-left:0}.nfb.on{background:var(--fill-3);color:var(--text)}
+.ldot{width:8px;height:8px;border-radius:50%;background:var(--red);flex:none}.tabs .ldot{position:absolute;top:4px;left:calc(50% + 10px)}.side .ldot{margin-left:auto}.side .ldot+.k{margin-left:6px}
 .nfb i{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--red);display:none}.nfb.warn i{display:block}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:60;width:max-content;max-width:calc(100% - 32px);transform:translate(-50%,12px);opacity:0;pointer-events:none;
   padding:10px 16px;border-radius:14px;background:rgba(235,233,229,.96);color:#121213;font-size:14px;font-weight:500;line-height:1.45;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45);
@@ -565,7 +566,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261227.2100';
+const BUILD = '261227.2110';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -723,12 +724,18 @@ async function setupPush() {
   const iOS = /iPhone|iPad/.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const ok = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   let reg = null, sub = null, msg = '', prefs = null, open = false;
-  const PT = [['order', '新订单'], ['apply', '审听申请'], ['fb', '歌手发来评论'], ['reply', '评论里的回复'], ['listen', '有人第一次听（默认关）'], ['promo', '优惠码被领取 / 被使用'], ['report', '日报 / 周报 / 月报']];
-  const defPrefs = () => ({ types: { order: 1, apply: 1, fb: 1, reply: 1, listen: 1, promo: 1, report: 1 }, proj: {}, dnd: { on: 1, from: '22:00', to: '10:00' }, tz: -new Date().getTimezoneOffset() });
+  const PT = [['order', '新订单'], ['apply', '审听申请'], ['fb', '歌手发来评论'], ['reply', '评论里的回复'], ['listen', '有人开始听（默认关，只亮红点）'], ['promo', '优惠码被领取 / 被使用'], ['report', '日报 / 周报 / 月报']];
+  const defPrefs = () => ({ types: { order: 1, apply: 1, fb: 1, reply: 1, listen: 0, promo: 1, report: 1 }, proj: {}, dnd: { on: 1, from: '22:00', to: '10:00' }, tz: -new Date().getTimezoneOffset() });
   if (!ok || (iOS && !standalone)) msg = iOS ? '要收通知：用 Safari 点分享 → 添加到主屏幕，再从主屏幕图标打开' : '';
   else { reg = await navigator.serviceWorker.register('sw.js').catch(() => null); sub = reg && await reg.pushManager.getSubscription(); }
-  const sync = async (p) => { try { const j = await (await fetch(API + '/pushsub', { method: 'POST', headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint, prefs: p }) })).json(); if (j.prefs) prefs = j.prefs; } catch (e) {} };
-  if (sub && Notification.permission === 'granted') { await sync(); }
+  const sync = async (p) => { try { const j = await (await fetch(API + '/pushsub', { method: 'POST', headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint, prefs: p }) })).json(); if (j.prefs) prefs = j.prefs; return !!j.prefs; } catch (e) { return false; } };
+  if (sub && Notification.permission === 'granted') {
+    const got = await sync();
+    // 2026-12-27：有人开始听不弹通知，只亮红点。以前开过的设备自动关一次；之后在铃铛里手动勾回去就照他的
+    if (got && prefs.types && store.get('insights:lpushoff') !== '1') {
+      if (!prefs.types.listen || await sync({ ...prefs, types: { ...prefs.types, listen: 0 } })) store.set('insights:lpushoff', '1');
+    }
+  }
   if (!prefs) prefs = defPrefs(); prefs.tz = -new Date().getTimezoneOffset();
   // render() 每次会重画整页，所以通知条每次重画后再画一遍
   window.__pushDraw = () => {
@@ -866,6 +873,24 @@ function drawMissed() {
   document.getElementById('mok').onclick = async () => { MISSED = []; drawMissed(); try { await api('/radm/missed', { method: 'POST' }); } catch (e) {} };
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && KEY) loadMissed(); });
+// 有人开始听：不推通知，「动态」亮红点，标签页标题前和程序坞 / 主屏幕图标也亮；打开「动态」或「审听」就算看过（记在这台设备）
+let LMAX = 0; const TITLE0 = document.title;
+function drawLdot(rows) {
+  (rows || (data && data.rows) || []).forEach(x => { if (x.started > LMAX) LMAX = x.started; });
+  if (!data) return;
+  if (store.get('insights:lseen') === null || ((tab === 'feed' || tab === 'listen') && data && document.visibilityState === 'visible' && LMAX > +store.get('insights:lseen'))) store.set('insights:lseen', String(LMAX));   // 第一次用不翻旧账
+  const on = LMAX > +store.get('insights:lseen');
+  root.querySelectorAll('.ldot').forEach(x => x.remove());
+  if (on) root.querySelectorAll('#tabs [data-t="feed"], #side [data-t2="feed"]').forEach(b => { const i = document.createElement('i'); i.className = 'ldot'; i.setAttribute('role', 'img'); i.setAttribute('aria-label', '有人听了'); b.insertBefore(i, b.querySelector('.k')); });
+  document.title = (on ? '🔴 ' : '') + TITLE0;
+  try { const p = on ? navigator.setAppBadge && navigator.setAppBadge() : navigator.clearAppBadge && navigator.clearAppBadge(); if (p) p.catch(() => {}); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && KEY) drawLdot(); });
+// 页面放在后台时每 10 分钟只看最近一天有没有人听（一个轻请求），已经亮着就不再查
+setInterval(async () => {
+  if (document.visibilityState === 'visible' || !KEY || !data || LMAX > +(store.get('insights:lseen') || 0)) return;
+  try { const j = await (await fetch(API + '/q?days=1', { headers: { Authorization: 'Bearer ' + KEY } })).json(); if (j.ok && j.rows) drawLdot(j.rows); } catch (e) {}
+}, 600000);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});   // 断网也能打开页面
 // 本机缓存（Safari IndexedDB）：打开先显示上次的数据，后台再取新的
 const IDB = (() => { let p; const db = () => p || (p = new Promise((ok, no) => { const r = indexedDB.open('insights', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
@@ -1151,7 +1176,7 @@ function render() {
   root.innerHTML = head + (tab === 'feed' ? renderFeed() : tab === 'money' ? renderMoney() : tab === 'rec' ? renderRec() : tab === 'hp' ? renderHp() : tab === 'work' ? renderWork() : tab === 'lib' ? renderLib() : tab === 'rlib' ? renderRlib() : tab === 'beat' ? renderBeat() : tab === 'survey' ? renderSurvey() : tab === 'price' ? renderPrice() : tab === 'home' ? renderHome() : tab === 'orders' ? renderOrders() : renderSongs() + '<button class="upbtn" id="upOpen">＋ 上传审听版本</button>' + renderListen());
   const uo = document.getElementById('upOpen'); if (uo) uo.onclick = openUpload;
   if (window.__pushDraw) window.__pushDraw();
-  drawMissed();
+  drawMissed(); drawLdot();
   opened.forEach(id => { const d = root.querySelector('details[data-id="' + id + '"]'); if (d) d.open = true; });
   const pmb = root.querySelector('.pmbox'); if (pmb) pmb.ontoggle = () => { pmOpen = pmb.open; };
   root.querySelectorAll('[data-t2]').forEach(b => b.onclick = () => { tab = b.dataset.t2; store.set('insights:tab', tab); if (groupOf(tab)) store.set('insights:g:' + groupOf(tab), tab); render(); scrollTo(0, 0); tabIn(); });
