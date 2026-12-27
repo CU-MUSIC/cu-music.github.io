@@ -1,5 +1,6 @@
 (function () {
-  var LS_DONE = 'review:tour', LS_KEY = 'insights:key', MAX_WAIT = 60000;
+  var EP = !!window.CU_TOUR_EP;   // 专辑 / 项目页（ep/）另一套步骤，单独记“看过”
+  var LS_DONE = EP ? 'review:tour:ep' : 'review:tour', LS_KEY = 'insights:key', MAX_WAIT = 60000;
   var STEPS = [
     ['#play', '播放', '点这里开始听'],
     ['#wave', '波形', '点或左右拖动，跳到任意位置'],
@@ -7,6 +8,10 @@
     ['#stamp', '时间点', '点时间可以改成一段'],
     ['#seg', '版本', '切换版本，接着当前位置播放'],
     ['#app .head .art', '全屏', '点封面，全屏看歌词和播放']
+  ];
+  if (EP) STEPS = [
+    ['#list a.tr', '点歌名，进单曲页', '看歌词、写修改意见，都在单曲页里'],
+    ['#pa', '播放', '这里只是连着听。要写意见，点上面的歌名']
   ];
   var CSS =
     'html.cut-on .fstip,html.cut-on #clipTip{display:none!important}' +
@@ -46,6 +51,7 @@
   var startAt = Date.now(), rm = matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   var LOCK_KEYS = { ArrowUp: 1, ArrowDown: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1, ' ': 1 };
   function ready() {
+    if (EP) return !!document.querySelector('#list a.tr') && !document.getElementById('nmov');   // 艺名还没填完就先等
     var app = document.getElementById('app'), play = document.getElementById('play');
     return !!(app && app.classList.contains('in') && play && !play.disabled && !play.hasAttribute('disabled'));
   }
@@ -123,7 +129,7 @@
       idx = i;
       title.textContent = steps[idx].t;
       desc.textContent = steps[idx].d;
-      btnNext.textContent = idx === steps.length - 1 ? '开始听' : '下一步';
+      btnNext.textContent = idx === steps.length - 1 ? (EP ? '知道了' : '开始听') : '下一步';
       for (var k = 0; k < dots.length; k++) dots[k].classList.toggle('on', k === idx);
       settling = true;
       steps[idx].el.scrollIntoView({ block: 'center', behavior: rm ? 'auto' : 'smooth' });
