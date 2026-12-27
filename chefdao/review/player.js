@@ -4054,4 +4054,44 @@ async function refDel(row) {
   row.style.height = row.offsetHeight + 'px'; row.getBoundingClientRect(); row.classList.add('rfout');   // 收起高度再重画
   setTimeout(() => { REFS = j.refs; refsUi(); }, 300);
 }
+// 歌曲页使用统计（2026-12-27，他要的「客户到底有没有看歌词、平常点哪里」）：和 chefdao/ux.js 同一个接口、同一张表，页面名 s
+// 只记固定的按钮名字和次数，不记按钮上的字、评论内容、歌词、名字、设备号；自己的设备、助理、客户视角、本地预览都不算
+// 「人次 …」每次打开最多记一次，除以 view 就是比例；「秒 …」是歌词真的在屏幕上的秒数
+(() => {
+  if (IS_OWNER || ME || CV || S.helper || store.get('review:hp') || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  const NM = [
+    ['.lc', '评论这一句'], ['.tu-add', '修音 添加'], ['.tu-tag', '修音 选标签'], ['.tune .tu-x', '修音 关闭'], ['.tu-w,.tu-no', '修音 点字'], ['.ptu', '打开修音'],
+    ['.lph', '歌词 点段落'], ['.ln', '歌词 点一句'], ['.lyx', '歌词栏 开全屏'], ['#plyr', '播放器下的歌词条'], ['#ply', '全屏 切歌词封面'],
+    ['#plfs .fx', '全屏 收起'], ['#plfs .fpl', '全屏 播放'], ['#plfs .pbk,#plfs .pfw', '全屏 前后5秒'], ['#plfs .fsk,#plfs .fup', '全屏 换歌'], ['#pvs button', '全屏 换版本'], ['#pcm', '全屏 写评论'], ['#plfs .pvp', '制作单'], ['#plfs .pwv', '全屏 拖波形'],
+    ['#mpp', '悬浮条 播放'], ['#mbar', '悬浮条 进度'], ['#mini', '悬浮条 开全屏'], ['.head .art', '封面 开全屏'], ['.pjb', '回项目页'], ['#dlBtn', '下载'],
+    ['.vcmp', '版本对比'], ['.vrow,#vlist [data-i]', '换版本'], ['.vsum,#vtog', '展开版本'], ['#play', '播放'], ['#back,#fwd', '前后5秒'], ['#rpt', '循环播放'], ['.pt', '点段落'], ['#wave', '点波形'],
+    ['#loud', '响度统一'], ['#abMix,#abRef', '混音和REF切换'], ['#refPick', '加REF'], ['#cmp', '对比上一版'], ['#loopBtn', '循环'], ['#snapBtn', '吸附'], ['#mstBtn', '数据'],
+    ['#plist a,#plist button', '播放列表'], ['#fee button,#fee a', '费用'], ['#fnote summary', '定稿说明'], ['#txt', '点评论框'], ['#add', '发评论'], ['#clipB', '附录屏'], ['#chips button', '快捷评论'], ['#ovtags button', '整体感觉 标签'], ['#overall', '整体感觉 输入'], ['#ovsend', '整体感觉 发送'], ['#cta', '发送给刀大厨'], ['#meName', '我的名字'], ['#list button', '我的评论'], ['#cfb button', '客户评论']
+  ];
+  const dev = matchMedia('(max-width:760px)').matches ? 'm' : 'd', once = new Set();
+  let c = {}, sec = 0, last = Date.now(), first = true, seen = 0, t0 = Date.now();
+  const add = (k, n = 1) => { c[k] = (c[k] || 0) + n; }, one = k => { if (!once.has(k)) { once.add(k); add('人次 ' + k); } };
+  const front = () => { try { return !PRE && document.visibilityState === 'visible' && !(window.frameElement && window.frameElement.classList.contains('bg')); } catch (e) { return !PRE; } };
+  const inApp = () => $('#app') && $('#app').classList.contains('in');   // 输对密码、看到内容才算
+  document.addEventListener('click', e => { try {
+    if (!front() || !inApp() || !e.target.closest) return;
+    const h = NM.find(x => e.target.closest(x[0])); if (!h) { const b = e.target.closest('button,a'); if (b) add('其他按钮'); return; }
+    add(h[1]); if (/^歌词 |^歌词栏|歌词条|评论这一句|修音/.test(h[1])) one('点过歌词');
+  } catch (x) {} }, true);
+  const lyrOn = () => {   // 完整歌词只在全屏里（页面那一栏 12 月起不显示），打开了封面那面不算
+    const f = $('#plfs'); if (f) { const b = f.querySelector('.plyrs'); return !!(b && b.getClientRects().length && +getComputedStyle(b).opacity > .05 && getComputedStyle(b).visibility !== 'hidden'); }
+    return false;
+  };
+  const tick = () => { const n = Date.now(), d = Math.min(n - last, 3000) / 1000; last = n; if (!front() || !inApp()) return; sec += d;
+    if (miniHasLyr()) one('有歌词'); if (!a.paused) one('播放过'); if ($('#plfs')) one('开过全屏');
+    const w = lyrOn(); if (w) { add('秒 看歌词', d); seen += d; if (seen >= 3) one('看到歌词'); } };
+  const send = () => { try { tick(); if (first && sec < 1) return; const o = {}; Object.keys(c).forEach(k => { const n = Math.round(c[k]); if (n > 0) o[k] = n; });
+    if (!first && Math.round(sec) < 1 && !Object.keys(o).length) return;
+    const b = { pg: 's', dev, sec: Math.round(sec), c: o, doc: String(S.title || '').slice(0, 40) }; if (first) { b.view = 1; first = false; }
+    c = {}; sec = 0; t0 = Date.now();
+    fetch(API_BASE + '/ux', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(b) }).catch(() => {}); } catch (e) {} };
+  setInterval(() => { tick(); if (Date.now() - t0 > 24e4) send(); }, 1000);   // 4 分钟交一次：后台一项一次最多收 500
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') send(); else last = Date.now(); });
+  addEventListener('pagehide', send);
+})();
 })();   // 主程序到这里才结束：上面的参考曲目要用里面的变量，别在它后面另起代码
