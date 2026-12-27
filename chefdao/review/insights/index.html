@@ -344,7 +344,7 @@ a.acc{color:inherit;text-decoration:none;cursor:pointer;transition:background-co
 .upbtn{display:block;width:100%;margin:-8px 0 22px;padding:12px;border-radius:12px;background:var(--fill);color:var(--text);font-size:16px;font-weight:600}
 .upbtn:active{background:var(--fill-2)}
 .up{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
-.up-s{width:100%;max-width:520px;max-height:92vh;max-height:92dvh;overflow-y:auto;background:#161617;border-radius:18px 18px 0 0;
+.up-s{width:100%;max-width:520px;max-height:92vh;max-height:92dvh;overflow:hidden auto;overscroll-behavior:none contain;touch-action:pan-y pinch-zoom;background:#161617;border-radius:18px 18px 0 0;
   padding:18px max(20px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
 @media (min-width:600px){.up{align-items:center}.up-s{border-radius:18px}}
 /* 弹层：遮罩淡入、面板上移；关闭反着来（upShut）；项目弹窗刷新重建时不重播（noin） */
@@ -565,7 +565,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261227.1925';
+const BUILD = '261227.2000';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
