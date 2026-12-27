@@ -46,7 +46,7 @@ const css = `
 
 .cub{display:flex;align-items:center;gap:10px;max-width:520px;margin:-28px auto 24px;padding:11px 12px 11px 14px;border-radius:14px;background:#ebe9e5;color:#121213;font:15px/1.5 -apple-system,"PingFang SC",sans-serif;text-align:left;animation:cuin .45s cubic-bezier(.22,.8,.25,1) both}
 .cub span{flex:1;min-width:0}.cub b{font-weight:650}.cub button{flex:none;border:0;padding:6px 12px;border-radius:99px;background:#121213;color:#ebe9e5;font:600 14px -apple-system,sans-serif}.cub .bx{background:none;color:#121213;padding:4px 6px;font-size:18px;opacity:.5}
-.cub.out{animation:cuout .3s ease-in both}.cuw b{color:#fff}.cuw .bt{display:flex;gap:10px}.cuw .bt button{flex:1;min-height:46px;border:0;padding:0 18px;border-radius:14px;font:600 16px -apple-system,sans-serif;background:rgba(236,234,230,.085);color:#e8e6e2}.cuw .bt button.p{background:#ebe9e5;color:#121213}
+.cub.out{animation:cuout .3s ease-in both}.cuw .sub{margin:-8px 0 14px;color:#a3a19d;font-size:15px;line-height:1.55}.cuw .lt{display:block;width:100%;min-height:44px;margin:4px 0 -8px;border:0;background:none;color:#a3a19d;font:15px -apple-system,"PingFang SC",sans-serif}.cuw b{color:#fff}.cuw .bt{display:flex;gap:10px}.cuw .bt button{flex:1;min-height:46px;border:0;padding:0 18px;border-radius:14px;font:600 16px -apple-system,sans-serif;background:rgba(236,234,230,.085);color:#e8e6e2}.cuw .bt button.p{background:#ebe9e5;color:#121213}
 @media (prefers-reduced-motion: reduce){.cus,.cum,.cuw{transition:opacity .2s}.cuar,.cua{animation:none!important}}
 `;
 const SVG = { bell: '<svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>',
@@ -65,25 +65,32 @@ const deskName = t => { const full = String(t || '').trim(), head = full.split(/
   if (out.length < head.length && /\w/.test(head[out.length]) && /\w$/.test(out) && out.includes(' ')) out = out.slice(0, out.lastIndexOf(' '));   // 英文不从单词中间截开
   return out.trim() || 'CU MUSIC'; };
 
+// 自动弹出步骤：第一次打开弹一次；之后有新版本、离上次弹满 20 小时才再弹。Safari、微信和桌面图标不共用存储，认不出已经开过，所以给「已经开了」：点了这里就不再出现
+const kA = () => 'review:cua:' + P.slug, has = () => { ls.set(kA() + ':has', '1'); document.querySelectorAll('.cub,#cua').forEach(x => gone(x)); };
+function auto(k, open) {
+  const last = +ls.get(k) || 0, upd = Math.max(0, ...P.tracks.map(t => +t.updTs || 0));
+  if (last && !(upd > last && Date.now() - last > 72e6)) return;
+  setTimeout(() => { if (layer.length || document.visibilityState !== 'visible') return; ls.set(k, String(Date.now())); open(); }, 1800);
+}
 function wechat() {   // 微信等 App 里：加不了主屏幕，指向右上角「···」
   const w = document.createElement('div'); w.className = 'cuw';
-  w.innerHTML = '<div class="cuar on ur" style="position:absolute">' + SVG.ur + '</div><div class="wb"><h3>保存到桌面，接收新版本通知</h3><ol>'
+  w.innerHTML = '<div class="cuar on ur" style="position:absolute">' + SVG.ur + '</div><div class="wb"><h3>开启新版本通知</h3><p class="sub">《' + esc(P.title) + '》出了新版本，手机直接弹通知，不用等微信消息</p><ol>'
     + '<li><b class="n">1</b><div>点右上角 <em>···</em></div></li>'
     + '<li><b class="n">2</b><div>选「<em>在 Safari 中打开</em>」<small>有的微信版本写「在默认浏览器打开」</small></div></li>'
-    + '<li><b class="n">3</b><div>在 Safari 里按提示「<em>添加到主屏幕</em>」<small>之后《' + esc(P.title) + '》出新版本，手机会收到通知；微信里收不到</small></div></li></ol>'
-    + '<div class="bt"><button class="p" data-a="link">复制链接</button><button data-a="x">知道了</button></div></div>';
-  w.onclick = e => { const a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'link') copy(link(), a, '已复制，去 Safari 粘贴'); else close(); };
+    + '<li><b class="n">3</b><div>在 Safari 里按提示「<em>添加到主屏幕</em>」<small>微信里收不到通知，要从桌面图标打开</small></div></li></ol>'
+    + '<div class="bt"><button class="p" data-a="link">复制链接</button><button data-a="has">已经开了</button></div><button class="lt" data-a="x">以后再说</button></div>';
+  w.onclick = e => { const a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'link') copy(link(), a, '已复制，去 Safari 粘贴'); else { if (a.dataset.a === 'has') has(); close(); } };
   show([w]);
 }
 function sheet() {   // Safari：添加到主屏幕的三步
   const m = document.createElement('div'); m.className = 'cum'; m.onclick = close;
   const s = document.createElement('div'); s.className = 'cus' + (IPAD ? '' : ' ar'); s.setAttribute('role', 'dialog');
-  s.innerHTML = '<button class="x" data-a="x" aria-label="关闭">×</button><h3>添加到主屏幕</h3><p class="sub">《' + esc(P.title) + '》出新版本时，手机上会收到通知</p><ol>'
+  s.innerHTML = '<button class="x" data-a="x" aria-label="关闭">×</button><h3>开启新版本通知</h3><p class="sub">《' + esc(P.title) + '》出了新版本，手机直接弹通知，不用等微信消息</p><ol>'
     + '<li><b class="n">1</b><div>点' + (IPAD ? '右上角' : '底部') + '的分享按钮 ' + ico('share') + '<small>iOS 26：先点右下角 ' + ico('more') + ' 再点「分享」</small></div></li>'
     + '<li><b class="n">2</b><div>往下滑，点「<em>添加到主屏幕</em>」' + ico('plus') + '<small>「作为网页 App 打开」保持开启</small></div></li>'
     + '<li><b class="n">3</b><div>点「添加」，回到桌面点这个图标打开<small>需要再输入一次项目密码，然后点「开启通知」</small></div></li></ol>'
-    + '<div class="bt"><button class="p" data-a="x">知道了</button></div>';
-  s.onclick = e => { if (e.target.closest('[data-a]')) close(); };
+    + '<div class="bt"><button class="p" data-a="x">知道了</button><button data-a="has">已经开了</button></div>';
+  s.onclick = e => { const a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'has') has(); close(); };
   const els = [m, s]; if (!IPAD) { const a = document.createElement('div'); a.className = 'cuar dn'; a.innerHTML = SVG.down; els.push(a); }
   show(els);
 }
@@ -155,20 +162,20 @@ window.cuEpApp = async o => {
     });
     return;
   }
+  if (ls.get(sk + ':has')) return;
   if (INAPP && IOS) {   // 微信里：页面顶部一条提示 + 第一次打开这个项目自动弹出步骤
     const wk = sk + ':wx'; if (+ls.get(wk) > Date.now()) return;
     const b = document.createElement('div'); b.className = 'cub';
     b.innerHTML = '<span><b>在 Safari 打开并保存到桌面</b><br>新版本更新时手机会收到通知</span><button type="button" data-a="go">怎么做</button><button type="button" class="bx" data-a="x" aria-label="关闭">×</button>';
     b.onclick = e => { const a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'go') wechat(); else { ls.set(wk, String(Date.now() + 864e5)); b.classList.add('out'); setTimeout(() => b.remove(), 320); } };
     document.body.insertBefore(b, document.body.firstChild);
-    if (!ls.get(wk + ':auto')) { ls.set(wk + ':auto', '1'); setTimeout(() => { if (!layer.length && document.visibilityState === 'visible') wechat(); }, 2500); }
+    auto(wk + ':auto', wechat);
     return;
   }
   if (+ls.get(sk) > Date.now()) return;   // 点过 ×：一周内不再出现
   const c = card('新版本通知', '添加到主屏幕后，新版本更新时推送到手机', SAFARI ? '设置' : '怎么做', () => SAFARI ? sheet() : wechat());
   const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', '不再显示'); x.style.cssText = 'background:none;color:var(--text-3,#74726f);padding:4px 6px;font-size:18px;margin-left:-6px';
   x.onclick = () => { ls.set(sk, String(Date.now() + 7 * 864e5)); gone(c); }; c.appendChild(x);
-  // Safari 里第一次打开这个项目：几秒后自动弹出步骤（只弹一次）
-  if (SAFARI && !ls.get(sk + ':auto')) { ls.set(sk + ':auto', '1'); setTimeout(() => { if (!layer.length && document.visibilityState === 'visible') sheet(); }, 3500); }
+  if (SAFARI) auto(sk + ':auto', sheet);
 };
 })();
