@@ -275,12 +275,6 @@ a.acc{color:inherit;text-decoration:none;cursor:pointer;transition:background-co
 .pjtr .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pjtr .t i{font-style:normal;color:var(--text-3);font-size:12px}
 .pjtr button{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--fill-2);color:var(--text-2)}
 .pjtr button:disabled{opacity:.3}
-.hpdh{font-size:13px;color:var(--text-2);margin:2px 0 4px}
-.hpd{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-bottom:.5px solid var(--hair);font-size:15px}
-.hpd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hpd .ghost{padding:5px 12px;font-size:14px;margin:0}.hpd .ghost.on{background:rgba(178,178,178,.22);color:#b2b2b2}.hpdx{grid-column:1/-1;display:flex;gap:8px}.hpd .hpdx input{width:auto;min-width:0;height:36px;margin:0}.hpd .hpdx input[type=date]{flex:0 0 150px}.hpd .hpdx input[type=text]{flex:1 1 0}
-.hpd input{background:var(--fill-2);border:0;border-radius:8px;padding:6px 8px;font:inherit;font-size:14px;color:var(--text);color-scheme:dark}
-.hpd em{font-style:normal;font-size:12px;color:var(--text-3);min-width:56px;text-align:right}.hpd em.late{color:var(--red)}.hpd em.ok{color:#b2b2b2}
 .hplog summary{font-size:14px;color:var(--text-2);cursor:pointer;padding:4px 0}.hpl{display:flex;gap:10px;font-size:13px;line-height:1.6;padding:3px 0}.hpl em{flex:none;width:86px;font-style:normal;color:var(--text-3);font-variant-numeric:tabular-nums}.hpl span{color:var(--text-2);min-width:0;overflow-wrap:anywhere}
 @media (max-width:600px){.pjtr>div{display:flex;flex-wrap:wrap}.pjtr>div>.t{flex:1 1 calc(100% - 90px)}.pjtr>div>button:first-of-type{margin-left:72px}}
 .pjtr button.on,#hpPj.on{background:rgba(178,178,178,.22);color:#b2b2b2}.pjtr button[data-hp]:disabled{opacity:.8}.hpnote{font-size:13px;line-height:1.6;margin:-4px 0 6px}
@@ -514,6 +508,30 @@ button.av{cursor:pointer;padding:0}
 .rl-a button.on{background:var(--pearl);color:var(--ink)}
 #pjLnW{transition:opacity .3s,transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s}#pjLnW.off{opacity:0;transform:translateY(6px);visibility:hidden}
 @media (prefers-reduced-motion:reduce){#pjLnW{transition:none}}
+.pjs{padding-bottom:0!important}
+.pjfoot{position:sticky;bottom:0;z-index:5;margin:0 -20px;padding:8px 20px calc(12px + env(safe-area-inset-bottom));background:#161617;border-top:.5px solid var(--hair);display:flex;flex-direction:column;gap:4px;flex:none}
+.pjfoot .msg2{min-height:0}.pjfoot .msg2:empty{display:none}.up .pjfoot .go:not(.dirty){background:var(--fill-2);color:var(--text)}
+details.pjg{margin:0;border-top:.5px solid var(--hair);flex:none;color:inherit;font-size:15px}
+details.pjg>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0 0;cursor:pointer;font-size:16px;font-weight:600;color:var(--text);list-style:none}
+details.pjg>summary::-webkit-details-marker{display:none}details.pjg>summary::before{content:'›';color:var(--text-3);width:12px;transition:transform .2s}details.pjg[open]>summary::before{transform:rotate(90deg)}
+details.pjg>summary span{margin-left:auto;font-size:13px;font-weight:400;color:var(--text-3);text-align:right}
+.pjgb{display:flex;flex-direction:column;gap:12px;padding-top:12px}
+.hw{max-width:640px}.hwlead{margin:-10px 2px 12px;font-size:13px}
+.hwadd{display:block;width:100%;background:var(--pearl);color:var(--ink);border-radius:12px;padding:13px;font-size:16px;font-weight:600;margin-bottom:14px}
+.hwcards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}.hwcards>div{background:var(--fill);border-radius:16px;padding:14px 16px;min-width:0;display:flex;flex-direction:column}
+.hwcards i{font-style:normal;font-size:14px;color:var(--text-2)}.hwcards b{font-size:30px;line-height:1.2}.hwcards span{font-size:13px;color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hwcards>.hot b{color:#e9a19a}
+.hwfeed{display:flex;flex-direction:column;gap:6px;margin-bottom:24px}.hwfeed>div{display:flex;justify-content:space-between;gap:10px;background:var(--fill);border-radius:12px;padding:9px 12px;font-size:14px}.hwfeed>div>div{min-width:0}
+.hwfeed b,.hwfeed span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hwfeed span{font-size:13px;color:var(--text-3)}.hwfeed em{font-style:normal;font-size:12px;color:var(--text-3);flex:none}
+.hwlist{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.hwdone{opacity:.6}
+.hwrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border-radius:14px;background:var(--fill);text-align:left;width:100%;flex:none}.hwrow[hidden]{display:none}
+.hwrow .lc{width:44px;border-radius:8px}.hwrow b,.hwrow span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hwrow span{font-size:13px;color:var(--text-3)}
+.hwrow em{font-style:normal;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(232,201,138,.14);color:#e8c98a}.hwrow em.hot{background:rgba(233,161,154,.15);color:#e9a19a}
+.hwnone{padding:18px 2px}.hwd{margin:4px 0 22px}.hwd summary{cursor:pointer;font-size:14px;color:var(--text-2);padding:6px 2px}
+.hwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px 12px;margin-bottom:18px}.hwgrid button{text-align:left;min-width:0}.hwgrid .lc{width:100%}
+.hwgrid b,.hwgrid span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.hwgrid b{margin-top:6px}.hwgrid span{color:var(--text-3)}
+.hwtools{display:flex;gap:8px;margin:8px 0}.hwtools button{background:var(--fill-2);border-radius:999px;padding:7px 14px;font-size:14px}
+.hwwarn{font-size:14px;line-height:1.7;background:rgba(232,201,138,.12);color:#e8c98a;border-radius:10px;padding:10px 12px}
 </style>
 </head>
 <body>
@@ -541,7 +559,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261227.1500';
+const BUILD = '261227.1700';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -567,32 +585,34 @@ if (m) { store.set('insights:key', m[1]); history.replaceState(null, '', locatio
 const goTab = t => { tab = t; store.set('insights:tab', t); };
 if (UPTO) goTab('lib');
 if (/#feed/.test(location.hash)) { goTab('feed'); history.replaceState(null, '', location.pathname); }   // 点手机通知进来看动态
-if (/orders/.test(location.hash)) goTab('orders');
-if (/rlib/.test(location.hash)) { goTab('rlib'); history.replaceState(null, '', location.pathname); }
-else if (/#money/.test(location.hash)) { goTab('money'); history.replaceState(null, '', location.pathname); }   // 主屏幕「记账」快捷方式
-else if (/#work/.test(location.hash)) { goTab('work'); history.replaceState(null, '', location.pathname); }   // 日报 / 周报推送点开直接到工作页
 let KEY = store.get('insights:key');
 let days = +store.get('insights:days') || 30, song = '', proj = '', ver = '', lis = '', data = null, pdata = null;
 // 2026-12-25：打开 Insights 先看工作日历；同一次打开里自动换新版刷新时留在原来那页
 let tab = (() => { try { return sessionStorage.getItem('insights:tabnow'); } catch (e) {} })() || 'work', ofilter = '';
+// 带 # 的直达链接（记账快捷方式、日报推送等）要放在 tab 声明之后，之前放前面会整页报错打不开
+if (/orders/.test(location.hash)) goTab('orders');
+if (/rlib/.test(location.hash)) { goTab('rlib'); history.replaceState(null, '', location.pathname); }
+else if (/#money/.test(location.hash)) { goTab('money'); history.replaceState(null, '', location.pathname); }   // 主屏幕「记账」快捷方式
+else if (/#hp/.test(location.hash)) { goTab('hp'); history.replaceState(null, '', location.pathname); }
+else if (/#work/.test(location.hash)) { goTab('work'); history.replaceState(null, '', location.pathname); }   // 日报 / 周报推送点开直接到工作页
 let oedit = 0, pmOpen = false; const odraft = {};   // 改单表单的草稿；优惠码默认折叠，展开状态记在内存里，刷新重画时保持
 let MOPEN = false;   // 右上角「更多」里：信息库、韩语、离线保存、刷新
 document.addEventListener('click', e => { const m = document.getElementById('mmenu'); if (!m) return; if (e.target.closest('#mfb')) MOPEN = !MOPEN; else if (MOPEN && !e.target.closest('#mmenu')) MOPEN = false; else return; m.hidden = !MOPEN; document.getElementById('mfb').setAttribute('aria-expanded', MOPEN); });
 let NOPEN = false;   // 通知设置收在铃铛里
 // 手机底部标签栏的图标（电脑上不显示）
 const TI = d => `<svg class="ti" viewBox="0 0 24 24">${d}</svg>`;
-const TICON = { money: TI('<rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 10h17"/><path d="M15.5 14.5h2"/>'), work: TI('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3.5v3M15 3.5v3"/><path d="M8.5 15l2.3 2.2 4.7-4.6"/>'), lib: TI('<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'),
+const TICON = { hp: TI('<circle cx="12" cy="8.5" r="3.8"/><path d="M5 19.5c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2"/>'), money: TI('<rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 10h17"/><path d="M15.5 14.5h2"/>'), work: TI('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3.5v3M15 3.5v3"/><path d="M8.5 15l2.3 2.2 4.7-4.6"/>'), lib: TI('<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'),
   listen: TI('<path d="M4.5 15v-3a7.5 7.5 0 0 1 15 0v3"/><rect x="3.5" y="14" width="4" height="6" rx="1.6"/><rect x="16.5" y="14" width="4" height="6" rx="1.6"/>'),
   rlib: TI('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/>'),
   home: TI('<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.4 2.3 3.5 5 3.5 8s-1.1 5.7-3.5 8c-2.4-2.3-3.5-5-3.5-8s1.1-5.7 3.5-8"/>'),
   feed: TI('<path d="M3.5 12h4l2.5-6.5 4 13 2.5-6.5h4"/>'),
   orders: TI('<path d="M6.5 3.5h11v17l-2.75-1.6L12 20.5l-2.75-1.6L6.5 20.5z"/><path d="M9.5 8.5h5M9.5 12h5"/>') };
-const TABS = [['work', '工作'], ['feed', '动态'], ['rec', '录音档期'], ['orders', '订单'], ['lib', 'Library'], ['listen', '审听'], ['rlib', '参考库'], ['money', '记账'], ['home', '主页'], ['price', '价格页'], ['beat', '伴奏'], ['survey', '问卷']];
+const TABS = [['work', '工作'], ['hp', 'HanP'], ['feed', '动态'], ['rec', '录音档期'], ['orders', '订单'], ['lib', 'Library'], ['listen', '审听'], ['rlib', '参考库'], ['money', '记账'], ['home', '主页'], ['price', '价格页'], ['beat', '伴奏'], ['survey', '问卷']];
 // 底部只放 5 个：工作 · 记账 · 项目 · 订单 · 网站；项目和网站点进去再用上面的小切换（记住上次停在哪个）
-const GROUPS = { work: ['work', 'rec'], lib: ['lib', 'listen', 'rlib'], home: ['home', 'price', 'beat', 'survey', 'orders'] }, GNAME = { work: '工作', lib: '项目', home: '网站' };
+const GROUPS = { work: ['work', 'hp', 'rec'], lib: ['lib', 'listen', 'rlib'], home: ['home', 'price', 'beat', 'survey', 'orders'] }, GNAME = { work: '工作', lib: '项目', home: '网站' };
 // 左侧导航的分组（电脑宽屏）：顺序即数字键 1–9
 // 常用在最上面（数字键 1–5），偶尔用的在中间，网站数据默认收起
-const SIDE0 = [['常用', ['work', 'feed', 'lib', 'listen', 'money']], ['更多', ['rec', 'rlib', 'home', 'orders', 'price', 'beat', 'survey'], 1]];   // 不常用的都收进「更多」，默认隐藏
+const SIDE0 = [['常用', ['work', 'hp', 'feed', 'lib', 'listen', 'money']], ['更多', ['rec', 'rlib', 'home', 'orders', 'price', 'beat', 'survey'], 1]];   // 不常用的都收进「更多」，默认隐藏
 let SIDE = SIDE0, SIDEK = [];
 let SFOLD = store.get('insights:sidefold') !== '0';
 // 使用记录（只存在这台设备）：每页打开次数 + 实际停留秒数（窗口在前台、2 分钟内有操作才算），铃铛里看
@@ -643,7 +663,7 @@ function sideOrder() {
     store.set('insights:sideorder', JSON.stringify(o));
   }
   const ALL = SIDE0.flatMap(g => g[1]);
-  if (o && o.top && o.top.length) o = { ...o, top: ['work', 'feed', ...o.top.filter(k => k !== 'feed' && k !== 'work').slice(0, 3)] };   // 工作日历永远排第一，动态第二
+  if (o && o.top && o.top.length) o = { ...o, top: ['work', 'hp', 'feed', ...o.top.filter(k => k !== 'feed' && k !== 'work' && k !== 'hp').slice(0, 2)] };   // 工作日历永远排第一，动态第二
   SIDE = o && o.top && o.top.length ? [['常用', o.top], ['更多', ALL.filter(k => !o.top.includes(k)), 1]] : SIDE0;
   SIDEK = SIDE.filter(g => !g[2]).flatMap(g => g[1]);
 }
@@ -1002,6 +1022,107 @@ function cmts(x) {
     ${f.overall ? ovHtml(f.overall) : ''}</div>`;
 }
 
+/* HanP 工作台：和他手机上看到的是同一份数据（/hp?as=hanp，不记访问），派任务只在这一页 */
+const HPN = 'hanp';
+let HPD = null, HPA = null, hpBusy = false, hpAt = 0; const HPOPEN = new Set();
+async function hpLoad() {
+  if (hpBusy) return; hpBusy = true;
+  try { const [d, a] = await Promise.all([api('/hp?as=' + HPN), api('/hp/admin')]); HPD = d; HPA = a; }
+  catch (e) { if (!HPD) HPD = { err: 1 }; }
+  hpAt = Date.now(); hpBusy = false; if (tab === 'hp') render();
+}
+const hpLeft = d => { const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((new Date(d + 'T00:00:00') - t) / 864e5); };
+const hpDtxt = (d, short) => { const n = hpLeft(d); return n < 0 ? '过了 ' + -n + ' 天' : n === 0 ? '今天' : n === 1 ? '明天' : (short ? n + ' 天' : '还剩 ' + n + ' 天'); };
+const hpMd = d => +d.slice(5, 7) + '/' + +d.slice(8, 10) + ' 周' + '日一二三四五六'[new Date(d + 'T12:00:00').getDay()];
+const hpWhen = ts => { const d = new Date(ts), t = Date.now() - ts; return t < 36e5 ? Math.max(1, Math.round(t / 6e4)) + ' 分钟前' : t < 864e5 ? Math.round(t / 36e5) + ' 小时前' : (d.getMonth() + 1) + '/' + d.getDate(); };
+const hpCov = c => `<div class="lc" style="background-image:url(${esc(c ? API + c : '/chefdao/assets/dao-cover.png')})"></div>`;
+const hpTodo = t => (t.items || []).filter(x => !x.done).length;
+const hpAll = () => ((HPD && HPD.projects) || []).flatMap(p => p.tracks.map(t => ({ p, t })));
+function hpRow({ p, t }, done) {
+  const d = t.ddl, hot = d && !done && d.due && hpLeft(d.due) <= 1;
+  return `<button type="button" class="hwrow" data-he="${esc(t.slug)}">${hpCov(t.cover || p.cover)}<div><b>${esc(t.title)}</b><span>${esc(p.title)}${d && !done && d.due ? ' · ' + hpMd(d.due) + ' 截止' : ''}${d && !done && d.note ? ' · ' + esc(d.note) : ''}</span></div><em${hot ? ' class="hot"' : ''}>${done ? '已完成' : !d ? '没派' : d.due ? hpDtxt(d.due) : hpTodo(t) ? hpTodo(t) + ' 条' : '要做'}</em></button>`;
+}
+function renderHp() {
+  if (!HPD || Date.now() - hpAt > 30e3) hpLoad();
+  if (!HPD) return '<div class="msg">读取中…</div>';
+  if (HPD.err) return '<div class="msg">读不到 HanP 的工作台，检查网络后刷新</div>';
+  const all = hpAll(), mine = all.filter(x => x.t.ddl);
+  const busy = mine.filter(x => !x.t.ddl.done).sort((a, b) => (a.t.ddl.due || '9').localeCompare(b.t.ddl.due || '9')), over = mine.filter(x => x.t.ddl.done), near = busy.find(x => x.t.ddl.due);
+  const left = busy.reduce((n, x) => n + hpTodo(x.t), 0), fd = (HPD.feed || []).slice(0, 3);
+  const k = HPA.helpers.find(x => x.name === HPN), L = (HPA.log || []).filter(x => x.name === HPN);
+  const K = { open: '打开了工作台', song: '打开了', done: '改好了', undo: '取消了改好', up: '提交了新版本', okv: '版本已发布', back: '版本被退回', vdel: '删掉了自己提交的版本', me: '改了头像 / 名字', ack: '确认收到' };
+  return `<div class="hw"><div class="dim hwlead">下面就是 HanP 打开工作台看到的内容${L.length ? '。HanP 最近一次操作：' + hpWhen(L[0].ts) : ''}</div>
+    <button type="button" class="hwadd" id="hwAdd">＋ 加一首歌给 HanP</button>
+    <div class="hwcards"><div><i>现在要做</i><b>${busy.length} 首</b><span>${busy.length ? (left ? '意见 ' + left + ' 条没改' : '派给 HanP 的') : '没有派任务'}</span></div>
+      ${near ? `<div${hpLeft(near.t.ddl.due) <= 1 ? ' class="hot"' : ''}><i>最近截止</i><b>${hpDtxt(near.t.ddl.due, true)}</b><span>《${esc(near.t.title)}》${hpMd(near.t.ddl.due)}</span></div>` : `<div><i>共享的歌</i><b>${all.length}</b><span>首</span></div>`}</div>
+    ${fd.length ? `<div class="sect">最近动态<span></span></div><div class="hwfeed">${fd.map(x => `<div><div><b>${esc(x.title)}</b><span>${esc(x.body)}</span></div><em>${hpWhen(x.ts)}${x.ack ? ' · 已收到' : ''}</em></div>`).join('')}</div>` : ''}
+    <div class="sect">现在要做<span>${busy.length ? '点开改日期、备注或取消' : ''}</span></div>
+    ${busy.length ? `<div class="hwlist">${busy.map(x => hpRow(x)).join('')}</div>` : '<div class="dim hwnone">现在没有派给 HanP 的任务</div>'}
+    ${over.length ? `<details class="hwd" data-h="over"${HPOPEN.has('over') ? ' open' : ''}><summary>已完成 ${over.length} 首</summary><div class="hwlist hwdone">${over.map(x => hpRow(x, 1)).join('')}</div></details>` : ''}
+    <div class="sect">共享给 HanP 的项目<span>${HPD.projects.length} 个</span></div>
+    <div class="hwgrid">${HPD.projects.map(p => `<button type="button" data-hpj="${esc(p.slug)}">${hpCov(p.cover)}<b>${esc(p.title)}</b><span>${p.tracks.length} 首</span></button>`).join('') || '<div class="dim">还没有共享</div>'}</div>
+    <details class="hwd" data-h="more"${HPOPEN.has('more') ? ' open' : ''}><summary>链接、通知和访问记录</summary>
+      <div class="hwtools"><button type="button" id="hwLink">复制 HanP 的链接</button><button type="button" id="hwTest">发测试通知</button></div>
+      <div class="dim">${k && k.push ? '通知：已开启（' + k.push + ' 台设备）' : '通知：HanP 还没开启（要从主屏幕打开工作台点「开启」）'}</div>
+      ${L.slice(0, 30).map(x => `<div class="hpl"><em>${hpWhen(x.ts)}</em><span>${K[x.kind] || x.kind}${x.title ? '《' + esc(x.title) + '》' : ''}${x.info ? ' · ' + esc(x.info) : ''}</span></div>`).join('') || '<div class="dim">还没有访问记录</div>'}</details></div>`;
+}
+function hpModal(title, body) {
+  const old = document.getElementById('hps'); if (old) old.remove();
+  const el = document.createElement('div'); el.className = 'up' + (old ? ' noin' : ''); el.id = 'hps';
+  el.innerHTML = `<div class="up-s"><div class="up-h">${esc(title)}<button type="button" id="hwX">关闭</button></div>${body}</div>`;
+  document.body.appendChild(el);
+  el.onclick = e => { if (e.target === el || e.target.id === 'hwX') upShut(el); };
+  return el;
+}
+// 一首歌：先在 HanP 那份里找（已共享），没有再去 Library 里找（还没共享）
+function hpFind(slug) {
+  const hit = hpAll().find(x => x.t.slug === slug); if (hit) return hit;
+  for (const p of LIB.projects) { const t = p.tracks.find(x => x.slug === slug); if (t) return { p, t, fresh: 1 }; }
+  return null;
+}
+function hpEdit(slug) {
+  const x = hpFind(slug); if (!x) return;
+  const d = x.t.ddl, shared = HPA.shares.some(s => s.name === HPN && (s.project === slug || s.project === x.p.slug));
+  const el = hpModal(x.t.title, `<div class="dim">${esc(x.p.title)}${d && d.done ? ' · 这首已完成' : ''}</div>
+    <label>截止日期（可不填）<input type="date" id="hwDue" value="${d && d.due || ''}"></label>
+    <label>备注（可不填）<input type="text" id="hwNote" maxlength="100" value="${esc(d && d.note || '')}"></label>
+    ${shared ? '' : '<div class="hwwarn">这首还没共享给 HanP。确认后会同时共享：HanP 能看到歌名、进度、带水印试听和分给 HanP 的评论。</div>'}
+    <button type="button" class="go" id="hwOk">${d ? '保存' : shared ? '派给 HanP' : '共享并派给 HanP'}</button>
+    ${d ? '<button type="button" class="ghost" id="hwOff">取消派单（共享还在）</button>' : ''}<div class="msg2" id="hwMsg"></div>`);
+  const send = async (on, ok) => {
+    el.querySelectorAll('#hwOk,#hwOff').forEach(b => { b.disabled = true; });
+    try { await lib('/hp/ddl', { name: HPN, slug, on, due: on ? el.querySelector('#hwDue').value : '', note: on ? el.querySelector('#hwNote').value.trim() : '' });
+      upShut(el); toast(on && x.t.s === 5 ? '这首已交付，HanP 那边算已完成；要再改先把进度调回去' : ok); hpAt = 0; hpLoad(); }
+    catch (e) { el.querySelector('#hwMsg').textContent = '没改成，检查网络再试'; el.querySelector('#hwMsg').className = 'msg2 err'; el.querySelectorAll('#hwOk,#hwOff').forEach(b => { b.disabled = false; }); }
+  };
+  el.querySelector('#hwOk').onclick = () => send(1, d ? '已更新' : '已派给 HanP');
+  const off = el.querySelector('#hwOff'); if (off) off.onclick = () => send(0, '已取消派单');
+}
+// 加一首歌：Library 里没归档、没交付、还没派着的
+function hpAdd() {
+  const busy = new Set(hpAll().filter(x => x.t.ddl && !x.t.ddl.done).map(x => x.t.slug));
+  const rows = LIB.projects.filter(p => !p.archived).flatMap(p => p.tracks.filter(t => !(t.prog && t.prog.s === 5) && !busy.has(t.slug)).map(t => ({ p, t })));
+  const el = hpModal('加一首歌给 HanP', `<input type="text" id="hwQ" placeholder="搜歌名或项目名"><div class="hwlist" id="hwPick">${rows.map(({ p, t }) => `<button type="button" class="hwrow" data-pick="${esc(t.slug)}" data-q="${esc((t.title + ' ' + p.title + ' ' + (p.artist || '')).toLowerCase())}">${hpCov(t.cover || p.cover)}<div><b>${esc(t.title)}</b><span>${esc(p.title)}</span></div><em>选</em></button>`).join('') || '<div class="dim">没有可以加的歌</div>'}</div>`);
+  el.querySelector('#hwQ').oninput = e => { const q = e.target.value.trim().toLowerCase(); el.querySelectorAll('[data-pick]').forEach(b => { b.hidden = !!q && !b.dataset.q.includes(q); }); };
+  el.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => hpEdit(b.dataset.pick));
+}
+function bindHp() {
+  if (!HPD || HPD.err) return;
+  const q = i => root.querySelector(i);
+  q('#hwAdd').onclick = hpAdd;
+  root.querySelectorAll('[data-he]').forEach(b => b.onclick = () => hpEdit(b.dataset.he));
+  root.querySelectorAll('details[data-h]').forEach(d => { d.ontoggle = () => { HPOPEN[d.open ? 'add' : 'delete'](d.dataset.h); }; });
+  root.querySelectorAll('[data-hpj]').forEach(b => b.onclick = () => { const p = HPD.projects.find(x => x.slug === b.dataset.hpj);
+    const el = hpModal(p.title, `<div class="hwlist">${p.tracks.map(t => hpRow({ p, t }, t.ddl && t.ddl.done)).join('')}</div>`);
+    el.querySelectorAll('[data-he]').forEach(r => r.onclick = () => hpEdit(r.dataset.he)); });
+  q('#hwLink').onclick = async () => { const b = q('#hwLink'); let k = HPA.helpers.find(x => x.name === HPN);
+    try { if (!k) k = await lib('/hp/key', { name: HPN });
+      await navigator.clipboard.writeText('CU 工作台（' + HPN + '）\nhttps://cumusic.work/chefdao/review/helper/#' + k.tok + '\n用手机打开后加到主屏幕，以后从主屏幕进'); b.textContent = '已复制'; }
+    catch (e) { toast('没复制成，检查网络再试'); } };
+  q('#hwTest').onclick = async () => { const b = q('#hwTest'); b.disabled = true;
+    try { const j = await lib('/hp/ptest', { name: HPN }); b.textContent = j.devices ? '已发到 ' + j.devices + ' 台设备' : '已记进动态（还没开通知）'; }
+    catch (e) { b.textContent = '没发出去'; } };
+}
 // 工作页在 work.js 里，这里把它要用的东西递过去（取值时现读，所以是当前值）
 window.__ins = { API, esc, root, typing, toast: (t, ms) => toast(t, ms), get KEY() { return KEY; }, get tab() { return tab; }, get LIB() { return LIB; }, render: () => render() };
 function render() {
@@ -1011,11 +1132,11 @@ function render() {
   const TTL = Object.fromEntries(TABS), GR = groupOf(tab);
   try { sessionStorage.setItem('insights:tabnow', tab); } catch (e) {}
   if (KEY && tab !== useLast) { useLast = tab; USE.n[tab] = (USE.n[tab] || 0) + 1; useSave(); }
-  const head = `<div class="top"><div class="ttl"><div class="eyebrow"><span class="ebw">Insights</span> <span class="bv" title="页面版本号">v${BUILD}</span></div><h1>${TTL[tab] || 'Insights'}</h1></div><button class="rfb nfb${NOPEN ? ' on' : ''}" id="nfb" aria-label="通知设置" title="通知设置"><svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i></i></button><button class="rfb mfb" id="mfb" aria-label="更多" aria-expanded="${MOPEN}" title="更多"><svg viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/></svg></button><div class="mmenu" id="mmenu" ${MOPEN ? '' : 'hidden'}><a class="mi" href="../read/" aria-label="信息库" title="信息库"><em>文</em><span>信息库</span></a><a class="mi" href="../ko/" aria-label="韩语学习" title="韩语学习"><em>한</em><span>韩语学习</span></a><button class="mi ofb${OFF ? ' on' : ''}" id="ofb" aria-label="离线保存" title="${OFF ? '已离线保存在这台设备' : '离线保存：数据和封面存在这台设备，打开秒开'}"><svg viewBox="0 0 24 24"><path d="M12 4v10M7.5 9.5 12 14l4.5-4.5"/><path d="M5 17.5c0 1.4 1.1 2.5 2.5 2.5h9c1.4 0 2.5-1.1 2.5-2.5"/></svg><span>离线保存</span></button><button class="mi" id="rfb" aria-label="刷新" title="刷新"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg><span>刷新</span></button></div>
-    ${tab === 'feed' || tab === 'orders' || tab === 'lib' || tab === 'rlib' || tab === 'work' || tab === 'rec' || tab === 'money' ? '' : `<div class="seg" id="seg">${[7, 30, 90].map(d => `<button data-d="${d}" class="${d === days ? 'on' : ''}">${d} 天</button>`).join('')}</div>`}</div>
+  const head = `<div class="top"><div class="ttl"><div class="eyebrow"><span class="ebw">Insights</span> <span class="bv" title="页面版本号">v${BUILD}</span></div><h1>${tab === 'hp' ? 'HanP 工作台' : TTL[tab] || 'Insights'}</h1></div><button class="rfb nfb${NOPEN ? ' on' : ''}" id="nfb" aria-label="通知设置" title="通知设置"><svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i></i></button><button class="rfb mfb" id="mfb" aria-label="更多" aria-expanded="${MOPEN}" title="更多"><svg viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/></svg></button><div class="mmenu" id="mmenu" ${MOPEN ? '' : 'hidden'}><a class="mi" href="../read/" aria-label="信息库" title="信息库"><em>文</em><span>信息库</span></a><a class="mi" href="../ko/" aria-label="韩语学习" title="韩语学习"><em>한</em><span>韩语学习</span></a><button class="mi ofb${OFF ? ' on' : ''}" id="ofb" aria-label="离线保存" title="${OFF ? '已离线保存在这台设备' : '离线保存：数据和封面存在这台设备，打开秒开'}"><svg viewBox="0 0 24 24"><path d="M12 4v10M7.5 9.5 12 14l4.5-4.5"/><path d="M5 17.5c0 1.4 1.1 2.5 2.5 2.5h9c1.4 0 2.5-1.1 2.5-2.5"/></svg><span>离线保存</span></button><button class="mi" id="rfb" aria-label="刷新" title="刷新"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg><span>刷新</span></button></div>
+    ${tab === 'feed' || tab === 'orders' || tab === 'lib' || tab === 'rlib' || tab === 'work' || tab === 'rec' || tab === 'money' || tab === 'hp' ? '' : `<div class="seg" id="seg">${[7, 30, 90].map(d => `<button data-d="${d}" class="${d === days ? 'on' : ''}">${d} 天</button>`).join('')}</div>`}</div>
     <div class="nbar${NOPEN ? ' open' : ''}" id="nbar" hidden></div><div class="lout${NOPEN ? ' open' : ''}" id="lout"><button id="loutb">退出这台设备</button><span>清掉钥匙和本机缓存，下次要重新输钥匙</span>${useHtml()}</div><div class="missed" id="missed" hidden></div>
     <nav class="tabs" id="tabs">${TABS.filter(([k]) => !groupOf(k) || GROUPS[k]).map(([k, t]) => `<button data-t="${k}" class="${GROUPS[k] ? (GR === k ? 'on' : '') : tab === k ? 'on' : ''}">${TICON[k] || ''}<span class="tl">${GNAME[k] || t}</span>${(k === 'home' || k === 'orders') && nNew ? '<span class="dot">' + nNew + '</span>' : ''}</button>`).join('')}</nav><nav class="side" id="side">${SIDE.map(([g, ks, f], gi) => `<div class="sgp p${Math.min(gi, 1)}">` + (f ? `<button class="sg sgf" id="sgf">${g}<i>${SFOLD && !ks.includes(tab) ? '展开' : '收起'}</i></button>` : `<div class="sg">${g}</div>`) + (f && SFOLD && !ks.includes(tab) ? [] : ks).map(k => { const i = SIDEK.indexOf(k); return `<button data-t2="${k}" class="${tab === k ? 'on' : ''}">${TTL[k] === '工作' ? '工作日历' : TTL[k]}${k === 'orders' && nNew ? '<span class="dot">' + nNew + '</span>' : ''}${i >= 0 ? '<span class="k">' + (i + 1) + '</span>' : ''}</button>`; }).join('') + '</div>').join('')}</nav>${GR ? `<div class="seg subseg">${GROUPS[GR].map(k => `<button data-t2="${k}" class="${tab === k ? 'on' : ''}">${TTL[k]}${k === 'orders' && nNew ? ' <span class="dot" style="position:static;display:inline-block;vertical-align:middle">' + nNew + '</span>' : ''}</button>`).join('')}</div>` : ''}`;
-  root.innerHTML = head + (tab === 'feed' ? renderFeed() : tab === 'money' ? renderMoney() : tab === 'rec' ? renderRec() : tab === 'work' ? renderWork() : tab === 'lib' ? renderLib() : tab === 'rlib' ? renderRlib() : tab === 'beat' ? renderBeat() : tab === 'survey' ? renderSurvey() : tab === 'price' ? renderPrice() : tab === 'home' ? renderHome() : tab === 'orders' ? renderOrders() : renderSongs() + '<button class="upbtn" id="upOpen">＋ 上传审听版本</button>' + renderListen());
+  root.innerHTML = head + (tab === 'feed' ? renderFeed() : tab === 'money' ? renderMoney() : tab === 'rec' ? renderRec() : tab === 'hp' ? renderHp() : tab === 'work' ? renderWork() : tab === 'lib' ? renderLib() : tab === 'rlib' ? renderRlib() : tab === 'beat' ? renderBeat() : tab === 'survey' ? renderSurvey() : tab === 'price' ? renderPrice() : tab === 'home' ? renderHome() : tab === 'orders' ? renderOrders() : renderSongs() + '<button class="upbtn" id="upOpen">＋ 上传审听版本</button>' + renderListen());
   const uo = document.getElementById('upOpen'); if (uo) uo.onclick = openUpload;
   if (window.__pushDraw) window.__pushDraw();
   drawMissed();
@@ -1026,6 +1147,7 @@ function render() {
   document.getElementById('loutb').onclick = logout;
   const sgf = document.getElementById('sgf'); if (sgf) sgf.onclick = () => { SFOLD = !SFOLD; store.set('insights:sidefold', SFOLD ? '1' : '0'); render(); };
   document.getElementById('tabs').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.t) { const g = GROUPS[b.dataset.t]; tab = g ? (g.includes(store.get('insights:g:' + b.dataset.t)) ? store.get('insights:g:' + b.dataset.t) : b.dataset.t) : b.dataset.t; store.set('insights:tab', tab); render(); scrollTo(0, 0); tabIn(); } };
+  if (tab === 'hp') bindHp();
   const sg = document.getElementById('seg');
   if (sg) sg.onclick = e => { const d = +e.target.dataset.d; if (d) { days = d; store.set('insights:days', d); render(); } };
   const c = document.getElementById('chips');
@@ -2091,6 +2213,7 @@ function notifLine(n) {
   if (n.mine) out.push(`自己 ${n.mine} 台不算`);
   return out.join('<br>');
 }
+const PJOPEN = new Set();   // 项目页里展开过哪几块（这次打开 Insights 期间记着）
 function openProject(slug) {
   const old = document.getElementById('pj'); if (old) old.remove();
   const p = LIB.projects.find(x => x.slug === slug); if (!p) return;
@@ -2102,10 +2225,7 @@ function openProject(slug) {
       <div class="pjf"><label>项目名<input type="text" id="pjT" value="${esc(p.title)}"></label><label>歌手<input type="text" id="pjA" value="${esc(p.artist || '')}" placeholder="多位用逗号分开，例如：阿杰, Uin"></label>
       <div class="row"><label>类型<select id="pjK">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}"${p.kind === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
       <label>密码<input type="tel" id="pjP" maxlength="4" value="${esc(p.pass)}" placeholder="不设密码"></label></div>
-      <label>审听方式<select id="pjM"><option value="once"${p.mode !== 'approve' && p.once !== 0 ? ' selected' : ''}>密码 · 首位设备锁定（默认）：第一个输对密码的放行，之后转申请制</option><option value="pass"${p.mode !== 'approve' && p.once === 0 ? ' selected' : ''}>密码：谁输对都能进</option><option value="approve"${p.mode === 'approve' ? ' selected' : ''}>申请制：客户填 ID，你批准</option></select></label>
-      <div class="row"><label>播放响度<select id="pjL">${[['off', '原始响度'], ['', '-14 LUFS（默认）'], ['-9', '-9 LUFS'], ['-7', '-7 LUFS'], ['num', '自定义'], ['min', '对齐最小声版本']].map(([v, t]) => `<option value="${v}"${v === ldSel ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
-      <label id="pjLnW" class="${ldSel === 'num' ? '' : 'off'}">目标 LUFS<input type="text" id="pjLn" value="${ldSel === 'num' ? esc(p.loud) : ''}" placeholder="-24 到 -5"></label></div></div></div>
-    <button type="button" class="ghost" id="pjEm">用苹果 emoji 做封面</button>
+      </div></div>
     <input type="file" id="pjFile" accept="image/*" hidden>
     <div class="pjlink"><code>${esc(p.url.replace('https://', ''))}</code><button type="button" id="pjCopy">复制链接和密码</button><a href="${esc(p.url)}" target="_blank" rel="noopener">打开</a></div>
     <div class="dim" style="margin:6px 0 2px;line-height:1.7">${notifLine(p.notif)}</div>
@@ -2113,31 +2233,43 @@ function openProject(slug) {
     <div class="pjtr">${p.tracks.map((t, i) => `<div><span class="n">${String(i + 1).padStart(2, '0')}</span><span style="position:relative"><button type="button" class="tcv ${t.cover ? 'own' : p.cover ? 'pj' : ''}" data-cv="${i}" title="${t.cover ? '换这首歌的封面（图片或 emoji）' : '给这首歌单独设封面：图片或 emoji（不设就用项目封面）'}" style="${t.cover || p.cover ? `background-image:url('${esc(API + (t.cover || p.cover))}')` : ''}">${t.cover || p.cover ? '' : '＋'}</button>${t.cover ? `<button type="button" class="tcvx" data-cvx="${i}" aria-label="去掉这首歌的封面">×</button>` : ''}</span><span class="t">${esc(t.title)} <i>${t.versions} 版</i>${p.mode === 'approve' ? `<button type="button" class="solo${t.solo ? ' on' : ''}" data-solo="${i}">${t.solo ? '✓ 单曲凭密码可进' : '单曲凭密码可进'}</button>` : ''}</span>
       <button data-mv="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="上移">↑</button><button data-mv="${i}" data-d="1" ${i < p.tracks.length - 1 ? '' : 'disabled'} aria-label="下移">↓</button><button data-hp="${i}" title="共享给助理 hanp：他的工作台里能看到这首歌（看不到价格和下载）">助理</button><button data-sh="${i}">分享</button><button data-rn="${i}">改名</button><button data-rm="${i}">移出</button></div>`).join('') || '<div class="dim">还没有曲目</div>'}</div>
     <div class="row"><button type="button" class="ghost" id="pjUp">＋ 上传新曲目</button>${others.length ? `<select id="pjAdd"><option value="">＋ 加入已有的歌</option></select>` : ''}</div>
-    <div class="sect">整张收费<span id="feeSum"></span></div>
+    <details class="pjg" data-g="fee"><summary>整张收费<span id="feeSum"></span></summary><div class="pjgb">
     <div class="fee" id="pjFee"></div>
     <details class="fpaste" id="pjPaste"><summary>粘贴结算单，自动记账</summary>
       <textarea id="fpT" rows="6" placeholder="把单据生成器里「复制文字」的内容粘贴到这里"></textarea>
       <div id="fpOut"></div></details>
+    </div></details>
+    <details class="pjg" data-g="set"><summary>审听设置<span>方式 · 响度 · emoji 封面</span></summary><div class="pjgb">
+      <label>审听方式<select id="pjM"><option value="once"${p.mode !== 'approve' && p.once !== 0 ? ' selected' : ''}>密码 · 首位设备锁定（默认）：第一个输对密码的放行，之后转申请制</option><option value="pass"${p.mode !== 'approve' && p.once === 0 ? ' selected' : ''}>密码：谁输对都能进</option><option value="approve"${p.mode === 'approve' ? ' selected' : ''}>申请制：客户填 ID，你批准</option></select></label>
+      <div class="row"><label>播放响度<select id="pjL">${[['off', '原始响度'], ['', '-14 LUFS（默认）'], ['-9', '-9 LUFS'], ['-7', '-7 LUFS'], ['num', '自定义'], ['min', '对齐最小声版本']].map(([v, t]) => `<option value="${v}"${v === ldSel ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label id="pjLnW" class="${ldSel === 'num' ? '' : 'off'}">目标 LUFS<input type="text" id="pjLn" value="${ldSel === 'num' ? esc(p.loud) : ''}" placeholder="-24 到 -5"></label></div>
+    <button type="button" class="ghost" id="pjEm">用苹果 emoji 做封面</button>
+    </div></details>
+    <details class="pjg" data-g="room"><summary>${HOOK[slug] ? '一起听 · 盲听' : '一起听'}<span id="rmSum"></span></summary><div class="pjgb">
     ${HOOK[slug] ? `<div class="sect">主打盲听<span id="hvSum"></span></div>
     <div class="row hprow"><button type="button" class="ghost" id="hvCopy">复制盲听链接和密码</button><button type="button" class="ghost" id="hvRe">刷新</button></div>
     <div class="inl hvl" id="hvList"></div>` : ''}
-    <div class="sect">一起听<span id="rmSum"></span></div>
     <div class="row hprow"><button type="button" class="ghost" id="rmAlbum">＋ 开专辑试听房（整张，用现有曲目）</button><button type="button" class="ghost" id="rmNew">＋ 单曲房（选 m4a / wav / flac）</button><input type="file" id="rmFile" accept=".wav,.flac,.aif,.aiff,.m4a,.mp3,audio/*" hidden></div>
     <div class="inl" id="rmList"></div>
-    <div class="sect">客户评分<span id="rtSum">查询中…</span></div>
+    </div></details>
+    <details class="pjg" data-g="fb"><summary>客户评分 · 收件<span id="rtSum">查询中…</span></summary><div class="pjgb">
     <div class="inl" id="rtList"></div>
     <div class="sect">收件<span id="inSum"></span></div>
     <div class="row hprow"><button type="button" class="ghost" id="inCopy">复制收件链接</button><button type="button" class="ghost" id="inNew" hidden>换一条</button></div>
     <div class="inl" id="inList"></div>
-    <div class="sect">共享给助理<span>hanp</span></div>
-    <div class="row hprow"><button type="button" class="ghost" id="hpPj">整个项目：关</button><button type="button" class="ghost" id="hpLink">复制 hanp 的链接</button></div>
-    <div class="row hprow"><span class="dim" id="hpPush">通知：查询中…</span><button type="button" class="ghost" id="hpTest">发测试通知</button></div>
-    <div id="hpDdl"></div>
-    <details class="hplog" id="hpLog"><summary>hanp 的访问记录</summary><div id="hpLogB" class="dim">加载中…</div></details>
-    <div class="dim hpnote">打开后 hanp 能看到歌名、进度、试听（带水印），和你分到「音频编辑 / 人声制作」的评论；看不到价格、下载、谁在听。也可以只点某首歌旁边的「助理」。</div>
-    <div class="msg2" id="pjMsg"></div>
-    <div class="row"><button type="button" class="go" id="pjSave">保存</button><button type="button" class="ghost" id="pjArch">${p.archived ? '取消归档' : '归档'}</button><button type="button" class="ghost danger" id="pjDel">删除项目</button></div></div>`;
+    </div></details>
+    <details class="pjg" data-g="hp"><summary>共享给 HanP<span id="hpSum"></span></summary><div class="pjgb">
+    <div class="row hprow"><button type="button" class="ghost" id="hpPj">整个项目：关</button><button type="button" class="ghost" id="hpGo">派任务 → HanP 工作台</button></div>
+    <div class="dim hpnote">打开后 HanP 能看到歌名、进度、试听（带水印），和分到「音频编辑 / 人声制作」的评论；看不到价格、下载、谁在听。也可以只点某首歌旁边的「助理」。</div>
+    </div></details>
+    <details class="pjg" data-g="del"><summary>${p.archived ? '取消归档' : '归档'} · 删除</summary><div class="pjgb"><div class="row"><button type="button" class="ghost" id="pjArch">${p.archived ? '取消归档' : '归档'}</button><button type="button" class="ghost danger" id="pjDel">删除项目</button></div></div></details>
+    <div class="pjfoot"><div class="msg2" id="pjMsg"></div><button type="button" class="go" id="pjSave">保存</button></div></div>`;
   document.body.appendChild(el);
+  el.querySelectorAll('details.pjg').forEach(d => { d.open = PJOPEN.has(d.dataset.g); d.ontoggle = () => { PJOPEN[d.open ? 'add' : 'delete'](d.dataset.g); }; });
+  // 保存按钮固定在底部：有没存的改动就写在按钮上
+  const FIELDS = ['pjT', 'pjA', 'pjK', 'pjP', 'pjM', 'pjL', 'pjLn'], snap = () => FIELDS.map(i => document.getElementById(i).value).join('\u0001'), first = snap();
+  const dirty = () => { const d = snap() !== first, b = document.getElementById('pjSave'); b.textContent = d ? '保存 · 有改动没存' : '保存'; b.classList.toggle('dirty', d); };
+  el.addEventListener('input', dirty); el.addEventListener('change', dirty);
   const $p = id => document.getElementById(id), msg = (t, e) => { $p('pjMsg').textContent = t; $p('pjMsg').className = 'msg2' + (e ? ' err' : ''); };
   const close = () => { upShut(el); if (feeDirty) render(); };   // 收费改过：Library 卡片上的「已收」跟着刷新
   artistSuggest(document.getElementById('pjA'));
@@ -2244,47 +2376,17 @@ function openProject(slug) {
   api('/work').then(j => { if (!j || !j.ok || !el.isConnected) return; WK = j.rows || []; feeDraw();
     if (F.nt && (!F.snap || F.snap[1] !== wkAmt())) feeSave(); }).catch(() => {});
   // 共享给助理 hanp：整个项目，或单首歌。HP 是 /hp/admin 的结果（钥匙 + 已共享的项目码 / 歌码）
-  const HPN = 'hanp', hpP = api('/hp/admin').catch(() => null);
+  const hpP = api('/hp/admin').catch(() => null);
   const hpPaint = h => { const on = new Set(((h && h.shares) || []).filter(x => x.name === HPN).map(x => x.project)), all = on.has(slug);
     $p('hpPj').textContent = '整个项目：' + (all ? '开' : '关'); $p('hpPj').classList.toggle('on', all);
+    const k = p.tracks.filter(t => on.has(t.slug)).length; $p('hpSum').textContent = all ? '整个项目' : k ? k + ' 首' : '没有';
     el.querySelectorAll('[data-hp]').forEach(b => { const v = all || on.has(p.tracks[+b.dataset.hp].slug); b.classList.toggle('on', v); b.disabled = all; b.textContent = v ? '助理 ✓' : '助理'; }); };
   hpP.then(hpPaint);
-  // 派任务给 hanp：点「派给他」，他的工作台「现在要做」就有这首；截止日期和备注可以不填
-  const ddlPaint = h => { const box = $p('hpDdl'); if (!box || !h) return;
-    if (!p.tracks.length) { box.innerHTML = ''; return; }
-    const D0 = new Date(); D0.setHours(0, 0, 0, 0);
-    const of = s => (h.ddls || []).find(x => x.slug === s && x.name === HPN);
-    const st = (t, d) => { const over = (t.prog && t.prog.s === 5) || p.archived > 0;
-      if (!d) return over ? '<em>已交付</em>' : ''; if (d.done) return '<em class="ok">已完成</em>'; if (!d.due) return '<em>要做</em>';
-      const n = Math.round((new Date(d.due + 'T00:00:00') - D0) / 864e5); return n < 0 ? '<em class="late">过了 ' + -n + ' 天</em>' : n === 0 ? '<em class="late">今天</em>' : '<em>还剩 ' + n + ' 天</em>'; };
-    box.innerHTML = '<div class="hpdh">派给 hanp（他的「现在要做」只列这些）</div>' + p.tracks.map(t => { const d = of(t.slug);
-      return `<div class="hpd"><span>${esc(t.title)}</span>${st(t, d)}<button type="button" class="ghost${d ? ' on' : ''}" data-as="${esc(t.slug)}">${d ? '已派 ✓' : '派给他'}</button>${d ? `<div class="hpdx"><input type="date" data-dd="${esc(t.slug)}" value="${d.due || ''}" aria-label="截止日期"><input type="text" data-dn="${esc(t.slug)}" value="${esc(d.note || '')}" maxlength="100" placeholder="备注（可不填）"></div>` : ''}</div>`; }).join('');
-    const send = async (id, on, due, note, ok) => { try { const j = await lib('/hp/ddl', { name: HPN, slug: id, on, due, note });
-      const t = p.tracks.find(x => x.slug === id), over = (t.prog && t.prog.s === 5) || p.archived > 0;
-      h.ddls = (h.ddls || []).filter(x => !(x.slug === id && x.name === HPN)); if (on) { h.ddls.push({ slug: id, name: HPN, due: j.due, note: j.note || '', done: over ? 1 : 0 });
-        const all = new Set(h.shares.filter(x => x.name === HPN).map(x => x.project)); if (!all.has(slug) && !all.has(id)) h.shares.push({ name: HPN, project: id }); }
-      hpPaint(h); ddlPaint(h); toast(on && over ? '这首已交付，他那边算已完成；要再改先把进度调回去' : ok); } catch (e) { msg('没改成，检查网络再试', true); } };
-    box.querySelectorAll('[data-as]').forEach(b => b.onclick = () => { const id = b.dataset.as, on = of(id) ? 0 : 1; b.disabled = true; send(id, on, '', '', on ? '已派给 hanp' : '已取消派单（共享还在）'); });
-    box.querySelectorAll('[data-dd],[data-dn]').forEach(i => i.onchange = () => { const id = i.dataset.dd || i.dataset.dn; send(id, 1, box.querySelector(`[data-dd="${id}"]`).value, box.querySelector(`[data-dn="${id}"]`).value.trim(), '已更新'); }); };
-  hpP.then(ddlPaint);
-  // hanp 手机通知开没开（他在工作台点了「开启」才有），可以发一条测试
-  hpP.then(h => { const k = h && h.helpers.find(x => x.name === HPN); $p('hpPush').textContent = k && k.push ? '通知：已开启（' + k.push + ' 台设备）' : '通知：' + HPN + ' 还没开启（要他从主屏幕打开工作台点「开启」）'; });
-  $p('hpTest').onclick = async () => { const b = $p('hpTest'); b.disabled = true;
-    try { const j = await lib('/hp/ptest', { name: HPN }); b.textContent = j.devices ? '已发到 ' + j.devices + ' 台设备' : '已记进他的动态（他还没开通知）'; }
-    catch (e) { b.textContent = '没发出去'; } setTimeout(() => { b.disabled = false; b.textContent = '发测试通知'; }, 3000); };
-  // hanp 的访问记录：打开工作台 / 打开某首歌 / 标改好了（服务端已去重：工作台 30 分钟一次、同一首歌 10 分钟一次）
-  hpP.then(h => { const L = ((h && h.log) || []).filter(x => x.name === HPN), K = { open: '打开了工作台', song: '打开了', done: '改好了', undo: '取消了改好', up: '提交了新版本', okv: '版本已发布', back: '版本被退回', vdel: '删掉了自己提交的版本', me: '改了头像 / 名字', ack: '确认收到' };
-    const when = ts => { const d = new Date(ts), t = Date.now() - ts; return t < 36e5 ? Math.max(1, Math.round(t / 6e4)) + ' 分钟前' : t < 864e5 ? Math.round(t / 36e5) + ' 小时前' : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
-    $p('hpLog').querySelector('summary').textContent = 'hanp 的访问记录' + (L.length ? ' · 最近 ' + when(L[0].ts) : ' · 还没打开过');
-    $p('hpLogB').innerHTML = L.length ? L.slice(0, 30).map(x => `<div class="hpl"><em>${when(x.ts)}</em><span>${K[x.kind] || x.kind}${x.title ? '《' + esc(x.title) + '》' : ''}${x.kind === 'done' || x.kind === 'undo' ? ' ' + esc(x.info) : x.info ? ' · ' + esc(x.info) : ''}</span></div>`).join('') : '还没有记录'; });
-  const hpSet = async (id, on) => { try { await lib('/hp/share', { name: HPN, project: id, on: on ? 1 : 0 }); const h = await hpP; if (h) { h.shares = h.shares.filter(x => !(x.name === HPN && x.project === id)); if (on) h.shares.push({ name: HPN, project: id }); } hpPaint(h); ddlPaint(h); toast(on ? '已共享给 ' + HPN : '已取消共享'); }
+  const hpSet = async (id, on) => { try { await lib('/hp/share', { name: HPN, project: id, on: on ? 1 : 0 }); const h = await hpP; if (h) { h.shares = h.shares.filter(x => !(x.name === HPN && x.project === id)); if (on) h.shares.push({ name: HPN, project: id }); } hpPaint(h); toast(on ? '已共享给 HanP' : '已取消共享'); }
     catch (e) { msg('没改成，检查网络再试', true); } };
   $p('hpPj').onclick = async () => { const h = await hpP; hpSet(slug, !(h && h.shares.some(x => x.name === HPN && x.project === slug))); };
   el.querySelectorAll('[data-hp]').forEach(b => b.onclick = async () => { const t = p.tracks[+b.dataset.hp], h = await hpP; hpSet(t.slug, !(h && h.shares.some(x => x.name === HPN && x.project === t.slug))); });
-  $p('hpLink').onclick = async () => { let h = await hpP, k = h && h.helpers.find(x => x.name === HPN);
-    try { if (!k) k = await lib('/hp/key', { name: HPN });
-      await navigator.clipboard.writeText('CU 工作台（' + HPN + '）\nhttps://cumusic.work/chefdao/review/helper/#' + k.tok + '\n用手机打开后加到主屏幕，以后从主屏幕进'); $p('hpLink').textContent = '已复制'; setTimeout(() => { $p('hpLink').textContent = '复制 ' + HPN + ' 的链接'; }, 1500); }
-    catch (e) { msg('没复制成，检查网络再试', true); } };
+  $p('hpGo').onclick = () => { close(); goTab('hp'); HPD = null; render(); scrollTo(0, 0); };
   // 曲目单独分享：复制这首歌自己的链接和密码（打开项目时先把歌曲清单取好，点的时候直接复制）
   const songsP = api('/radm/list').catch(() => null);
   el.querySelectorAll('[data-sh]').forEach(b => b.onclick = async () => {
