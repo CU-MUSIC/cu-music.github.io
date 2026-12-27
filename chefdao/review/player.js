@@ -644,6 +644,7 @@ function fsNav() {   // 全屏里的切歌按钮和「下一首」提示（项�
 }
 async function loadPlaylist() {
   if (!S.project) return;
+  window.cuPlPending = true;   // 艺名弹窗要等歌单读回来才决定弹不弹，首次引导（tour.js）先等着
   try {
     const j = await window.cuRead(API_BASE + '/pj?s=' + S.project.slug + '&tok=' + (store.get('review:tok') || ''), minePws(), store.get('insights:key') ? { Authorization: 'Bearer ' + store.get('insights:key') } : {});   // 你自己的设备带上管理密钥，申请制项目不用批准自己也能看到列表
     const T = j.ok ? j.project.tracks.filter(t => !t.locked) : []; if (T.length < 2) return;   // 没对你开放的曲目不进列表
@@ -667,7 +668,7 @@ async function loadPlaylist() {
       const l = e.target.closest('.pli'); if (!l) return; e.preventDefault(); if (l.classList.contains('on')) return;
       openTrack({ slug: l.dataset.s, url: l.href }, !a.paused, !!$('#lyfs'));
     };
-  } catch (e) {}
+  } catch (e) {} finally { window.cuPlPending = false; }
 }
 function enterApp(quick) {
   setTimeout(prefetchOthers, 600);

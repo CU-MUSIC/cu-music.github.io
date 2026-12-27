@@ -70,6 +70,7 @@
   var LOCK_KEYS = { ArrowUp: 1, ArrowDown: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1, ' ': 1 };
   function ready() {
     if (EP) return !!document.querySelector('#list a.tr') && !document.getElementById('nmov');   // 艺名还没填完就先等
+    if (window.cuPlPending) return false;   // 还不知道要不要弹艺名
     if (document.getElementById('nameGate')) return false;   // 艺名弹窗还开着，播放键被它盖住
     var app = document.getElementById('app'), play = document.getElementById('play');
     return !!(app && app.classList.contains('in') && play && !play.disabled && !play.hasAttribute('disabled'));
