@@ -268,7 +268,7 @@ a.acc{color:inherit;text-decoration:none;cursor:pointer;transition:background-co
 .tcvm{position:absolute;left:0;top:40px;z-index:20;display:flex;flex-direction:column;min-width:128px;padding:4px;border-radius:12px;background:#2c2e33;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .pjtr .tcvm button{display:block;width:100%;text-align:left;font-size:14px;padding:9px 12px;border-radius:8px;background:none;color:var(--text)}.pjtr .tcvm button:hover{background:var(--fill-2)}
 .pjtr .tcvx{position:absolute;top:-6px;right:-6px;width:18px;height:18px;padding:0;border-radius:50%;font-size:11px;line-height:18px;background:#3a3c42;color:var(--text)}
-.pjtr>div{display:grid;grid-template-columns:24px 36px 1fr auto auto auto auto auto auto;gap:6px;align-items:center;padding:8px 0;border-bottom:.5px solid var(--hair);font-size:15px}
+.pjtr>div{display:grid;grid-template-columns:24px 36px minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:8px 0;border-bottom:.5px solid var(--hair);font-size:15px}
 .pjtr .n{color:var(--text-3);font-size:13px;font-variant-numeric:tabular-nums;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:10px 6px;margin:-10px -6px}
 .pjtr>div.drag{position:relative;z-index:5;background:var(--bg-2,#26282d);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.45);cursor:grabbing}
 .pjtr>div.drag .n{color:var(--text)}
@@ -276,7 +276,20 @@ a.acc{color:inherit;text-decoration:none;cursor:pointer;transition:background-co
 .pjtr button{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--fill-2);color:var(--text-2)}
 .pjtr button:disabled{opacity:.3}
 .hplog summary{font-size:14px;color:var(--text-2);cursor:pointer;padding:4px 0}.hpl{display:flex;gap:10px;font-size:13px;line-height:1.6;padding:3px 0}.hpl em{flex:none;width:86px;font-style:normal;color:var(--text-3);font-variant-numeric:tabular-nums}.hpl span{color:var(--text-2);min-width:0;overflow-wrap:anywhere}
-@media (max-width:600px){.pjtr>div{display:flex;flex-wrap:wrap}.pjtr>div>.t{flex:1 1 calc(100% - 90px)}.pjtr>div>button:first-of-type{margin-left:72px}}
+.pjtr .tm{display:none;grid-column:3/-1;flex-wrap:wrap;gap:6px;padding:2px 0 4px}.pjtr>div.op .tm{display:flex}
+.pjtr>div>button,.pjtr .tm button{font-size:13px;min-height:32px;padding:4px 12px}
+.pjs{padding-top:0!important;padding-bottom:0!important}.pjs>*{flex:none}
+.pjh{position:sticky;top:0;z-index:7;background:#161617;margin:0 -20px;padding:16px 20px 10px}.pjh span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pjh button{flex:none;padding:6px 0 6px 14px}
+.pjgh{font-size:13px;color:var(--text-3);margin:8px 2px -6px}
+.pjgs{border-radius:14px;background:var(--fill);overflow:hidden}.pjgs>.pjg+.pjg{border-top:.5px solid var(--hair)}
+.pjg>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:0 14px;cursor:pointer;list-style:none;font-size:16px}
+.pjg>summary::-webkit-details-marker{display:none}.pjg>summary b{font-weight:500;flex:none}
+.pjg>summary span{margin-left:auto;min-width:0;text-align:right;font-size:14px;color:var(--text-3)}.pjg>summary span b{font-weight:500;color:var(--text-2)}
+.pjg>summary::after{content:'';flex:none;width:7px;height:7px;border:solid var(--text-3);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .18s}.pjg[open]>summary::after{transform:rotate(45deg)}
+.pjgb{display:flex;flex-direction:column;gap:12px;padding:4px 14px 16px}.pjgb .fee{margin-bottom:0}.pjgb .inl{margin:0}
+.pjgt>summary{padding:0 2px;font-size:18px}.pjgt>summary b{font-weight:700}.pjgt>.pjgb{padding:0 0 4px}
+.pjbar{position:sticky;bottom:0;z-index:7;background:#161617;margin:4px -20px 0;padding:10px 20px calc(12px + env(safe-area-inset-bottom));border-top:.5px solid var(--hair)}.up .pjbar .msg2{min-height:0}.pjgb>.pjsort{margin-left:0;align-self:flex-start;font-size:13px;padding:6px 14px}.pjbar .msg2:not(:empty){margin-bottom:8px}
+.pjbar .go{width:100%}.pjbar .go.idle{background:var(--fill-2);color:var(--text-3)}
 .pjtr button.on,#hpPj.on{background:rgba(178,178,178,.22);color:#b2b2b2}.pjtr button[data-hp]:disabled{opacity:.8}.hpnote{font-size:13px;line-height:1.6;margin:-4px 0 6px}
 .inl{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}.inl>div{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(236,234,230,.04);border-radius:10px;padding:8px 12px}
 .hvl>.hvtop{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:rgba(217,191,140,.08);border:1px solid rgba(217,191,140,.25);padding:12px 14px}
@@ -508,14 +521,6 @@ button.av{cursor:pointer;padding:0}
 .rl-a button.on{background:var(--pearl);color:var(--ink)}
 #pjLnW{transition:opacity .3s,transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s}#pjLnW.off{opacity:0;transform:translateY(6px);visibility:hidden}
 @media (prefers-reduced-motion:reduce){#pjLnW{transition:none}}
-.pjs{padding-bottom:0!important}
-.pjfoot{position:sticky;bottom:0;z-index:5;margin:0 -20px;padding:8px 20px calc(12px + env(safe-area-inset-bottom));background:#161617;border-top:.5px solid var(--hair);display:flex;flex-direction:column;gap:4px;flex:none}
-.pjfoot .msg2{min-height:0}.pjfoot .msg2:empty{display:none}.up .pjfoot .go:not(.dirty){background:var(--fill-2);color:var(--text)}
-details.pjg{margin:0;border-top:.5px solid var(--hair);flex:none;color:inherit;font-size:15px}
-details.pjg>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0 0;cursor:pointer;font-size:16px;font-weight:600;color:var(--text);list-style:none}
-details.pjg>summary::-webkit-details-marker{display:none}details.pjg>summary::before{content:'›';color:var(--text-3);width:12px;transition:transform .2s}details.pjg[open]>summary::before{transform:rotate(90deg)}
-details.pjg>summary span{margin-left:auto;font-size:13px;font-weight:400;color:var(--text-3);text-align:right}
-.pjgb{display:flex;flex-direction:column;gap:12px;padding-top:12px}
 .hw{max-width:640px}.hwlead{margin:-10px 2px 12px;font-size:13px}
 .hwadd{display:block;width:100%;background:var(--pearl);color:var(--ink);border-radius:12px;padding:13px;font-size:16px;font-weight:600;margin-bottom:14px}
 .hwcards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}.hwcards>div{background:var(--fill);border-radius:16px;padding:14px 16px;min-width:0;display:flex;flex-direction:column}
@@ -525,6 +530,7 @@ details.pjg>summary span{margin-left:auto;font-size:13px;font-weight:400;color:v
 .hwfeed b,.hwfeed span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hwfeed span{font-size:13px;color:var(--text-3)}.hwfeed em{font-style:normal;font-size:12px;color:var(--text-3);flex:none}
 .hwlist{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.hwdone{opacity:.6}
 .hwrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border-radius:14px;background:var(--fill);text-align:left;width:100%;flex:none}.hwrow[hidden]{display:none}
+.hwli{display:flex;gap:6px;align-items:stretch}.hwli>.hwrow{flex:1;min-width:0}.hwok{flex:none;width:68px;border-radius:14px;background:var(--fill-2);font-size:13px;font-weight:600}
 .hwrow .lc{width:44px;border-radius:8px}.hwrow b,.hwrow span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hwrow span{font-size:13px;color:var(--text-3)}
 .hwrow em{font-style:normal;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(232,201,138,.14);color:#e8c98a}.hwrow em.hot{background:rgba(233,161,154,.15);color:#e9a19a}
 .hwnone{padding:18px 2px}.hwd{margin:4px 0 22px}.hwd summary{cursor:pointer;font-size:14px;color:var(--text-2);padding:6px 2px}
@@ -559,7 +565,7 @@ details.pjg>summary span{margin-left:auto;font-size:13px;font-weight:400;color:v
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261227.1700';
+const BUILD = '261227.1830';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1042,6 +1048,8 @@ function hpRow({ p, t }, done) {
   const d = t.ddl, hot = d && !done && d.due && hpLeft(d.due) <= 1;
   return `<button type="button" class="hwrow" data-he="${esc(t.slug)}">${hpCov(t.cover || p.cover)}<div><b>${esc(t.title)}</b><span>${esc(p.title)}${d && !done && d.due ? ' · ' + hpMd(d.due) + ' 截止' : ''}${d && !done && d.note ? ' · ' + esc(d.note) : ''}</span></div><em${hot ? ' class="hot"' : ''}>${done ? '已完成' : !d ? '没派' : d.due ? hpDtxt(d.due) : hpTodo(t) ? hpTodo(t) + ' 条' : '要做'}</em></button>`;
 }
+// 列表里的一行：右边带「做完了 / 撤回」
+const hpItem = (x, done) => `<div class="hwli">${hpRow(x, done)}<button type="button" class="hwok" data-hd="${esc(x.t.slug)}" data-v="${done ? 0 : 1}">${done ? '撤回' : '做完了'}</button></div>`;
 function renderHp() {
   if (!HPD || Date.now() - hpAt > 30e3) hpLoad();
   if (!HPD) return '<div class="msg">读取中…</div>';
@@ -1057,8 +1065,8 @@ function renderHp() {
       ${near ? `<div${hpLeft(near.t.ddl.due) <= 1 ? ' class="hot"' : ''}><i>最近截止</i><b>${hpDtxt(near.t.ddl.due, true)}</b><span>《${esc(near.t.title)}》${hpMd(near.t.ddl.due)}</span></div>` : `<div><i>共享的歌</i><b>${all.length}</b><span>首</span></div>`}</div>
     ${fd.length ? `<div class="sect">最近动态<span></span></div><div class="hwfeed">${fd.map(x => `<div><div><b>${esc(x.title)}</b><span>${esc(x.body)}</span></div><em>${hpWhen(x.ts)}${x.ack ? ' · 已收到' : ''}</em></div>`).join('')}</div>` : ''}
     <div class="sect">现在要做<span>${busy.length ? '点开改日期、备注或取消' : ''}</span></div>
-    ${busy.length ? `<div class="hwlist">${busy.map(x => hpRow(x)).join('')}</div>` : '<div class="dim hwnone">现在没有派给 HanP 的任务</div>'}
-    ${over.length ? `<details class="hwd" data-h="over"${HPOPEN.has('over') ? ' open' : ''}><summary>已完成 ${over.length} 首</summary><div class="hwlist hwdone">${over.map(x => hpRow(x, 1)).join('')}</div></details>` : ''}
+    ${busy.length ? `<div class="hwlist">${busy.map(x => hpItem(x)).join('')}</div>` : '<div class="dim hwnone">现在没有派给 HanP 的任务</div>'}
+    ${over.length ? `<details class="hwd" data-h="over"${HPOPEN.has('over') ? ' open' : ''}><summary>已完成 ${over.length} 首</summary><div class="hwlist hwdone">${over.map(x => hpItem(x, 1)).join('')}</div></details>` : ''}
     <div class="sect">共享给 HanP 的项目<span>${HPD.projects.length} 个</span></div>
     <div class="hwgrid">${HPD.projects.map(p => `<button type="button" data-hpj="${esc(p.slug)}">${hpCov(p.cover)}<b>${esc(p.title)}</b><span>${p.tracks.length} 首</span></button>`).join('') || '<div class="dim">还没有共享</div>'}</div>
     <details class="hwd" data-h="more"${HPOPEN.has('more') ? ' open' : ''}><summary>链接、通知和访问记录</summary>
@@ -1110,6 +1118,10 @@ function bindHp() {
   if (!HPD || HPD.err) return;
   const q = i => root.querySelector(i);
   q('#hwAdd').onclick = hpAdd;
+  root.querySelectorAll('[data-hd]').forEach(b => b.onclick = async () => { const v = +b.dataset.v; b.disabled = true;
+    try { const j = await lib('/hp/ddl', { name: HPN, slug: b.dataset.hd, done: v });
+      toast(v ? '已标记做完' : j.done ? '撤不回：这首已交付或已归档，先把进度调回去' : '已放回「现在要做」'); hpAt = 0; hpLoad(); }
+    catch (e) { b.disabled = false; toast('没改成，检查网络再试'); } });
   root.querySelectorAll('[data-he]').forEach(b => b.onclick = () => hpEdit(b.dataset.he));
   root.querySelectorAll('details[data-h]').forEach(d => { d.ontoggle = () => { HPOPEN[d.open ? 'add' : 'delete'](d.dataset.h); }; });
   root.querySelectorAll('[data-hpj]').forEach(b => b.onclick = () => { const p = HPD.projects.find(x => x.slug === b.dataset.hpj);
@@ -2213,65 +2225,60 @@ function notifLine(n) {
   if (n.mine) out.push(`自己 ${n.mine} 台不算`);
   return out.join('<br>');
 }
-const PJOPEN = new Set();   // 项目页里展开过哪几块（这次打开 Insights 期间记着）
 function openProject(slug) {
   const old = document.getElementById('pj'); if (old) old.remove();
   const p = LIB.projects.find(x => x.slug === slug); if (!p) return;
   const others = [...LIB.projects.filter(x => x.slug !== slug).flatMap(x => x.tracks.map(t => ({ ...t, from: x.title }))), ...LIB.loose.map(x => ({ ...x, from: '' }))];
   const el = document.createElement('div'); el.className = 'up' + (old && !old.classList.contains('out') ? ' noin' : ''); el.id = 'pj';
   const ldSel = ['', 'off', 'min', '-9', '-7'].includes(p.loud || '') ? p.loud || '' : 'num';   // 播放响度：这几个是现成的，其余数字算自定义
-  el.innerHTML = `<div class="up-s pjs"><div class="up-h">项目<button type="button" id="pjX">关闭</button></div>
+  // 项目弹窗分四块：上面是常用的（名字、链接、曲目），下面按「钱 / 客户 / 助理 / 设置」收成一行一项，右边直接看状态，点开才展开；「保存」固定在底部
+  el.innerHTML = `<div class="up-s pjs"><div class="up-h pjh"><span>${esc(p.title)}</span><button type="button" id="pjX">关闭</button></div>
     <div class="pjtop"><button type="button" class="pjcv" id="pjCv" title="换封面">${coverOf(p)}<span>换封面</span></button>
-      <div class="pjf"><label>项目名<input type="text" id="pjT" value="${esc(p.title)}"></label><label>歌手<input type="text" id="pjA" value="${esc(p.artist || '')}" placeholder="多位用逗号分开，例如：阿杰, Uin"></label>
-      <div class="row"><label>类型<select id="pjK">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}"${p.kind === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
-      <label>密码<input type="tel" id="pjP" maxlength="4" value="${esc(p.pass)}" placeholder="不设密码"></label></div>
-      </div></div>
+      <div class="pjf"><label>项目名<input type="text" id="pjT" value="${esc(p.title)}"></label><label>歌手<input type="text" id="pjA" value="${esc(p.artist || '')}" placeholder="多位用逗号分开，例如：阿杰, Uin"></label></div></div>
     <input type="file" id="pjFile" accept="image/*" hidden>
     <div class="pjlink"><code>${esc(p.url.replace('https://', ''))}</code><button type="button" id="pjCopy">复制链接和密码</button><a href="${esc(p.url)}" target="_blank" rel="noopener">打开</a></div>
-    <div class="dim" style="margin:6px 0 2px;line-height:1.7">${notifLine(p.notif)}</div>
-    <div class="sect">曲目<span>${p.tracks.length} 首${p.tracks.filter(t => trackNo(t) !== null).length >= 2 ? '<button type="button" class="pjsort" id="pjSort">按序号排</button>' : ''}</span></div>
+    <details class="pjg pjgt" data-g="tr"${p.tracks.length <= 8 ? ' open' : ''}><summary><b>曲目</b><span>${p.tracks.length} 首</span></summary><div class="pjgb">
     <div class="pjtr">${p.tracks.map((t, i) => `<div><span class="n">${String(i + 1).padStart(2, '0')}</span><span style="position:relative"><button type="button" class="tcv ${t.cover ? 'own' : p.cover ? 'pj' : ''}" data-cv="${i}" title="${t.cover ? '换这首歌的封面（图片或 emoji）' : '给这首歌单独设封面：图片或 emoji（不设就用项目封面）'}" style="${t.cover || p.cover ? `background-image:url('${esc(API + (t.cover || p.cover))}')` : ''}">${t.cover || p.cover ? '' : '＋'}</button>${t.cover ? `<button type="button" class="tcvx" data-cvx="${i}" aria-label="去掉这首歌的封面">×</button>` : ''}</span><span class="t">${esc(t.title)} <i>${t.versions} 版</i>${p.mode === 'approve' ? `<button type="button" class="solo${t.solo ? ' on' : ''}" data-solo="${i}">${t.solo ? '✓ 单曲凭密码可进' : '单曲凭密码可进'}</button>` : ''}</span>
-      <button data-mv="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="上移">↑</button><button data-mv="${i}" data-d="1" ${i < p.tracks.length - 1 ? '' : 'disabled'} aria-label="下移">↓</button><button data-hp="${i}" title="共享给助理 hanp：他的工作台里能看到这首歌（看不到价格和下载）">助理</button><button data-sh="${i}">分享</button><button data-rn="${i}">改名</button><button data-rm="${i}">移出</button></div>`).join('') || '<div class="dim">还没有曲目</div>'}</div>
-    <div class="row"><button type="button" class="ghost" id="pjUp">＋ 上传新曲目</button>${others.length ? `<select id="pjAdd"><option value="">＋ 加入已有的歌</option></select>` : ''}</div>
-    <details class="pjg" data-g="fee"><summary>整张收费<span id="feeSum"></span></summary><div class="pjgb">
-    <div class="fee" id="pjFee"></div>
-    <details class="fpaste" id="pjPaste"><summary>粘贴结算单，自动记账</summary>
+      <button data-sh="${i}">分享</button><button type="button" data-tm="${i}" aria-label="更多操作" aria-expanded="false">⋯</button><div class="tm"><button data-mv="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="上移">↑</button><button data-mv="${i}" data-d="1" ${i < p.tracks.length - 1 ? '' : 'disabled'} aria-label="下移">↓</button><button data-hp="${i}" title="共享给助理 hanp：他的工作台里能看到这首歌（看不到价格和下载）">助理</button><button data-rn="${i}">改名</button><button data-rm="${i}">移出</button></div></div>`).join('') || '<div class="dim">还没有曲目</div>'}</div>
+    <div class="row"><button type="button" class="ghost" id="pjUp">＋ 上传新曲目</button>${others.length ? `<select id="pjAdd"><option value="">＋ 加入已有的歌</option></select>` : ''}</div>${p.tracks.filter(t => trackNo(t) !== null).length >= 2 ? '<button type="button" class="pjsort" id="pjSort">按序号排</button>' : ''}</div></details>
+    <div class="pjgh">钱</div>
+    <div class="pjgs"><details class="pjg" data-g="fee"><summary><b>收费</b><span id="feeSum"></span></summary><div class="pjgb"><div class="fee" id="pjFee"></div><details class="fpaste" id="pjPaste"><summary>粘贴结算单，自动记账</summary>
       <textarea id="fpT" rows="6" placeholder="把单据生成器里「复制文字」的内容粘贴到这里"></textarea>
-      <div id="fpOut"></div></details>
-    </div></details>
-    <details class="pjg" data-g="set"><summary>审听设置<span>方式 · 响度 · emoji 封面</span></summary><div class="pjgb">
-      <label>审听方式<select id="pjM"><option value="once"${p.mode !== 'approve' && p.once !== 0 ? ' selected' : ''}>密码 · 首位设备锁定（默认）：第一个输对密码的放行，之后转申请制</option><option value="pass"${p.mode !== 'approve' && p.once === 0 ? ' selected' : ''}>密码：谁输对都能进</option><option value="approve"${p.mode === 'approve' ? ' selected' : ''}>申请制：客户填 ID，你批准</option></select></label>
-      <div class="row"><label>播放响度<select id="pjL">${[['off', '原始响度'], ['', '-14 LUFS（默认）'], ['-9', '-9 LUFS'], ['-7', '-7 LUFS'], ['num', '自定义'], ['min', '对齐最小声版本']].map(([v, t]) => `<option value="${v}"${v === ldSel ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
-      <label id="pjLnW" class="${ldSel === 'num' ? '' : 'off'}">目标 LUFS<input type="text" id="pjLn" value="${ldSel === 'num' ? esc(p.loud) : ''}" placeholder="-24 到 -5"></label></div>
-    <button type="button" class="ghost" id="pjEm">用苹果 emoji 做封面</button>
-    </div></details>
-    <details class="pjg" data-g="room"><summary>${HOOK[slug] ? '一起听 · 盲听' : '一起听'}<span id="rmSum"></span></summary><div class="pjgb">
-    ${HOOK[slug] ? `<div class="sect">主打盲听<span id="hvSum"></span></div>
-    <div class="row hprow"><button type="button" class="ghost" id="hvCopy">复制盲听链接和密码</button><button type="button" class="ghost" id="hvRe">刷新</button></div>
-    <div class="inl hvl" id="hvList"></div>` : ''}
-    <div class="row hprow"><button type="button" class="ghost" id="rmAlbum">＋ 开专辑试听房（整张，用现有曲目）</button><button type="button" class="ghost" id="rmNew">＋ 单曲房（选 m4a / wav / flac）</button><input type="file" id="rmFile" accept=".wav,.flac,.aif,.aiff,.m4a,.mp3,audio/*" hidden></div>
-    <div class="inl" id="rmList"></div>
-    </div></details>
-    <details class="pjg" data-g="fb"><summary>客户评分 · 收件<span id="rtSum">查询中…</span></summary><div class="pjgb">
-    <div class="inl" id="rtList"></div>
-    <div class="sect">收件<span id="inSum"></span></div>
-    <div class="row hprow"><button type="button" class="ghost" id="inCopy">复制收件链接</button><button type="button" class="ghost" id="inNew" hidden>换一条</button></div>
-    <div class="inl" id="inList"></div>
-    </div></details>
-    <details class="pjg" data-g="hp"><summary>共享给 HanP<span id="hpSum"></span></summary><div class="pjgb">
-    <div class="row hprow"><button type="button" class="ghost" id="hpPj">整个项目：关</button><button type="button" class="ghost" id="hpGo">派任务 → HanP 工作台</button></div>
-    <div class="dim hpnote">打开后 HanP 能看到歌名、进度、试听（带水印），和分到「音频编辑 / 人声制作」的评论；看不到价格、下载、谁在听。也可以只点某首歌旁边的「助理」。</div>
-    </div></details>
-    <details class="pjg" data-g="del"><summary>${p.archived ? '取消归档' : '归档'} · 删除</summary><div class="pjgb"><div class="row"><button type="button" class="ghost" id="pjArch">${p.archived ? '取消归档' : '归档'}</button><button type="button" class="ghost danger" id="pjDel">删除项目</button></div></div></details>
-    <div class="pjfoot"><div class="msg2" id="pjMsg"></div><button type="button" class="go" id="pjSave">保存</button></div></div>`;
+      <div id="fpOut"></div></details></div></details></div>
+    <div class="pjgh">客户</div>
+    <div class="pjgs"><details class="pjg" data-g="nt"><summary><b>新版本通知</b><span id="ntSum">${p.notif && p.notif.subs.length ? '已开 ' + p.notif.subs.length + ' 台' : '还没有人开'}</span></summary><div class="pjgb"><div class="dim" style="line-height:1.7">${notifLine(p.notif)}</div></div></details>
+    <details class="pjg" data-g="in"><summary><b>收件</b><span id="inSum"></span></summary><div class="pjgb"><div class="row hprow"><button type="button" class="ghost" id="inCopy">复制收件链接</button><button type="button" class="ghost" id="inNew" hidden>换一条</button></div>
+    <div class="inl" id="inList"></div></div></details>
+    <details class="pjg" data-g="rm"><summary><b>一起听</b><span id="rmSum"></span></summary><div class="pjgb"><div class="row hprow"><button type="button" class="ghost" id="rmAlbum">＋ 开专辑试听房（整张，用现有曲目）</button><button type="button" class="ghost" id="rmNew">＋ 单曲房（选 m4a / wav / flac）</button><input type="file" id="rmFile" accept=".wav,.flac,.aif,.aiff,.m4a,.mp3,audio/*" hidden></div>
+    <div class="inl" id="rmList"></div></div></details>
+    ${HOOK[slug] ? `<details class="pjg" data-g="hv"><summary><b>主打盲听</b><span id="hvSum"></span></summary><div class="pjgb"><div class="row hprow"><button type="button" class="ghost" id="hvCopy">复制盲听链接和密码</button><button type="button" class="ghost" id="hvRe">刷新</button></div>
+    <div class="inl hvl" id="hvList"></div></div></details>` : ''}
+    <details class="pjg" data-g="rt"><summary><b>评分</b><span id="rtSum">查询中…</span></summary><div class="pjgb"><div class="inl" id="rtList"></div></div></details></div>
+    <div class="pjgh">助理</div>
+    <div class="pjgs"><details class="pjg" data-g="hp"><summary><b>共享给 hanp</b><span id="hpSum">查询中…</span></summary><div class="pjgb"><div class="row hprow"><button type="button" class="ghost" id="hpPj">整个项目：关</button><button type="button" class="ghost" id="hpGo">派任务、看进度 →</button></div>
+    <div class="dim hpnote">打开后 hanp 能看到歌名、进度、试听（带水印），和你分到「音频编辑 / 人声制作」的评论；看不到价格、下载、谁在听。也可以只点某首歌旁边的「助理」。</div></div></details></div>
+    <div class="pjgh">设置</div>
+    <div class="pjgs"><details class="pjg" data-g="set"><summary><b>审听和密码</b><span id="setSum"></span></summary><div class="pjgb"><label>审听方式<select id="pjM"><option value="once"${p.mode !== 'approve' && p.once !== 0 ? ' selected' : ''}>密码 · 首位设备锁定（默认）：第一个输对密码的放行，之后转申请制</option><option value="pass"${p.mode !== 'approve' && p.once === 0 ? ' selected' : ''}>密码：谁输对都能进</option><option value="approve"${p.mode === 'approve' ? ' selected' : ''}>申请制：客户填 ID，你批准</option></select></label><div class="row"><label>密码<input type="tel" id="pjP" maxlength="4" value="${esc(p.pass)}" placeholder="不设密码"></label><label>类型<select id="pjK">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}"${p.kind === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div><div class="row"><label>播放响度<select id="pjL">${[['off', '原始响度'], ['', '-14 LUFS（默认）'], ['-9', '-9 LUFS'], ['-7', '-7 LUFS'], ['num', '自定义'], ['min', '对齐最小声版本']].map(([v, t]) => `<option value="${v}"${v === ldSel ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label id="pjLnW" class="${ldSel === 'num' ? '' : 'off'}">目标 LUFS<input type="text" id="pjLn" value="${ldSel === 'num' ? esc(p.loud) : ''}" placeholder="-24 到 -5"></label></div></div></details>
+    <details class="pjg" data-g="cv"><summary><b>封面、归档、删除</b><span id="cvSum">${p.archived ? '已归档' : ''}</span></summary><div class="pjgb"><button type="button" class="ghost" id="pjEm">用苹果 emoji 做封面</button><div class="row"><button type="button" class="ghost" id="pjArch">${p.archived ? '取消归档' : '归档'}</button><button type="button" class="ghost danger" id="pjDel">删除项目</button></div></div></details></div>
+    <div class="pjbar"><div class="msg2" id="pjMsg"></div><button type="button" class="go" id="pjSave">保存</button></div></div>`;
   document.body.appendChild(el);
-  el.querySelectorAll('details.pjg').forEach(d => { d.open = PJOPEN.has(d.dataset.g); d.ontoggle = () => { PJOPEN[d.open ? 'add' : 'delete'](d.dataset.g); }; });
-  // 保存按钮固定在底部：有没存的改动就写在按钮上
-  const FIELDS = ['pjT', 'pjA', 'pjK', 'pjP', 'pjM', 'pjL', 'pjLn'], snap = () => FIELDS.map(i => document.getElementById(i).value).join('\u0001'), first = snap();
-  const dirty = () => { const d = snap() !== first, b = document.getElementById('pjSave'); b.textContent = d ? '保存 · 有改动没存' : '保存'; b.classList.toggle('dirty', d); };
-  el.addEventListener('input', dirty); el.addEventListener('change', dirty);
   const $p = id => document.getElementById(id), msg = (t, e) => { $p('pjMsg').textContent = t; $p('pjMsg').className = 'msg2' + (e ? ' err' : ''); };
-  const close = () => { upShut(el); if (feeDirty) render(); };   // 收费改过：Library 卡片上的「已收」跟着刷新
+  // 「保存」管的几个格子：和打开时比，有没有改过
+  const PJF = ['pjT', 'pjA', 'pjK', 'pjP', 'pjM', 'pjL', 'pjLn'], pjVals = () => PJF.map(k => $p(k).value), pj0 = pjVals().join('\n');
+  const pjMark = () => { if (!$p('pjSave') || !el.isConnected) return; const d = pjVals().join('\n') !== pj0; el._keep = d ? pjVals() : null;
+    $p('pjSave').classList.toggle('idle', !d); $p('pjSave').textContent = d ? '保存改动' : '保存';
+    $p('setSum').textContent = [{ approve: '申请制', pass: '密码都能进', once: '首位锁定' }[$p('pjM').value], $p('pjP').value ? '密码 ' + $p('pjP').value : '没设密码'].join(' · '); };
+  // 改曲目、换封面会整个重画弹窗：展开的项、滚动位置、还没保存的字都接着用
+  if (old && !old.classList.contains('out') && old.dataset.slug === slug) {
+    old._st.forEach((v, k) => { const d = el.querySelector(`.pjg[data-g="${k}"]`); if (d) d.open = v; });
+    if (old._keep) PJF.forEach((k, i) => { $p(k).value = old._keep[i]; });
+    if ($p('pjL').value === 'num') $p('pjLnW').classList.remove('off');
+    el.firstElementChild.scrollTop = old._top || 0; }
+  el.dataset.slug = slug; el._st = new Map(); el.querySelectorAll('.pjg').forEach(d => { el._st.set(d.dataset.g, d.open); d.addEventListener('toggle', () => el._st.set(d.dataset.g, d.open)); });
+  el._top = el.firstElementChild.scrollTop; el.firstElementChild.addEventListener('scroll', () => { el._top = el.firstElementChild.scrollTop; }, { passive: true });
+  ['input', 'change'].forEach(k => el.addEventListener(k, pjMark)); el.addEventListener('click', () => setTimeout(pjMark)); pjMark();
+  el.querySelectorAll('[data-tm]').forEach(b => b.onclick = () => { const on = b.closest('.pjtr > div').classList.toggle('op'); b.setAttribute('aria-expanded', on); });
+  const close = ok => { pjMark(); if (ok !== true && el._keep && !confirm('有改动还没保存，直接关掉吗？')) return; upShut(el); if (feeDirty) render(); };   // 收费改过：Library 卡片上的「已收」跟着刷新
   artistSuggest(document.getElementById('pjA'));
   // 其他项目的歌有几百首，选项等弹窗滑上来之后再填，不拖慢打开；提前点到下拉就当场填
   const addS = $p('pjAdd'); if (addS) { const fill = () => { if (addS.options.length < 2) addS.insertAdjacentHTML('beforeend', others.map(o => `<option value="${esc(o.slug)}">《${esc(o.title)}》${o.from ? ' · 来自 ' + esc(o.from) : ''}</option>`).join('')); };
@@ -2376,17 +2383,17 @@ function openProject(slug) {
   api('/work').then(j => { if (!j || !j.ok || !el.isConnected) return; WK = j.rows || []; feeDraw();
     if (F.nt && (!F.snap || F.snap[1] !== wkAmt())) feeSave(); }).catch(() => {});
   // 共享给助理 hanp：整个项目，或单首歌。HP 是 /hp/admin 的结果（钥匙 + 已共享的项目码 / 歌码）
-  const hpP = api('/hp/admin').catch(() => null);
+  const HPN = 'hanp', hpP = api('/hp/admin').catch(() => null);
   const hpPaint = h => { const on = new Set(((h && h.shares) || []).filter(x => x.name === HPN).map(x => x.project)), all = on.has(slug);
+    if (!$p('hpSum')) return; { const n = p.tracks.filter(t => on.has(t.slug)).length; $p('hpSum').textContent = !h ? '查询失败' : all ? '整个项目' : n ? n + ' 首' : '没共享'; }
     $p('hpPj').textContent = '整个项目：' + (all ? '开' : '关'); $p('hpPj').classList.toggle('on', all);
-    const k = p.tracks.filter(t => on.has(t.slug)).length; $p('hpSum').textContent = all ? '整个项目' : k ? k + ' 首' : '没有';
     el.querySelectorAll('[data-hp]').forEach(b => { const v = all || on.has(p.tracks[+b.dataset.hp].slug); b.classList.toggle('on', v); b.disabled = all; b.textContent = v ? '助理 ✓' : '助理'; }); };
   hpP.then(hpPaint);
-  const hpSet = async (id, on) => { try { await lib('/hp/share', { name: HPN, project: id, on: on ? 1 : 0 }); const h = await hpP; if (h) { h.shares = h.shares.filter(x => !(x.name === HPN && x.project === id)); if (on) h.shares.push({ name: HPN, project: id }); } hpPaint(h); toast(on ? '已共享给 HanP' : '已取消共享'); }
+  const hpSet = async (id, on) => { try { await lib('/hp/share', { name: HPN, project: id, on: on ? 1 : 0 }); const h = await hpP; if (h) { h.shares = h.shares.filter(x => !(x.name === HPN && x.project === id)); if (on) h.shares.push({ name: HPN, project: id }); } hpPaint(h); toast(on ? '已共享给 ' + HPN : '已取消共享'); }
     catch (e) { msg('没改成，检查网络再试', true); } };
   $p('hpPj').onclick = async () => { const h = await hpP; hpSet(slug, !(h && h.shares.some(x => x.name === HPN && x.project === slug))); };
   el.querySelectorAll('[data-hp]').forEach(b => b.onclick = async () => { const t = p.tracks[+b.dataset.hp], h = await hpP; hpSet(t.slug, !(h && h.shares.some(x => x.name === HPN && x.project === t.slug))); });
-  $p('hpGo').onclick = () => { close(); goTab('hp'); HPD = null; render(); scrollTo(0, 0); };
+  $p('hpGo').onclick = () => { close(); if (el.classList.contains('out') || !el.isConnected) { hpAt = 0; goTab('hp'); render(); window.scrollTo(0, 0); } };
   // 曲目单独分享：复制这首歌自己的链接和密码（打开项目时先把歌曲清单取好，点的时候直接复制）
   const songsP = api('/radm/list').catch(() => null);
   el.querySelectorAll('[data-sh]').forEach(b => b.onclick = async () => {
@@ -2563,15 +2570,15 @@ function openProject(slug) {
     if (!/^(\d{4})?$/.test($p('pjP').value)) return msg('密码要 4 位数字，或者留空不设密码', true);
     try { const pw = $p('pjP').value, sec = pw !== p.pass ? await sealPass(pw) : {};
       const j = await lib('/lib/save', { slug, title: $p('pjT').value.trim(), artist: $p('pjA').value.replace(/[\s,，、]+$/, '').trim(), kind: $p('pjK').value, mode: $p('pjM').value, loud, ...sec }); if (loud !== (p.loud || '')) try { const bc = new BroadcastChannel('cu-proj-loud'); bc.postMessage({ slug, loud }); setTimeout(() => bc.close(), 500); } catch (e) {}
-      msg(j.synced ? '已保存，歌手已同步到 ' + j.synced + ' 首歌' : '已保存'); await libReload(slug); }
+      el._keep = null; await libReload(slug); toast(j.synced ? '已保存，歌手已同步到 ' + j.synced + ' 首歌' : '已保存'); }
     catch (e) { msg('没保存上，检查网络再试', true); }
   };
   $p('pjArch').onclick = async () => {
-    try { await lib('/lib/archive', { slug, on: !p.archived }); close(); await libReload(); } catch (e) { msg('没成功，检查网络再试', true); }
+    try { await lib('/lib/archive', { slug, on: !p.archived }); close(true); await libReload(); } catch (e) { msg('没成功，检查网络再试', true); }
   };
   $p('pjDel').onclick = async () => {
     if (prompt('删除项目《' + p.title + '》？里面的歌和审听链接都还在，只是不再属于这个项目。\n确认请输入项目名：') !== p.title) return;
-    try { await lib('/lib/drop', { slug }); close(); await libReload(); } catch (e) { msg('没删掉，检查网络再试', true); }
+    try { await lib('/lib/drop', { slug }); close(true); await libReload(); } catch (e) { msg('没删掉，检查网络再试', true); }
   };
 }
 // ───── 用苹果 emoji 做封面 ─────
