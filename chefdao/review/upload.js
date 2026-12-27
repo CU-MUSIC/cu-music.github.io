@@ -152,9 +152,10 @@ async function cuUpload(o) {
   let ver = (String(o.ver || '').trim().toUpperCase().replace(/^(\d)/, 'V$1')) || prep.next;
   // 和已有版本同号、但阶段不同（Mix V1 撞上 Edit V1）：不覆盖，顺延成下一个空号
   // 文件名里的 _V10_ 是这个阶段的第 10 个，不是页面里的 V10：新版本一律接在最后（下一个空号），不按文件名编号填空位，也不覆盖。
-  // 只有歌曲页里你确认过「覆盖」（overwrite）或助理重交自己的待确认版本才用指定的号。
+  // 只有你在上传时选了「覆盖」（overwrite）才用指定的号；助理一律接在最后，不能覆盖旧版本（2026-12-27）。
   // 2026-11-21：看板上传 Mix V10 填进了删掉的旧空号 V10，排在混音 4 和混音 6 中间，后面版本的编号全错开一位
-  if (!/^REF[23]?$/.test(ver) && !o.overwrite && !String(o.key || '').startsWith('hp_')) ver = prep.next;
+  const asst = String(o.key || '').startsWith('hp_');
+  if (asst || (!/^REF[23]?$/.test(ver) && !o.overwrite)) ver = prep.next;
   if (!/^(V\d{1,3}|REF[23]?)$/.test(ver)) throw new Error('版本要写成 V1、V2 这样');
   const fname = ver.toLowerCase() + '-' + [...crypto.getRandomValues(new Uint8Array(8))].map(b => 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 55]).join('') + '.bin';
   step(nParts > 1 ? '上传（' + Math.round(blob.length / 1048576) + 'MB，分 ' + nParts + ' 块）…' : '上传…'); bar(.7);
@@ -181,6 +182,29 @@ async function cuUpload(o) {
   bar(1);
   return { slug: prep.slug, title: prep.title, pass: prep.pass, ver, url: res.url, next: prep.next, at: res.at || 0, project: res.project || '' };
 }
-window.cuUpload = cuUpload; window.cuNameInfo = cuNameInfo; window.cuStage = cuStage;
+// 你自己给已有的歌传文件时先问一句：添加新版本，还是覆盖某一版。→ 'add' | 'over' | ''（取消）。默认按钮是添加
+function cuAskVer({ title, file, cur, next }) {
+  return new Promise(ok => {
+    const el = document.createElement('div'); el.className = 'cuav'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<style>.cuav{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.6);font:16px/1.5 -apple-system,"PingFang SC",sans-serif;color:#ebe9e5}'
+      + '.cuav>div{box-sizing:border-box;width:min(360px,100%);padding:22px 20px 14px;border-radius:20px;background:#1c1c1e;box-shadow:0 20px 60px rgba(0,0,0,.5)}.cuav b{display:block;font-size:18px;font-weight:600;overflow-wrap:anywhere}'
+      + '.cuav p{margin:6px 0 16px;font-size:14px;color:#a5a29d;overflow-wrap:anywhere}.cuav button{display:block;box-sizing:border-box;width:100%;min-height:46px;margin:0 0 8px;padding:10px 14px;border:0;border-radius:13px;background:#2c2c2e;color:#ebe9e5;font:inherit;cursor:pointer}'
+      + '.cuav button.p{background:#ebe9e5;color:#121213;font-weight:600}.cuav button.c{background:none;color:#a5a29d;margin:0}.cuav button:focus-visible{outline:2px solid #fff;outline-offset:2px}</style>'
+      + '<div><b></b><p></p><button type="button" class="p" data-a="add"></button><button type="button" data-a="over"></button><button type="button" class="c" data-a="">取消</button></div>';
+    el.querySelector('b').textContent = '《' + title + '》已经有版本了';
+    el.querySelector('p').textContent = file + '。选覆盖的话，「' + cur + '」原来的音频会被换掉。';
+    el.querySelector('[data-a=add]').textContent = '添加新版本' + (next ? '（' + next + '）' : ''); el.querySelector('[data-a=over]').textContent = '覆盖「' + cur + '」';
+    const end = v => { removeEventListener('keydown', key, true); el.remove(); ok(v); }, key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(''); } };
+    el.onclick = e => { const b = e.target.closest('button'); if (b) end(b.dataset.a); else if (e.target === el) end(''); };
+    addEventListener('keydown', key, true); document.body.appendChild(el); el.querySelector('.p').focus();
+  });
+}
+// 默认问覆盖哪一版：同一阶段（编辑 / 混音 / 母带）里最新的那版；看不出阶段、或这个阶段还没有，就问最新的一版。助理还没确认的版本和 REF 不算
+function cuLastVer(vers, file) {
+  const st = cuStage(file), L = (vers || []).map(v => typeof v === 'string' ? { ver: v } : v).filter(v => /^V\d+$/.test(v.ver) && !v.pend).sort((a, b) => a.ver.slice(1) - b.ver.slice(1));
+  const own = v => v.stage && v.stage !== 'none' ? v.stage : cuStage(v.file);
+  return L.filter(v => st && own(v) === st).pop() || L.pop() || null;   // 这个阶段还没有版本，就按最新一版问
+}
+window.cuAskVer = cuAskVer; window.cuLastVer = cuLastVer; window.cuUpload = cuUpload; window.cuNameInfo = cuNameInfo; window.cuStage = cuStage;
 window.cuEnc = { toM4A, aacOk, wavRate, loadLib };   // 参考库（reflib.js）复用同一套转码
 })();
