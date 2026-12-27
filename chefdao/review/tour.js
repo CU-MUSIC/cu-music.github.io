@@ -2,7 +2,7 @@
   var EP = !!window.CU_TOUR_EP;   // 专辑 / 项目页（ep/）另一套步骤，单独记“看过”
   var LS_DONE = EP ? 'review:tour:ep' : 'review:tour', LS_KEY = 'insights:key', MAX_WAIT = 60000;
   var STEPS = [
-    ['#play', '播放', '点这里开始听'],
+    ['#play', '点播放键', '点一下圆形按钮，歌就开始放'],
     ['#wave', '波形', '点或左右拖动，跳到任意位置'],
     ['#txt', '写评论', '听到想改的地方直接写，时间点自动记上'],
     ['#stamp', '时间点', '点时间可以改成一段'],
@@ -15,23 +15,41 @@
   ];
   var CSS =
     'html.cut-on .fstip,html.cut-on #clipTip{display:none!important}' +
-    '.cut-root{position:fixed;inset:0;z-index:99990;overflow:hidden;opacity:0;transition:opacity .28s ease;touch-action:none;overscroll-behavior:none;pointer-events:auto;-webkit-user-select:none;user-select:none}' +
+    '.cut-root{position:fixed;inset:0;z-index:99990;overflow:hidden;opacity:0;transition:opacity .32s cubic-bezier(.32,.72,0,1);overscroll-behavior:none;pointer-events:none;-webkit-user-select:none;user-select:none}' +
     '.cut-root.cut-in{opacity:1}' +
-    '.cut-spot{position:fixed;box-sizing:border-box;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.32);pointer-events:none;transition:top .28s ease,left .28s ease,width .28s ease,height .28s ease,border-radius .28s ease}' +
-    '.cut-card{position:fixed;box-sizing:border-box;width:min(320px,calc(100vw - 24px));padding:18px 18px 14px;border-radius:16px;background:#161617;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 36px rgba(0,0,0,.65);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;transition:top .28s ease,left .28s ease}' +
+    '.cut-root.cut-out{opacity:0}' +
+    '.cut-spot{position:fixed;box-sizing:border-box;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.32);pointer-events:none;transition:top .44s cubic-bezier(.22,1,.36,1),left .44s cubic-bezier(.22,1,.36,1),width .44s cubic-bezier(.22,1,.36,1),height .44s cubic-bezier(.22,1,.36,1),border-radius .44s cubic-bezier(.22,1,.36,1)}' +
+    '.cut-cue{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;pointer-events:none}' +
+    '.cut-cue::before,.cut-cue::after{content:"";position:absolute;border-radius:50%;pointer-events:none;opacity:0}' +
+    '.cut-cue::before{inset:0;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.42),0 0 0 1px rgba(0,0,0,.18);transform:scale(1.2);animation:cut-press 1.85s cubic-bezier(.22,1,.36,1) infinite}' +
+    '.cut-cue::after{inset:-2px;border:1.5px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,0,0,.18);transform:scale(.55);animation:cut-ring 1.85s cubic-bezier(.22,1,.36,1) infinite}' +
+    '@keyframes cut-press{0%{opacity:0;transform:scale(1.22)}12%{opacity:.92;transform:scale(1)}24%{opacity:1;transform:scale(.8)}36%{opacity:.92;transform:scale(1)}58%{opacity:0;transform:scale(1.06)}100%{opacity:0;transform:scale(1.22)}}' +
+    '@keyframes cut-ring{0%,20%{opacity:0;transform:scale(.55)}24%{opacity:.9;transform:scale(.75)}68%,100%{opacity:0;transform:scale(2.15)}}' +
+    '.cut-spot.is-wave .cut-cue::before{animation:cut-swipe 2.4s cubic-bezier(.32,.72,0,1) infinite}' +
+    '.cut-spot.is-wave .cut-cue::after{inset:auto;left:50%;top:50%;width:calc(var(--cut-sx,48px) * 2 + 24px);height:2px;margin:-1px 0 0 calc(var(--cut-sx,48px) * -1 - 12px);border:0;border-radius:1px;background:rgba(255,255,255,.32);box-shadow:0 0 0 1px rgba(0,0,0,.16);transform:none;animation:cut-rail 2.4s ease infinite}' +
+    '@keyframes cut-swipe{0%{opacity:0;transform:translateX(calc(var(--cut-sx,48px) * -1)) scale(1.16)}10%{opacity:.95;transform:translateX(calc(var(--cut-sx,48px) * -1)) scale(.86)}42%{opacity:.95;transform:translateX(var(--cut-sx,48px)) scale(.86)}50%{opacity:.95;transform:translateX(var(--cut-sx,48px)) scale(.86)}80%{opacity:.95;transform:translateX(calc(var(--cut-sx,48px) * -1)) scale(.86)}90%{opacity:0;transform:translateX(calc(var(--cut-sx,48px) * -1)) scale(1.1)}100%{opacity:0;transform:translateX(calc(var(--cut-sx,48px) * -1)) scale(1.16)}}' +
+    '@keyframes cut-rail{0%,100%{opacity:0}10%,82%{opacity:1}92%{opacity:0}}' +
+    '.cut-bl{position:fixed;pointer-events:auto;touch-action:none}' +
+    '.cut-card{pointer-events:auto;position:fixed;box-sizing:border-box;width:min(320px,calc(100vw - 24px));padding:18px 18px 14px;border-radius:16px;background:#161617;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 36px rgba(0,0,0,.65);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;opacity:0;transform:translateY(12px) scale(.96);transition:top .44s cubic-bezier(.22,1,.36,1),left .44s cubic-bezier(.22,1,.36,1),opacity .32s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1)}' +
+    '.cut-root.cut-in .cut-card{opacity:1;transform:translateY(0) scale(1)}' +
+    '.cut-root.cut-out .cut-card{opacity:0;transform:translateY(8px) scale(.97);transition:top .44s cubic-bezier(.22,1,.36,1),left .44s cubic-bezier(.22,1,.36,1),opacity .22s ease,transform .26s cubic-bezier(.32,.72,0,1)}' +
     '.cut-nt .cut-spot,.cut-nt .cut-card{transition:none!important}' +
     '.cut-t{margin:0 0 6px;font-size:17px;font-weight:600;line-height:1.35;color:#fff}' +
     '.cut-d{margin:0 0 16px;font-size:16px;font-weight:400;line-height:1.7;color:rgba(255,255,255,.84)}' +
+    '.cut-t,.cut-d{opacity:1;transform:translateY(0);transition:opacity .26s cubic-bezier(.22,1,.36,1),transform .26s cubic-bezier(.22,1,.36,1)}' +
+    '.cut-card.cut-out-step .cut-t,.cut-card.cut-out-step .cut-d{opacity:0;transform:translateY(-4px);transition:opacity .11s ease-in,transform .11s ease-in}' +
+    '.cut-card.cut-pre-step .cut-t,.cut-card.cut-pre-step .cut-d{opacity:0;transform:translateY(6px);transition:none}' +
     '.cut-f{display:flex;align-items:center;gap:6px}' +
-    '.cut-dots{display:flex;align-items:center;gap:6px;margin-right:auto}' +
-    '.cut-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28);transition:width .28s ease,background .28s ease,border-radius .28s ease}' +
-    '.cut-dot.on{width:16px;border-radius:3px;background:#fff}' +
-    '.cut-b{min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:10px;font:500 15px/1 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}' +
+    '.cut-dots{display:flex;align-items:center;gap:6px;margin-right:auto;pointer-events:none}' +
+    '.cut-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28);transition:width .38s cubic-bezier(.22,1,.36,1),background .3s ease,border-radius .38s cubic-bezier(.22,1,.36,1)}' +
+    '.cut-dot.on{width:18px;border-radius:3px;background:#fff}' +
+    '.cut-b{min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:10px;font:500 15px/1 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transform:scale(1);transition:transform .18s cubic-bezier(.22,1,.36,1),opacity .18s ease,color .18s ease}' +
+    '.cut-b:active{transform:scale(.95)}' +
     '.cut-skip{background:transparent;color:rgba(255,255,255,.64);padding:0 10px}' +
     '.cut-skip:active{color:#fff}' +
     '.cut-next{background:#fff;color:#0e0e0f;font-weight:600;padding:0 18px}' +
-    '.cut-next:active{opacity:.82}' +
-    '@media(prefers-reduced-motion:reduce){.cut-root,.cut-spot,.cut-card,.cut-dot{transition:none!important}}';
+    '.cut-next:active{opacity:.86}' +
+    '@media(prefers-reduced-motion:reduce){.cut-root,.cut-spot,.cut-card,.cut-t,.cut-d,.cut-dot,.cut-b{transition:none!important}.cut-card{transform:none!important}.cut-b:active{transform:none}.cut-cue::before{animation:none;opacity:.85;transform:scale(.9)}.cut-cue::after{animation:none;opacity:.65;transform:scale(1.35)}.cut-spot.is-wave .cut-cue::before{animation:none;opacity:.9;transform:none}.cut-spot.is-wave .cut-cue::after{animation:none;opacity:.5;transform:none}}';
   function getLS(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
   function setLS(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
   function mk(tag, cls, txt) {
@@ -74,6 +92,7 @@
     }
     if (!steps.length) return;
     var style = mk('style', '', CSS), root = mk('div', 'cut-root cut-nt'), spot = mk('div', 'cut-spot');
+    spot.appendChild(mk('span', 'cut-cue'));
     var card = mk('div', 'cut-card'), title = mk('h3', 'cut-t'), desc = mk('p', 'cut-d');
     var foot = mk('div', 'cut-f'), dotsWrap = mk('div', 'cut-dots'), dots = [];
     var btnSkip = mk('button', 'cut-b cut-skip', '跳过'), btnNext = mk('button', 'cut-b cut-next', '下一步');
@@ -81,11 +100,12 @@
     for (var j = 0; j < steps.length; j++) { var dot = mk('span', 'cut-dot'); dotsWrap.appendChild(dot); dots.push(dot); }
     foot.append(dotsWrap, btnSkip, btnNext);
     card.append(title, desc, foot);
-    root.append(spot, card);
+    var bl = [mk('div', 'cut-bl'), mk('div', 'cut-bl'), mk('div', 'cut-bl'), mk('div', 'cut-bl')];
+    root.append(bl[0], bl[1], bl[2], bl[3], spot, card);
     document.head.appendChild(style);
     document.body.appendChild(root);
     document.documentElement.classList.add('cut-on');
-    var idx = 0, closed = false, settling = false, pRaf = 0, stRaf = 0, stT = 0, stMax = 0, stOff = null, endT = 0;
+    var idx = 0, closed = false, settling = false, pRaf = 0, stRaf = 0, stT = 0, stMax = 0, stOff = null, endT = 0, swapT = 0;
     function clearSettle() {
       if (stOff) { stOff(); stOff = null; }
       clearTimeout(stT); clearTimeout(stMax); cancelAnimationFrame(stRaf);
@@ -100,7 +120,15 @@
       var br = /%$/.test(brStr) ? Math.min(sw, sh) * parseFloat(brStr) / 100 : (parseFloat(brStr) || 0) + pad;
       br = Math.max(8, Math.min(br, Math.min(sw, sh) / 2));
       if (instant) root.classList.add('cut-nt');
-      spot.style.cssText = 'left:' + sx + 'px;top:' + sy + 'px;width:' + sw + 'px;height:' + sh + 'px;border-radius:' + br + 'px';
+      var swipe = Math.round(Math.max(18, Math.min(72, (sw - 48) / 2)));
+      spot.classList.toggle('is-wave', el.id === 'wave');
+      spot.style.cssText = 'left:' + sx + 'px;top:' + sy + 'px;width:' + sw + 'px;height:' + sh + 'px;border-radius:' + br + 'px;--cut-sx:' + swipe + 'px';
+      // 上、下、左、右四块，中间留出控件本身
+      var t = Math.max(0, sy), b = Math.max(t, sy + sh), l = Math.max(0, sx), rr = Math.max(l, sx + sw);
+      bl[0].style.cssText = 'left:0;right:0;top:0;height:' + t + 'px';
+      bl[1].style.cssText = 'left:0;right:0;top:' + b + 'px;bottom:0';
+      bl[2].style.cssText = 'left:0;width:' + l + 'px;top:' + t + 'px;height:' + (b - t) + 'px';
+      bl[3].style.cssText = 'left:' + rr + 'px;right:0;top:' + t + 'px;height:' + (b - t) + 'px';
       var cw = card.offsetWidth || Math.min(320, vw - m * 2), ch = card.offsetHeight || 160;
       var below = vh - (sy + sh), above = sy, top;
       if (below >= ch + gap + m) top = sy + sh + gap;
@@ -127,10 +155,30 @@
       while (i < steps.length && !vis(steps[i].el)) i++;
       if (i >= steps.length) { close(); return; }
       idx = i;
-      title.textContent = steps[idx].t;
-      desc.textContent = steps[idx].d;
-      btnNext.textContent = idx === steps.length - 1 ? (EP ? '知道了' : '开始听') : '下一步';
+      hook();
+      clearTimeout(swapT); swapT = 0;
       for (var k = 0; k < dots.length; k++) dots[k].classList.toggle('on', k === idx);
+      var applyText = function () {
+        title.textContent = steps[idx].t;
+        desc.textContent = steps[idx].d;
+        btnNext.textContent = idx === steps.length - 1 ? (EP ? '知道了' : '开始听') : '下一步';
+      };
+      if (first || rm) {
+        card.classList.remove('cut-out-step', 'cut-pre-step');
+        applyText();
+      } else {
+        card.classList.remove('cut-pre-step');
+        card.classList.add('cut-out-step');
+        swapT = setTimeout(function () {
+          swapT = 0;
+          if (closed || idx !== i) return;
+          applyText();
+          card.classList.remove('cut-out-step');
+          card.classList.add('cut-pre-step');
+          void card.offsetWidth;
+          card.classList.remove('cut-pre-step');
+        }, 110);
+      }
       settling = true;
       steps[idx].el.scrollIntoView({ block: 'center', behavior: rm ? 'auto' : 'smooth' });
       waitScroll(function () {
@@ -140,8 +188,22 @@
       });
     }
     function sched() { if (settling || pRaf) return; pRaf = requestAnimationFrame(function () { pRaf = 0; place(true); }); }
-    function block(e) { e.preventDefault(); }
+    function inTarget(n) { var el = steps[idx] && steps[idx].el; return !!(el && el.contains(n)); }
+    function block(e) { if (!inTarget(e.target) && !card.contains(e.target)) e.preventDefault(); }
     function onClick(e) { if (!card.contains(e.target)) { e.preventDefault(); e.stopPropagation(); } }
+    var unhook = null;
+    function hook() {   // 用户真的上手了当前控件：拖完波形、点完按钮就进下一步
+      if (unhook) unhook();
+      var el = steps[idx].el, at = idx, timer = 0;
+      var evs = el.id === 'wave' ? ['pointerup', 'touchend'] : el.id === 'txt' ? ['focus'] : ['click'];
+      function used() {
+        clearTimeout(timer);
+        if (el.id === 'txt' || el.matches('a.tr') || el.id === 'pa' || el.matches('.art')) { close(); return; }   // 开始打字、进了别的画面：引导结束
+        timer = setTimeout(function () { if (!closed && idx === at) show(at + 1, false); }, el.id === 'wave' ? 900 : 350);
+      }
+      evs.forEach(function (n) { el.addEventListener(n, used); });
+      unhook = function () { clearTimeout(timer); evs.forEach(function (n) { el.removeEventListener(n, used); }); unhook = null; };
+    }
     function onKey(e) {
       if (e.key === 'Escape') { e.preventDefault(); close(); return; }
       if (LOCK_KEYS[e.key]) e.preventDefault();
@@ -149,8 +211,9 @@
     function close() {
       if (closed) return;
       closed = true;
+      if (unhook) unhook();
       setLS(LS_DONE, '1');
-      clearSettle(); cancelAnimationFrame(pRaf);
+      clearSettle(); clearTimeout(swapT); cancelAnimationFrame(pRaf);
       removeEventListener('resize', sched);
       removeEventListener('scroll', sched, true);
       removeEventListener('wheel', block, true);
@@ -159,11 +222,12 @@
       root.removeEventListener('click', onClick, true);
       root.style.pointerEvents = 'none';
       root.classList.remove('cut-in');
+      root.classList.add('cut-out');
       endT = setTimeout(function () {
         clearTimeout(endT);
         document.documentElement.classList.remove('cut-on');
         root.remove(); style.remove();
-      }, rm ? 0 : 280);
+      }, rm ? 0 : 340);
     }
     addEventListener('resize', sched);
     addEventListener('scroll', sched, { capture: true, passive: true });
