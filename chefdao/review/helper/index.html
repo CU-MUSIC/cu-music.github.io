@@ -240,7 +240,7 @@ body.dzon .dzb{background:var(--fill-3)}
         bar.innerHTML = '<span>通知已开启</span>'; setTimeout(() => { bar.hidden = true; }, 2000); }
       catch (e) { bar.innerHTML = '<span>没开成，刷新再试</span>'; } };
   }
-  const todo = t => t.items.filter(x => !x.done).length;
+  const todo = t => t.items.filter(x => !x.done).length + (t.notes || []).filter(x => x.can && !x.done).length;
   const view = () => ls.get('hp:view') === 'list' ? 'list' : 'grid';
 
   function draw() {
@@ -314,22 +314,17 @@ body.dzon .dzb{background:var(--fill-3)}
       ${p.tracks.map((t, i) => { const st = STAGE(t.s), last = t.vers[t.vers.length - 1];
         return `<div class="tr"><div class="trh"><span class="n">${String(i + 1).padStart(2, '0')}</span>${cov(t.cover || p.cover)}<div style="min-width:0"><b>${esc(t.title)}</b><small>${st ? `<span class="st ${st[1]}">${st[0]}</span>` : ''}${t.vers.length} 个版本${t.updTs ? ' · 更新于 ' + ago(t.updTs) : ''}</small>${t.ddl ? `<span class="ddl${t.ddl.done ? ' ok' : t.ddl.due && dleft(t.ddl.due) <= 1 ? ' hot' : ''}">${t.ddl.done ? '已完成' : t.ddl.due ? '截止 ' + md(t.ddl.due) + ' · ' + dtxt(t.ddl.due) : '要做'}${!t.ddl.done && t.ddl.note ? ' · ' + esc(t.ddl.note) : ''}</span>` : ''}</div><a class="go" href="${esc(rel(t.url))}" target="_blank" rel="noopener">试听</a></div>
           ${t.vers.length ? `<div class="vers">${t.vers.slice().reverse().map(v => `<a class="ver${v === last ? ' cur' : ''}${v.pend ? ' pd' : ''}" href="/chefdao/review/s/?at=${esc(v.ver)}-0#${esc(t.slug)}" target="_blank" rel="noopener"><b>${esc(verName(t.vers, v))}${v.pend ? ' <em>待确认</em>' : v.ts > SEEN ? ' <em class="nw">新</em>' : ''}</b>${wave(v.peaks)}<span>${esc((v.date || '').slice(5).replace('-', '/'))} · ${fmt(v.dur)}</span></a>`).join('')}</div>` : ''}
-          ${t.vers.filter(v => v.pend).map(v => `<div class="pdr"><span><b>${esc(v.ver)}</b> 等刀大厨确认，确认后客户才看得到${v.note ? '<br>' + esc(v.note) : ''}</span><button data-rep="${esc(t.slug)}" data-v="${esc(v.ver)}">换文件</button><button data-del="${esc(t.slug)}" data-v="${esc(v.ver)}">删除</button></div>`).join('')}          ${(t.notes || []).length ? `<div class="nh">刀大厨的批注</div>${t.notes.map(x => `<div class="it on${x.ts > SEEN ? ' nw' : ''}"><a class="tm" href="/chefdao/review/s/?at=${esc(x.ver)}-${x.t}#${esc(t.slug)}" target="_blank" rel="noopener">${fmt(x.t)}</a><div class="m">${esc(x.m)}<span class="ct">${esc(x.ver)}${x.live ? ' · 待确认的版本' : ''} · ${ago(x.ts)}</span></div></div>`).join('')}` : ''}
+          ${t.vers.filter(v => v.pend).map(v => `<div class="pdr"><span><b>${esc(v.ver)}</b> 等刀大厨确认，确认后客户才看得到${v.note ? '<br>' + esc(v.note) : ''}</span></div>`).join('')}          ${(t.notes || []).length ? `<div class="nh">刀大厨的批注</div>${t.notes.map((x, j) => `<div class="it on${x.done ? ' dn' : ''}${x.ts > SEEN && !x.done ? ' nw' : ''}"><a class="tm" href="/chefdao/review/s/?at=${esc(x.ver)}-${x.t}#${esc(t.slug)}" target="_blank" rel="noopener">${fmt(x.t)}</a><div class="m">${esc(x.m)}<span class="ct">${esc(x.ver)}${x.live ? ' · 待确认的版本' : ''} · ${ago(x.ts)}</span></div>${x.can ? `<button class="ck" data-s="${esc(t.slug)}" data-n="${j}">${x.done ? '已改' : '改好了'}</button>` : ''}</div>`).join('')}` : ''}
           ${t.items.length ? t.items.map((x, j) => `<div class="it${x.done ? ' dn' : ''}"><a class="tm" href="/chefdao/review/s/?at=${esc(x.ver)}-${x.t}#${esc(t.slug)}" target="_blank" rel="noopener">${fmt(x.t)}</a><div class="m">${esc(x.m)}<span class="ct">${esc(verName(t.vers, t.vers.find(v => v.ver === x.ver) || { ver: x.ver }))} · ${esc(x.cat)}</span></div><button class="ck" data-s="${esc(t.slug)}" data-i="${j}">${x.done ? '已改' : '改好了'}</button></div>`).join('') : '<div class="none">暂时没有分给你的修改意见</div>'}
           <div class="upl" data-slot="${esc(t.slug)}"><input type="text" placeholder="这版改了什么（可选）" maxlength="200" data-note="${esc(t.slug)}"><button class="upb" data-up="${esc(t.slug)}">＋ 提交新版本</button></div></div>`; }).join('')}</div>`;
     if (keep) el.querySelector('.up-s').scrollTop = keep;
     el.querySelector('#pjX').onclick = close;
-    // 提交新版本 / 换掉自己还没被确认的版本：和刀大厨上传走同一套（WAV 转 m4a、加密、分块传），只是版本先标「待确认」
-    const pick = (slug, ver) => { if (UPING) return; const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'audio/*,.wav,.aif,.aiff,.m4a,.mp3'; inp.hidden = true; document.body.appendChild(inp);
-      inp.onchange = () => { const f = inp.files[0]; inp.remove(); if (f) upload(slug, ver, f, (el.querySelector(`[data-note="${slug}"]`) || {}).value || ''); }; inp.click(); };
-    el.querySelectorAll('[data-up]').forEach(b => b.onclick = () => pick(b.dataset.up, ''));
-    el.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => pick(b.dataset.rep, b.dataset.v));
-    el.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
-      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '确定删除？'; setTimeout(() => { b.dataset.sure = ''; b.textContent = '删除'; }, 3000); return; }
-      b.disabled = true; try { const r = await fetch(API + '/hp/vdel', { method: 'POST', headers: { Authorization: 'Bearer hp_' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: b.dataset.del, ver: b.dataset.v }) }); if (!(await r.json()).ok) throw 0; load(); }
-      catch (e) { b.disabled = false; b.textContent = '没删掉，再试'; } });
+    // 提交新版本：和刀大厨上传走同一套（WAV 转 m4a、加密、分块传），只是版本先标「待确认」。只能往上加，不能换掉或删除已提交的（2026-12-27）
+    const pick = slug => { if (UPING) return; const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'audio/*,.wav,.aif,.aiff,.m4a,.mp3'; inp.hidden = true; document.body.appendChild(inp);
+      inp.onchange = () => { const f = inp.files[0]; inp.remove(); if (f) upload(slug, f, (el.querySelector(`[data-note="${slug}"]`) || {}).value || ''); }; inp.click(); };
+    el.querySelectorAll('[data-up]').forEach(b => b.onclick = () => pick(b.dataset.up));
     el.querySelectorAll('.ck').forEach(b => b.onclick = async () => {
-      const t = p.tracks.find(y => y.slug === b.dataset.s), x = t.items[+b.dataset.i], on = !x.done; x.done = on ? 1 : 0; draw();
+      const t = p.tracks.find(y => y.slug === b.dataset.s), x = b.dataset.n ? t.notes[+b.dataset.n] : t.items[+b.dataset.i], on = !x.done; x.done = on ? 1 : 0; draw();
       try { const r = await fetch(API + '/hp/done', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tok, slug: t.slug, ver: x.ver, t: x.t, m: x.m, done: on }) }); if (!(await r.json()).ok) throw 0; }
       catch (e) { x.done = on ? 0 : 1; draw(); }
     });
@@ -345,8 +340,8 @@ body.dzon .dzb{background:var(--fill-3)}
   const STEPS = [
     ['欢迎来到 CU 工作台', '刀大厨共享给你的歌都在这里。打开就能听，不用密码。', '<path d="M4 7h16v12H4zM8 7V5h8v2"/>'],
     ['听歌', '点项目封面，看到每首歌的所有版本。点版本卡直接跳到那一版播放。', '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'],
-    ['改意见', '分给你的修改意见在每首歌下面。点时间跳到那一处听，改完点「改好了」。', '<path d="M5 12l4 4 10-10"/>'],
-    ['提交版本', '点「＋ 提交新版本」，写一句这版改了什么。刀大厨确认后客户才看得到；确认前你可以换文件或删除。', '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>'],
+    ['改意见', '分给你的修改意见和刀大厨的批注在每首歌下面。点时间跳到那一处听，改完点「改好了」。', '<path d="M5 12l4 4 10-10"/>'],
+    ['提交版本', '点「＋ 提交新版本」，写一句这版改了什么。刀大厨确认后客户才看得到。每次都是新增一版，旧版本会一直留着。', '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>'],
     ['先设个头像和名字', '刀大厨那边会看到你的名字。之后点右上角头像可以随时改。', '<circle cx="12" cy="9" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'],
   ];
   function intro(i) {
@@ -387,7 +382,7 @@ body.dzon .dzb{background:var(--fill-3)}
   // 上传：按需加载 upload.js（和看板同一份），进度写在这首歌的提交栏里；传的时候不让关弹层、不自动刷新
   /* 压缩包出 Demo：解压 → Auto Level → 混音 → 新建项目上传（算法 /chefdao/preset/engine.js，流程 demo.js） */
   const lib = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => no(new Error('组件没加载出来，换个网络再试')); document.head.appendChild(sc); });
-  const needDemo = async () => { if (!window.AL) await lib('/chefdao/preset/engine.js?v=20261225a'); if (!window.cuDemo) await lib('demo.js?v=20261225a'); };
+  const needDemo = async () => { if (!window.AL) await lib('/chefdao/preset/engine.js?v=20261225a'); if (!window.cuDemo) await lib('demo.js?v=20261227a'); };
   async function demoOpen(file, client) {
     if (UPING) return;
     try { await needDemo(); } catch (e) { alert(e.message); return; }
@@ -401,13 +396,13 @@ body.dzon .dzb{background:var(--fill-3)}
     addEventListener('drop', e => { dn = 0; document.body.classList.remove('dzon'); const fs = [...(e.dataTransfer ? e.dataTransfer.files : [])], f = fs.find(x => /\.zip$/i.test(x.name)); if (!f) return; e.preventDefault();
       if (!document.querySelector('.cdm')) demoOpen(f, fs.find(x => x !== f && /\.(mp3|wav|m4a|aif|aiff)$/i.test(x.name))); }); }
   let UPING = false;
-  const needUp = () => window.cuUpload ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../upload.js?v=20261218a'; s.onload = ok; s.onerror = () => no(new Error('没加载上上传工具，刷新再试')); document.head.appendChild(s); });
-  async function upload(slug, ver, file, note) {
+  const needUp = () => window.cuUpload ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../upload.js?v=20261227a'; s.onload = ok; s.onerror = () => no(new Error('没加载上上传工具，刷新再试')); document.head.appendChild(s); });
+  async function upload(slug, file, note) {
     const slot = document.querySelector(`[data-slot="${slug}"]`); if (!slot) return;
     UPING = true; slot.innerHTML = '<div class="upp"><span>准备上传…</span><i><b style="width:2%"></b></i></div>';
     const tx = slot.querySelector('span'), br = slot.querySelector('i b');
     try { await needUp();
-      const r = await window.cuUpload({ api: API, key: 'hp_' + tok, slug, file, ver: ver || undefined, note: note.trim(), step: t => { tx.textContent = t; }, bar: p => { br.style.width = Math.round(p * 100) + '%'; } });
+      const r = await window.cuUpload({ api: API, key: 'hp_' + tok, slug, file, note: note.trim(), step: t => { tx.textContent = t; }, bar: p => { br.style.width = Math.round(p * 100) + '%'; } });
       tx.textContent = '已提交 ' + r.ver + '，等刀大厨确认'; br.style.width = '100%';
       UPING = false; setTimeout(load, 900);
     } catch (e) { UPING = false; tx.textContent = (e.message === 'taken' ? '这个版本号已经被用了，刷新再试' : '没传上：' + (e.message || '网络')) ; slot.querySelector('.upp').classList.add('err');

@@ -1363,7 +1363,7 @@ function drawNotice() {
 async function loadReplies() {
   if (!WK) return;
   try {
-    const j = await (await fetch(API_BASE + '/cr?s=' + S.slug + '&lid=' + lid + '&k=' + encodeURIComponent(WK), { cache: 'no-store' })).json();
+    const j = await (await fetch(API_BASE + '/cr?s=' + S.slug + '&lid=' + lid + '&k=' + encodeURIComponent(WK) + (S.helper ? '&hp=' + encodeURIComponent(store.get('review:hp') || '') : ''), { cache: 'no-store' })).json();
     if (!j.ok) return;
     FBV = j.fbv || {}; FBQ = j.fbq || {};
     REPLIES = new Map(j.replies.map(x => [rk(x.ver, x.t, x.m), x]));
@@ -1520,6 +1520,15 @@ function render(newId) {
       row.querySelector('.t').textContent = fmt(o.t);
       row.querySelector('.t').onclick = () => { seek(o.t); if (a.paused && !$('#play').disabled) a.play(); };
       row.querySelector('.m').textContent = o.m;
+      if (o.can) {   // 助理：刀大厨写在待确认版本上的批注，改完点圆圈标「改好了」，两边同一个「已处理」
+        const dk = rk(o.ver, o.t, o.m), was = REPLIES.get(dk), on = !!(was && was.done), ok = document.createElement('button');
+        if (on) decorate(row, { done: 1 });
+        ok.className = 'ok' + (on ? ' on' : ''); ok.title = on ? '取消改好' : '改好了'; ok.setAttribute('aria-label', ok.title); ok.innerHTML = '<svg viewBox="0 0 12 12"><path d="M2.5 6.3 5 8.6 9.6 3.6"/></svg>';
+        ok.onclick = async () => { REPLIES.set(dk, { ...(was || { ver: o.ver, t: o.t, m: o.m }), done: on ? 0 : 1 }); render();
+          try { const r = await fetch(API_BASE + '/hp/done', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tok: store.get('review:hp'), slug: S.slug, ver: o.ver, t: o.t, m: o.m, done: !on }) }); if (!(await r.json()).ok) throw 0; }
+          catch (e) { if (was) REPLIES.set(dk, was); else REPLIES.delete(dk); render(); hud('没存上，检查网络再试'); } };
+        row.appendChild(ok);
+      }
       thread(row, o.ver, o.t, o.m, true);
       list.insertBefore(row, at);
     });
@@ -2217,7 +2226,7 @@ function ownerTools() {
     const ed = document.createElement('button'); ed.className = 'press'; ed.textContent = '改类别'; ed.onclick = () => editVer(V[0]); own.appendChild(ed);
   }
   let loading = null;
-  const lib = () => loading || (loading = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../upload.js?v=20261210a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
+  const lib = () => loading || (loading = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../upload.js?v=20261227a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
   // 一次拖多个（如 _V13A_ + _V13B_）：按文件名排好，问一次，依次传，传完一起刷新
   async function upMany(list) {
     const fs = [...(list || [])].filter(f => /\.(m4a|mp3|wav|aiff?)$/i.test(f.name) || /^audio\//.test(f.type)).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
@@ -2240,20 +2249,23 @@ function ownerTools() {
       // 按显示序号找同一个版本：Mix V2 = 混音 2，Mix V2.1 = 混音 2.1（小版本）；有了才问覆盖，没有就接在最后
       // Mix V2B = 混音 2B（并列备选）；V2A 和 V2 是同一个（有备选时 2 显示成 2A）
       const base = STAGE[st] && num ? num + (n.sub ? '.' + n.sub : '') : '', lt = (n.alt || '').toUpperCase(), want = base && lt && lt !== 'A' ? base + lt : base;
-      let ver, existing;
+      let ver, existing, over = false;
       if (want) { existing = sv.find(v => vnum(v) === want) || (want === base ? sv.find(v => vnum(v) === base + 'A') : null); ver = existing ? existing.ver : next; }
       else { ver = n.ver && !(same && stageOf(same) !== st) ? n.ver : next; existing = V.find(v => v.ver === ver); }
       const lab = (STAGE[st] ? STAGE[st] + ' ' : '') + (existing ? vlab(existing) : want || String(V.filter(v => stageOf(v) === st).length + 1));
-      if (existing && !confirm('「' + lab + '」已经有了，要覆盖吗？')) return;
-      if (!batch && !confirm('把「' + file.name + '」上传为《' + S.title + '》' + (STAGE[st] ? lab : ver) + '？')) return;
+      // 每次都问：添加新版本，还是覆盖。文件名对得上哪一版就问哪一版，对不上就问同一阶段最新的一版；一次传多个时只问重名的
+      const tgt = existing && !existing.pend ? existing : batch ? null : cuLastVer(V, n.raw);
+      if (tgt) { const tl = (STAGE[stageOf(tgt)] && !vlab(tgt).includes(STAGE[stageOf(tgt)]) && vlab(tgt) !== 'Final' ? STAGE[stageOf(tgt)] + ' ' : '') + vlab(tgt);
+        const a = await cuAskVer({ title: S.title, file: file.name, cur: tl }); if (!a) return; over = a === 'over'; ver = over ? tgt.ver : next; }
+      else if (!batch && !confirm('把「' + file.name + '」上传为《' + S.title + '》' + (STAGE[st] ? lab : ver) + '？')) return;
       // WAV：可以不压缩，客户直接听无损（显示 Lossless）；收尾的一版顺手转「交付结算」
       const ll = !batch && /\.wav$/i.test(file.name) && confirm('保留 WAV 无损给客户听？\n确定 = 无损 WAV（显示 Lossless）\n取消 = 照常转 m4a');
       const settle = ll && S.prog && S.prog.s !== 8 && confirm('传完后进入「交付结算」？');
       own.classList.add('busy');
-      const r = await cuUpload({ api: live.api, key, file, slug: S.slug, ver, overwrite: !!existing, date: n.date, lossless: ll, step: t => busy(batch ? file.name.replace(/\.[^.]+$/, '') + '：' + t : t),
+      const r = await cuUpload({ api: live.api, key, file, slug: S.slug, ver, overwrite: over, date: n.date, lossless: ll, step: t => busy(batch ? file.name.replace(/\.[^.]+$/, '') + '：' + t : t),
         bar: p => own.style.setProperty('--p', Math.round(p * 100) + '%') });
       busy('《' + S.title + '》' + r.ver + (r.at ? ' 已传好，客户 ' + atLab(r.at) + ' 才看得到' : ' 已上线'));
-      if (batch) { own.classList.remove('busy'); if (!existing) V.push({ ver: r.ver, file: file.name }); return r; }   // 先记进列表，下一个文件才能认出 2A / 算出下一个 V 号
+      if (batch) { own.classList.remove('busy'); if (!over) V.push({ ver: r.ver, file: file.name }); return r; }   // 先记进列表，下一个文件才能认出 2A / 算出下一个 V 号
       if (settle) try { await post('/radm/meta', { slug: S.slug, prog: { ...S.prog, s: 8, at: { ...(S.prog.at || {}), 8: Date.now() } } }); busy('《' + S.title + '》' + r.ver + ' 已上线，进入交付结算'); } catch (e) { busy(r.ver + ' 已上线，但没转成交付结算，到进度那里手动改'); }
       setTimeout(() => softReload(r.ver), 300);
     } catch (e) { own.classList.remove('busy'); busy(/HTTP|^[a-z]+$/.test(e.message) ? '没传成功（' + e.message + '），再试一次' : e.message); }
@@ -2750,7 +2762,7 @@ $('#refPick').onclick = () => { graph(); IS_OWNER ? rlpToggle(true) : $('#refFil
 const RMAX = 3, rslKey = 'review:rsl:' + S.slug;
 let RLIB = null, RLAT = 0, RLHAVE = new Set(), rlPre = null, rlibP = null, RSL = [], RSA = -1, rlpG = '', rlUpG = store.get('review:rlupg') || '', RLQ = [], rlBusy = false;
 const rlibLoad = () => rlibP || (rlibP = new Promise((ok, no) => { if (window.cuRefLib) return ok(); const sc = document.createElement('script'); sc.src = '../reflib.js?v=20261109p'; sc.onload = ok; sc.onerror = () => { rlibP = null; no(new Error('reflib')); }; document.head.appendChild(sc); }));
-const upLoad = () => window.cuEnc ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../upload.js?v=20261210a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+const upLoad = () => window.cuEnc ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../upload.js?v=20261227a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
 const rlName = x => (x.artist ? x.artist + ' - ' : '') + String(x.title).replace(/\s*\(\d+\.\d+-\d+\.\d+\)$/, '');
 const rlKey = () => store.get('insights:key');
 function rslSave() { store.set(rslKey, JSON.stringify(RSL.filter(x => x.lib).map(x => x.id))); }

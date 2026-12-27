@@ -556,7 +556,7 @@ button.av{cursor:pointer;padding:0}
     if (p.startsWith('/ra/')) return go(CDN + p, 'omit', 8000).catch(direct);
     // 接口不走 Bunny：Bunny 会忽略 ?s= 把不同歌的回复当成同一份缓存（2026-11-10 出过事），只有 /ra/ 音频走 Bunny
     return direct(); }; })();</script>
-<script src="../upload.js?v=20261217a"></script>
+<script src="../upload.js?v=20261227a"></script>
 <script src="../reflib.js?v=20261109p"></script>
 <script src="report.js?v=261225"></script>
 <script src="work.js?v=261225i"></script>
@@ -565,7 +565,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261227.2030';
+const BUILD = '261227.2100';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -2113,7 +2113,7 @@ let DEMO_BUSY = false;
 async function demoOwner(file, client) {
   if (DEMO_BUSY || document.querySelector('.cdm')) return;
   const need = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => no(new Error('组件没加载出来，换个网络再试')); document.head.appendChild(sc); });
-  try { if (!window.AL) await need('/chefdao/preset/engine.js?v=20261225a'); if (!window.cuDemo) await need('/chefdao/review/helper/demo.js?v=20261225a'); } catch (e) { alert(e.message); return; }
+  try { if (!window.AL) await need('/chefdao/preset/engine.js?v=20261225a'); if (!window.cuDemo) await need('/chefdao/review/helper/demo.js?v=20261227a'); } catch (e) { alert(e.message); return; }
   cuDemo.ui({ file, client, api: API, key: KEY, owner: true, onBusy: b => { DEMO_BUSY = b; },
     onDone: async r => { let sh = ''; if (r.project) { await lib('/hp/share', { name: 'hanp', project: r.project, on: 1 }); sh = '，已共享给助理'; } await libReload(); return sh; },
     onOpen: r => { if (r.project) openProject(r.project); } });
@@ -2943,9 +2943,10 @@ async function openUpload(opt) {
     const bar = p => { $u('upBar').style.width = Math.round(p * 100) + '%'; };
     upBusy = true; ready(); $u('upDone').innerHTML = '';
     try {
-      const pick = $u('upSong').value;
+      const pick = $u('upSong').value, sg = list.find(x => x.slug === pick), last = sg && cuLastVer(sg.versions, file.name); let over = '';
+      if (last) { const a = await cuAskVer({ title: sg.title, file: file.name, cur: last.name || last.file || last.ver }); if (!a) { upBusy = false; ready(); return; } if (a === 'over') over = last.ver; }   // 添加新版本，还是覆盖
       const r = await cuUpload({ api: API, key: KEY, file, slug: pick === '__new' ? '' : pick, title: $u('upTitle').value.trim(), pass: $u('upPass').value.trim(), project: PJ && PJ.slug, artist: PJ && PJ.artist,
-        ver: $u('upVer').value, date: $u('upDate').value.trim(), step: msg, bar });
+        ver: over || $u('upVer').value, overwrite: !!over, date: $u('upDate').value.trim(), step: msg, bar });
       const prep = r, ver = r.ver, res = r;
       bar(1); msg('');
       $u('upDone').innerHTML = `<div class="done"><b>《${esc(prep.title)}》${esc(ver)} 已上线</b><code>${esc(res.url)}</code><div>${prep.pass ? `密码 <b>${esc(prep.pass)}</b>` : '不设密码'}</div>

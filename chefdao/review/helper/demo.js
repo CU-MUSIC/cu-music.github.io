@@ -194,7 +194,7 @@ async function run(z, o) {
     if (!nj.ok) throw new Error(nj.e === 'field' ? '压缩包名字不能空' : '建项目失败，稍后再试');
   }
   try {
-    if (!window.cuUpload) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../upload.js?v=20261218a'; s.onload = ok; s.onerror = () => no(new Error('上传组件没加载出来')); document.head.appendChild(s); });
+    if (!window.cuUpload) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../upload.js?v=20261227a'; s.onload = ok; s.onerror = () => no(new Error('上传组件没加载出来')); document.head.appendChild(s); });
     let slug = nj && nj.slug, pass = nj && nj.pass, r, project = '';
     for (let k = 0; k < jobs.length; k++) {
       const who = slug ? { slug } : { title: z.title, pass: String(1000 + Math.floor(Math.random() * 9000)) };
