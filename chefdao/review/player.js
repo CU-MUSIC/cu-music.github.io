@@ -2568,8 +2568,8 @@ function applyGains() {
   if (!gainN) { const d = BAKED[vi]; lab.textContent = head + (LOUD && d !== undefined ? ' · ' + (d > 0 ? '+' : '') + d.toFixed(1) + ' dB' : ''); return; }
   const lA = cmpLu ? cmpLu.a : LU[vi], lB = cmpLu ? cmpLu.b : REF && REF.lufs;
   const all = cmpLu ? [lA, lB] : V.map((v, i) => LU[i]).concat(REF ? [REF.lufs] : []).filter(Number.isFinite);
-  // 客户页没有响度按钮：听 REF / 对比版本时自动把两路对齐到小声那路（只往下调），一般听歌不动
-  const pairOn = !IS_OWNER && REF;
+  // 客户页：REF 和所有版本都按项目设置统一（和你自己的视角一样，2026-12-27）；只有设成「原始响度」，听 REF / 对比版本时才把两路对齐到小声那路（只往下调）
+  const pairOn = !IS_OWNER && REF && !LOUD;
   if (LOUD && LU[vi] === undefined && !pairTry[vi]) { pairTry[vi] = 1; measure(vi).then(() => applyGains()); }   // 当前这一版还没测过响度：先测它（统一到 -14 只需要它自己）
   if (pairOn && LU[vi] === undefined && !pairTry[vi]) { pairTry[vi] = 1; measure(vi).then(() => applyGains()); }
   const target = pairOn ? (Number.isFinite(lA) && Number.isFinite(lB) ? Math.min(lA, lB) : null)
