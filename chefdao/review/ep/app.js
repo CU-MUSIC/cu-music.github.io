@@ -94,11 +94,11 @@ async function subNow() {   // 主屏幕图标里：要通知权限并订阅这�
   if (await Notification.requestPermission() !== 'granted') return 'denied';
   const u8 = Uint8Array.from(atob(VAPID.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
   const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8 });
-  const r = await fetch(API + '/cpush', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint, project: P.slug, sid: ls.get('cp:dev') || '' }) });
+  const r = await fetch(API + '/cpush', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint, project: P.slug, sid: ls.get('cp:dev') || '', lid: ls.get('review:lid') || '' }) });
   return r.ok ? true : 'fail';
 }
 async function subbed() { try { if (Notification.permission !== 'granted') return false; const reg = await navigator.serviceWorker.getRegistration('sw.js'); const s = reg && await reg.pushManager.getSubscription();
-  if (s) fetch(API + '/cpush', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: s.endpoint, project: P.slug }) }).catch(() => {});   // 每次打开都报一下：订过别的项目的设备也记上这个
+  if (s) fetch(API + '/cpush', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: s.endpoint, project: P.slug, lid: ls.get('review:lid') || '' }) }).catch(() => {});   // 每次打开都报一下：订过别的项目的设备也记上这个
   return !!s; } catch (e) { return false; } }
 
 function card(txt, sub, btn, act) {
@@ -138,7 +138,7 @@ window.cuEpApp = async o => {
   dots();
   if (SA && ls.get('review:me') !== '1' && !(window.Notification && Notification.permission === 'granted')) {   // 从桌面图标打开、还没开通知：记一次（随机编号，只用来数台数）
     let id = ls.get('cp:dev'); if (!id) { id = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join(''); ls.set('cp:dev', id); }
-    fetch(API + '/cpush/ev', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: 'sa', e: id, project: P.slug }) }).catch(() => {});
+    fetch(API + '/cpush/ev', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: 'sa', e: id, project: P.slug, lid: ls.get('review:lid') || '' }) }).catch(() => {});
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'refresh') location.reload(); });
   if (!CAN) return;   // 安卓（国内收不到网页推送）、电脑、iOS 16.4 以下：只有红点

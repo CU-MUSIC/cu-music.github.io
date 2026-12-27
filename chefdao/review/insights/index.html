@@ -565,7 +565,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261227.2000';
+const BUILD = '261227.2030';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -2219,11 +2219,12 @@ function planPaste(F, r) {
 function notifLine(n) {
   const at = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
   if (!n || (!n.subs.length && !n.sa.length)) return '客户通知：还没有人开' + (n && n.mine ? `（自己 ${n.mine} 台不算）` : '');
-  const out = [n.subs.length ? `客户通知已开 ${n.subs.length} 台：${n.subs.map(s => `${esc(s.dev)}（${at(s.at)}）`).join('、')}` : '客户通知：还没有人开'];
+  // 一台设备一段：机型和状态 / 位置和最近打开 / 可能是谁、凭什么
+  const dev = (d, state) => `<div style="margin:0 0 10px"><b>${esc(d.dev)}</b> · ${state}<br>${d.seen ? `${esc(geoText(d.geo)) || '位置未知'} · 最近打开 ${at(d.seen)}` : '位置：等下次打开'}${d.who ? `<br>可能是 ${esc(d.who)}（${esc(d.why)}）` : ''}</div>`;
+  const out = [...n.subs.map(d => dev(d, `已开通知（${at(d.at)}）`)), ...n.sa.map(d => dev(d, `加了桌面，没开通知（${at(d.at)}）`))];
   if (n.subs.length) out.push(n.last ? `最近一次推送 ${at(n.last)} · ${n.last < 1798197951000 && !n.got && !n.open ? '那时还没记送达和点开' : (n.got ? '送达 ' + at(n.got) : '没有送达回报') + ' · ' + (n.open ? '点开 ' + at(n.open) : '没有点开记录')}` : '还没推送过');
-  if (n.sa.length) out.push(`加了桌面但没开通知 ${n.sa.length} 台`);
-  if (n.mine) out.push(`自己 ${n.mine} 台不算`);
-  return out.join('<br>');
+  if (n.mine) out.push(`<br>自己 ${n.mine} 台不算`);
+  return out.join('');
 }
 function openProject(slug) {
   const old = document.getElementById('pj'); if (old) old.remove();
@@ -2246,7 +2247,7 @@ function openProject(slug) {
       <textarea id="fpT" rows="6" placeholder="把单据生成器里「复制文字」的内容粘贴到这里"></textarea>
       <div id="fpOut"></div></details></div></details></div>
     <div class="pjgh">客户</div>
-    <div class="pjgs"><details class="pjg" data-g="nt"><summary><b>新版本通知</b><span id="ntSum">${p.notif && p.notif.subs.length ? '已开 ' + p.notif.subs.length + ' 台' : '还没有人开'}</span></summary><div class="pjgb"><div class="dim" style="line-height:1.7">${notifLine(p.notif)}</div></div></details>
+    <div class="pjgs"><details class="pjg" data-g="nt"><summary><b>新版本通知</b><span id="ntSum">${p.notif && p.notif.subs.length ? '已开 ' + p.notif.subs.length + ' 台' : p.notif && p.notif.sa.length ? '加了桌面 ' + p.notif.sa.length + ' 台' : '还没有人开'}</span></summary><div class="pjgb"><div class="dim" style="line-height:1.7">${notifLine(p.notif)}</div></div></details>
     <details class="pjg" data-g="in"><summary><b>收件</b><span id="inSum"></span></summary><div class="pjgb"><div class="row hprow"><button type="button" class="ghost" id="inCopy">复制收件链接</button><button type="button" class="ghost" id="inNew" hidden>换一条</button></div>
     <div class="inl" id="inList"></div></div></details>
     <details class="pjg" data-g="rm"><summary><b>一起听</b><span id="rmSum"></span></summary><div class="pjgb"><div class="row hprow"><button type="button" class="ghost" id="rmAlbum">＋ 开专辑试听房（整张，用现有曲目）</button><button type="button" class="ghost" id="rmNew">＋ 单曲房（选 m4a / wav / flac）</button><input type="file" id="rmFile" accept=".wav,.flac,.aif,.aiff,.m4a,.mp3,audio/*" hidden></div>
