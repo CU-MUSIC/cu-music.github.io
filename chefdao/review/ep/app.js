@@ -65,11 +65,12 @@ const deskName = t => { const full = String(t || '').trim(), head = full.split(/
   if (out.length < head.length && /\w/.test(head[out.length]) && /\w$/.test(out) && out.includes(' ')) out = out.slice(0, out.lastIndexOf(' '));   // 英文不从单词中间截开
   return out.trim() || 'CU MUSIC'; };
 
-// 自动弹出步骤：第一次打开弹一次；之后有新版本、离上次弹满 20 小时才再弹。Safari、微信和桌面图标不共用存储，认不出已经开过，所以给「已经开了」：点了这里就不再出现
+// 自动弹出步骤：第一次打开不弹；之后有新版本、离上次弹满 20 小时才弹。Safari、微信和桌面图标不共用存储，认不出已经开过，所以给「已经开了」：点了这里就不再出现
 const kA = () => 'review:cua:' + P.slug, has = () => { ls.set(kA() + ':has', '1'); document.querySelectorAll('.cub,#cua').forEach(x => gone(x)); };
 function auto(k, open) {
   const last = +ls.get(k) || 0, upd = Math.max(0, ...P.tracks.map(t => +t.updTs || 0));
-  if (last && !(upd > last && Date.now() - last > 72e6)) return;
+  if (!last) { ls.set(k, String(Date.now())); return; }   // 第一次来不自动弹（客户还在填 ID、还没听歌），只留小卡片
+  if (!(upd > last && Date.now() - last > 72e6)) return;
   setTimeout(() => { if (layer.length || document.visibilityState !== 'visible') return; ls.set(k, String(Date.now())); open(); }, 1800);
 }
 function wechat() {   // 微信等 App 里：加不了主屏幕，指向右上角「···」
