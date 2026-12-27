@@ -566,7 +566,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261227.2110';
+const BUILD = '261227.2125';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -886,11 +886,17 @@ function drawLdot(rows) {
   try { const p = on ? navigator.setAppBadge && navigator.setAppBadge() : navigator.clearAppBadge && navigator.clearAppBadge(); if (p) p.catch(() => {}); } catch (e) {}
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && KEY) drawLdot(); });
-// 页面放在后台时每 10 分钟只看最近一天有没有人听（一个轻请求），已经亮着就不再查
-setInterval(async () => {
-  if (document.visibilityState === 'visible' || !KEY || !data || LMAX > +(store.get('insights:lseen') || 0)) return;
+// 只看最近一天有没有人听（一个轻请求）：切回来就查，开着时每 2 分钟、放后台每 10 分钟查一次；已经亮着、或正看着「动态 / 审听」就不查
+let lpAt = Date.now();
+async function lpeek(gap) {
+  const vis = document.visibilityState === 'visible';
+  if (!KEY || !data || Date.now() - lpAt < gap || LMAX > +(store.get('insights:lseen') || 0) || (vis && (tab === 'feed' || tab === 'listen'))) return;
+  lpAt = Date.now();
   try { const j = await (await fetch(API + '/q?days=1', { headers: { Authorization: 'Bearer ' + KEY } })).json(); if (j.ok && j.rows) drawLdot(j.rows); } catch (e) {}
-}, 600000);
+}
+const lback = () => { if (document.visibilityState === 'visible') lpeek(5000); };
+document.addEventListener('visibilitychange', lback); addEventListener('focus', lback);
+setInterval(() => lpeek(document.visibilityState === 'visible' ? 115000 : 595000), 60000);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});   // 断网也能打开页面
 // 本机缓存（Safari IndexedDB）：打开先显示上次的数据，后台再取新的
 const IDB = (() => { let p; const db = () => p || (p = new Promise((ok, no) => { const r = indexedDB.open('insights', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
