@@ -565,7 +565,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261227.1830';
+const BUILD = '261227.1925';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1100,8 +1100,8 @@ function hpEdit(slug) {
   const send = async (on, ok) => {
     el.querySelectorAll('#hwOk,#hwOff').forEach(b => { b.disabled = true; });
     try { await lib('/hp/ddl', { name: HPN, slug, on, due: on ? el.querySelector('#hwDue').value : '', note: on ? el.querySelector('#hwNote').value.trim() : '' });
-      upShut(el); toast(on && x.t.s === 5 ? '这首已交付，HanP 那边算已完成；要再改先把进度调回去' : ok); hpAt = 0; hpLoad(); }
-    catch (e) { el.querySelector('#hwMsg').textContent = '没改成，检查网络再试'; el.querySelector('#hwMsg').className = 'msg2 err'; el.querySelectorAll('#hwOk,#hwOff').forEach(b => { b.disabled = false; }); }
+      upShut(el); toast(ok); hpAt = 0; hpLoad(); }
+    catch (e) { el.querySelector('#hwMsg').textContent = e.message === 'gone' ? '这首已交付或项目已归档，不给 HanP 看；先把进度调回去或取消归档，再派' : '没改成，检查网络再试'; el.querySelector('#hwMsg').className = 'msg2 err'; el.querySelectorAll('#hwOk,#hwOff').forEach(b => { b.disabled = false; }); }
   };
   el.querySelector('#hwOk').onclick = () => send(1, d ? '已更新' : '已派给 HanP');
   const off = el.querySelector('#hwOff'); if (off) off.onclick = () => send(0, '已取消派单');
