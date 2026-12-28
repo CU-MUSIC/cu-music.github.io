@@ -64,10 +64,14 @@
   }
   var sp = new URLSearchParams(location.search), force = sp.get('tour') === '1', inFrame = false;
   try { inFrame = self !== top; } catch (_) { inFrame = true; }
-  if (!force && (getLS(LS_KEY) || getLS(LS_DONE) === '1' || (inFrame && sp.get('pre') === '1'))) return;
+  // cuTourState 给别的弹层看：wait / on 时它们先不弹；done = 走完、跳过或这次不出
+  if (!force && (getLS(LS_KEY) || getLS(LS_DONE) === '1' || (inFrame && sp.get('pre') === '1'))) { window.cuTourState = 'done'; return; }
+  window.cuTourState = 'wait';
+  var POPUPS = '#paySheet,.cus,.cuw';   // 已经开着的弹层：等它关掉再开始引导
   var startAt = Date.now(), rm = matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   var LOCK_KEYS = { ArrowUp: 1, ArrowDown: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1, ' ': 1 };
   function ready() {
+    if (document.querySelector(POPUPS)) return false;
     if (EP) return !!document.querySelector('#list a.tr') && !document.getElementById('nmov');   // 艺名还没填完就先等
     if (window.cuPlPending) return false;   // 还不知道要不要弹艺名
     if (document.getElementById('nameGate')) return false;   // 艺名弹窗还开着，播放键被它盖住
@@ -75,8 +79,8 @@
     return !!(app && app.classList.contains('in') && play && !play.disabled && !play.hasAttribute('disabled'));
   }
   function poll() {
-    if (document.getElementById('nameGate') || document.getElementById('nmov')) startAt = Date.now();   // 填艺名的时间不算超时
-    if (Date.now() - startAt > MAX_WAIT) return;
+    if (document.getElementById('nameGate') || document.getElementById('nmov') || document.querySelector(POPUPS)) startAt = Date.now();   // 填艺名、看弹层的时间不算超时
+    if (Date.now() - startAt > MAX_WAIT) { window.cuTourState = 'done'; return; }
     if (ready() && !document.getElementById('lyfs')) {
       setTimeout(function () {
         if (document.getElementById('lyfs') || !ready()) { poll(); return; }
@@ -92,7 +96,8 @@
       var target = document.querySelector(STEPS[i][0]);
       if (vis(target)) steps.push({ q: STEPS[i][0], el: target, t: STEPS[i][1], d: STEPS[i][2] });
     }
-    if (!steps.length) return;
+    if (!steps.length) { window.cuTourState = 'done'; return; }
+    window.cuTourState = 'on';
     var style = mk('style', '', CSS), root = mk('div', 'cut-root'), spot = mk('div', 'cut-spot');
     spot.appendChild(mk('span', 'cut-cue'));
     var card = mk('div', 'cut-card'), title = mk('h3', 'cut-t'), desc = mk('p', 'cut-d');
@@ -195,6 +200,7 @@
       function used() {
         clearTimeout(timer);
         if (el.id === 'txt') { pause(el, at); return; }   // 打字时引导让开，打完接着下一步
+        if (el.matches('a.tr')) window.cuTourLeft = true;   // 正要进单曲页：这一页别再弹东西
         if (el.matches('a.tr') || el.id === 'pa' || el.matches('.art')) { close(); return; }   // 开始打字、进了别的画面：引导结束
         timer = setTimeout(function () { if (!closed && idx === at) show(at + 1, false); }, el.id === 'wave' ? 900 : 350);
       }
@@ -237,6 +243,7 @@
         clearTimeout(endT);
         document.documentElement.classList.remove('cut-on');
         root.remove(); style.remove();
+        window.cuTourState = 'done';
       }, rm ? 0 : 340);
     }
     addEventListener('wheel', block, { capture: true, passive: false });
