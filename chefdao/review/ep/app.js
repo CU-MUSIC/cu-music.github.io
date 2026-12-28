@@ -71,7 +71,18 @@ function auto(k, open) {
   const last = +ls.get(k) || 0, upd = Math.max(0, ...P.tracks.map(t => +t.updTs || 0));
   if (!last) { ls.set(k, String(Date.now())); return; }   // 第一次来不自动弹（客户还在填 ID、还没听歌），只留小卡片
   if (!(upd > last && Date.now() - last > 72e6)) return;
-  setTimeout(() => { if (layer.length || document.visibilityState !== 'visible') return; ls.set(k, String(Date.now())); open(); }, 1800);
+  setTimeout(() => afterTour(() => { if (layer.length || document.visibilityState !== 'visible') return; ls.set(k, String(Date.now())); open(); }), 1800);
+}
+// 首次引导（tour.js）和填艺名没结束前不弹；引导走完或跳过后隔一下再弹。8 秒还没见到 tour.js 的状态就当它没加载成功
+function afterTour(fn) {
+  const t0 = Date.now(); let held = false;
+  (function wait() {
+    if (window.cuTourLeft) return;
+    const st = window.cuTourState;
+    if (document.getElementById('nmov') || st === 'wait' || st === 'on' || (!st && Date.now() - t0 < 8000)) { held = true; return setTimeout(wait, 300); }
+    if (held) { held = false; return setTimeout(wait, 800); }
+    fn();
+  })();
 }
 function wechat() {   // 微信等 App 里：加不了主屏幕，指向右上角「···」
   const w = document.createElement('div'); w.className = 'cuw';

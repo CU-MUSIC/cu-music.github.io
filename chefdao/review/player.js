@@ -571,6 +571,16 @@ async function feeImage() {
   const u = URL.createObjectURL(await blobP), a2 = document.createElement('a'); a2.href = u; a2.download = name; document.body.appendChild(a2); a2.click(); a2.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); hud('费用单图片已保存', 2600);
 }
 /* 定金提醒（客户设备）：费用已确定、定金还没收，进页面时弹一次收款码；每次打开页面提醒一次，点了「已付定金」就不再弹 */
+// 首次引导（tour.js）、填艺名、全屏没结束前先不弹定金提示，免得叠在一起。8 秒还没见到 tour.js 的状态就当它没加载成功
+function afterTour(fn) {
+  const t0 = Date.now(); let held = false;
+  (function wait() {
+    const st = window.cuTourState;
+    if (window.cuPlPending || document.querySelector('#nameGate,#lyfs,#plfs') || st === 'wait' || st === 'on' || (!st && Date.now() - t0 < 8000)) { held = true; return setTimeout(wait, 300); }
+    if (held) { held = false; return setTimeout(wait, 800); }
+    fn();
+  })();
+}
 function depAsk() {
   if (IS_OWNER || !Q || S.helper || document.getElementById('paySheet')) return;
   const due = Q.people.filter(p => p.ok && !p.dep && !p.fin).map(p => { const t = pPrice(p); return { n: p.n, a: Math.min(t, p.da ?? depOf(t)) }; });
@@ -672,7 +682,7 @@ async function loadPlaylist() {
 }
 function enterApp(quick) {
   setTimeout(prefetchOthers, 600);
-  loadPlaylist(); renderFee(); setTimeout(depAsk, 1400);
+  loadPlaylist(); renderFee(); setTimeout(() => afterTour(depAsk), 1400);
   if (quick) {
     started = true; t0 = -1e9;   // 波形直接满格，不做长出来的动画
     $('#app').removeAttribute('aria-hidden'); $('#app').classList.add('in'); $('#lock').remove(); markSeg(); updateCta();
