@@ -571,12 +571,12 @@ async function feeImage() {
   const u = URL.createObjectURL(await blobP), a2 = document.createElement('a'); a2.href = u; a2.download = name; document.body.appendChild(a2); a2.click(); a2.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); hud('费用单图片已保存', 2600);
 }
 /* 定金提醒（客户设备）：费用已确定、定金还没收，进页面时弹一次收款码；每次打开页面提醒一次，点了「已付定金」就不再弹 */
-// 首次引导（tour.js）、填艺名、全屏没结束前先不弹定金提示，免得叠在一起。8 秒还没见到 tour.js 的状态就当它没加载成功
-function afterTour(fn) {
+// 自动弹窗排队：首次引导（tour.js）→ 新版本 / 评论动态 → 定金提示。引导、填艺名、全屏没结束前都先不弹，免得叠在一起。8 秒还没见到 tour.js 的状态就当它没加载成功
+function afterTour(fn, busy) {
   const t0 = Date.now(); let held = false;
   (function wait() {
     const st = window.cuTourState;
-    if (window.cuPlPending || document.querySelector('#nameGate,#lyfs,#plfs') || st === 'wait' || st === 'on' || (!st && Date.now() - t0 < 8000)) { held = true; return setTimeout(wait, 300); }
+    if (window.cuPlPending || document.querySelector('#nameGate,#lyfs,#plfs') || st === 'wait' || st === 'on' || (!st && Date.now() - t0 < 8000) || (busy && busy())) { held = true; return setTimeout(wait, 300); }
     if (held) { held = false; return setTimeout(wait, 800); }
     fn();
   })();
@@ -682,7 +682,7 @@ async function loadPlaylist() {
 }
 function enterApp(quick) {
   setTimeout(prefetchOthers, 600);
-  loadPlaylist(); renderFee(); setTimeout(() => afterTour(depAsk), 1400);
+  loadPlaylist(); renderFee(); setTimeout(() => afterTour(depAsk, () => newsBusy || $('#newsb')), 1400);
   if (quick) {
     started = true; t0 = -1e9;   // 波形直接满格，不做长出来的动画
     $('#app').removeAttribute('aria-hidden'); $('#app').classList.add('in'); $('#lock').remove(); markSeg(); updateCta();
@@ -1412,19 +1412,20 @@ function newsCheck() {
     if (hit) { NEWK.add(k); if (!go || i > go.i) go = { i, k }; }   // 跳到最新那一版里的那条
     next[k] = { r: r.reply || '', d: r.done ? 1 : 0, m: om };
   });
-  store.set(sk, JSON.stringify(next));
-  if (nr || nd) newsBar([nr && '回复了 ' + nr + ' 条', nd && '处理了 ' + nd + ' 条'].filter(Boolean).join(' · '), go);
+  const save = () => store.set(sk, JSON.stringify(next));
+  if (nr || nd) newsBar([nr && '回复了 ' + nr + ' 条', nd && '处理了 ' + nd + ' 条'].filter(Boolean).join(' · '), go, { shown: save });   // 弹出来才记为看过
+  else save();
 }
 // 新版本提醒：记住这台设备见过哪些版本；刀大厨上传了新的，进页面时正中弹一张卡片（和评论新动态同一种）。第一次来只记下，不弹
 function verCheck() {
   if (IS_OWNER) return;
   const sk = 'review:vseen:' + S.slug; let seen = null;
   try { seen = JSON.parse(store.get(sk) || 'null'); } catch (e) {}
-  store.set(sk, JSON.stringify(V.map(v => v.ver)));
-  if (!Array.isArray(seen)) return;
-  const fresh = V.map((v, i) => [v, i]).filter(([v]) => !seen.includes(v.ver)); if (!fresh.length) return;
+  const save = () => store.set(sk, JSON.stringify(V.map(v => v.ver)));
+  const fresh = Array.isArray(seen) ? V.map((v, i) => [v, i]).filter(([v]) => !seen.includes(v.ver)) : [];
+  if (!fresh.length) return save();
   const [v, i] = fresh[fresh.length - 1];
-  newsBar('', null, { title: '刀大厨更新了新版本', sub: vname(v) + (v.date ? ' · ' + v.date.slice(5).replace('-', ' 月 ') + ' 日' : '') + (fresh.length > 1 ? ' 等 ' + fresh.length + ' 版' : ''), btn: '去听',
+  newsBar('', null, { title: '刀大厨更新了新版本', sub: vname(v) + (v.date ? ' · ' + v.date.slice(5).replace('-', ' 月 ') + ' 日' : '') + (fresh.length > 1 ? ' 等 ' + fresh.length + ' 版' : ''), btn: '去听', shown: save, keep: true,
     act: async () => { if (i !== vi) await switchTo(i); scrollTo({ top: 0, behavior: 'smooth' }); try { if (!$('#play').disabled) a.play(); } catch (e) {} } });
 }
 // 页面开着时发现更新：每 60 秒（页面在前台时）和从别的 App 切回来时查一次 /rs。
@@ -1446,7 +1447,8 @@ async function liveCheck() {
     if (fresh.length && !$('#newsb')) {
       const v = fresh[fresh.length - 1];
       fresh.forEach(x => liveSeen.add(x.ver));
-      newsBar('', null, { title: '刀大厨更新了新版本', sub: vname(v) + (fresh.length > 1 ? ' 等 ' + fresh.length + ' 版' : ''), btn: '去听',
+      newsBar('', null, { title: '刀大厨更新了新版本', sub: vname(v).trim() + (v.date ? ' · ' + v.date.slice(5).replace('-', ' 月 ') + ' 日' : '') + (fresh.length > 1 ? ' 等 ' + fresh.length + ' 版' : ''), btn: '去听',
+        shown: () => store.set('review:vseen:' + S.slug, JSON.stringify(V.map(x => x.ver))),
         act: () => { store.set('review:vseen:' + S.slug, JSON.stringify(nv.map(x => x.ver))); softReload(v.ver); } });
     }
     const d = j.song.dl || {};
@@ -1458,13 +1460,23 @@ async function liveCheck() {
 }
 setInterval(liveCheck, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) liveCheck(); });
-let NEWSQ = [];   // 同时有新版本和评论动态：一张看完再弹下一张
-function newsBar(txt, go, opt) {   // 屏幕正中一张卡片，背后压暗；点「查看」跳到那条，点空白或「稍后」关掉
-  if ($('#newsb')) { NEWSQ.push([txt, go, opt]); return; }
+let NEWSQ = [], newsBusy = false;   // 同时有新版本和评论动态：一张看完再弹下一张
+function newsBar(txt, go, opt) {
+  const kind = o => o && o.title || '', i = NEWSQ.findIndex(n => kind(n[2]) === kind(opt));
+  if (i < 0) NEWSQ.push([txt, go, opt]); else if (!(opt && opt.keep)) NEWSQ[i] = [txt, go, opt];   // 还没弹出来的同一类只留最新的（keep：已经排着就不盖掉）
+  newsNext();
+}
+function newsNext() {
+  if (newsBusy || !NEWSQ.length) return;
+  newsBusy = true;
+  afterTour(() => newsShow(...NEWSQ.shift()), () => $('#paySheet'));   // 等引导走完或跳过、付款卡片关掉
+}
+function newsShow(txt, go, opt) {   // 屏幕正中一张卡片，背后压暗；点「查看」跳到那条，点空白或「稍后」关掉
+  if (opt && opt.shown) opt.shown();
   const w = document.createElement('div'); w.id = 'newsb'; w.className = 'newsw';
   w.innerHTML = '<div class="newsc" role="dialog" aria-modal="true"><span class="nwd big"></span><b>' + esc(opt && opt.title || '刀大厨' + txt) + '</b><p>' + esc(opt && opt.sub || '你的评论有新动态') + '</p><button type="button" class="press ngo">' + esc(opt && opt.btn || '查看') + '</button><button type="button" class="press nlt">稍后</button></div>';
   document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('show'));
-  const close = () => { w.classList.remove('show'); setTimeout(() => { w.remove(); const n = NEWSQ.shift(); if (n) newsBar(...n); }, 400); };
+  const close = () => { w.classList.remove('show'); setTimeout(() => { w.remove(); newsBusy = false; newsNext(); }, 400); };
   w.onclick = e => { if (e.target === w) close(); };
   w.querySelector('.nlt').onclick = close;
   w.querySelector('.ngo').onclick = async () => { close(); if (opt && opt.act) return opt.act(); if (!go) return;
