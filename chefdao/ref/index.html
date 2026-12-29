@@ -98,12 +98,13 @@ function make(v) {
 }
 // 谁生成了链接：记到 Insights「价格页」的来源里，显示为「推荐人-微信号」。同一台设备同一个号只记一次
 function log(v) {
-  if (get("cd_ref_sent") === v) return;
+  if (get("cd_ref_sent2") === v) return;
   let lid = get("review:lid"); if (!lid) { lid = Math.random().toString(36).slice(2, 5).toUpperCase(); set("review:lid", lid); }
   let sid = ""; while (sid.length < 12) sid += Math.random().toString(36).slice(2);
   const ua = navigator.userAgent, device = (/iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Macintosh/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : "其他") + (/MicroMessenger/i.test(ua) ? " · 微信" : "");
-  const body = JSON.stringify({ page: "price", sid: sid.slice(0, 12), lid, visit: 1, dur: 1, lang: "zh", cur: "zh", device, ref: "", utm: { source: "推荐人-" + v }, picked: 0, quoted: 0, steps: 0, plan: "", total: null, copy: 0, contact: 0, share: 0, form: 0, ordered: 0 });
-  try { fetch("https://stats.cumusic.work/p", { method: "POST", body, keepalive: true, headers: { "Content-Type": "text/plain" } }).then(r => { if (r.ok) set("cd_ref_sent", v); }, () => {}); } catch (e) {}
+  const body = JSON.stringify({ page: "price", sid: sid.slice(0, 12), lid, visit: 1, dur: 3, lang: "zh", cur: "zh", device, ref: "", utm: { source: "推荐人-" + v }, picked: 0, quoted: 0, steps: 0, plan: "", picks: {}, total: null, copy: 0, contact: 0, share: 0, form: 0, ordered: 0,
+    dw: { top: 3 }, last: "top", sc: 1 });   // 字段和价格页保持一致，缺了后台可能不收
+  try { fetch("https://stats.cumusic.work/p", { method: "POST", body, keepalive: true, headers: { "Content-Type": "text/plain" } }).then(r => { if (r.ok) set("cd_ref_sent2", v); }, () => {}); } catch (e) {}
 }
 function copy(b, t, no) {
   const old = b.textContent;
