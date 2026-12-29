@@ -566,7 +566,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261227.2150';
+const BUILD = '261229.2255';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1326,6 +1326,10 @@ const feedUrl = x => x.k === 'demo' ? (String(x.t).startsWith('投递') ? '/chef
   : ({ price: '/chefdao/price/', home: '/chefdao/', chat: '/chat/admin/', beat: '/beat/', promo: '/chefdao/promo/', preset: '/chefdao/preset/' })[x.k] || '';
 function feedItem(x, now) {
   if (x.k === 'listen') return listenItem(x.f, now);
+  if (x.k === 'price' && pdata) {   // 动态接口不带来源，按访客和时间到价格页数据里找
+    const e = pdata.events.find(e => e.lid === x.lid && e.page !== 'home' && refOf(e) && Math.min(Math.abs(e.updated - x.ts), Math.abs(e.started - x.ts)) < 5000), f = e && refOf(e);
+    if (f) x = f.made ? { ...x, t: '生成了推荐链接', s: '微信号 ' + f.id } : { ...x, s: [f.id + ' 推荐来的', x.s].filter(Boolean).join(' · ') };
+  }
   const url = feedUrl(x), tag = url ? 'a' : 'div', lab = KN[x.k] || x.k, sub = [x.d, geoText(x.o) || geoLine(x.g)].filter(Boolean).join(' · ');
   const av = x.lid ? `<button class="av" data-ln="${esc(x.lid)}" title="写备注">${esc(x.lid)}</button>` : `<div class="av">${esc(lab.slice(0, 2))}</div>`;
   return `<div class="item">${av}<div class="body"><div class="who">${x.lid ? who(x.lid, '访客') : '<b>' + esc(lab) + '</b>'}<time>${when(x.ts, now)}</time></div>${sub ? `<div class="dev">${esc(sub)}</div>` : ''}
@@ -1426,7 +1430,15 @@ const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 const contacted = x => x.copy > 0 || x.contact > 0 || x.ordered > 0;
 const SRCNAME = { threads: 'Threads', ig: 'Instagram', ins: 'Instagram', instagram: 'Instagram', xhs: '小红书', xiaohongshu: '小红书', dy: '抖音', douyin: '抖音',
   wx: '微信', wechat: '微信', moments: '朋友圈', pyq: '朋友圈', group: '微信群', fb: 'Facebook', x: 'X', yt: 'YouTube', kakao: 'KakaoTalk' };
+// 推荐链接：source「推荐人-微信号」= 这个人在推荐页生成了链接；「ref_微信号」= 有人点了他的链接进价格页
+function refOf(x) {
+  let u = null; try { u = JSON.parse(x.utm || 'null'); } catch (e) {}
+  const m = /^(推荐人-|ref_)([\w-]+)$/.exec((u && u.source) || '');
+  return m ? { made: m[1] !== 'ref_', id: m[2] } : null;
+}
+const refTest = id => /^test_ref/i.test(id);   // 上线时的测试号，不进推荐人列表
 function srcOf(x) {
+  const rf = refOf(x); if (rf) return rf.made ? '推荐人 ' + rf.id : rf.id + ' 推荐来的';
   let u = null; try { u = JSON.parse(x.utm || 'null'); } catch (e) {}
   if (u && u.source) return SRCNAME[u.source.toLowerCase()] || u.source;
   const app = (x.device || '').split(' · ')[1];   // 在哪个 App 里打开的
@@ -1478,11 +1490,20 @@ function renderTrace(rows) {
     <div class="rank">${lList.length ? rank(lList, 8) : '<div class="empty">暂无</div>'}</div>
     ${nForm ? `<div class="facts" style="margin-top:8px">打开下单表单 ${nForm} 次，其中 ${nFail} 次没提交</div>` : ''}</div>`;
 }
+// 推荐人：谁生成了链接、带来几位访客、几单（订单明细里写着「推荐人微信 XXX」）
+function refBox() {
+  const m = new Map(), at = id => { const k = id.toLowerCase(); if (!m.has(k)) m.set(k, { id, ts: 0, lids: new Set(), ord: 0 }); return m.get(k); };
+  pdata.events.forEach(x => { const f = x.page !== 'home' && refOf(x); if (!f || refTest(f.id)) return; const p = at(f.id); if (f.made) p.ts = Math.max(p.ts, x.started); else p.lids.add(x.lid); });
+  pdata.orders.forEach(o => { const f = !o.cancelled && /推荐人微信 ([\w-]+)/.exec(o.detail || ''); if (f && !refTest(f[1])) at(f[1]).ord++; });
+  const l = [...m.values()].sort((a, b) => b.ord - a.ord || b.lids.size - a.lids.size || b.ts - a.ts);
+  return l.length ? `<div class="blk"><div class="sect">推荐人<span>${l.length} 位</span></div><div class="rank">${l.slice(0, 20).map(p =>
+    `<div class="rk"><b>${esc(p.id)}</b><span>${p.lids.size || p.ord ? `带来 ${p.lids.size} 位访客 · ${p.ord} 单` : '已生成链接 · ' + when(p.ts, pdata.now)}</span></div>`).join('')}</div></div>` : '';
+}
 function renderPrice() {
   if (!pdata) return '<div class="msg">价格页数据读不到（接口还没部署？）</div>';
   const now = pdata.now, since = now - days * 864e5;
-  const rows = pdata.events.filter(x => x.started >= since && x.page !== 'home');
-  if (!rows.length) return '<div class="empty">近 ' + days + ' 天价格页还没有访问记录</div>';
+  const rows = pdata.events.filter(x => x.started >= since && x.page !== 'home' && !(refOf(x) || {}).made);   // 生成推荐链接不算打开价格页
+  if (!rows.length) return refBox() + '<div class="empty">近 ' + days + ' 天价格页还没有访问记录</div>';
   const day0 = new Date(now); day0.setHours(0, 0, 0, 0);
   const start = day0.getTime() - (days - 1) * 864e5;
   const opens = new Array(days).fill(0), acts = new Array(days).fill(0);
@@ -1516,6 +1537,7 @@ function renderPrice() {
     <div class="card"><div class="lb">打开次数</div><div class="n">${n}</div><div class="d">${visitors} 位访客 · 停留中位 ${mins(med)}</div>${spark(opens)}</div>
     <div class="card"><div class="lb">点联系 / 提交</div><div class="n">${nAct}</div><div class="d">转化 ${pct(nAct, n)}% · 提交 ${nOrd} 单</div>${spark(acts)}</div>
   </div>
+  ${refBox()}
   <div class="blk"><div class="sect">漏斗<span>近 ${days} 天</span></div><div class="funnel">
     ${step('打开价格页', n)}
     ${step('选了方案', nPick, '动过选项或往下走')}

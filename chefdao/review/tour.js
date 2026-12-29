@@ -4,14 +4,14 @@
   var STEPS = [
     ['#play', '点播放键', '点一下圆形按钮，歌就开始放'],
     ['#wave', '波形', '点或左右拖动，跳到任意位置'],
-    ['#txt', '写评论', '听到想改的地方直接写，时间点自动记上'],
+    ['#txt', '写评论', '想改哪里直接写，时间点自动记上'],
     ['#stamp', '时间点', '点时间可以改成一段'],
     ['#seg', '版本', '切换版本，接着当前位置播放'],
     ['#app .head .art', '全屏', '点封面，全屏看歌词和播放']
   ];
   if (EP) STEPS = [
     ['#list a.tr', '点歌名，进单曲页', '看歌词、写修改意见，都在单曲页里'],
-    ['#pa', '播放', '这里只是连着听。要写意见，点上面的歌名']
+    ['#pa', '播放', '这里只是连着听。写意见要点歌名']
   ];
   var CSS =
     'html.cut-on .fstip,html.cut-on #clipTip{display:none!important}' +
@@ -67,7 +67,7 @@
   // cuTourState 给别的弹层看：wait / on 时它们先不弹；done = 走完、跳过或这次不出
   if (!force && (getLS(LS_KEY) || getLS(LS_DONE) === '1' || (inFrame && sp.get('pre') === '1'))) { window.cuTourState = 'done'; return; }
   window.cuTourState = 'wait';
-  var POPUPS = '#paySheet,.cus,.cuw';   // 已经开着的弹层：等它关掉再开始引导
+  var POPUPS = '#paySheet,#newsb,.cus,.cuw';   // 已经开着的弹层：等它关掉再开始引导
   var startAt = Date.now(), rm = matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   var LOCK_KEYS = { ArrowUp: 1, ArrowDown: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1, ' ': 1 };
   function ready() {
