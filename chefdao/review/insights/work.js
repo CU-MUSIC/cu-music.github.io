@@ -170,7 +170,7 @@
       for (const k in p.d) if (k.startsWith(pre) && (!upto || +k.slice(8) <= upto)) { hrs += p.d[k]; days[k] = (days[k] || 0) + p.d[k]; }
       const got = halves(p).filter(([d]) => d.startsWith(pre) && (!upto || +d.slice(8) <= upto));
       if (got.length) { const amt = got.reduce((a, x) => a + x[1], 0), kinds = got.map(x => x[2]); inc += amt; list.push({ p, amt, tag: kinds.length === 2 || kinds[0] === 'all' ? '' : kinds[0] === 'dep' ? '定金一半' : '尾款一半' }); }
-      if (p.ed && p.ed.startsWith(pre) && !nCancel(p)) { n++; if (p.mix > 0 && p.net > 0) { mi += p.net; mh += p.mix; } }
+      if (p.ed && p.ed.startsWith(pre) && !nCancel(p)) { n++; if (p.mix > 0 && p.net - (p.rec || 0) > 0) { mi += p.net - (p.rec || 0); mh += p.mix; } }
     });
     list.sort((a, b) => b.amt - a.amt);
     return { inc, hrs, days, list, n, rate: mh > 0 ? mi / mh : 0, nd: Object.keys(days).length };

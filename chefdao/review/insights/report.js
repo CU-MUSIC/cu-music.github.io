@@ -64,7 +64,7 @@
       for (const k in p.d) { if (!In(k)) continue; const v = p.d[k], r = Math.min(v, (p.dr && p.dr[k]) || 0), e = Math.min(v - r, (p.de && p.de[k]) || 0), x = Math.min(v - r - e, (p.dv && p.dv[k]) || 0), m = v - r - e - x;
         const d = days[k] || (days[k] = { m: 0, e: 0, r: 0, v: 0, h: 0 }); d.r += r; d.e += e; d.v += x; d.m += m; d.h += v; T.r += r; T.e += e; T.v += x; T.m += m; h += v; }
       const off = /取消/.test(p.st), fin = !off && In(p.ed);
-      if (fin) { done++; if (!(p.h > 0)) untimed++; if (p.mix > 0 && p.net > 0) { mi += p.net; mh += p.mix; } }
+      if (fin) { done++; if (!(p.h > 0)) untimed++; if (p.mix > 0 && p.net - (p.rec || 0) > 0) { mi += p.net - (p.rec || 0); mh += p.mix; } }
       if (!off) inc += p.sd && p.ed ? (In(p.sd) ? p.net / 2 : 0) + (In(p.ed) ? p.net / 2 : 0) : p.ed ? (In(p.ed) ? p.net : 0) : In(p.sd) ? p.net / 2 : 0;
       if (h > 0) songs.push({ n: p.n, h });
       if (h > 0 || fin) (p.ar || []).filter(a => !/chef ?dao/i.test(a)).forEach(a => { artists[a] = (artists[a] || 0) + 1; });
