@@ -582,7 +582,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261230.2345';
+const BUILD = '261230.2350';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -606,13 +606,13 @@ const UPTO = (/[#&]up=([a-z0-9-]{1,40})/.exec(location.hash) || [])[1] || '';   
 const m = /[#&]k=([\w-]+)/.exec(location.hash);
 if (m) { store.set('insights:key', m[1]); history.replaceState(null, '', location.pathname); }
 const goTab = t => { tab = t; store.set('insights:tab', t); };
-if (UPTO) goTab('lib');
-if (/#feed/.test(location.hash)) { goTab('feed'); history.replaceState(null, '', location.pathname); }   // 点手机通知进来看动态
 let KEY = store.get('insights:key');
 let days = +store.get('insights:days') || 30, song = '', proj = '', ver = '', lis = '', data = null, pdata = null;
 // 2026-12-25：打开 Insights 先看工作日历；同一次打开里自动换新版刷新时留在原来那页
 let tab = (() => { try { return sessionStorage.getItem('insights:tabnow'); } catch (e) {} })() || 'work', ofilter = '';
 // 带 # 的直达链接（记账快捷方式、日报推送等）要放在 tab 声明之后，之前放前面会整页报错打不开
+if (UPTO) goTab('lib');
+if (/#feed/.test(location.hash)) { goTab('feed'); history.replaceState(null, '', location.pathname); }   // 点手机通知进来看动态
 if (/orders/.test(location.hash)) goTab('orders');
 if (/rlib/.test(location.hash)) { goTab('rlib'); history.replaceState(null, '', location.pathname); }
 else if (/#money/.test(location.hash)) { goTab('money'); history.replaceState(null, '', location.pathname); }   // 主屏幕「记账」快捷方式
