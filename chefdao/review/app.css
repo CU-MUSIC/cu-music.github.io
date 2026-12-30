@@ -5,7 +5,7 @@
 .napp .app{position:fixed;inset:0 0 calc(var(--tb) + var(--dk));display:flex;flex-direction:column;max-width:none;margin:0;padding:max(6px,env(safe-area-inset-top)) 22px 10px;overflow:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .napp .app::-webkit-scrollbar{display:none}
 .napp .app>*{flex:none}
-.napp[data-tab=play] .app>:not([data-nx=play]),.napp[data-tab=pay] .app>:not([data-nx=pay]){display:none!important}
+.napp[data-tab=play] .app>:not([data-nx=play]){display:none!important}
 .napp.nx-sw .app.in>*{animation:nx-tab .34s cubic-bezier(.32,.72,0,1)}
 @keyframes nx-tab{from{transform:translateY(var(--nx-d,64px))}}
 
@@ -138,7 +138,6 @@
 .napp .okbar .okbtn,.napp .okbar .fbbtn{display:none!important}
 .napp:not(.nx-st) .okbar:not(:has(.okext,.okcd,.okhint)){display:none!important}   /* 反馈时限和自动确认倒计时要看得到：超时会自动算通过 */
 .napp .okbar{order:-1;margin:12px 0 4px}
-.napp[data-tab=pay] .app{padding-top:max(48px,env(safe-area-inset-top))}
 
 /* 键盘弹出 */
 .napp.nx-kb .dock{display:none}
@@ -216,7 +215,7 @@
 .napp .ovok.show{margin-top:0}
 .napp .vpent{display:none}
 /* 打字：键盘占掉下半屏，只留波形、播放键、输入框 */
-.napp.nx-kb .app>:is(#nxSeg,#lyr,#nxFb,#nxOv){display:none!important}
+.napp.nx-kb .app>:is(#nxSeg,#lyr,#nxFb,#nxOv,#nxPay){display:none!important}
 .napp.nx-kb .app{justify-content:flex-end}
 @media (min-height:700px){
 .napp .app>.wave,.napp .app:has(#vlist:not([hidden]))>.wave{height:104px;margin-top:22px}
@@ -380,7 +379,11 @@
 /* 像 App 一样：长按界面不选中文字、不弹菜单；左右滑归分页，上下滑归列表 */
 .napp body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .napp :is(input,textarea,.row .m){-webkit-user-select:text;user-select:text}
-.napp :is(#nxFb,#nxOv,#nxVp){touch-action:pan-y}
+.napp :is(#nxFb,#nxOv,#nxVp,#nxPay){touch-action:pan-y}
+/* 费用：标签下面直接列出来，不再跳一页、也不用展开 */
+.napp .app>#nxPay{flex:1 1 0;min-height:0;margin:0 -22px;padding:14px 22px 12px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+#nxPay::-webkit-scrollbar{display:none}.napp:not([data-page=pay]) .app>#nxPay{display:none}
+#nxPay .fee{margin:0;border-radius:0;background:none;overflow:visible}#nxPay .fh{padding:0 0 12px;pointer-events:none}#nxPay .fh svg{display:none}#nxPay .fb{display:block;padding:0}
 .napp .plfs .pdrag{display:none}
 @media (max-height:640px){.napp .plfs .pcol{gap:10px}.napp .plfs .plyrs{height:32vh;padding:11vh 4px}.napp .plfs .pcv{width:min(100%,32vh)}.napp .plfs .pwv{height:72px}}   /* 小屏安卓：封面页不用往下滑 */
 /* 封面点进去的那一页：标题居中，歌词占满剩下的高度，版本键和主页同款；顶上重复的「下一首」去掉 */
