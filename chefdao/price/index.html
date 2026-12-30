@@ -3961,8 +3961,10 @@ function qbLoadOrder() {
 function qbClearOrders() { qbLsSet(LS_ORDERS, null); renderQuoteBuilder(); }
 // 多人合作：把配置编码进链接，群里传一次，每个人改自己那行再传回来。
 // 纯前端，不需要后端，链接本身就是状态。
-function qbEncodeState() {
-	try { return btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, s: qbState })))).replace(/=+$/, ""); }
+function qbEncodeState(extra) {   // extra：下单时多存推荐人，看板改单要用
+	var s = qbState;
+	if (extra) { s = {}; for (var k in qbState) s[k] = qbState[k]; for (var x in extra) s[x] = extra[x]; }
+	try { return btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, s: s })))).replace(/=+$/, ""); }
 	catch (e) { return ""; }
 }
 function qbDecodeState(str) {
@@ -5661,7 +5663,7 @@ function qbQuoteText() {
 	if (c.recPerk > 0) item("−" + qbFmt(q, c.recPerk), q.recPerkLine);
 	if (c.joinFee > 0) item("+" + qbFmt(q, c.joinFee), q.joinLine, per(q.memberFee, c.joinCount));
 	if (c.discount > 0) item("−" + qbFmt(q, c.discount), q.memberLine + (c.capped ? q.memberCapTag : ""), c.memCount > 1 ? c.memCount + q.countUnit : "");
-	if (c.newbie > 0) item("−" + qbFmt(q, c.newbie), q.newbieLine + (currentLang === "zh" ? "（推荐人微信 " + qbFrom() + "）" : " (" + qbFrom() + ")"));
+	if (c.newbie > 0) item("−" + qbFmt(q, c.newbie), q.newbieLine + (!qbFrom() ? "" : currentLang === "zh" ? "（推荐人微信 " + qbFrom() + "）" : " (" + qbFrom() + ")"));
 	if (c.roundOff > 0) item("−" + qbFmt(q, c.roundOff), q.roundLine);
 	L.push(HH);
 	L.push("▍" + q.totalLabel + "　" + qbFmt(q, c.total) + sfx);
@@ -6619,6 +6621,9 @@ function qbOrderOpen() {
 	if (pin) { pin.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); qbPromoApply(); } }; if (pin.value.trim()) qbPromoApply(); }
 	qbStatHit("form");
 	document.addEventListener("keydown", qbOrderKey);
+	// 明细和总价同时定稿：表单里再用优惠码会取消推荐立减，那时重算会和总价对不上
+	try { qbOrderLast.detail = qbMO ? qbMO.detail : qbQuoteText(); } catch (e) { qbOrderLast.detail = ""; }
+	qbOrderLast.q = qbMO ? "" : qbEncodeState(qbOrderLast.nb || cc && cc.newbie ? { newbie: true, ref: qbFrom() } : null);
 	if (!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) setTimeout(function () { var f = document.getElementById(saved.name ? "qbo-song" : "qbo-name"); if (f) f.focus(); }, 80);
 }
 // 表单里给客户看的方案名跟随当前语言
@@ -7024,10 +7029,10 @@ function qbOrderSend(e) {
 	if (pcode && !qbPromo) { btn.disabled = false; return; }   // 码无效：下面已显示原因，客户删掉码或换一个再提交
 	btn.disabled = true; btn.textContent = t.sending;
 	qbLsSet("cd_order_me", JSON.stringify({ name: name, wechat: wx }));
-	var detail = ""; try { detail = qbMO ? qbMO.detail : qbQuoteText(); } catch (x) {}
+	var detail = qbOrderLast.detail || "";
 	if (qbPromo) { var sy = CUR_SYM[currentCur] || "¥"; detail += "\n" + (currentLang === "zh" ? "优惠码 " : "Promo ") + qbPromo.code + " −" + sy + qbPromo.off + " → " + sy + qbPromo.final; }
 	var body = JSON.stringify({ name: name, wechat: wx, song: v("qbo-song"), note: v("qbo-note"), website: v("qbo-hp"), promo: qbPromo ? qbPromo.code : "",
-		plan: qbOrderLast.plan, total: qbOrderLast.total, sch: qbOrderLast.sch, mem: qbOrderLast.mem, old: qbOrderLast.old, nb: qbOrderLast.nb, ppl: qbOrderLast.ppl, pre: qbOrderLast.pre, kind: qbOrderLast.kind, detail: detail, q: qbMO ? "" : qbEncodeState(), lang: currentCur, ui: currentLang, sid: qbs.sid, lid: qbs.lid, t: Date.now() - qbOrderOpened });
+		plan: qbOrderLast.plan, total: qbOrderLast.total, sch: qbOrderLast.sch, mem: qbOrderLast.mem, old: qbOrderLast.old, nb: qbOrderLast.nb, ppl: qbOrderLast.ppl, pre: qbOrderLast.pre, kind: qbOrderLast.kind, detail: detail, q: qbOrderLast.q, lang: currentCur, ui: currentLang, sid: qbs.sid, lid: qbs.lid, t: Date.now() - qbOrderOpened });
 	var fail = function (msg) { err.textContent = msg.replace("{w}", w); btn.disabled = false; btn.textContent = t.send; };
 	fetch(QBS_API + "/o", { method: "POST", body: body, headers: { "Content-Type": "text/plain" } })
 		.then(function (r) { return r.json().catch(function () { return { ok: false }; }).then(function (j) { j.status = r.status; return j; }); })
@@ -7748,11 +7753,18 @@ if (qbEdit) {
 	// 付过定金的单：看板带 rr＝当初的加急比例。交付日期没动就按原比例算，改了日期才重新算
 	var vRr = location.search.match(/[?&]rr=(0(?:\.\d+)?|1)(?:&|$)/), vEdDue = "", vRush0 = qbRushRate;
 	if (vRr) qbRushRate = function (days) { return vEdDue && qbState.targetDate === vEdDue && days === qbDaysUntil(vEdDue) - qbCutoff() ? +vRr[1] : vRush0(days); };
+	// 推荐立减看订单当时有没有，不看这台设备；12-29 以前的单是「新客首单立减」（只限单人）
+	var vEdNb = false, vEdRef = "";
+	qbFrom = function () { return vEdRef; };
+	qbNewbieOk = function () { return vEdNb && qbMemState(0) !== 1; };
 	entryGo = function () {
 		var k = vEdQ && qbState.rec ? "rec" : "mix";
 		vState(k, vEdQ); if (!vEdQ) qbFocus = "rec"; // 没存选择的老单从「要不要录音」问起
 		vShow("order", k); renderQuoteBuilder();
 	};
+		vEdRef = /^[A-Za-z0-9_-]{5,20}$/.test(s.ref || "") ? s.ref : "";
+		vEdNb = !!s.newbie && (!!vEdRef || s.count === 1);
+		if (vEdNb && !vEdRef) { I18N.zh.quote.newbieLine = "新客首单立减"; I18N.en.quote.newbieLine = "First-order discount"; I18N.ko.quote.newbieLine = "첫 주문 할인"; }
 }
 // 文字小修：两处「付款 FAQ」指向、半角冒号、问卷里两个「复制」分清楚
 I18N.zh.ctaLabel = "联系我们：CookDao";
