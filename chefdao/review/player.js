@@ -3610,16 +3610,64 @@ const lyrSame = (n, x) => { const f = v => String(v || '').toLowerCase().replace
 // 一行里「原文 // 翻译」：翻译小字放在原文下面，逐字高亮、引用、悬浮条都只用原文
 const lyrMain = x => String((x && x.x) || '').split(' // ')[0];
 const lyrTr = x => String((x && x.x) || '').split(' // ').slice(1).join(' // ');
+// 歌词文本 ↔ 行数据。段落「【Hook 1】」记在它下面那句的 x.h，「（和声：…）」记在 x.n；两样都只显示，不参与对齐
+const LYR_SEC = /^[\[【(（]?\s*(verse|v|pre[- ]?hook|pre[- ]?chorus|pre|post[- ]?chorus|post|chorus|hook|bridge|intro|outro|rap|interlude|主歌|副歌|导歌|桥段|间奏|前奏|尾奏)\s*[\[(（]?\s*(\d*)\s*[\])）]?\s*[\]】]?\s*[:：]?$/i;
+const lyrSecName = r => { const m = LYR_SEC.exec(r); if (!m) return (/^【([^】]*)】$/.exec(r) || [])[1] || '';
+  const n = m[1].toLowerCase() === 'v' ? 'Verse' : m[1].replace(/(^|[- ])([a-z])/gi, (_, a, b) => a + b.toUpperCase()); return m[2] ? n + ' ' + m[2] : n; };
+// 客户原文 → 整理后的文本：认段落标记、「同上」照抄同名上一段、*2 展开成两行、和声备注保留、其他全角括号里的制作备注去掉
+function lyrClean(v, title) {
+  const out = [], secs = []; let sec = null;
+  const rows = v.split('\n').map(r => r.replace(/[（(]\s*\d+\s*min\s*\d*\s*s?\s*[)）]/gi, '').trim()).filter(r => r && !/^\d+\s*min\s*\d*\s*s?$/i.test(r));
+  if (rows.length > 1 && rows[0] === String(title || '').trim() && lyrSecName(rows[1])) rows.shift();
+  const base = n => n.toLowerCase().replace(/[\s\d-]/g, '');
+  const same = () => { const old = sec && secs.slice(0, -1).reverse().find(x => base(x.n) === base(sec.n) && x.rows.length); if (old) { sec.rows.push(...old.rows); out.push(...old.rows); } };
+  for (let r of rows) {
+    const again = /[（(]\s*同上\s*[)）]|^同上$/.test(r); if (again) r = r.replace(/[（(]\s*同上\s*[)）]|^同上$/g, '').trim();
+    const name = r && lyrSecName(r);
+    if (name) { sec = { n: name, rows: [] }; secs.push(sec); out.push('【' + name + '】'); r = ''; }
+    if (again) same();
+    if (!r) continue;
+    let note = ''; r = r.replace(/[（(]\s*(和声[^（）()]*)[)）]/, (_, x) => { note = x.trim(); return ''; }).replace(/（[^）]*）/g, '').trim();
+    let n = 1; r = r.replace(/\s*(?:[*×＊]|\s[xX])\s*([2-8])$/, (_, k) => { n = +k; return ''; }).trim();
+    if (!r) { if (note && out.length) out[out.length - 1] += '（' + note + '）'; continue; }
+    for (let k = 0; k < n; k++) { const line = r + (note && k === n - 1 ? '（' + note + '）' : ''); out.push(line); if (sec) sec.rows.push(line); }
+  }
+  return out.join('\n');
+}
+function lyrFromText(v) {
+  const out = []; let h = '';
+  v.split('\n').map(r => r.trim()).filter(Boolean).forEach(r => {
+    const m = /^【([^】]*)】$/.exec(r); if (m) { h = m[1]; return; }
+    let n = ''; const x = r.replace(/\s*[（(]\s*(和声[^（）()]*)[)）]$/, (_, y) => { n = y.trim(); return ''; });
+    out.push({ x, ...(h ? { h } : {}), ...(n ? { n } : {}) }); h = '';
+  });
+  return out;
+}
+const lyrToText = L => L.map(x => (x.h ? '【' + x.h + '】\n' : '') + x.x + (x.n ? '（' + x.n + '）' : '')).join('\n');
+// 自动对齐回来的行可能被拆句、补重复：按原文把段落和和声备注挂回去
+function lyrRemark(src, L) {
+  const k = v => String(v || '').split(' // ')[0].toLowerCase().replace(/[\s\p{P}\p{S}]/gu, '');
+  let j = 0, hit = true;
+  while (hit && j < L.length) { hit = false;
+    src.forEach(o => { const a = k(o.x); if (!a) return;
+      const i = L.findIndex((x, i) => i >= j && k(x.x) && a.startsWith(k(x.x))); if (i < 0) return;
+      let end = i, got = k(L[i].x); while (L[end + 1] && got.length < a.length && a.startsWith(got + k(L[end + 1].x))) got += k(L[++end].x);
+      if (o.h) L[i].h = o.h; if (o.n) L[end].n = o.n; j = end + 1; hit = true; });
+  }
+  return L;
+}
 // 逐字歌词：x.w = [[字/词, 距这句开头的秒, 唱多久]]（本机对齐服务 DTW 给的）
 function lyrWordsHtml(x) {
-  const tr = lyrTr(x) ? `<small class="ltr">${esc(lyrTr(x))}</small>` : '';
+  const tr = [lyrTr(x), x.n].filter(Boolean).map(v => `<small class="ltr">${esc(v)}</small>`).join('');
   if (!x.w || x.t == null || x.w.map(u => u[0]).join('') !== lyrMain(x)) return esc(lyrMain(x)) + tr;   // 没有逐字时间 / 歌词改过：整句显示
   return x.w.map(u => `<span class="wd">${esc(u[0])}</span>`).join('') + tr;
 }
 function lyrRows(L) {
   const head = {}, off = lyrOff();
   (typeof PARTS !== 'undefined' ? PARTS : []).forEach((p, pi) => { const k = L.findIndex(x => x.t != null && x.t + off >= p.t - .4); if (k >= 0) head[k] = pi; });
-  return L.map((x, i) => (head[i] != null ? (() => { const p = PARTS[head[i]], c = colorOf(p.n);
+  // 歌词自带段落时，时间轴上同类的段名不再重复插（歌手名照常显示）
+  const own = L.some(x => x.h);
+  return L.map((x, i) => (x.h ? `<button class="lph press" data-l="${i}">${esc(x.h)}</button>` : '') + (head[i] != null && !(own && lyrSecName(PARTS[head[i]].n)) ? (() => { const p = PARTS[head[i]], c = colorOf(p.n);
       return `<button class="lph press" data-p="${head[i]}"${c ? ` style="--pc:${c}"` : ''}>${esc(p.n)}</button>`; })() : '')
     + `<div class="ln${x.t == null ? ' nt' : ''}${head[i] != null && lyrSame(PARTS[head[i]].n, x.x) ? ' dup' : ''}" data-i="${i}"><span>${lyrWordsHtml(x)}</span>${x.t != null ? '<button class="lc" aria-label="评论这一句">评论</button>' : ''}</div>`).join('');
 }
@@ -3657,7 +3705,7 @@ function lyrNote(x) {
   txt.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 function lyrBind(el, L) {
-  el.querySelectorAll('.lph').forEach(d => d.onclick = () => { const p = PARTS[+d.dataset.p]; if (!p) return; seek(p.t); if (a.paused && !$('#play').disabled) a.play(); });
+  el.querySelectorAll('.lph').forEach(d => d.onclick = () => { const x = L[+d.dataset.l], p = d.dataset.l != null ? x && x.t != null && { t: Math.max(0, x.t + lyrOff()) } : PARTS[+d.dataset.p]; if (!p) return; seek(p.t); if (a.paused && !$('#play').disabled) a.play(); });
   el.querySelectorAll('.ln').forEach(d => d.onclick = e => {
     const x = L[+d.dataset.i]; if (x.t == null) return; const t = Math.max(0, x.t + lyrOff());
     if (e.target.closest('.lc')) return lyrNote(x);
@@ -3990,17 +4038,13 @@ function lyrEdit() {
       <label>这一版整体偏移<input id="lyOff" type="number" step="0.1" value="${off[cur.ver] || 0}">秒</label><span class="sp"></span><button class="press" id="lyDl">下载 LRC</button><button class="press" id="lyClr">清空</button><button class="press go" id="lySave">保存</button></div>`;
   document.body.appendChild(p);
   const tx = $('#lyTx'), list = $('#lyL'), hint = t => { $('#lyHint').textContent = t; };
-  tx.value = lines.map(x => x.x).join('\n');
-  // 客户发来的歌词常夹着制作备注：全角括号（…）里的要求、「Hook 1(1min19s)」「1min45s」这种段落标记，贴进来就去掉，不让客户看到
-  // 段落标签行（【v1】【pre】[Chorus 2]、单独的 v1 / post）和标签上面那行歌名不会唱出来，对齐前一起去掉
-  const SEC = /^(【[^】]*】|[\[(]?\s*(v|verse|pre|pre-?chorus|pre-?hook|post|post-?chorus|chorus|hook|bridge|intro|outro|rap|主歌|副歌|导歌|桥段|间奏|前奏|尾奏)\s*\d*\s*[\])]?\s*[:：]?)$/i;
-  const noSec = rows => rows.filter((r, i) => !SEC.test(r) && !(i === 0 && r === String(S.title || '').trim() && SEC.test(rows[1] || '')));
-  const clean = v => noSec(v.split('\n').map(r => r.replace(/（[^）]*）/g, '').replace(/\(\s*\d+\s*min\s*\d*\s*s?\s*\)/gi, '').trim())
-    .filter(r => r && !/^\d+\s*min\s*\d*\s*s?$/i.test(r))).join('\n');
-  tx.addEventListener('paste', () => setTimeout(() => { const c = clean(tx.value); if (c !== tx.value) { tx.value = c; tx.oninput(); hint('已去掉括号里的制作备注和段落标记'); } }, 0));
-  const parse = () => { const rows = tx.value.split('\n').map(s => s.trim()).filter(Boolean);
-    lines = rows.map((x, i) => ({ x, t: lines[i] && lines[i].x === x ? lines[i].t : (lines[i] ? lines[i].t : null), ...(lines[i] && lines[i].x === x && lines[i].w ? { w: lines[i].w } : {}) })); draw(); };
-  const draw = () => { list.innerHTML = lines.map((x, i) => `<div class="lr${tap && i === ptr ? ' cur' : ''}" data-i="${i}"><button class="lt press" title="设成现在的播放位置">${x.t == null ? '—' : fmt(x.t) + '.' + (Math.round(x.t * 10) % 10)}</button><button class="lm press" data-d="-0.1">−</button><button class="lm press" data-d="0.1">＋</button><span>${esc(x.x)}</span></div>`).join('');
+  tx.value = lyrToText(lines);
+  // 客户发来的歌词常夹着段落标记和制作备注，贴进来就整理（lyrClean）
+  const tidy = () => { const c = lyrClean(tx.value, S.title); if (c === tx.value) return false; tx.value = c; tx.oninput(); return true; };
+  tx.addEventListener('paste', () => setTimeout(() => { if (tidy()) hint('已整理：段落标记和和声备注保留，「同上」「*2」已展开'); }, 0));
+  const parse = () => { const rows = lyrFromText(tx.value);
+    lines = rows.map(({ x, ...m }, i) => ({ x, ...m, t: lines[i] && lines[i].x === x ? lines[i].t : (lines[i] ? lines[i].t : null), ...(lines[i] && lines[i].x === x && lines[i].w ? { w: lines[i].w } : {}) })); draw(); };
+  const draw = () => { list.innerHTML = lines.map((x, i) => `<div class="lr${tap && i === ptr ? ' cur' : ''}" data-i="${i}"><button class="lt press" title="设成现在的播放位置">${x.t == null ? '—' : fmt(x.t) + '.' + (Math.round(x.t * 10) % 10)}</button><button class="lm press" data-d="-0.1">−</button><button class="lm press" data-d="0.1">＋</button><span>${x.h ? `<small>【${esc(x.h)}】</small> ` : ''}${esc(x.x)}${x.n ? ` <small>（${esc(x.n)}）</small>` : ''}</span></div>`).join('');
     list.querySelectorAll('.lr').forEach(r => { const i = +r.dataset.i;
       r.querySelector('.lt').onclick = () => { lines[i].t = Math.round(curTime() * 10) / 10; draw(); };
       r.querySelectorAll('.lm').forEach(b => b.onclick = () => { if (lines[i].t == null) return; lines[i].t = Math.max(0, Math.round((lines[i].t + +b.dataset.d) * 10) / 10); seek(lines[i].t); draw(); });
@@ -4009,8 +4053,10 @@ function lyrEdit() {
   // 贴进来的是 LRC（[01:23.45]歌词，本地「对齐歌词」工具的输出）：时间直接填上，文本框里只留歌词
   tx.oninput = () => { const R = /^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/, rows = tx.value.split('\n').map(x => x.trim()).filter(Boolean);
     if (rows.length && rows.filter(x => R.test(x)).length >= rows.length / 2) {
-      lines = rows.map(x => { const m = R.exec(x); return m ? { x: m[3], t: Math.round((+m[1] * 60 + +m[2]) * 10) / 10 } : { x, t: null }; }).filter(x => x.x);
-      tx.value = lines.map(x => x.x).join('\n'); draw(); preview(); hint('已按 LRC 填好 ' + lines.filter(x => x.t != null).length + ' 句时间，边听边检查'); return; }
+      let h = ''; lines = rows.flatMap(x => { const m = R.exec(x), v = m ? m[3] : x, o = lyrFromText(v)[0];
+        if (!o) { h = (/^【([^】]*)】$/.exec(v) || [])[1] || h; return []; }   // 段落行挂到下一句，不单独占一行
+        const r = { ...o, ...(h ? { h } : {}), t: m ? Math.round((+m[1] * 60 + +m[2]) * 10) / 10 : null }; h = ''; return [r]; });
+      tx.value = lyrToText(lines); draw(); preview(); hint('已按 LRC 填好 ' + lines.filter(x => x.t != null).length + ' 句时间，边听边检查'); return; }
     parse(); };
   const preview = () => { LYR = { lines, off }; lyrDraw(); };
   const next = () => { if (!tap || ptr >= lines.length) return; lines[ptr].t = Math.max(0, Math.round((curTime() - 0.15) * 10) / 10); ptr++; draw(); preview();   // 按键比开口晚一点：往前补 0.15 秒
@@ -4028,14 +4074,14 @@ function lyrEdit() {
   fetch(AL + '/ping', { signal: AbortSignal.timeout(1500) }).then(r => r.json()).then(j => { if (j.ok && $('#lyAuto')) $('#lyAuto').hidden = false; }).catch(() => {});
   const auto = async f => {
     if (!f) return; parse();
-    // 之前就贴好 / 存过的歌词里可能还留着标签行：对齐前再去一次
-    const keep = noSec(lines.map(x => x.x)); if (keep.length !== lines.length) { tx.value = keep.join('\n'); lines = []; parse(); }
+    // 之前就贴好 / 存过的歌词里可能还留着原始标记：对齐前再整理一次
+    tidy();
     if (!lines.length) return hint('先把歌词粘贴进来，再选纯 vox');
     const b = $('#lyAuto'); b.disabled = true; b.textContent = '对齐中…'; hint('正在听「' + f.name + '」，3 分钟的歌大约 30 秒，中韩混唱约 1 分钟');
     try {
       const r = await fetch(AL + '/align?l=' + encodeURIComponent(lines.map(x => x.x).join('\n')), { method: 'POST', headers: { 'X-Ext': (f.name.split('.').pop() || 'wav').toLowerCase() }, body: f });
       const j = await r.json(); if (!j.ok) throw new Error(j.e || '没对齐成功');
-      tx.value = j.lrc; tx.oninput();
+      const src = lines; tx.value = j.lrc; tx.oninput(); lyrRemark(src, lines); tx.value = lyrToText(lines); draw(); preview();
       // 逐字时间：转成「距这句开头」存（之后微调这句的时间，字跟着一起动）
       if (j.words) { lines.forEach((x, i) => { const w = j.words[i]; if (w && x.t != null) x.w = w.map(u => [u[0], Math.max(0, Math.round((u[1] - x.t) * 100) / 100), Math.round((u[2] - u[1]) * 100) / 100]); else delete x.w; }); preview(); }
       hint((j.words ? '已带逐字时间。' : '这首没算出逐字时间，只有整句。') + '对上 ' + Math.round(j.rate * 100) + '% 的字' + (j.weak.length ? '，第 ' + j.weak.join('、') + ' 句没怎么对上，重点检查' : '，边听边检查一遍再保存'));
