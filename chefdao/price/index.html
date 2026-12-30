@@ -1288,7 +1288,7 @@ footer{display:flex;flex-direction:column-reverse}
 .v-order:not(.qb-at-sum) [data-qstep="summary"]>:not(.qb-summary):not(.qb-row),.v-order:not(.qb-at-sum) [data-qstep="summary"] .qb-row>:not(.qb-summary):not(.qb-label){display:none!important}
 .v-order:not(.qb-at-sum) .qbf-nav .qb-prog{visibility:hidden}
 .v-order.qb-at-sum .quote-builder [data-qstep="summary"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;grid-template-rows:repeat(12,auto) 1fr;align-items:start}
-.v-order.qb-at-sum [data-qstep="summary"]>*{grid-column:2}.v-order.qb-at-sum [data-qstep="summary"]>.qb-summary{grid-column:1;grid-row:1/-1}.v-order.qb-at-sum [data-qstep="summary"]>.qb-pay{margin-top:0}
+.v-order.qb-at-sum [data-qstep="summary"]>*{grid-column:2}.v-order.qb-at-sum [data-qstep="summary"]>.qb-summary{grid-column:1;grid-row:1/-1}.v-order.qb-at-sum [data-qstep="summary"]>.qb-pay{margin-top:10px}
 .v-order:not(.qb-at-sum) #ord-link{max-width:calc(100% - 400px)}}
 .v-order.qb-at-sum #ord-link{display:none!important}
 
@@ -6022,13 +6022,13 @@ function renderService(svc) {
 	return groupHead + '<div class="service-section reveal" id="svc-' + svc.id + '">' + head + body + '</div>';
 }
 // FAQ 分组：21 条一字排开没人扫得完，切成 5 组、每组 ≤5 条。
-// 索引是 0 基，三语言条目顺序一致，所以一份映射通用。
+// 索引是 0 基，三语言条目顺序一致，所以一份映射通用。中间插过新条目后要跟着改（12-30 按题目重新归过一次）；5 后面必须紧跟 6，文案里写了「见下一条」。
 var FAQ_GROUPS = [
-	[0, 1, 2, 19, 23],
-	[8, 9, 12, 18, 21],
-	[3, 13, 14, 15, 16],
-	[4, 5, 10, 20, 22],
-	[6, 7, 11, 17, 24]
+	[0, 1, 2, 21, 23],
+	[9, 10, 13, 20],
+	[3, 14, 15, 16, 18],
+	[4, 24, 5, 6, 11],
+	[8, 19, 12, 22, 17, 7]
 ];
 function renderFAQ(t) {
 	if (!t.faqItems || !t.faqItems.length) return "";
