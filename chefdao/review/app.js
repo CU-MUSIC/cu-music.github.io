@@ -13,7 +13,19 @@ window.cuAppBuild = function () {
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.parentNode === app && !n.dataset.nx) n.dataset.nx = n.previousElementSibling ? n.previousElementSibling.dataset.nx : 'play'; }))).observe(app, { childList: true });
 
   const ly = $('#plyr'), tm = $('#app > .times'); if (ly && tm) tm.before(ly);   // 歌词条放在时间上面，时间和播放键才能并成一行
-  const rf = $('#refs'), ov = $('#ovtags'); if (rf && ov && ov.previousElementSibling) ov.previousElementSibling.before(rf);   // 参考曲目空着时只是「整体感觉」右边的一个小键
+/* 整体感觉（滑杆、参考曲目、补充说明）收成输入框上面的一行，点开才展开；调好点确定就收起，行里留下调了哪几项 */
+  const ov = $('#ovtags'), ovb = document.createElement('section'), typing = () => root.classList.contains('nx-ty'); ovb.id = 'nxOv'; ovb.dataset.nx = 'play';
+  if (ov) {
+    const hd = document.createElement('button'), body = document.createElement('div'), sec = ov.previousElementSibling; hd.type = 'button'; hd.id = 'nxOvT'; body.id = 'nxOvB';
+    hd.innerHTML = '<b>整体感觉</b><span></span>' + CHEV; if (sec && sec.matches('.sect')) sec.remove();
+    ['#ovtags', '#overall', '#ovsend', '#refs'].forEach(q => { const n = $(q); if (n) body.append(n); });
+    ovb.append(hd, body); fb.after(ovb);
+    const fold = o => { ovb.classList.toggle('open', o); hd.setAttribute('aria-expanded', o); body.inert = !o; sync(); };
+    const sum = () => { const t = ov.querySelectorAll('.ovr.set'), r = $('#refs .rflist'), n = r ? r.children.length : 0, v = $('#overall'); const s = ov.querySelector('.ovok.show') ? '待确定' : [t.length ? t.length + ' 项' : '', n ? '参考 ' + n + ' 首' : '', v && v.value.trim() ? '有补充' : ''].filter(Boolean).join(' · '), e = hd.children[1]; if (e.textContent !== s) e.textContent = s; };
+    hd.onclick = () => fold(!ovb.classList.contains('open')); body.inert = true; hd.setAttribute('aria-expanded', 'false'); sum();
+    ov.addEventListener('click', e => { if (e.target.closest('#ovyes')) setTimeout(() => fold(false), 260); });
+    new MutationObserver(sum).observe(body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
 
   /* 背景：封面放大虚化；播放时封面弹大一点 */
   if (art) { const bg = document.createElement('div'); bg.className = 'nx-bg'; bg.innerHTML = '<i></i>'; bg.firstChild.style.backgroundImage = getComputedStyle(art).backgroundImage; document.body.prepend(bg); }
@@ -46,10 +58,26 @@ window.cuAppBuild = function () {
   const ok = $('#okbar'), list = $('#list'), shown = q => { const n = $(q); return !!n && !n.hidden && !!n.textContent.trim(); }, set = (b, t) => { if (b.textContent !== t) b.textContent = t; };
   const src = () => ok && !ok.hidden ? ok.querySelector('.fbbtn:not(.dim)') || ok.querySelector('.okbtn') : null;
   const old = () => { const v = window.cuP && cuP.vs && cuP.vs(); return v && v.i < v.n.length - 1 ? v : null; };   // 正在听旧版
+  /* 「通过」要听过一段、停下来才出现（播放中途不动画面）；正在写一条时，大按钮先收起 */
+  const HK = 'review:heard:' + location.hash.slice(1).split(/[&?]/)[0] + ':' + (window.cuP && cuP.vs ? cuP.vs().n.length : 0);
+  let heard = false, hs = 0, ht = 0; try { heard = !!localStorage.getItem(HK); } catch (e) {}
+  if (au) {
+    au.addEventListener('timeupdate', () => { const n = Date.now(); if (!au.paused && ht && n - ht < 1500) hs += n - ht; ht = au.paused ? 0 : n; });
+    ['pause', 'ended'].forEach(k => au.addEventListener(k, () => { ht = 0; setTimeout(() => { if (!heard && au.paused && hs > 15000) { heard = true; try { localStorage.setItem(HK, '1'); } catch (e) {} sync(); } }, 400); }));
+  }
+  /* 波形高度变化时滑过去，不瞬跳 */
+  const wv = $('#wave'); let wh = 0, wq = 0, wa = null;
+  if (wv) new ResizeObserver(() => { wh = wv.offsetHeight; }).observe(wv);
+  const flow = () => { if (!wv || wq) return; wq = requestAnimationFrame(() => {
+    wq = 0; const from = wh; if (wa) wa.cancel(); const to = wv.offsetHeight, d = (nav.hidden ? 0 : nav.offsetHeight) - (parseFloat(getComputedStyle(app).bottom) || 0);
+    if (!from || Math.abs(to - from) < 3 || root.classList.contains('nx-kb') || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    wa = wv.animate([{ flex: '0 0 ' + from + 'px' }, { flex: '0 0 ' + Math.max(56, to - d) + 'px' }], { duration: 340, easing: 'cubic-bezier(.32,.72,0,1)' });
+  }); };
   function sync() {
+    flow();
     const s = src(), o = !s && !(ok && !ok.hidden) && old(), pass = s && s.classList.contains('okbtn'), pay = ['#fee', '#fdue', '#finBar'].some(shown), settle = ok && !ok.hidden && ok.classList.contains('settle');
     set(bG, s ? pass ? arm ? '再点一次，确认通过' : '没问题，通过' : '写完了，开始修改' : settle && pay ? '结清尾款' : ok && !ok.hidden ? ok.classList.contains('settle') || !ok.querySelector('.fbok') ? '已确认' : '意见已提交' : o ? '回到' + o.n[o.n.length - 1] : '');
-    bG.hidden = !bG.textContent; bG.className = s ? pass ? arm ? 'arm' : 'st' : '' : settle && pay ? '' : 'st'; nav.hidden = [bG, bP].every(b => b.hidden); root.classList.toggle('nx-nb', nav.hidden);
+    bG.hidden = !bG.textContent || typing() || ovb.classList.contains('open') || (pass && !heard && !arm); bG.className = s ? pass ? arm ? 'arm' : 'st' : '' : settle && pay ? '' : 'st'; nav.hidden = [bG, bP].every(b => b.hidden); root.classList.toggle('nx-nb', nav.hidden);
     bP.hidden = !pay || tab !== 'play' || (!s && settle);
     root.classList.toggle('nx-st', !!ok && !ok.hidden && !s);
   }
@@ -63,7 +91,12 @@ window.cuAppBuild = function () {
   };
   const mo = new MutationObserver(sync); [list, ok, $('#fee'), $('#fdue'), $('#finBar')].forEach(n => n && mo.observe(n, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] }));
   go('play');
-  const tx = $('#txt'); if (tx) tx.placeholder = '写下想改的地方';
+  const tx = $('#txt'); if (tx) {
+    tx.placeholder = '写下想改的地方';
+    /* 录屏键点进输入框才出来 */
+    const cp = tx.closest('.composer'), upd = () => { root.classList.toggle('nx-ty', !!tx.value.trim()); cp.classList.toggle('act', document.activeElement === tx || !!tx.value.trim() || !$('#clipChip').hidden); sync(); };
+    tx.addEventListener('focus', upd); tx.addEventListener('input', upd); tx.addEventListener('blur', () => setTimeout(upd, 400)); new MutationObserver(upd).observe(list, { childList: true }); upd();
+  }
 
   /* 版本列表默认收着（展开时封面让位，列表自己滚动） */
   const vl = $('#vlist'), vt = $('#vtog'); if (vl && !vl.hidden && vt) vt.click();

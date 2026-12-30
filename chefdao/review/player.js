@@ -1214,10 +1214,12 @@ const grow = el => { el.style.height = 'auto'; el.style.height = el.value ? el.s
 //   点时间数字：一段 ↔ 单点（单点也跟着播放头走；切回一段时从现在重新起算）；点时钟图标：开始点改成现在
 //   开着 A–B 循环时开始打字：直接用循环这一段，结束点不跟播放头
 let lockedE = null, ePin = false, noTime = false;   // noTime：点时钟图标关掉时间点 = 不带时间点的评论（照 Samply）
+const napp = () => document.documentElement.classList.contains('napp');   // 手机版面：开始打字时间就定住，点时间才变成一段，再点定住结尾
 const endUi = () => {
   const s = $('#stampT'), rg = $('#rng');
   if (locked === null) { rg.hidden = true; return; }
   if (lockedE === null) { s.textContent = fmt(locked); rg.hidden = true; return; }
+  if (ePin && lockedE === locked) { s.textContent = fmt(locked); rg.hidden = true; return; }
   s.innerHTML = '<b>' + fmt(locked) + '</b><i> – ' + fmt(lockedE) + '</i>';
   const d = dur() || 1; rg.hidden = lockedE <= locked; rg.style.left = (locked / d * 100) + '%'; rg.style.width = Math.max(0, (lockedE - locked) / d * 100) + '%';
   rg.firstChild.textContent = fmt(locked) + ' — ' + fmt(lockedE);
@@ -1243,14 +1245,16 @@ function clipView(id) {
 txt.addEventListener('input', () => {
   if (txt.value && locked === null && !noTime) {
     const lp = LOOP.a !== null && LOOP.b !== null && LOOP.b - LOOP.a >= 1;
-    locked = Math.floor(lp ? LOOP.a : curTime()); lockedE = lp ? Math.floor(LOOP.b) : locked; ePin = lp;
+    locked = Math.floor(lp ? LOOP.a : curTime()); lockedE = lp ? Math.floor(LOOP.b) : locked; ePin = lp || napp();
     $('#stamp').classList.add('locked'); endUi(); }
   if (!txt.value) { locked = null; lockedE = null; ePin = false; $('#stamp').classList.remove('locked'); endUi(); }
   $('#add').classList.toggle('on', !!txt.value.trim() || !!(CLIP && CLIP.id));
   grow(txt);
 });
 $('#stamp').onclick = e => {
-  const now = Math.floor(curTime()); ePin = false;
+  const now = Math.floor(curTime());
+  if (napp() && !noTime && locked !== null && lockedE !== null && e.target.closest('#stampT')) { if (ePin && lockedE > locked) lockedE = locked; else if (ePin) { ePin = false; lockedE = Math.max(locked, now); } else ePin = true; endUi(); return; }
+  ePin = false;
   if (!e.target.closest('#stampT') || noTime) {   // 时钟图标：开 / 关时间点
     noTime = !noTime; $('#stamp').classList.toggle('off', noTime);
     if (noTime) { locked = null; lockedE = null; $('#stamp').classList.remove('locked'); $('#stampT').textContent = ''; }
