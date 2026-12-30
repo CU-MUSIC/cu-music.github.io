@@ -99,10 +99,17 @@ window.cuAppBuild = function () {
   }
 
   /* 删掉一条意见：输入框上方出「撤回」，6 秒后收起；换版本也收起 */
-  const ud = document.createElement('div'), ub = document.createElement('button'); ud.id = 'nxUndo'; ud.setAttribute('role', 'status'); ub.type = 'button'; ub.textContent = '撤回'; ud.append('已删除', ub); row.prepend(ud);
+  const ud = document.createElement('div'), ub = document.createElement('button'); ud.id = 'nxUndo'; ud.setAttribute('role', 'status'); ub.type = 'button'; ub.textContent = '撤回'; const ul = document.createElement('span'); ud.append(ul, ub); row.prepend(ud);
   let uf = null, ut = 0; const uoff = () => { clearTimeout(ut); ud.classList.remove('on'); uf = null; };
-  addEventListener('cu-del', e => { uf = e.detail; ud.classList.add('on'); clearTimeout(ut); ut = setTimeout(uoff, 6000); });
+  addEventListener('cu-del', e => { uf = e.detail; ul.textContent = '已删除'; ub.textContent = '撤回'; ud.classList.add('on'); clearTimeout(ut); ut = setTimeout(uoff, 6000); });
+  addEventListener('cu-edit', e => { if (!e.detail) { if (ub.textContent === '取消') uoff(); return; } clearTimeout(ut); uf = e.detail; ul.textContent = '正在修改' + (uf.label ? ' ' + uf.label : ''); ub.textContent = '取消'; ud.classList.add('on'); });   // 改意见：同一条提示滑出，改完或取消才收
   ub.onclick = () => { const f = uf; uoff(); if (f) f.back(); };
+  /* 编辑版说明：原来两块字插在页面中间，把整页往下推；这里合成一条，从输入框上方滑出 */
+  const etp = $('#vtip'); let vw = 0;
+  if (etp) { const tip = () => { clearTimeout(vw);
+      if (etp.hidden) { if (ub.textContent === '知道了') uoff(); return; }
+      vw = setTimeout(() => { if (etp.hidden || uf) return; clearTimeout(ut); uf = { ok: () => !etp.hidden, back: () => $('#vtipX').click() }; ul.textContent = '编辑版还没混音，先听音准、节奏、咬字'; ub.textContent = '知道了'; ud.classList.add('on'); }, 500); };
+    new MutationObserver(tip).observe(etp, { attributes: true, attributeFilter: ['hidden'] }); tip(); }
   if ($('#app .head .meta')) new MutationObserver(() => { if (uf && !uf.ok()) uoff(); }).observe($('#app .head .meta'), { childList: true, subtree: true, characterData: true });
 
   /* 版本列表默认收着（展开时封面让位，列表自己滚动） */

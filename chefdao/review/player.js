@@ -1248,7 +1248,7 @@ txt.addEventListener('input', () => {
     const lp = LOOP.a !== null && LOOP.b !== null && LOOP.b - LOOP.a >= 1;
     locked = Math.floor(lp ? LOOP.a : curTime()); lockedE = lp ? Math.floor(LOOP.b) : locked; ePin = lp || napp();
     $('#stamp').classList.add('locked'); endUi(); }
-  if (!txt.value) { locked = null; lockedE = null; ePin = false; $('#stamp').classList.remove('locked'); endUi(); }
+  if (!txt.value) { if (EDIT) { setEdit(null); document.querySelectorAll('#list > .row.ed').forEach(n => n.classList.remove('ed')); } locked = null; lockedE = null; ePin = false; $('#stamp').classList.remove('locked'); endUi(); }
   $('#add').classList.toggle('on', !!txt.value.trim() || !!(CLIP && CLIP.id));
   grow(txt);
 });
@@ -1317,6 +1317,15 @@ $('#clipB').onclick = () => { try { store.set('review:cliptip', '9'); } catch (e
 $('#clipF').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; clipUp(f); };
 if (IS_OWNER) $('#clipB').hidden = true;   // 你自己的批注不走录屏
 else { const n = +(store.get('review:cliptip') || 0); if (n < 3) { $('#clipTip').hidden = false; try { store.set('review:cliptip', String(n + 1)); } catch (e) {} setTimeout(() => { $('#clipTip').hidden = true; }, 9000); } }   // 新功能提示：前 3 次打开显示一下
+let EDIT = null;   // 正在改的那条意见（手机版面：点文字就放回输入框，原来那条不动，发出后才替换；清空输入框＝不改了）
+const setEdit = o => { if (EDIT === o) return; EDIT = o; const v = vi; dispatchEvent(new CustomEvent('cu-edit', { detail: o ? { label: o.nt ? '' : fmtR(o), ok: () => v === vi, back: () => { txt.value = ''; txt.dispatchEvent(new Event('input', { bubbles: true })); txt.blur(); } } : null })); };
+function editNote(o) {
+  if (txt.value.trim() && EDIT !== o) { txt.focus(); return; }   // 输入框里有没发的内容，不覆盖
+  setEdit(o); txt.value = o.m; noTime = !!o.nt; $('#stamp').classList.toggle('off', noTime);
+  if (noTime) { locked = null; lockedE = null; } else { locked = o.t; lockedE = o.e || o.t; ePin = true; $('#stamp').classList.add('locked'); endUi(); }
+  document.querySelectorAll('#list > .row').forEach(n => n.classList.toggle('ed', n.dataset.id === String(o.id)));
+  txt.focus(); txt.setSelectionRange(o.m.length, o.m.length); txt.dispatchEvent(new Event('input', { bubbles: true }));
+}
 function add() {
   if (CLIP && !CLIP.id) { alert('录屏还在上传，传完再发'); return; }
   const v = txt.value.trim() || (CLIP ? '录屏说明' : ''); if (!v) { txt.focus(); return; }
@@ -1324,6 +1333,7 @@ function add() {
   if (CLIP) { o.v = CLIP.id; CLIP = null; clipUi(); }
   if (!noTime && lockedE !== null && lockedE > o.t) o.e = lockedE;
   if (noTime) { noTime = false; $('#stamp').classList.remove('off'); }   // 发完恢复带时间点
+  if (EDIT && notes.includes(EDIT)) { o.id = EDIT.id; if (!o.v && EDIT.v) o.v = EDIT.v; notes = notes.filter(n => n !== EDIT); } setEdit(null);
   notes.push(o); notes.sort((x, y) => x.t - y.t);
   txt.value = ''; locked = null; lockedE = null; ePin = false; endUi(); $('#stamp').classList.remove('locked'); $('#add').classList.remove('on'); grow(txt);
   render(o.id); save(); updateCta();
@@ -1519,7 +1529,8 @@ function render(newId) {
     row.innerHTML = '<button class="t press"></button><div class="m"></div><button class="x" aria-label="删除"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2 2 10"/></svg></button>';
     const t = row.querySelector('.t'); t.textContent = fmtR(o);
     t.onclick = () => { if (o.nt) return; seek(o.t); if (a.paused && !$('#play').disabled) a.play(); };
-    row.querySelector('.m').textContent = o.m;
+    row.querySelector('.m').textContent = o.m; row.dataset.id = o.id; if (o === EDIT) row.classList.add('ed');
+    if (napp() && !REPLIES.get(rk(cur.ver, o.t, o.m))) row.querySelector('.m').onclick = e => { if (!e.target.closest('button,a,input,textarea,video,.thr') && !String(getSelection())) editNote(o); };   // 已有回复或已处理的不改：回复是按原文对上的
     if (o.v) row.querySelector('.m').appendChild(clipView(o.v));
     if (o.id) { const ts = document.createElement('span'); ts.className = 'ts'; ts.textContent = tstr(o.id); row.querySelector('.m').appendChild(ts); }   // 评论发表时间
     decorate(row, REPLIES.get(rk(cur.ver, o.t, o.m)));

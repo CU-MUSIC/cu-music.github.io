@@ -363,7 +363,16 @@
 .nm-s{outline:none}
 /* 删错了能撤回 */
 #nxRow{position:relative}
-#nxUndo{position:absolute;left:0;right:0;bottom:calc(100% + 8px);height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 16px;border-radius:16px;background:#2e2e30;color:var(--text);font-size:15px;visibility:hidden;clip-path:inset(100% 0 0 round 16px);transform:translateY(8px);transition:clip-path .22s cubic-bezier(.23,1,.32,1),transform .22s cubic-bezier(.23,1,.32,1),visibility 0s .22s}
+#nxUndo{position:absolute;left:0;right:0;bottom:calc(100% + 8px);min-height:48px;line-height:1.4;display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 16px;border-radius:16px;background:#2e2e30;color:var(--text);font-size:15px;visibility:hidden;clip-path:inset(100% 0 0 round 16px);transform:translateY(8px);transition:clip-path .22s cubic-bezier(.23,1,.32,1),transform .22s cubic-bezier(.23,1,.32,1),visibility 0s .22s}
 #nxUndo.on{visibility:visible;clip-path:inset(0 round 16px);transform:none;transition-delay:0s}
 #nxUndo button{min-width:64px;height:44px;border:0;background:none;color:#fff;font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#nxUndo{transition:none}}
+/* 页面最上沿从手机状态栏的颜色长出来，两块之间没有接缝 */
+.nx-bg i{-webkit-mask-image:linear-gradient(transparent 12%,#000 34%,#000 44%,transparent);mask-image:linear-gradient(transparent 12%,#000 34%,#000 44%,transparent)}
+.napp body{background:var(--bg)!important}
+/* 正在改的那条 */
+.napp #nxFb .row.ed{background:rgba(255,255,255,.1);border-radius:16px}
+.napp #clipTip{display:none}   /* 录屏键的首次提示会突然蹦出来盖住列表，手机版不放 */
+.napp #nxFb .row{transition:background-color .2s ease}
+.napp :is(#vtip,#vfocus){display:none!important}   /* 改成滑出的一条，见 app.js */
+#nxUndo button{flex:none;white-space:nowrap}
