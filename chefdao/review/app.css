@@ -357,7 +357,7 @@
 @media (prefers-contrast:more){.napp{--text-2:rgba(255,255,255,.92);--text-3:rgba(255,255,255,.84)}.napp #lyr .ln{color:rgba(255,255,255,.8)}.napp #lyr .ln.on{color:#fff}#nxSeg button[aria-selected=true],#nxSeg button[aria-pressed=true]{color:#fff}}
 /* 2026-12-30 照苹果规范查出来的 */
 .napp .composer textarea:placeholder-shown{overflow:hidden;white-space:nowrap}.napp .composer textarea::placeholder{white-space:nowrap}
-.napp #nxFb .okbar.done{margin:12px 0}.napp #nxFb .row .thr:empty{display:none}
+.napp #nxFb .okbar:is(.done,:has(.fbok)){margin:12px 0}.napp #nxFb .row .thr:empty{display:none}
 .napp #nxFb .row .x{opacity:.8}.napp #nxFb .row :is(.x,.t){position:relative}.napp #nxFb .row :is(.x,.t)::before{content:'';position:absolute;inset:-9px 0}.napp #nxFb .row .x::before{inset:-8px}
 .napp .ovok:not(.show){visibility:hidden}
 .nm-s{outline:none}
