@@ -22,9 +22,9 @@ window.cuAppBuild = function () {
   const seg = document.createElement('div'), PG = [['ly', '歌词'], ['fb', '意见'], ['ov', '整体'], ['vp', '制作单'], ['pay', '费用']], pb = {}; seg.id = 'nxSeg'; seg.dataset.nx = 'play'; seg.setAttribute('role', 'tablist');
   seg.innerHTML = '<i></i>' + PG.map(([k, t]) => `<button type="button" role="tab" data-p="${k}">${t}<em></em></button>`).join(''); (lr || fb).before(seg); const tr = $('#app > .transport'); if (tr) tr.after(seg); if (lr) seg.after(lr);
   seg.querySelectorAll('button').forEach(b => { pb[b.dataset.p] = b; }); const ent = $('#vpEnt'); if (ent) ent.dataset.nx = 'none';
-  let page = '', touched = false; const hasLy = () => !!lr && !lr.hidden && lr.classList.contains('timed');
+  let page = '', touched = false, swF = 0; const hasLy = () => !!lr && !lr.hidden && lr.classList.contains('timed');
   const show = (k, by) => { if (by) touched = true; if (k === page) return; const o = PG.findIndex(x => x[0] === page), n = PG.findIndex(x => x[0] === k); page = root.dataset.page = k;
-    const el = { ly: lr, fb, ov: ovb, vp: vpb }[k]; if (o >= 0 && el && !matchMedia('(prefers-reduced-motion:reduce)').matches) el.animate([{ transform: `translateX(${n > o ? 40 : -40}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' }); tabs(); };
+    const el = { ly: lr, fb, ov: ovb, vp: vpb }[k]; if (o >= 0 && el && !matchMedia('(prefers-reduced-motion:reduce)').matches) el.animate([{ transform: `translateX(${swF || (n > o ? 40 : -40)}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' }); swF = 0; tabs(); };
   const tabs = () => {
     pb.ly.hidden = !hasLy(); pb.ov.hidden = !ov; pb.vp.hidden = !ent || ent.hidden; pb.pay.hidden = !['#fee', '#fdue', '#finBar'].some(shown);
     const c = document.querySelectorAll('#list > *').length, s = ovb.querySelectorAll('.ovr.set').length + (($('#refs .rflist') || {}).childElementCount || 0);
@@ -176,14 +176,46 @@ window.cuAppBuild = function () {
   ['pointerup', 'pointercancel'].forEach(k => mh.addEventListener(k, () => { if (y0 === null) return; y0 = null; ms.style.transition = ''; if (dy + vy * 180 > ms.offsetHeight * .35) more(false); else ms.style.transform = ''; }));
 
   /* 键盘弹出：页面跟着可见区域缩，底栏和封面让开，输入框贴着键盘 */
-  const vv = window.visualViewport;
+  const vv = window.visualViewport; let H0 = innerHeight;   // 安卓有的浏览器弹键盘时整页一起变矮，所以和没弹时的高度比
+  addEventListener('orientationchange', () => { H0 = 0; });
   if (vv) {
     const fit = () => {
-      const f = document.activeElement, kb = vv.height < innerHeight - 120 && vv.scale < 1.05 && !!f && f.matches('input,textarea') && !f.closest('#lock');
+      const f = document.activeElement, typing = !!f && f.matches('input,textarea'); if (!typing) H0 = innerHeight; else H0 = Math.max(H0, innerHeight);
+      const kb = vv.height < H0 - 120 && vv.scale < 1.05 && !!f && f.matches('input,textarea') && !f.closest('#lock');
       root.classList.toggle('nx-kb', kb); root.classList.toggle('nx-kv', kb && !!f.closest('#nxVp'));
       root.style.setProperty('--nx-vh', kb ? vv.height + 'px' : ''); root.style.setProperty('--nx-vt', kb ? vv.offsetTop + 'px' : '');
       if (!kb && !$('#lock') && scrollY) scrollTo(0, 0);
     };
     vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); addEventListener('focusout', () => setTimeout(fit, 60));
   }
+
+  /* 左右滑换分页：跟着手指走，过三成或轻轻一甩就换；最边上两页有阻力。竖着滑、拖滑杆、从屏幕边缘滑（系统返回）都不抢 */
+  const PN = { ly: lr, fb, ov: ovb, vp: vpb }, ks = () => PG.map(x => x[0]).filter(k => PN[k] && !pb[k].hidden);
+  let sw = null, swEat = false;
+  app.addEventListener('pointerdown', e => { sw = null; swEat = false; const p = PN[page]; if (e.button || !e.isPrimary || !p || !p.contains(e.target) || e.target.closest('input,textarea,select,.ovtr')) return;
+    if (e.pointerType === 'touch' && (e.clientX < 24 || e.clientX > innerWidth - 24)) return;
+    for (let n = e.target; n && n !== p; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return;
+    sw = { p, x: e.clientX, y: e.clientY, on: false, dx: 0, v: 0, t: e.timeStamp, l: e.clientX }; });
+  app.addEventListener('pointermove', e => { if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+    if (!sw.on) { if (Math.abs(dy) > 6 && Math.abs(dy) >= Math.abs(dx)) { sw = null; return; } if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.4) return; sw.on = true; sw.x = e.clientX; app.setPointerCapture(e.pointerId); return; }
+    const a = ks(), i = a.indexOf(page), end = dx > 0 ? i <= 0 : i >= a.length - 1; sw.dx = end ? dx * .25 : dx;
+    const dt = e.timeStamp - sw.t; if (dt > 0) { sw.v = (e.clientX - sw.l) / dt; sw.t = e.timeStamp; sw.l = e.clientX; } sw.p.style.transform = `translateX(${sw.dx}px)`; });
+  const swEnd = e => { const s = sw; sw = null; if (!s || !s.on) return; swEat = true; setTimeout(() => { swEat = false; }, 60); s.p.style.transform = '';
+    const a = ks(), i = a.indexOf(page), d = s.dx < 0 ? 1 : -1, nx = a[i + d], W = app.clientWidth;
+    if (e.type === 'pointerup' && nx && (Math.abs(s.dx) > W * .3 || (Math.abs(s.v) > .35 && Math.sign(s.v) === -d))) { swF = s.dx + d * W; pb[nx].click(); }
+    else s.p.animate([{ transform: `translateX(${s.dx}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' }); };
+  app.addEventListener('pointerup', swEnd); app.addEventListener('pointercancel', swEnd);
+  app.addEventListener('click', e => { if (swEat && e.isTrusted) { swEat = false; e.stopPropagation(); e.preventDefault(); } }, true);
+
+  /* 系统返回（安卓返回键、边缘滑）：先关最上面那一层，都关了才离开页面 */
+  const topL = () => { const p = $('#paySheet'), f = $('#plfs'), v = $('#vlist');
+    if (p && !p.classList.contains('out')) return () => p.click(); if (f && f.classList.contains('in')) return () => f._close();
+    if (!mv.hidden && !mv.classList.contains('out')) return () => more(false); if (v && !v.hidden && $('#vtog')) return () => $('#vtog').click(); if (tab && tab !== 'play') return () => go('play'); };
+  let bk = !!(history.state && history.state.nx), bh = location.hash;
+  const hold = () => { if (bk || !topL()) return; try { history.pushState({ ...(history.state || {}), nx: 1 }, ''); bk = true; bh = location.hash; } catch (e) {} };
+  document.addEventListener('click', () => setTimeout(hold, 120), true);
+  addEventListener('popstate', () => { if (!bk || (history.state && history.state.nx)) return; bk = false; if (location.hash !== bh) return; const f = topL(); if (f) { f(); setTimeout(hold, 500); } else history.back(); });
+
+  /* 安卓：发送、通过、删除时轻轻震一下（iPhone 的网页不支持） */
+  if (navigator.vibrate) document.addEventListener('click', e => { if (e.isTrusted && e.target.closest('#add,#nxGo,#list .x')) navigator.vibrate(8); }, true);
 };

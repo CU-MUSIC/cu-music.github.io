@@ -376,3 +376,9 @@
 .napp #nxFb .row{transition:background-color .2s ease}
 .napp :is(#vtip,#vfocus){display:none!important}   /* 改成滑出的一条，见 app.js */
 #nxUndo button{flex:none;white-space:nowrap}
+/* 像 App 一样：长按界面不选中文字、不弹菜单；左右滑归分页，上下滑归列表 */
+.napp body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.napp :is(input,textarea,.row .m){-webkit-user-select:text;user-select:text}
+.napp :is(#nxFb,#nxOv,#nxVp){touch-action:pan-y}
+.napp .plfs .pdrag{display:none}
+@media (max-height:640px){.napp .plfs .pcol{gap:10px}.napp .plfs .plyrs{height:32vh;padding:11vh 4px}.napp .plfs .pcv{width:min(100%,34vh)}.napp .plfs .pwv{height:72px}}   /* 小屏安卓：封面页不用往下滑 */
