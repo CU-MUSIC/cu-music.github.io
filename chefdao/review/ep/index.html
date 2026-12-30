@@ -217,7 +217,7 @@ try { const nx = new URLSearchParams(location.search).get('app'); if (nx === '1'
     sp.getItem = function (k) { if (this !== L) return g.call(this, k); k = String(k); if (k === 'insights:key' || k === 'review:me') return null; const v = g.call(sessionStorage, 'cv:' + k); return v !== null ? v : OK.test(k) ? g.call(L, k) : null; };
     sp.setItem = function (k, v) { return this === L ? w.call(sessionStorage, 'cv:' + k, v) : w.call(this, k, v); }; sp.removeItem = function (k) { return this === L ? d.call(sessionStorage, 'cv:' + k) : d.call(this, k); };
     window.fetch = (u, o) => { const m = String((o && o.method) || 'GET').toUpperCase(), t = typeof u === 'string' ? u : (u && u.url) || ''; return m !== 'GET' && t.startsWith('https://stats.cumusic.work') && !/^https:\/\/stats\.cumusic\.work\/(rs|pj)\?/.test(t) ? Promise.resolve(new Response('{"ok":true}', { headers: { 'Content-Type': 'application/json' } })) : F(u, o); }; navigator.sendBeacon = () => true; }
-  if (matchMedia('(max-width:759px)').matches && (ap === '1' || (ap !== '0' && !localStorage.getItem('review:hp')))) { document.documentElement.classList.add('epn'); document.write('<link rel="stylesheet" href="phone.css?v=261230f"><script src="phone.js?v=261230f"><\/script>'); } } catch (e) {}
+  if (matchMedia('(max-width:759px)').matches && (ap === '1' || (ap !== '0' && !localStorage.getItem('review:hp')))) { document.documentElement.classList.add('epn'); document.write('<link rel="stylesheet" href="phone.css?v=261230h"><script src="phone.js?v=261230h"><\/script>'); } } catch (e) {}
 </script>
 </head>
 <body>
@@ -244,7 +244,7 @@ const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://local
 // 你自己的设备：整页交给审听外壳（见 load.js）
 try { if (window.top === window && localStorage.getItem('insights:key') && !/[?&]noshell\b/.test(location.search)) { const sh = document.createElement('script'); sh.src = '../shell.js?v=20261223b'; document.head.appendChild(sh); return; } } catch (e) {}
 // 在独立应用窗口里打开审听页：左上角给一个返回看板的小标签（只有你自己的设备才有）
-try { if (matchMedia('(display-mode: standalone)').matches && localStorage.getItem('insights:key')) { const bk = document.createElement('a'); bk.href = '/chefdao/review/insights/'; bk.textContent = '‹ Insights';
+try { if (window.top === window && matchMedia('(display-mode: standalone)').matches && localStorage.getItem('insights:key')) { const bk = document.createElement('a'); bk.href = '/chefdao/review/insights/'; bk.textContent = '‹ Insights';
   bk.style.cssText = 'position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:12px;z-index:98;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);color:#d8d6d2;font:500 13px -apple-system,"PingFang SC",sans-serif;text-decoration:none;backdrop-filter:blur(8px)'; document.body.appendChild(bk); } } catch (e) {}
 const slug = location.hash.slice(1).replace(/[^a-z0-9]/g, ''), m = document.getElementById('m');
 // 读歌曲 / 项目信息：记住的密码放在正文里带过去（不进网址）。密码对不上时，服务端只给解锁页要用的东西（和 load.js 里那份一样）
@@ -472,7 +472,7 @@ async function open(pw, key) {
   try { if (window.cuEpApp) window.cuEpApp({ api: API, slug, title: P.title, cover: P.cover, tracks: P.tracks }); } catch (e) {}   // 客户：新版本红点 + 添加到主屏幕 / 开启通知（app.js）
   if (ls.get('insights:key')) {
     // 你的设备：曲目列表下面「＋ 加曲目」，跳到 Insights 直接打开这个项目的上传窗
-    const ad = document.createElement('a'); ad.className = 'addtr'; ad.textContent = '＋ 加曲目 · 或直接把音频拖进来'; ad.href = '/chefdao/review/insights/#up=' + slug; ad.target = '_top';
+    const ad = document.createElement('a'); ad.className = 'addtr'; ad.textContent = matchMedia('(max-width:759px)').matches ? '＋ 加曲目' : '＋ 加曲目 · 或直接把音频拖进来'; ad.href = '/chefdao/review/insights/#up=' + slug; ad.target = '_top';
     document.getElementById('list').appendChild(ad);
     dropAdd();
     if (!cvw && P.tracks.filter(t => t.dur > 0 && !t.locked).length > 1) {   // 母带对比：整张的频响曲线叠在一起（tonal.js）
