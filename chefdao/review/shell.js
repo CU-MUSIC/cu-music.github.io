@@ -168,7 +168,8 @@ html.cu-side-pin #cuBar{left:${W + 12}px}
     const k = bg && playing(bg) ? bg.key : playing(view) ? view.key : '';
     if (k !== pk || force) { pk = k; window.cuPlayingKey = k; if (window.cuSideDraw) window.cuSideDraw(); }
     const f = target(), p = api(f);
-    document.documentElement.classList.toggle('cu-bar', OWNER && !!p);
+    let own = false; try { own = !bg && /(^| )n(app|desk)( |$)/.test(f.el.contentDocument.documentElement.className); } catch (e) {}   // 新版面自带播放键，只有后台放着另一首时才要底部播放条
+    document.documentElement.classList.toggle('cu-bar', OWNER && !!p && !own);
     if (!p) { sig = ''; return; }
     const S = p.song, on = playing(f), apiBase = (() => { try { return f.el.contentWindow.SONG_LIVE.api; } catch (e) { return ''; } })();
     const s = [S.slug, p.ver(), on, p.ready(), !!bg, S.cover].join('|');

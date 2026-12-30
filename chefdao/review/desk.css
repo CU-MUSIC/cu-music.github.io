@@ -39,3 +39,7 @@
 .ndesk .dock{display:none}   /* 播放器一直在屏幕里，不需要底部小条和渐变 */
 .ndesk #dkR .sect:has(~.composer){position:relative;z-index:6}   /* 输入框上方的遮挡不盖住标题 */
 .ndesk #lyr .ln .lc{display:none!important}   /* 点一句歌词就跳到那里，输入框一直在右边，不再每句带按钮 */
+
+/* 你的设备：管理条和聆听情况在右栏里，不单独浮着 */
+.ndesk #dkR .ols.side{position:static;width:auto;max-height:none;margin:0 0 18px;box-shadow:none}
+.ndesk #dkR>.own{margin:14px 0}

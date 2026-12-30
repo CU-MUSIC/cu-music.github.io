@@ -413,3 +413,12 @@
 .napp .plfs .ptm,.napp .plfs .pm i,.napp .plfs .fhd span,.napp .plfs .pvs span,.napp .plfs .pvs button:not(.on){color:rgba(255,255,255,.78)}
 @keyframes fbR{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.napp .plfs .fbg.mv canvas{animation:none}}
+
+/* 「管理」页：只有你的设备有 */
+.napp .app>#nxOwn{flex:1 1 0;min-height:0;margin:0 -22px;padding:14px 22px 12px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y}
+#nxOwn::-webkit-scrollbar{display:none}
+.napp:not([data-page=own]) .app>#nxOwn,.napp.nx-kb .app>#nxOwn,.napp[data-page=own] #nxRow,.napp[data-page=own] .app>.clipchip,.napp[data-page=own] .app>#chips,.napp[data-page=own] #chips{display:none!important}
+.napp #nxOwn .own{margin:0}
+.napp #nxOwn .ols.side{position:static;width:auto;max-height:none;margin:14px 0 0;box-shadow:none}
+/* 你的设备：「客户评论」这一行按钮多，放不下就换行，标题不被挤成两行 */
+.napp #nxFb .sect:has(#cgrp){flex-wrap:wrap;gap:8px;white-space:nowrap}.napp #nxFb .sect:has(#cgrp) .r{margin-left:auto}

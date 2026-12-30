@@ -5,6 +5,7 @@ window.cuAppBuild = function () {
   app.prepend(L, R);
   const kids = [...app.children].slice(2), cut = kids.indexOf($('#plist')), sp = $('.sprog'), pl = $('#plist');
   kids.forEach((n, i) => { if (n !== pl) (i < cut && n !== sp ? L : R).append(n); });
+  const mine = kids.filter(n => n.matches('.own,.pendbar,.ols'));   // 只有你的设备有的管理条，放右栏最上面
   ['#lyr', '#okbar'].forEach(q => { const n = $(q); if (n) L.append(n); });   // 歌词跟唱放在播放键下面；下一步的按钮放在左下，不会被意见推走
-  if (sp) R.prepend(sp);
+  R.prepend(...mine); if (sp) R.prepend(sp);
 };

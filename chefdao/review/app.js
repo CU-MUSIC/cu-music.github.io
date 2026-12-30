@@ -20,14 +20,17 @@ window.cuAppBuild = function () {
   const vpb = document.createElement('section'); vpb.id = 'nxVp'; vpb.dataset.nx = 'play'; vpb.innerHTML = '<div class="plyrs"></div>';
   const pyb = document.createElement('section'); pyb.id = 'nxPay'; pyb.dataset.nx = 'play'; ['#fee', '#fdue', '#finBar'].forEach(q => { const n = $(q); if (n) pyb.append(n); });
   fb.after(ovb, vpb, pyb);
-  const seg = document.createElement('div'), PG = [['ly', '歌词'], ['fb', '意见'], ['ov', '整体'], ['vp', '制作单'], ['pay', '费用']], pb = {}; seg.id = 'nxSeg'; seg.dataset.nx = 'play'; seg.setAttribute('role', 'tablist');
+  /* 只有你的设备有：管理按钮、待确认版本、聆听情况收进「管理」一页（之后插到管理条后面的东西也跟着进来） */
+  const own = $('#own'), owb = own && localStorage.getItem('insights:key') ? document.createElement('section') : null;
+  if (owb) { owb.id = 'nxOwn'; owb.dataset.nx = 'play'; const tail = [...app.children].filter(n => n.matches('.own,.pendbar,.ols')); pyb.after(owb); owb.append(...tail); }
+  const seg = document.createElement('div'), PG = [['ly', '歌词'], ['fb', '意见'], ['ov', '整体'], ['vp', '制作单'], ['pay', '费用'], ['own', '管理']], pb = {}; seg.id = 'nxSeg'; seg.dataset.nx = 'play'; seg.setAttribute('role', 'tablist');
   seg.innerHTML = '<i></i>' + PG.map(([k, t]) => `<button type="button" role="tab" data-p="${k}">${t}<em></em></button>`).join(''); (lr || fb).before(seg); const tr = $('#app > .transport'); if (tr) tr.after(seg); if (lr) seg.after(lr);
   seg.querySelectorAll('button').forEach(b => { pb[b.dataset.p] = b; }); const ent = $('#vpEnt'); if (ent) ent.dataset.nx = 'none';
   let page = '', touched = false, swF = 0; const hasLy = () => !!lr && !lr.hidden && lr.classList.contains('timed');
   const show = (k, by) => { if (by) touched = true; if (k === page) return; const o = PG.findIndex(x => x[0] === page), n = PG.findIndex(x => x[0] === k); page = root.dataset.page = k;
-    const el = { ly: lr, fb, ov: ovb, vp: vpb, pay: pyb }[k]; if (o >= 0 && el && !matchMedia('(prefers-reduced-motion:reduce)').matches) el.animate([{ transform: `translateX(${swF || (n > o ? 40 : -40)}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' }); swF = 0; tabs(); };
+    const el = { ly: lr, fb, ov: ovb, vp: vpb, pay: pyb, own: owb }[k]; if (o >= 0 && el && !matchMedia('(prefers-reduced-motion:reduce)').matches) el.animate([{ transform: `translateX(${swF || (n > o ? 40 : -40)}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' }); swF = 0; tabs(); };
   const tabs = () => {
-    pb.ly.hidden = !hasLy(); pb.ov.hidden = !ov; pb.vp.hidden = !ent || ent.hidden; pb.pay.hidden = !['#fee', '#fdue', '#finBar'].some(shown);
+    pb.ly.hidden = !hasLy(); pb.ov.hidden = !ov; pb.vp.hidden = !ent || ent.hidden; pb.pay.hidden = !['#fee', '#fdue', '#finBar'].some(shown); pb.own.hidden = !owb;
     const c = document.querySelectorAll('#list > *').length, s = ovb.querySelectorAll('.ovr.set').length + (($('#refs .rflist') || {}).childElementCount || 0);
     [[pb.fb, c], [pb.ov, s], [pb.vp, ((window.cuP && cuP.vpn && cuP.vpn()) || {}).n || 0]].forEach(([b, n]) => { const e = b.lastElementChild, t = n ? String(n) : ''; if (e.textContent !== t) { e.textContent = t; b.setAttribute('aria-label', b.firstChild.data + (t ? '，' + t + ' 条' : '')); } });
     if (!touched || (page === 'ly' && !hasLy()) || (page === 'vp' && pb.vp.hidden) || (page === 'pay' && pb.pay.hidden)) { const k = root.classList.contains('nx-st') ? 'fb' : hasLy() ? 'ly' : c || !ov ? 'fb' : 'ov'; if (k !== page) return show(k); }
