@@ -582,7 +582,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261231.0031';
+const BUILD = '261231.0050';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1238,7 +1238,8 @@ function render() {
   root.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
     const o = pdata.orders.find(x => x.id === +b.dataset.id); if (!o) return;
     const a = b.dataset.act, k = o.stage || 0;
-    if (a === 'next') stage(o, { stage: k + 1 });
+    if (a === 'next' && stepsOf(o)[k + 1] === 'prep') takeDeposit(o, k + 1);
+    else if (a === 'next') stage(o, { stage: k + 1 });
     else if (a === 'prev' && confirm('退回到「' + SNAME[stepsOf(o)[k - 1]] + '」？')) stage(o, { stage: k - 1 });
     else if (a === 'replan' && confirm('按下单时的工期，从今天起重新排三个预计日期？')) stage(o, { replan: true });
     else if (a === 'cancel' && confirm('取消这个订单？客户进度页会显示「已取消」')) stage(o, { cancel: true });
@@ -3132,6 +3133,17 @@ async function saveOrder(o) {
     if (j.row) Object.assign(o, j.row, { orig: j.orig || o.orig, nrev: j.nrev || o.nrev });
     delete odraft[o.id]; oedit = 0; render();
   } catch (e) { alert(e.message === 'name' ? '称呼不能空' : e.message === 'total' || e.message === 'discount' || e.message === 'paid' ? '金额要填数字' : '没保存成功，检查网络再试'); }
+}
+// 点「已收款」：先问收了多少定金（默认一半），记到订单上再推进；点取消就什么都不动
+async function takeDeposit(o, next) {
+  const due = (o.total || 0) - (o.discount || 0);
+  const v = prompt('收了多少定金？（应付 ' + money(due, o.cur) + '）', o.paid != null ? o.paid : Math.round(due / 2));
+  if (v === null) return;
+  const n = Number(v.trim());
+  if (!v.trim() || !(n >= 0)) return alert('金额要填数字');
+  odraft[o.id] = { name: o.name || '', wechat: o.wechat || '', song: o.song || '', discount: o.discount || 0, paid: String(n), note: o.note || '' };
+  await saveOrder(o);
+  if (Number(o.paid) === n) stage(o, { stage: next }); else delete odraft[o.id];
 }
 // 推进 / 退回 / 取消 / 改日期和链接：先改本地立刻重画，失败再退回
 async function stage(o, body) {
