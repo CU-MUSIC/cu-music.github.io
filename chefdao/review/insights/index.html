@@ -457,6 +457,22 @@ button,.tabs,.seg,.chips{-webkit-user-select:none;user-select:none;-webkit-touch
 .stg-h b{font-weight:700}
 button.av{cursor:pointer;padding:0}
 .ln{cursor:pointer}
+@media (hover:hover){.ln:hover{text-decoration:underline;text-decoration-color:var(--text-3);text-underline-offset:3px}}
+/* 一个人的访问历史 */
+.hst .up-h{gap:12px;align-items:flex-start}.hst .up-h>div{min-width:0}.hst .up-h b{display:block;overflow-wrap:anywhere;line-height:1.3}.hst .up-h small{display:block;font-size:13px;font-weight:400;color:var(--text-3);margin-top:3px}
+.hst .up-h button{flex:none;font-size:15px;font-weight:400;color:var(--text-2);padding:4px 0}
+.hst .cards{margin:0;gap:8px}.hst .card{padding:12px 14px 11px;border-radius:14px}.hst .card .lb{font-size:13px}.hst .card .n{font-size:20px;line-height:1.35;letter-spacing:-.01em}.hst .card .d{font-size:12.5px;line-height:1.5}
+.hst .up-h .hst-nb{display:inline-block;margin-top:8px;font-size:13px;padding:3px 11px;border-radius:8px;background:var(--fill-2);color:var(--text)}
+.hst-k{font-size:13px;color:var(--text-3);line-height:1.6}.hst-k b{font-weight:600;color:var(--text-2)}
+.hst-d{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.hst-d button{font-size:13px;line-height:1.4;padding:5px 11px;border-radius:12px;background:none;box-shadow:0 0 0 1px var(--fill-3) inset;color:var(--text-2);text-align:left}.hst-d button.on{background:var(--fill-3);color:var(--text);box-shadow:none}.hst-d i{font-style:normal;color:var(--text-3)}
+.hst .chips{margin:0 -20px;padding:0 20px;flex:none}.hst .chips button{font-size:14px;padding:5px 12px;font-variant-numeric:tabular-nums}
+.hst-day{font-size:13px;font-weight:600;color:var(--text-2);padding:16px 0 6px;border-bottom:.5px solid var(--hair)}.hst-l>.hst-day:first-child{padding-top:0}
+.hst-r{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;padding:10px 0}.hst-r>time{font-size:13px;line-height:22px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.hst-r .acc,.hst-r .ver,.hst-r .pjb{margin-top:0}.hst-r .ver+.ver,.hst-r .ver+.pjb,.hst-r .pjb+.ver,.hst-r .pjb+.pjb{margin-top:8px}.hst-r .dev{font-size:12.5px;margin-bottom:5px;line-height:22px}.hst-r .acc b{white-space:normal}
+.hst-r .lid{display:inline-block;font-size:11px;line-height:17px;padding:0 6px;margin-right:6px;border-radius:6px;background:var(--fill-2);color:var(--text-2)}
+.hst .cma{display:none}.hst .acc .go{padding:0;background:none;color:var(--text-3);font-weight:400;min-width:0}
+.hst-w{font-size:13px;color:var(--text-3);line-height:1.6;margin-top:3px}
+.hst-n{font-size:12.5px;line-height:1.7;color:var(--text-3)}.hst .upbtn{margin:0;font-size:14px;padding:10px}
 .ln .lid{font-size:12px;font-weight:500;color:var(--text-3);margin-left:4px}
 .ln .lid.add{opacity:.0;transition:opacity .2s}
 .item:hover .ln .lid.add,.ln:focus .lid.add{opacity:1}
@@ -566,7 +582,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261230.2300';
+const BUILD = '261230.2355';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -590,13 +606,13 @@ const UPTO = (/[#&]up=([a-z0-9-]{1,40})/.exec(location.hash) || [])[1] || '';   
 const m = /[#&]k=([\w-]+)/.exec(location.hash);
 if (m) { store.set('insights:key', m[1]); history.replaceState(null, '', location.pathname); }
 const goTab = t => { tab = t; store.set('insights:tab', t); };
-if (UPTO) goTab('lib');
-if (/#feed/.test(location.hash)) { goTab('feed'); history.replaceState(null, '', location.pathname); }   // 点手机通知进来看动态
 let KEY = store.get('insights:key');
 let days = +store.get('insights:days') || 30, song = '', proj = '', ver = '', lis = '', data = null, pdata = null;
 // 2026-12-25：打开 Insights 先看工作日历；同一次打开里自动换新版刷新时留在原来那页
 let tab = (() => { try { return sessionStorage.getItem('insights:tabnow'); } catch (e) {} })() || 'work', ofilter = '';
 // 带 # 的直达链接（记账快捷方式、日报推送等）要放在 tab 声明之后，之前放前面会整页报错打不开
+if (UPTO) goTab('lib');
+if (/#feed/.test(location.hash)) { goTab('feed'); history.replaceState(null, '', location.pathname); }   // 点手机通知进来看动态
 if (/orders/.test(location.hash)) goTab('orders');
 if (/rlib/.test(location.hash)) { goTab('rlib'); history.replaceState(null, '', location.pathname); }
 else if (/#money/.test(location.hash)) { goTab('money'); history.replaceState(null, '', location.pathname); }   // 主屏幕「记账」快捷方式
@@ -631,7 +647,7 @@ addEventListener('pagehide', () => { if (useT) { clearTimeout(useT); useT = 0; s
 USE.c = USE.c || {};
 const USE_DEV = (() => { let d = store.get('insights:dev'); if (!d) { d = Math.random().toString(36).slice(2, 10); store.set('insights:dev', d); } return d; })();
 // 名字要固定（2026-12-22）：不带数量、状态、日期、歌名人名，同一个按钮只有一个键；认不出的把数字去掉
-const USE_NM = [['.msi', '错过的通知'], ['[data-ln]', '写备注'], ['[data-l=""]', '所有听众'], ['[data-l]', '某听众'], ['.lcard', '项目卡片'], ['.wk-row', '工作条目'], ['[data-wd]', '某天'],
+const USE_NM = [['.msi', '错过的通知'], ['[data-hs]', '看访问历史'], ['[data-ln]', '写备注'], ['[data-l=""]', '所有听众'], ['[data-l]', '某听众'], ['.lcard', '项目卡片'], ['.wk-row', '工作条目'], ['[data-wd]', '某天'],
   ['[data-s=""]', '全部'], ['[data-s2=""]', '全部曲目'], ['[data-v=""]', '全部版本'], ['[data-s],[data-s2]', '某首歌'], ['[data-v]', '某版本'], ['[data-rqo]', '选开放曲目'], ['[data-d^="20"]', '排期日期'], ['[data-n]:not([data-n="0"]):not([data-n="1"])', '候选名字']];
 const useName = b => {
   if (b.dataset.t || b.dataset.t2) return b.dataset.t || b.dataset.t2;
@@ -1242,7 +1258,6 @@ function render() {
     if (v && k !== 'eta' && !/^https?:\/\/\S+$/.test(v)) { alert('链接要以 https:// 开头'); return; }
     stage(o, { [k]: v });
   });
-  root.querySelectorAll('[data-ln]').forEach(b => b.onclick = () => editNote(b.dataset.ln));
   root.querySelectorAll('.lcard[data-p]').forEach(b => b.onclick = () => openProject(b.dataset.p));
   const lfi = document.getElementById('lfilt'); if (lfi) lfi.onclick = e => { const b = e.target.closest('[data-fk]'); if (b) { store.set('insights:libkind', b.dataset.fk); render(); } };
   const lar = document.getElementById('lart'); if (lar) lar.onchange = () => { store.set('insights:libart', lar.value); render(); };
@@ -1279,18 +1294,24 @@ function render() {
   if (tab === 'rec') bindRec();
 }
 
+// 歌手的一个操作 / 只打开没听：动态和访问历史共用
+function evLine(a) {
+  const v = String(a.ver || ''), vn = x => vnm(a.slug, x), [ic, tx] = a.kind === 'dlreq' ? ['⬇', '申请下载'] : a.kind === 'paid' ? ['💰', '点了已付款（核对到账）'] : a.kind === 'dlget' ? ['⬇', '下载了 ' + (v === 'FINAL' ? '最终文件' : vn(v))] : v.startsWith('fb:') ? ['📝', vn(v.slice(3)) + ' 反馈完毕'] : v.startsWith('ext:') ? ['⏳', vn(v.slice(4)) + ' 延长 24 小时'] : ['✅', '确认 ' + vn(v) + ' 整首通过'];
+  return `<div class="acc v act k-${a.kind === 'ok' ? (v.startsWith('fb:') ? 'fb' : v.startsWith('ext:') ? 'ext' : 'ok') : 'dl'}"><span>${ic}</span><b>《${esc(a.title)}》</b><em>${esc(tx)}</em></div>`;
+}
+const accLine = a => `<div class="acc${a.state ? ' v' : ''}"><span>${a.kind === 'ep' ? '项目' : '曲目'}</span><b>《${esc(a.title)}》</b><em>${a.state ? '查看了 · 输了密码' : '打开了 · 没输密码'}</em></div>`;
 function listenItem(f, now) {
-    if (f.ev) { const a = f.ev, v = String(a.ver || ''), vn = x => vnm(a.slug, x), [ic, tx] = a.kind === 'dlreq' ? ['⬇', '申请下载'] : a.kind === 'paid' ? ['💰', '点了已付款（核对到账）'] : a.kind === 'dlget' ? ['⬇', '下载了 ' + (v === 'FINAL' ? '最终文件' : vn(v))] : v.startsWith('fb:') ? ['📝', vn(v.slice(3)) + ' 反馈完毕'] : v.startsWith('ext:') ? ['⏳', vn(v.slice(4)) + ' 延长 24 小时'] : ['✅', '确认 ' + vn(v) + ' 整首通过'];
-      return `<div class="item"><button class="av" data-ln="${esc(a.lid)}" title="写备注">${esc(a.lid)}</button><div class="body">
+    if (f.ev) { const a = f.ev;
+      return `<div class="item"><button class="av" data-hs="${esc(a.lid)}" title="看访问历史">${esc(a.lid)}</button><div class="body">
       <div class="who">${who(a.lid, '歌手')}<time>${when(a.ts, now)}</time></div>
-      <div class="acc v act k-${a.kind === 'ok' ? (v.startsWith('fb:') ? 'fb' : v.startsWith('ext:') ? 'ext' : 'ok') : 'dl'}"><span>${ic}</span><b>《${esc(a.title)}》</b><em>${esc(tx)}</em></div></div></div>`; }
+      ${evLine(a)}</div></div>`; }
     if (f.acc) { const a = f.acc;
-      return `<div class="item"><button class="av" data-ln="${esc(a.lid)}" title="写备注">${esc(a.lid)}</button><div class="body">
+      return `<div class="item"><button class="av" data-hs="${esc(a.lid)}" title="看访问历史">${esc(a.lid)}</button><div class="body">
       <div class="who">${who(a.lid, '访客')}<time>${when(a.updated, now)}</time></div>
       <div class="dev">${esc(a.device || '设备')}${a.visit > 1 ? ' · 第 ' + a.visit + ' 次打开' : ''}${place(a.sid, '') ? ' · ' + esc(place(a.sid, '')) : ''}</div>
-      <div class="acc${a.state ? ' v' : ''}"><span>${a.kind === 'ep' ? '项目' : '曲目'}</span><b>《${esc(a.title)}》</b><em>${a.state ? '查看了 · 输了密码' : '打开了 · 没输密码'}</em></div></div></div>`; }
+      ${accLine(a)}</div></div>`; }
     const g = f.g, x = g[0], last = f.at;
-    return `<div class="item"><button class="av" data-ln="${esc(x.lid)}" title="写备注">${esc(x.lid)}</button><div class="body">
+    return `<div class="item"><button class="av" data-hs="${esc(x.lid)}" title="看访问历史">${esc(x.lid)}</button><div class="body">
       <div class="who">${who(x.lid, '听众')}<time>${when(last, now)}</time></div>
       <div class="dev">${esc(x.device || '设备')}${x.visit > 1 ? ' · 第 ' + x.visit + ' 次打开' : ''}${place(x.sid, x.country) ? ' · ' + esc(place(x.sid, x.country)) : ''}</div>
       ${feedBlocks(g)}</div></div>`;
@@ -1324,16 +1345,18 @@ function feedListen() {   // 审听的收听 / 访问 / 歌手操作，不看项
 // 动态卡片点一下就在浏览器打开对应页面；审听、下单、问卷等没有单独页面的不跳
 const feedUrl = x => x.k === 'demo' ? (String(x.t).startsWith('投递') ? '/chefdao/demo/admin/' : '/chefdao/demo/')
   : ({ price: '/chefdao/price/', home: '/chefdao/', chat: '/chat/admin/', beat: '/beat/', promo: '/chefdao/promo/', preset: '/chefdao/preset/' })[x.k] || '';
+const feedLine = x => { const url = feedUrl(x), tag = url ? 'a' : 'div';
+  return `<${tag} class="acc${KSTRONG.has(x.k) ? ' v' : ''}"${url ? ` href="${url}" target="_blank" rel="noopener"` : ''}><span>${esc(KN[x.k] || x.k)}</span><b>${esc(x.t)}</b>${url ? '<i class="go" aria-hidden="true">↗</i>' : ''}${x.s ? `<em>${esc(x.s)}</em>` : ''}</${tag}>`; };
 function feedItem(x, now) {
   if (x.k === 'listen') return listenItem(x.f, now);
   if (x.k === 'price' && pdata) {   // 动态接口不带来源，按访客和时间到价格页数据里找
     const e = pdata.events.find(e => e.lid === x.lid && e.page !== 'home' && refOf(e) && Math.min(Math.abs(e.updated - x.ts), Math.abs(e.started - x.ts)) < 5000), f = e && refOf(e);
     if (f) x = f.made ? { ...x, t: '生成了推荐链接', s: '微信号 ' + f.id } : { ...x, s: [f.id + ' 推荐来的', x.s].filter(Boolean).join(' · ') };
   }
-  const url = feedUrl(x), tag = url ? 'a' : 'div', lab = KN[x.k] || x.k, sub = [x.d, geoText(x.o) || geoLine(x.g)].filter(Boolean).join(' · ');
-  const av = x.lid ? `<button class="av" data-ln="${esc(x.lid)}" title="写备注">${esc(x.lid)}</button>` : `<div class="av">${esc(lab.slice(0, 2))}</div>`;
+  const lab = KN[x.k] || x.k, sub = [x.d, geoText(x.o) || geoLine(x.g)].filter(Boolean).join(' · ');
+  const av = x.lid ? `<button class="av" data-hs="${esc(x.lid)}" title="看访问历史">${esc(x.lid)}</button>` : `<div class="av">${esc(lab.slice(0, 2))}</div>`;
   return `<div class="item">${av}<div class="body"><div class="who">${x.lid ? who(x.lid, '访客') : '<b>' + esc(lab) + '</b>'}<time>${when(x.ts, now)}</time></div>${sub ? `<div class="dev">${esc(sub)}</div>` : ''}
-    <${tag} class="acc${KSTRONG.has(x.k) ? ' v' : ''}"${url ? ` href="${url}" target="_blank" rel="noopener"` : ''}><span>${esc(lab)}</span><b>${esc(x.t)}</b>${url ? '<i class="go" aria-hidden="true">↗</i>' : ''}${x.s ? `<em>${esc(x.s)}</em>` : ''}</${tag}></div></div>`;
+    ${feedLine(x)}</div></div>`;
 }
 function feedIn(html, x, i, now) {
   const r = x.f && x.f.g ? x.f.g[0].sid : x.f ? (x.f.ev || x.f.acc).lid + '|' + x.ts : x.lid + '|' + x.ts + '|' + x.t, k = x.k + '|' + r;
@@ -1436,6 +1459,9 @@ function refOf(x) {
   const m = /^(推荐人-|ref_)([\w-]+)$/.exec((u && u.source) || '');
   return m ? { made: m[1] !== 'ref_', id: m[2] } : null;
 }
+// 一次访问里做了什么（价格页 / 主页），列表和访问历史共用
+const priceTags = x => `${x.quoted ? '<span class="tag">看到报价</span>' : ''}${x.copy ? '<span class="tag hot">复制报价' + (x.copy > 1 ? ' ×' + x.copy : '') + '</span>' : ''}${x.contact ? '<span class="tag hot">点联系</span>' : ''}${x.share ? '<span class="tag">分享</span>' : ''}${x.form && !x.ordered ? '<span class="tag">打开表单没提交</span>' : ''}${x.ordered ? '<span class="tag hot">提交需求</span>' : ''}`;
+const homeTags = x => `${x.picked ? '<span class="tag">进入站点</span>' : '<span class="tag">只看了开场页</span>'}${x.quoted ? '<span class="tag">看了 ABOUT</span>' : ''}${x.form ? '<span class="tag">点专辑' + (x.form > 1 ? ' ×' + x.form : '') + '</span>' : ''}${x.contact ? '<span class="tag hot">点 PRICING</span>' : ''}${x.copy ? '<span class="tag hot">复制微信</span>' : ''}${x.share ? '<span class="tag">点 Playlist</span>' : ''}`;
 const refTest = id => /^test_ref/i.test(id);   // 上线时的测试号，不进推荐人列表
 function srcOf(x) {
   const rf = refOf(x); if (rf) return rf.made ? '推荐人 ' + rf.id : rf.id + ' 推荐来的';
@@ -1550,11 +1576,11 @@ function renderPrice() {
     <div class="rank">${planList.length ? rank(planList, 8) : '<div class="empty">还没人动过选项</div>'}</div></div>
   <div class="blk"><div class="sect">来源</div><div class="rank">${rank(srcList, 6)}</div></div>
   <div class="sect">最近访问<span>${recent.length} 条</span></div>
-  <div class="feed">${recent.map(x => `<div class="item"><button class="av" data-ln="${esc(x.lid)}" title="写备注">${esc(x.lid)}</button><div class="body">
+  <div class="feed">${recent.map(x => `<div class="item"><button class="av" data-hs="${esc(x.lid)}" title="看访问历史">${esc(x.lid)}</button><div class="body">
     <div class="who">${who(x.lid, '访客')}<time>${when(x.updated, now)}</time></div>
     <div class="dev">${esc(x.device || '设备')}${x.visit > 1 ? ' · 第 ' + x.visit + ' 次打开' : ''} · 停留 ${mins(x.dur)} · ${esc(srcOf(x))}${place(x.sid, x.country) ? ' · ' + esc(place(x.sid, x.country)) : ''}</div>
     ${x.plan && (x.picked || x.quoted) ? `<div class="ver"><div class="t"><b>${esc(x.plan)}</b><span>${x.total != null ? money(x.total, x.cur) : '—'}</span></div>
-      <div>${x.quoted ? '<span class="tag">看到报价</span>' : ''}${x.copy ? '<span class="tag hot">复制报价' + (x.copy > 1 ? ' ×' + x.copy : '') + '</span>' : ''}${x.contact ? '<span class="tag hot">点联系</span>' : ''}${x.share ? '<span class="tag">分享</span>' : ''}${x.form && !x.ordered ? '<span class="tag">打开表单没提交</span>' : ''}${x.ordered ? '<span class="tag hot">提交需求</span>' : ''}</div></div>`
+      <div>${priceTags(x)}</div></div>`
       : '<div class="facts">只看了看，没动选项</div>'}
   </div></div>`).join('')}</div>`;
 }
@@ -1611,10 +1637,10 @@ function renderHome() {
   ${pdata.trace && pdata.trace.length ? hf('trace', '停留和离开', '在哪看得久、在哪走掉', renderTrace(rows)) : ''}
   ${hf('src', '来源和专辑', topSrc ? topSrc.k + ' 最多' + (topAlb ? ' · ' + esc(topAlb.k) : '') : '', `<div class="blk"><div class="sect">来源</div><div class="rank">${rank(srcList, 8)}</div></div>
   <div class="blk"><div class="sect">最多人点的专辑</div><div class="rank">${albList.length ? rank(albList, 10) : '<div class="empty">还没人点专辑</div>'}</div></div>`)}
-  ${hf('recent', '最近访问', recent.length + ' 条', `<div class="feed">${recent.map(x => `<div class="item"><button class="av" data-ln="${esc(x.lid)}" title="写备注">${esc(x.lid)}</button><div class="body">
+  ${hf('recent', '最近访问', recent.length + ' 条', `<div class="feed">${recent.map(x => `<div class="item"><button class="av" data-hs="${esc(x.lid)}" title="看访问历史">${esc(x.lid)}</button><div class="body">
     <div class="who">${who(x.lid, '访客')}<time>${when(x.updated, now)}</time></div>
     <div class="dev">${esc(x.device || '设备')}${x.visit > 1 ? ' · 第 ' + x.visit + ' 次打开' : ''} · 停留 ${mins(x.dur)} · ${esc(srcOf(x))}${place(x.sid, x.country) ? ' · ' + esc(place(x.sid, x.country)) : ''}</div>
-    <div>${x.picked ? '<span class="tag">进入站点</span>' : '<span class="tag">只看了开场页</span>'}${x.quoted ? '<span class="tag">看了 ABOUT</span>' : ''}${x.form ? '<span class="tag">点专辑' + (x.form > 1 ? ' ×' + x.form : '') + '</span>' : ''}${x.contact ? '<span class="tag hot">点 PRICING</span>' : ''}${x.copy ? '<span class="tag hot">复制微信</span>' : ''}${x.share ? '<span class="tag">点 Playlist</span>' : ''}</div>
+    <div>${homeTags(x)}</div>
   </div></div>`).join('')}</div>`)}`;
 }
 
@@ -1880,12 +1906,12 @@ function renderBeat() {
     <div class="bt-m">${r.plays ? `平均听 ${pctOf(r.avgp)} · 听完 ${r.full || 0} 次 · 最近 ${when(r.last, now)}` : '这段时间没人听'}${r.opens ? ` · 打开授权 ${r.opens}` : ''}${r.copies ? ` · 复制 ${r.copies}（${['basic', 'premium', 'exclusive'].filter(k => r[k]).map(k => LICN[k] + ' ' + r[k]).join('，')}）` : ''}</div>
   </div>`).join('') : '<div class="empty">还没有伴奏</div>'}</div>
   <div class="sect" style="margin-top:28px">购买意向<span>${B.buys.length ? '最近 ' + B.buys.length + ' 条' : ''}</span></div>
-  <div class="feed">${B.buys.length ? B.buys.map(x => `<div class="item"><button class="av" data-ln="${esc(x.lid)}" title="写备注">${esc(x.lid)}</button><div class="body">
+  <div class="feed">${B.buys.length ? B.buys.map(x => `<div class="item"><button class="av" data-hs="${esc(x.lid)}" title="看访问历史">${esc(x.lid)}</button><div class="body">
     <div class="who">${who(x.lid, '访客')}<time>${when(x.at, now)}</time></div>
     <div class="dev">《${esc(name(x.beat))}》 · ${esc(LICN[x.license] || '未选授权')}${place(null, x.country) ? ' · ' + esc(place(null, x.country)) : ''}</div></div></div>`).join('')
     : '<div class="empty">这段时间还没人复制购买信息</div>'}</div>
   <div class="sect" style="margin-top:28px">最近播放<span>${B.plays.length ? '最近 ' + B.plays.length + ' 次' : ''}</span></div>
-  <div class="feed">${B.plays.length ? B.plays.map(x => `<div class="item"><button class="av" data-ln="${esc(x.lid)}" title="写备注">${esc(x.lid)}</button><div class="body">
+  <div class="feed">${B.plays.length ? B.plays.map(x => `<div class="item"><button class="av" data-hs="${esc(x.lid)}" title="看访问历史">${esc(x.lid)}</button><div class="body">
     <div class="who">${who(x.lid, '听众')}<time>${when(x.started, now)}</time></div>
     <div class="dev">《${esc(name(x.beat))}》 · 听了 ${fmt(x.sec)}${x.dur ? ' / ' + fmt(x.dur) : ''} · ${esc(x.device || '设备')}${place(null, x.country) ? ' · ' + esc(place(null, x.country)) : ''}</div></div></div>`).join('')
     : '<div class="empty">这段时间还没人听</div>'}</div>`;
@@ -2128,7 +2154,7 @@ const stgShut = () => { try { return new Set(JSON.parse(store.get('insights:stgs
 const stgGroups = (ps, lv, card) => { const shut = stgShut(), by = {}; ps.forEach(p => { const k = stgOf(p); (by[k] = by[k] || []).push(p); }); const order = [...STG]; order.splice(order.indexOf('待审听'), 0, '改天做'); return [...order, '其他'].map(n => { const g = by[n]; if (!g) return '';
   return `<div class="stg${shut.has(n) ? ' shut' : ''}" data-sg="${n}" style="--c:${STGC[n]}"><div class="sgh"><button type="button" class="sgt" aria-expanded="${!shut.has(n)}"><i></i>${n}<span>${g.length}</span></button><button type="button" class="sgo">只看</button></div><div class="sgb"><div><div class="lgrid ${lv}">${g.map(p => card(p, false)).join('')}</div></div></div></div>`; }).join(''); };
 function bindStg() {
-  const all = [...document.querySelectorAll('.stg')];
+  const all = [...document.querySelectorAll('.stg[data-sg]')];   // 订单卡片也叫 .stg，只认项目分组，不然报错后面的按钮全没绑上
   // 这次页面上没有的分组（暂时没歌，或被类型 / 歌手筛掉了）保留原来的折叠状态，不然再出现时又变回展开
   const save = () => { const gone = [...stgShut()].filter(n => !all.some(x => x.dataset.sg === n)); store.set('insights:stgshut', JSON.stringify([...gone, ...all.filter(x => x.classList.contains('shut')).map(x => x.dataset.sg)])); all.forEach(x => { x.querySelector('.sgt').setAttribute('aria-expanded', !x.classList.contains('shut')); x.querySelector('.sgo').textContent = isOnly(x) ? '全部展开' : '只看'; }); };
   const isOnly = g => all.length > 1 && all.every(x => (x === g) !== x.classList.contains('shut'));
@@ -2794,13 +2820,13 @@ async function rsAction(slug, act, btn) {
     render();
   } catch (e) { alert('没改成，检查网络再试'); }
 }
-// 听众备注：匿名编号旁边显示你写的名字；点头像或名字改
+// 听众备注：匿名编号旁边显示你写的名字；点头像或名字看访问历史，点「＋备注」写备注（写过的在访问历史里改）
 function lnote(lid) { return ((data && data.listeners) || []).find(x => x.lid === lid) || null; }
 function who(lid, kind) {
   const n = lnote(lid);
   // 你写的备注名优先；没写就用听众自己在审听页留的名字
-  return `<b class="ln" data-ln="${esc(lid)}">${n && n.name ? esc(n.name) + ' <span class="lid">' + esc(lid) + '</span>'
-    : n && n.self ? esc(n.self) + ' <span class="lid">' + esc(lid) + ' · 自填</span>' : kind + ' ' + esc(lid) + ' <span class="lid add">＋备注</span>'}</b>`;
+  return `<b class="ln" data-hs="${esc(lid)}">${n && n.name ? esc(n.name) + ' <span class="lid">' + esc(lid) + '</span>'
+    : n && n.self ? esc(n.self) + ' <span class="lid">' + esc(lid) + ' · 自填</span>' : kind + ' ' + esc(lid) + ' <span class="lid add" data-ln="' + esc(lid) + '">＋备注</span>'}</b>`;
 }
 async function editNote(lid) {
   const n = lnote(lid) || { lid, name: '' };
@@ -2853,6 +2879,164 @@ async function promoAct(act, code, btn) {
     PROMOS = null; render();
   } catch (e) { alert('没成功，检查网络再试'); }
 }
+// ── 一个人的访问历史：点头像或名字打开 ─────────────────────
+// 审听、价格页、主页、订单直接用手里的 90 天数据；90 天不够长时再取一份 365 天的（接口最多给 365 天）。
+// Demo、预设、问卷、聊天、伴奏、优惠码没有按人查的接口，只能把「动态」一页一页往前翻再挑出这个人的，翻过的留在内存里。
+let HS = null, HSW = null;                                   // 正在看谁；长窗口那份数据
+const HSF = { items: [], more: true, busy: false, err: false, at: 0 };
+const HS_PAGES = 25;                                         // 一次最多自动翻这么多页，再往前要点一下
+const hsName = l => { const n = lnote(l); return (n && (n.name || n.self) || '').trim(); }, hsKey = x => String(x || '').trim().toLowerCase();
+const hsMin = (a, k) => a.reduce((m, x) => x[k] && x[k] < m ? x[k] : m, Infinity);
+const hsMd = t => { const d = new Date(t), y = d.getFullYear(); return (y === new Date().getFullYear() ? '' : y + '年') + (d.getMonth() + 1) + '月' + d.getDate() + '日'; };
+const hsSrc = () => HSW || { rows: data.rows, access: data.access || [], acts: data.acts || [], events: pdata ? pdata.events : [], trace: pdata ? pdata.trace || [] : [], now: data.now, days: Math.min(data.days || 90, (pdata && pdata.days) || 365) };
+const hsFirst = W => Math.min(hsMin(W.rows, 'started'), hsMin(W.access, 'started'), hsMin(W.acts, 'ts'), hsMin(W.events, 'started'));
+const hsCut = W => hsFirst(W) - (W.now - W.days * 864e5) < 3 * 864e5;   // 最早一条紧贴窗口边缘 = 更早的被截掉了
+async function hsWide() {
+  if (HSW && Date.now() - HSW.at < 3e5 || !HSW && !hsCut(hsSrc())) return;
+  const [q, p] = await Promise.all([api('/q?days=365'), api('/pq?days=365')]);
+  const js = (v, d) => { try { return typeof v === 'string' ? JSON.parse(v || 'null') || d : v || d; } catch (e) { return d; } };
+  const fb = new Map((q.feedback || []).map(f => [f.sid + '|' + f.ver, { ...f, comments: js(f.comments, []) }]));
+  q.rows.forEach(x => { x.bins = js(x.bins, null); x.fb = fb.get(x.sid + '|' + x.ver) || null; });
+  [...(q.geo || []), ...(p.geo || [])].forEach(g => { if (!GEO.has(g.sid)) GEO.set(g.sid, g); });
+  HSW = { rows: q.rows, access: q.access || [], acts: q.acts || [], events: fixCur(p).events, trace: p.trace || [], now: q.now, days: Math.min(q.days || 365, p.days || 365), at: Date.now() };
+}
+async function hsFeed(more) {
+  if (HSF.busy) return;
+  HSF.busy = true; HSF.err = false; hsDraw();
+  try {
+    if (!HSF.at || Date.now() - HSF.at > 6e4) {               // 先拿最新一页；和翻过的接得上就接着用，接不上就重新翻
+      const j = await api('/radm/feed?limit=120'), got = j.items || [], end = got.length ? got[got.length - 1].ts : 0;
+      if (HSF.items.length && HSF.items[0].ts >= end) HSF.items = got.concat(HSF.items.filter(x => x.ts < end));
+      else { HSF.items = got; HSF.more = !!j.more; }
+      HSF.at = Date.now(); hsDraw();
+    }
+    for (let i = 0; HSF.more && HS && (more || HSF.items.length < HS_PAGES * 120) && i < HS_PAGES; i++) {
+      const j = await api('/radm/feed?limit=120&before=' + HSF.items[HSF.items.length - 1].ts), got = j.items || [];
+      HSF.items = HSF.items.concat(got); HSF.more = !!j.more && got.length > 0; hsDraw();
+    }
+  } catch (e) { HSF.err = true; }
+  HSF.busy = false; hsDraw();
+}
+// 同一个人可能有几个代号（换手机、换 App 都会变）。你写了一样的备注 → 直接放一起看；自己填的名字一样、下单微信一样 → 只提示，点了才合并
+function hsKin(lid) {
+  const me = lnote(lid) || {}, nm = hsKey(me.name), all = new Set([nm, hsKey(me.self)].filter(Boolean)), out = new Map(), wx = o => hsKey(o.wechat).replace(/\s/g, ''), ords = pdata ? pdata.orders : [];
+  (data.listeners || []).forEach(n => { if (n.lid === lid) return;
+    if (nm && hsKey(n.name) === nm) out.set(n.lid, 'note'); else if (all.has(hsKey(n.name)) || all.has(hsKey(n.self))) out.set(n.lid, 'self'); });
+  const mine = new Set(ords.filter(o => o.lid === lid).map(wx).filter(Boolean));
+  ords.forEach(o => { if (o.lid && o.lid !== lid && mine.has(wx(o)) && !out.has(o.lid)) out.set(o.lid, 'wx'); });
+  return out;
+}
+function openHist(lid) {
+  if (!data) return;
+  const old = document.getElementById('hst'); if (old) old.remove();
+  const kin = hsKin(lid);
+  HS = { lid, kin, on: new Set([lid, ...[...kin].filter(k => k[1] === 'note').map(k => k[0])]), k: '', max: 120 };
+  const el = document.createElement('div'); el.className = 'up'; el.id = 'hst';
+  el.innerHTML = '<div class="up-s hst" role="dialog" aria-modal="true" aria-label="访问历史"></div>';
+  document.body.appendChild(el);
+  el.onclick = e => {
+    if (e.target === el || e.target.closest('#hsX')) return hsShut();
+    const c = e.target.closest('.cmr[data-go]'); if (c && !e.target.closest('a,button')) return window.open(c.dataset.go, '_blank', 'noopener');
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.hd !== undefined) { const l = b.dataset.hd; if (!HS.on.has(l)) HS.on.add(l); else if (HS.on.size > 1) HS.on.delete(l); hsDraw(); }
+    else if (b.dataset.hk !== undefined) { HS.k = b.dataset.hk; HS.max = 120; hsDraw(); }
+    else if (b.id === 'hsAll') { HS.max += 300; hsDraw(); }
+    else if (b.id === 'hsMore') { if (HS.werr) hsLong(); hsFeed(true); }
+  };
+  hsDraw(); hsLong(); hsFeed();
+}
+async function hsLong() { try { if (HS) HS.werr = false; await hsWide(); } catch (e) { if (HS) HS.werr = true; } hsDraw(); }
+function hsShut() { const el = document.getElementById('hst'); HS = null; if (el) upShut(el); }
+addEventListener('keydown', e => { if (e.key === 'Escape' && HS) hsShut(); });
+document.addEventListener('click', async e => {   // 整页统一接：名字可能在列表、订单、问卷、弹窗里
+  const b = e.target.closest && e.target.closest('[data-ln],[data-hs]'); if (!b) return;
+  e.preventDefault();   // 名字在「完整报价单」这种折叠标题里时，别把它也点开
+  if (b.dataset.ln === undefined) return openHist(b.dataset.hs);
+  await editNote(b.dataset.ln);
+  if (HS) { const kin = hsKin(HS.lid); kin.forEach((v, l) => { if (v === 'note' && HS.kin.get(l) !== 'note') HS.on.add(l); }); HS.kin = kin; [...HS.on].forEach(l => { if (l !== HS.lid && !kin.has(l)) HS.on.delete(l); }); if (!HS.on.size) HS.on.add(HS.lid); hsDraw(); }
+});
+// 选中的代号，所有来源合成一条时间线：s 开始、e 结束
+function hsItems(on) {
+  const W = hsSrc(), out = [], has = x => on.has(x.lid), g = new Map();
+  W.rows.filter(has).forEach(x => { if (!g.has(x.sid)) g.set(x.sid, []); g.get(x.sid).push(x); });
+  g.forEach(r => { r.sort((p, q) => p.started - q.started); const x = r[0]; out.push({ k: 'listen', lid: x.lid, s: x.started, e: Math.max(...r.map(y => y.updated)), sid: x.sid, cc: x.country, dev: x.device, visit: x.visit, g: r }); });
+  W.access.filter(a => has(a) && !g.has(a.sid)).forEach(a => out.push({ k: 'listen', lid: a.lid, s: a.started || a.updated, e: a.updated, sid: a.sid, dev: a.device, visit: a.visit, acc: a }));
+  W.acts.filter(has).forEach(a => out.push({ k: 'listen', lid: a.lid, s: a.ts, e: a.ts, ev: a }));
+  W.events.filter(has).forEach(x => out.push({ k: x.page === 'home' ? 'home' : 'price', lid: x.lid, s: x.started, e: Math.max(x.updated, x.started), sid: x.sid, cc: x.country, dev: x.device, visit: x.visit, p: x }));
+  if (pdata) pdata.orders.filter(has).forEach(o => out.push({ k: 'order', lid: o.lid, s: o.created, e: o.created, o }));
+  HSF.items.filter(x => has(x) && !['listen', 'price', 'home', 'order'].includes(x.k)).forEach(x => out.push({ k: x.k, lid: x.lid, s: x.ts, e: x.ts, dev: x.d, geo: geoText(x.o) || geoLine(x.g), f: x }));
+  return out.sort((p, q) => q.s - p.s);
+}
+// 价格页 / 主页的一次打开：选了什么、看得最久的几块、最后停在哪
+function hsPage(x, tr) {
+  const home = x.page === 'home', rf = !home && refOf(x), made = rf && rf.made, t = tr.get(x.sid);
+  let d = {}; try { d = JSON.parse((t && t.dwell) || '{}') || {}; } catch (e) {}
+  const top = Object.keys(d).filter(k => !/^(ab\d|go):/.test(k) && d[k] >= 3).sort((a, b) => d[b] - d[a]).slice(0, 3).map(k => esc(pos(k)) + ' ' + mins(d[k]));
+  let alb = {}; if (home) try { alb = JSON.parse(x.picks || '{}') || {}; } catch (e) {}
+  const plan = !home && x.plan && (x.picked || x.quoted), tags = home ? homeTags(x) : plan || contacted(x) || x.form ? priceTags(x) : '<span class="tag">只看了看，没动选项</span>';
+  if (made) return `<div class="acc v"><span>价格页</span><b>生成了推荐链接</b><em>微信号 ${esc(rf.id)}</em></div>`;
+  return `<div class="ver"><div class="t"><b>${home ? '主页' : '价格页'}${plan ? ' · ' + esc(x.plan) : ''}</b><span>${plan && x.total != null ? money(x.total, x.cur) : ''}</span></div>
+    <div class="facts">停留 <b>${mins(x.dur || 0)}</b> · 来源 ${esc(srcOf(x))}</div><div>${tags}</div>
+    ${home && Object.keys(alb).length ? `<div class="hst-w">点了 ${Object.keys(alb).map(esc).join('、')}</div>` : ''}
+    ${top.length ? `<div class="hst-w">看得最久：${top.join(' · ')}${t && t.last ? '<br>最后停在 ' + esc(pos(t.last)) : ''}</div>` : ''}</div>`;
+}
+function hsOrder(o, now) {
+  const st = stepsOf(o), k = Math.min(o.stage || 0, st.length - 1);
+  return `<div class="acc v"><span>下单</span><b>#${o.id}${o.song ? ' 《' + esc(o.song) + '》' : ''}</b><em>${[esc(o.plan || ''), o.total != null ? money((o.total || 0) - (o.discount || 0), o.cur) : '', o.cancelled ? '已取消' : SNAME[st[k]]].filter(Boolean).join(' · ')}${o.last_view ? '<br>看过进度页 ' + o.views + ' 次，最近 ' + when(o.last_view, now) : ''}</em></div>`;
+}
+function hsDraw() {
+  const el = document.getElementById('hst'); if (!HS || !el) return;
+  const box = el.firstElementChild, now = Date.now(), W = hsSrc(), all = hsItems(HS.on), multi = HS.on.size > 1;
+  const keep = new Set([...box.querySelectorAll('.hst-r details[open]')].map(d => d.closest('.hst-r').dataset.r)), y = box.scrollTop, cx = box.querySelector('.chips') ? box.querySelector('.chips').scrollLeft : 0;
+  const n = lnote(HS.lid), nm = hsName(HS.lid);
+  // 来过几次：中间隔了半小时以上算新的一次
+  let visits = 0, end = 0; const dset = new Set();
+  [...all].reverse().forEach(x => { if (!visits || x.s - end > 18e5) visits++; end = Math.max(end, x.e); dset.add(new Date(x.s).toDateString()); });
+  const first = all[all.length - 1], last = all.reduce((m, x) => !m || x.e > m.e ? x : m, null);
+  const src = all.filter(x => x.p && !(refOf(x.p) || {}).made).pop(), sec = new Map();
+  all.forEach(x => (x.g || []).forEach(r => { const v = sec.get(r.slug) || { t: r.title || r.slug, s: 0 }; v.s += r.sec || 0; sec.set(r.slug, v); }));
+  const songs = [...sec.values()].filter(v => v.s >= 1).sort((a, b) => b.s - a.s), ords = all.filter(x => x.o && !x.o.cancelled), sum = {};
+  ords.forEach(({ o }) => { if (o.total != null) sum[o.cur] = (sum[o.cur] || 0) + o.total - (o.discount || 0); });
+  const cnt = {}; all.forEach(x => { cnt[x.k] = (cnt[x.k] || 0) + 1; }); if (HS.k && !cnt[HS.k]) HS.k = '';
+  const list = HS.k ? all.filter(x => x.k === HS.k) : all, devs = [...new Set(all.map(x => x.dev).filter(Boolean))], pl = x => x.geo || (x.sid ? place(x.sid, x.cc) : ''), plc = all.map(pl).find(Boolean) || '';
+  // 代号
+  const kin = [...HS.kin], dv = l => { const r = hsItems(new Set([l])), a = r.find(x => x.dev); return [a ? esc(a.dev) : '', r.length ? hsMd(r[0].e) + ' 来过' : '没有访问记录'].filter(Boolean).join(' · '); };
+  const chip = l => `<button type="button" class="${HS.on.has(l) ? 'on' : ''}" aria-pressed="${HS.on.has(l)}" data-hd="${esc(l)}">${esc(l)} <i>${dv(l)}</i></button>`;
+  const same = kin.filter(k => k[1] === 'note').map(k => k[0]), may = kin.filter(k => k[1] !== 'note').map(k => k[0]), wxs = kin.some(k => k[1] === 'wx'), slf = kin.some(k => k[1] === 'self');
+  const kinHtml = kin.length ? `<div class="hst-k">${same.length ? `你给 ${same.length + 1} 个代号写了同一个备注，<b>放在一起看</b>。点代号可以拿掉。` : ''}${may.length ? `${same.length ? '<br>' : ''}另外 ${may.length} 个代号${[slf ? '名字一样' : '', wxs ? '下单微信一样' : ''].filter(Boolean).join('或')}，不一定是同一个人，<b>没有合并</b>，点一下加进来。` : ''}
+    <div class="hst-d">${[HS.lid, ...same, ...may].map(chip).join('')}</div></div>` : '';
+  const tr = new Map(W.trace.map(t => [t.sid, t])); let day = '', prev = '';
+  const rows = list.slice(0, HS.max).map(x => {
+    const d = new Date(x.s), ds = d.toDateString(), key = x.k + x.lid + x.s;
+    let h = ''; if (ds !== day) { day = ds; prev = ''; const w = '周' + '日一二三四五六'[d.getDay()], r = ds === new Date(now).toDateString() ? '今天 · ' : ds === new Date(now - 864e5).toDateString() ? '昨天 · ' : ''; h = `<div class="hst-day">${r}${hsMd(x.s)} ${w}</div>`; }
+    const sub = [x.dev || '', x.visit > 1 && !x.f ? '第 ' + x.visit + ' 次打开' : '', pl(x)].filter(Boolean).join(' · '), line = sub && sub !== prev ? esc(sub) : ''; if (sub) prev = sub;
+    const body = x.g ? feedBlocks(x.g) : x.acc ? accLine(x.acc) : x.ev ? evLine(x.ev) : x.p ? hsPage(x.p, tr) : x.o ? hsOrder(x.o, now) : feedLine(x.f);
+    return h + `<div class="hst-r" data-r="${esc(key)}"><time>${d.toTimeString().slice(0, 5)}</time><div>${multi || line ? `<div class="dev">${multi ? `<span class="lid">${esc(x.lid)}</span>` : ''}${line}</div>` : ''}${body}</div></div>`;
+  }).join('');
+  // 能看到多久以前：按手里数据里真正最早的一条写
+  const at = (a, k) => { const t = hsMin(a, k); return isFinite(t) ? hsMd(t) : ''; }, t0 = [[at(W.rows, 'started'), '审听'], [at(W.events.filter(x => x.page !== 'home'), 'started'), '价格页'], [at(W.events.filter(x => x.page === 'home'), 'started'), '主页']].filter(x => x[0]);
+  const cut = hsCut(W), byDay = new Map(); t0.forEach(([d, k]) => byDay.set(d, (byDay.get(d) || []).concat(k)));
+  const lim = HS.werr ? '更早的没读到，现在只有最近 ' + W.days + ' 天。' : cut ? (HSW ? '最多只能看最近 ' + W.days + ' 天，更早的看不到。' : '正在读更早的记录…') : '全部记录都在这里：' + [...byDay].map(([d, ks]) => ks.join('、') + '从 ' + d + ' 开始').join('，') + '，再早的网站没有记。';
+  const oldest = HSF.items.length ? hsMd(HSF.items[HSF.items.length - 1].ts) : '', oth = 'Demo、预设、问卷、聊天、伴奏';
+  const fst = HSF.busy ? oth + '还在往前翻' + (oldest ? '，翻到 ' + oldest + ' 了' : '') + '…' : HSF.err ? oth + '没读全' + (oldest ? '，只翻到 ' + oldest : '') + '。' : HSF.more ? oth + '只翻到 ' + oldest + '，更早的还没看。' : '';
+  const card = (lb, v, d) => `<div class="card"><div class="lb">${lb}</div><div class="n">${v}</div><div class="d">${d}</div></div>`, kn = x => x.ev ? '审听页操作' : KN[x.k] || x.k;
+  box.innerHTML = `<div class="up-h"><div><b>${nm ? esc(nm) : '访客 ' + esc(HS.lid)}</b><small>${[nm ? esc(HS.lid) + (n && !n.name && n.self ? ' · 自填的名字' : '') : '', esc(devs.slice(0, 2).join('、')) + (devs.length > 2 ? ' 等 ' + devs.length + ' 种设备' : ''), esc(plc)].filter(Boolean).join(' · ')}</small><button type="button" class="hst-nb" data-ln="${esc(HS.lid)}">${n && n.name ? '改备注' : '＋备注'}</button></div><button type="button" id="hsX">关闭</button></div>
+    ${kinHtml}
+    ${all.length ? `<div class="cards">
+      ${card('第一次来', hsMd(first.s), new Date(first.s).toTimeString().slice(0, 5) + ' · ' + (src && src === first ? '从' + esc(srcOf(src.p)) + '来' : esc(kn(first))))}
+      ${card('最近一次', when(last.e, now), esc(kn(last)))}
+      ${card('来过', visits + ' 次', '分在 ' + dset.size + ' 天')}
+      ${card('下过', ords.length + ' 单', ords.length ? '合计 ' + (Object.keys(sum).map(c => money(sum[c], c)).join(' / ') || '—') : '还没有下单')}
+    </div>` : ''}
+    ${songs.length ? `<div class="hst-k"><b>听过</b> ${songs.slice(0, 5).map(v => '《' + esc(v.t) + '》' + mins(v.s)).join(' · ')}${songs.length > 5 ? ' 等 ' + songs.length + ' 首' : ''}</div>` : ''}
+    ${Object.keys(cnt).length > 1 ? `<div class="chips"><button type="button" data-hk="" class="${HS.k ? '' : 'on'}">全部 ${all.length}</button>${Object.keys(KN).filter(k => cnt[k]).map(k => `<button type="button" data-hk="${k}" class="${HS.k === k ? 'on' : ''}">${KN[k]} ${cnt[k]}</button>`).join('')}</div>` : ''}
+    <div class="hst-l">${rows || `<div class="empty">${HSF.busy ? '正在读取…' : '没有找到这个代号的访问记录'}</div>`}</div>
+    ${list.length > HS.max ? `<button type="button" class="upbtn" id="hsAll">再显示更早的（还有 ${list.length - HS.max} 条）</button>` : ''}
+    <div class="hst-n">${lim}${fst ? '<br>' + fst : ''}<br>代号跟着浏览器走：同一个人换手机、换 App 打开，或者清了缓存，会变成新的代号。</div>
+    ${!HSF.busy && (HSF.err || HSF.more || HS.werr) ? `<button type="button" class="upbtn" id="hsMore">${HSF.err || HS.werr ? '重试' : '继续往前翻'}</button>` : ''}`;
+  box.querySelectorAll('.hst-r').forEach(r => { if (keep.has(r.dataset.r)) r.querySelectorAll('details').forEach(d => { d.open = true; }); });
+  box.scrollTop = y; const c = box.querySelector('.chips'); if (c) c.scrollLeft = cx;
+}
 function renderOrders() {
   if (!pdata) return '<div class="msg">订单读不到（接口还没部署？）</div>';
   const now = pdata.now, all = pdata.orders;
@@ -2866,15 +3050,15 @@ function renderOrders() {
     const st = stepsOf(o), L = st.length - 1, k = Math.min(o.stage || 0, L), url = o.code ? TRACK + o.code : '', dt = datesOf(o);
     const due = dt.done && !o.cancelled && k < L ? Math.round((new Date(dt.done + 'T00:00:00') - new Date(new Date().toDateString())) / 864e5) : null;
     return `<div class="order${o.cancelled ? ' cxl' : ''}">
-    <div class="who"><b>#${o.id} ${esc(o.name)}${o.song ? ' ·《' + esc(o.song) + '》' : ''}${nth[o.id] ? ` <span class="nth">${nth[o.id] === 1 ? '网站首单' : '网站第 ' + nth[o.id] + ' 单'}</span>` : ''}</b><time>${when(o.created, now)}</time></div>
+    <div class="who"><b>#${o.id} ${o.lid ? `<span class="ln" data-hs="${esc(o.lid)}">${esc(o.name)}</span>` : esc(o.name)}${o.song ? ' ·《' + esc(o.song) + '》' : ''}${nth[o.id] ? ` <span class="nth">${nth[o.id] === 1 ? '网站首单' : '网站第 ' + nth[o.id] + ' 单'}</span>` : ''}</b><time>${when(o.created, now)}</time></div>
     ${place('o' + o.sid) || place(o.sid) ? `<div class="wx">下单地点 <b>${esc(place('o' + o.sid) || place(o.sid))}</b></div>` : ''}
     <div class="wx">${o.wechat ? `微信 <b>${esc(o.wechat)}</b><button data-copy="${esc(o.wechat)}">复制</button>` : '微信没填（客户说已经加过你）'}</div>
     <div class="plan"><b>${esc(o.plan || '—')}</b>${o.total != null ? ' · <b>' + money(o.total, o.cur) + '</b>' : ''}</div>
     ${o.paid != null ? `<div class="wx">已收定金 <b>${money(o.paid, o.cur)}</b> · 尾款 <b>${money(Math.max(0, (o.total || 0) - (o.discount || 0) - o.paid), o.cur)}</b></div>` : ''}
     ${o.promo ? `<div class="wx">优惠码 <b>${esc(o.promo)}</b> · −${money(o.discount || 0, o.cur)} · 应付 <b>${money((o.total || 0) - (o.discount || 0), o.cur)}</b></div>` : ''}
     ${o.note ? `<div class="note">${esc(o.note)}</div>` : ''}
-    ${o.detail ? `<details data-id="${o.id}"><summary>完整报价单${o.lid ? ' · ' + (lnote(o.lid) && lnote(o.lid).name ? esc(lnote(o.lid).name) + ' ' : '访客 ') + esc(o.lid) : ''}${o.lang !== 'zh' ? ' · ' + esc(o.lang) : ''}${o.pushed ? '' : ' · 未推送'}</summary><pre>${esc(o.detail)}</pre></details>` : ''}
-    ${orderRev(o)}${oedit === o.id ? orderForm(o) : `<button class="ed" data-oed="${o.id}">改单</button>`}
+    ${o.detail ? `<details data-id="${o.id}"><summary>完整报价单${o.lid ? ' · <span class="ln" data-hs="' + esc(o.lid) + '">' + (lnote(o.lid) && lnote(o.lid).name ? esc(lnote(o.lid).name) + ' ' : '访客 ') + esc(o.lid) + '</span>' : ''}${o.lang !== 'zh' ? ' · ' + esc(o.lang) : ''}${o.pushed ? '' : ' · 未推送'}</summary><pre>${esc(o.detail)}</pre></details>` : ''}
+    ${orderRev(o)}${oedit === o.id ? orderForm(o) : `<button class="ed" data-oed="${o.id}">改单</button>${o.lid ? ` <button class="ed" data-hs="${esc(o.lid)}">访问历史</button>` : ''}`}
     ${o.code ? `<div class="stg">
       <div class="stg-h"><b>${o.cancelled ? '已取消' : SNAME[st[k]]}${due !== null ? ` <em class="${due < 0 ? 'late' : due <= 2 ? 'soon' : ''}">${due < 0 ? '已超期 ' + -due + ' 天' : due === 0 ? '今天交付' : '距交付 ' + due + ' 天'}</em>` : ''}</b><span>${o.last_view ? '客户最近查看 ' + when(o.last_view, now) + ' · 共 ' + o.views + ' 次' : '客户还没打开过'}</span></div>
       <div class="segs" style="--n:${st.length}">${st.map((n, i) => `<i class="${o.cancelled ? '' : i < k || (k === L && i === L) ? 'on' : i === k ? 'cur' : ''}"></i>`).join('')}</div>

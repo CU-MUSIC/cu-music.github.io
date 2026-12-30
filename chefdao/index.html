@@ -314,7 +314,7 @@ a:focus-visible, button:focus-visible { outline:2px solid #ecebe8; outline-offse
 .nav-cart::after { content:""; position:absolute; top:11px; right:6px; width:8px; height:8px; border-radius:50%; background:currentColor; box-shadow:0 0 0 2px #0a0a0b; }
 .lang svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.5; }
 .lang select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; }
-.lang:has(select:focus-visible) { outline:2px solid #ecebe8; border-radius:8px; }
+@media (hover:hover) and (pointer:fine) { .lang:has(select:focus-visible) { outline:2px solid #ecebe8; border-radius:8px; } }
 @media (min-width:601px) and (max-width:768px) { #content-nav, #content-nav.scrolled { padding:0 20px; } }
 @media (max-width:600px) {
   #content-nav, #content-nav.scrolled { height:64px; padding:0 20px; gap:0; }

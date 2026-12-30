@@ -67,7 +67,7 @@ form .btn,#out .btn{margin-top:16px}
 <div>
 <form id="f" novalidate>
 <label for="wx">你的微信号</label>
-<input id="wx" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="微信号，或已有的推荐码">
+<input id="wx" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="微信号">
 <div class="err" id="err" role="alert"></div>
 <button class="btn primary" type="submit">生成链接</button>
 <p class="note">仅用于核对推荐，不作他用。</p>
@@ -88,10 +88,10 @@ form .btn,#out .btn{margin-top:16px}
 <script>
 (() => {
 const $ = i => document.getElementById(i), get = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }, set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const isCode = v => /^R[A-Z0-9]{5}$/.test(v);   // 问卷给的旧推荐码：满 ¥400 才减，这里不收，只收微信号；已发出去的 ?ref= 链接照旧
 function make(v) {
-  const code = /^R[A-Z0-9]{5}$/.test(v);   // 问卷给的推荐码继续用
-  if (!code) set("cd_from_own", v);
-  const link = "https://cumusic.work/chefdao/price/?" + (code ? "ref=" : "from=ref_") + encodeURIComponent(v);
+  set("cd_from_own", v);
+  const link = "https://cumusic.work/chefdao/price/?from=ref_" + encodeURIComponent(v);
   $("msg").textContent = "推荐混音师刀大厨。通过此链接下单，首单立减 ¥50：\n" + link;
   $("copy").textContent = "复制";
   $("out").hidden = false;
@@ -107,7 +107,7 @@ function log(v) {
   try { fetch("https://stats.cumusic.work/p", { method: "POST", body, keepalive: true, headers: { "Content-Type": "text/plain" } }).then(r => { if (r.ok) set("cd_ref_sent2", v); }, () => {}); } catch (e) {}
 }
 function copy(b, t, no) {
-  const old = b.textContent;
+  const old = b.dataset.t || (b.dataset.t = b.textContent);   // 连点两下也能变回原来的字
   const fail = () => { b.textContent = no; };
   try { navigator.clipboard.writeText(t).then(() => { b.textContent = "已复制"; setTimeout(() => { b.textContent = old; }, 1800); }, fail); } catch (e) { fail(); }
 }
@@ -115,11 +115,12 @@ $("f").addEventListener("submit", e => {
   e.preventDefault();
   const v = $("wx").value.trim();
   if (!/^[A-Za-z0-9_-]{5,20}$/.test(v)) { $("err").textContent = "请填写微信号，而非昵称。5–20 位，可含字母、数字、下划线、短横线。"; $("out").hidden = true; return; }
+  if (isCode(v)) { $("err").textContent = "这是问卷推荐码，请改填微信号，朋友下单不限金额。"; $("out").hidden = true; return; }
   $("err").textContent = ""; set("cd_ref_me", v); make(v); log(v);
 });
 $("copy").addEventListener("click", () => copy($("copy"), $("msg").textContent, "请长按上方文字复制"));
 $("wechat").addEventListener("click", () => copy($("wechat"), "Cookdao", "微信 Cookdao"));
-const me = get("cd_ref_me"); if (me) { $("wx").value = me; make(me); }
+const me = get("cd_ref_me"); if (me && !isCode(me)) { $("wx").value = me; make(me); }
 })();
 </script>
 </body></html>
