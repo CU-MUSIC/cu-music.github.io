@@ -247,3 +247,107 @@
 .napp .head .sprog .etan{flex-wrap:nowrap;white-space:nowrap;gap:5px;font-size:14px}.napp .head .sprog .etan b{font-size:14px;font-weight:500}
 .napp .head .sprog .etan.wait>:not(.etd),.napp .head .sprog .etan:not(.wait):has(>b)>.etd,.napp .head .sprog .etar{display:none}
 .napp .head .sprog .spbar{grid-column:1/3}
+
+/* ===== 版面尺寸（2026-12-30）：上半屏所有间距只在这里定，都是 4 的倍数；同一组贴近，换一组拉开 =====
+   头（封面 = 歌名 + 歌手 + 进度，上下齐平） → 波形 + 时间和版本 → 播放键 → 分页 */
+.napp{--art:64px;--g1:16px;--wv:60px;--g2:4px;--g3:4px;--pl:52px;--g4:4px}
+@media (min-height:700px){.napp{--art:88px;--g1:28px;--wv:88px;--g2:8px;--g3:12px;--pl:64px;--g4:16px}}
+.napp .app{padding-top:max(16px,env(safe-area-inset-top))}
+@media (max-height:699px){.napp .app{padding-top:max(10px,env(safe-area-inset-top))}}
+.napp .app:has(~#cvBtn.on),.napp body:has(#cvBtn.on) .app{padding-top:44px}.napp #cvBtn{left:50%;top:8px;transform:translateX(-50%)}
+.napp .app>.head{grid-template:auto auto auto minmax(0,1fr)/var(--art) minmax(0,1fr) 44px;gap:0 16px;align-items:start}
+.napp .app .head>.art{grid-area:2/1/5/2;width:var(--art);height:var(--art);border-radius:12px}
+.napp .head h1{grid-area:2/2;align-self:start;font-size:24px;line-height:30px}
+.napp .head .hart{grid-area:3/2;font-size:15px;line-height:20px}
+.napp .head .hdl{grid-area:2/3/4/4;align-self:start;justify-self:end;width:40px;height:40px;margin:0}
+.napp .app .head>.sprog{grid-area:4/2/5/4;align-self:end;gap:6px 12px;margin:0}
+.napp .head .spbar span,.napp .head .spbar i{height:3px}
+.napp .app>.wave,.napp .app:has(#vlist:not([hidden]))>.wave{height:var(--wv);margin-top:var(--g1)}
+.napp .app>.times{height:36px;margin:var(--g2) 0 -36px;font-size:13px;color:var(--text-2)}
+#nxVer{position:relative;left:auto;top:auto;transform:none;align-self:center;gap:0;height:36px;max-width:calc(100% - 100px);border-radius:18px;background:rgba(255,255,255,.12)}
+.napp .app.in>#nxVer{transform:none}
+.nxseg{height:36px;padding:3px 0 3px 3px;background:none}.nxseg button{min-width:68px;padding:0 10px}
+#nxAll{width:36px;height:36px;background:none!important}
+.napp .app>.transport{height:var(--pl);margin:var(--g3) 0 0;justify-content:center;gap:36px}.napp .playbtn{width:var(--pl);height:var(--pl)}
+.napp .app>#nxSeg{height:44px;margin:var(--g4) 0 0;padding:0;border-radius:0;background:none;box-shadow:inset 0 -1px var(--line)}
+#nxSeg i{top:auto;bottom:0;height:2px;width:28px;border-radius:1px;background:var(--text);transform:translateX(calc(var(--x,0px) + var(--w,0px) / 2 - 14px))}
+#nxSeg button{line-height:44px}
+.napp .vlist:not([hidden]){top:var(--nx-vy,240px);max-height:min(300px,calc(100% - var(--nx-vy,240px) - 72px))}
+.napp.nx-kb .app{padding-top:6px}
+
+/* ===== 次级页「⋯」 ===== */
+.napp .app .head .hdl{display:none!important}
+#nxDots{grid-area:2/3/4/4;justify-self:end;width:40px;height:40px;margin-right:-8px;padding:0;border:0;border-radius:50%;background:none;color:var(--text);display:grid;place-items:center;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.32,.72,0,1)}
+#nxDots svg{width:24px;height:24px}#nxDots:active{transform:scale(.88)}
+#nxMore{position:fixed;inset:0;z-index:70}#nxMore[hidden]{display:none}
+.nm-bg{position:absolute;inset:0;background:rgba(0,0,0,.6);transition:background-color .3s}@starting-style{.nm-bg{background:transparent}}
+.nm-s{position:absolute;left:0;right:0;bottom:0;max-height:88%;display:flex;flex-direction:column;border-radius:24px 24px 0 0;background:#1f1f21;color:var(--text);transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.nm-s::after{content:'';position:absolute;left:0;right:0;top:100%;height:60px;background:inherit}
+@starting-style{.nm-s{transform:translateY(100%)}}
+#nxMore.out .nm-s{transform:translateY(100%)!important}#nxMore.out .nm-bg{background:transparent;transition:background-color .3s}
+.nm-h{position:relative;flex:none;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;padding:28px 22px 16px;touch-action:none;box-shadow:inset 0 -1px var(--line,rgba(255,255,255,.1))}
+.nm-h u{position:absolute;left:50%;top:10px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:rgba(255,255,255,.25)}
+.nm-h i{width:52px;height:52px;border-radius:10px;background:rgba(255,255,255,.1) center/cover}
+.nm-h b{display:block;font-size:17px;line-height:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm-h span{display:block;font-size:14px;line-height:20px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm-b{flex:0 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;padding:8px 22px max(20px,env(safe-area-inset-bottom))}.nm-b::-webkit-scrollbar{display:none}
+.nm-g button{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:16px;width:calc(100% + 24px);height:52px;margin:0 -12px;padding:0 12px;border:0;border-radius:14px;background:none;color:var(--text);font:500 16px/1 inherit;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;transition:background-color .3s}
+.nm-g button[hidden]{display:none}.nm-g button:active,.nm-g button.hl{background:rgba(255,255,255,.12)}
+.nm-g svg{width:24px;height:24px}.nm-g em{font-style:normal;font-size:15px;color:var(--text-2);font-variant-numeric:tabular-nums;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 同项目的歌 */
+#nxMore .plist{position:static;width:auto;margin:8px 0 0;padding:8px 0 0;border:0;border-radius:0;background:none;box-shadow:inset 0 1px var(--line,rgba(255,255,255,.1));transform:none;opacity:1;max-height:none}
+#nxMore .plist[hidden]{display:none}
+#nxMore .plh{display:flex;justify-content:space-between;width:100%;padding:12px 0 8px;font-size:15px;line-height:20px;font-weight:600;letter-spacing:0;color:var(--text-2)}
+#nxMore .plg{display:none!important}
+#nxMore .pli,#nxMore .plist.collapsed .pli{min-height:56px;padding:8px 12px;align-items:center}
+#nxMore .pli .t{font-size:16px}#nxMore .pli .m{font-size:14px}
+/* 主页面只留正在用的：参考歌切换、正在循环的那段 */
+.napp .loudrow>.loud:not(.nxon),.napp .transport .rpt{display:none!important}
+.napp .app:has(#vlist:not([hidden])) .loudrow{position:static;margin:0;padding:0;background:none;box-shadow:none}
+.napp .app .loudrow:has(.nxon,.ab.has){margin-top:12px;justify-content:center}.napp .loudrow .loud{margin:0}
+/* 结算状态在歌名下面已经有了，这里只留一句话 */
+.napp #nxFb .okbar.settle{margin:4px 0 0;padding:14px 16px;border:0;border-radius:16px;background:rgba(255,255,255,.08)}
+@media (prefers-reduced-motion:reduce){.nm-s{transition:none}}
+
+/* ===== 细节统一（照苹果的可点区、字号档、按下反馈逐条查出来的） =====
+   字号只用：24 歌名 / 19 歌词 / 17 小标题 / 15 其余 / 13 时间和计数 */
+.napp{--text-2:rgba(255,255,255,.72);--text-3:rgba(255,255,255,.62)}
+.napp .head .hart,.napp .head .sprog .sphead b,.napp .head .sprog .eta,.napp .head .sprog .etan,.napp .head .sprog .etan b,#nxVer button,.napp .composer textarea,#nxGo,.nm-h span,.nm-g em,#nxMore .pli .t,.nm-g button,#nxMore .pli .m{font-size:15px}
+.napp .composer textarea{font-size:16px}   /* 小于 16，iPhone 点输入框会自动放大页面 */
+#nxSeg em,#nxMore .plh i,#nxMore .pli .n{font-size:13px}
+.napp #nxFb .okset b{display:none}.napp #nxFb .okset{font-size:15px;line-height:24px;color:var(--text)}
+/* 可点区至少 44，看着不变大 */
+#nxDots{width:44px;height:44px;margin:-6px -10px 0 0}
+#nxVer button{overflow:visible}#nxVer button::before,.napp .skip::before,.napp .composer .stamp::before,.napp #stamp::before{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+#nxAll,.napp #stamp,.napp .skip{position:relative}
+/* 按下马上有反应 */
+#nxVer button,#nxSeg button,.napp .skip,.napp .playbtn,#nxGo{transition:transform .14s cubic-bezier(.23,1,.32,1),color .25s,background-color .25s}
+#nxVer button:active,#nxSeg button:active,#nxGo:active{transform:scale(.96)}.napp .skip:active,.napp .playbtn:active{transform:scale(.94)}
+/* 版本列表从版本键那里长出来，收放都短 */
+.napp .vlist{transform-origin:50% 0;animation:nx-up .22s cubic-bezier(.23,1,.32,1)}
+/* 次级页：图标列、歌单序号列同一条线 */
+#nxMore .pli,#nxMore .plist.collapsed .pli{grid-template-columns:24px minmax(0,1fr) auto;gap:16px;min-height:52px}
+#nxMore .pli .n{text-align:center}#nxMore .pli .t{font-weight:500}#nxMore .pli .t i{font-size:13px}#nxMore .pli .t i[hidden]{display:none}
+/* 正在唱的那句停在上三分之一（框往上多伸一截，滑动快进仍按框的中线算） */
+.napp #lyr.timed .lyrs{inset:-44% 0 0;-webkit-mask-image:none;mask-image:none}
+.napp[data-tab=play][data-page=ly] .app>#lyr.timed:not([hidden]){-webkit-mask-image:linear-gradient(transparent,#000 16px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(transparent,#000 16px,#000 calc(100% - 40px),transparent)}
+/* 制作单跟着同一套字号、灰度、可点区 */
+#nxVp .vp-hd .vp-go{min-height:44px}#nxVp .vp-go{font-size:15px}#nxVp .x{width:44px;height:44px}#nxVp .vp-itb .e{font-size:15px}#nxVp .vp-itb .e *{font-size:15px}
+#nxVp .vp-ln{color:var(--text-2)}
+#nxMore .plh{min-height:44px}
+#nxVp .vp-tx{color:var(--text-2)}
+/* 没在唱的句子也要读得清：改意见时经常要回头看 */
+.napp #lyr .ln,.napp #lyr .ln.past,.napp #lyr .ln.near{opacity:1;filter:none;color:rgba(255,255,255,.62)}.napp #lyr .ln .wd{color:inherit;opacity:1}
+.napp #lyr .ln.on{color:var(--text)}
+/* 正在设的循环段要露出来，不然设不了终点 */
+.napp .app .loudrow>.loud.nxon.nxon{display:inline-flex!important;align-items:center;min-height:44px;padding:0 16px;font-size:15px;color:var(--text)}
+#nxVp .vpm .x{color:var(--text-2)}
+/* 从项目进来的歌多一行返回：贴着顶，不把下面推散 */
+.napp .head .pjb{margin:-10px 0 0;color:var(--text-2)}
+.napp #nxVp .vp-itb .x,.napp #nxVp .vpm .x{color:var(--text-2)}
+/* 有分段（几位歌手）的歌：分段条和波形合起来仍是一格波形的高度，下面的键不挪位 */
+.napp .parts{margin-top:var(--g1);height:20px}.napp .parts .pt{height:20px;font-size:13px}.napp .parts .pt span{line-height:20px}
+.napp .parts .pt::before{content:'';position:absolute;inset:-12px 0}
+.napp .parts:not([hidden])+.wave{margin-top:4px;height:calc(var(--wv) - 24px)}
+.napp .pt[style*="--pc"] span,.napp .lph{color:color-mix(in srgb,var(--pc,#fff) 45%,#fff)}
+.napp #lyr .lph{font-size:13px;position:relative}.napp #lyr .lph::after{content:'';position:absolute;inset:-12px 0}

@@ -58,6 +58,7 @@ window.cuAppBuild = function () {
   /* 播放器要滚到某个节点时（查看回复、去付款、评价卡），先切到它所在的那一屏 */
   const siv = Element.prototype.scrollIntoView;
   Element.prototype.scrollIntoView = function (o) {
+    if (this.id === 'dlBtn') { more(true); mb.dl.classList.add('hl'); setTimeout(() => mb.dl.classList.remove('hl'), 1600); return; }
     let n = this; while (n && n.parentNode !== app) n = n.parentElement;
     const at = n && n.dataset.nx;
     if (at && at !== 'none' && at !== tab) go(at); if (n === fb) show('fb', true); else if (n === ovb) show('ov', true);
@@ -76,7 +77,7 @@ window.cuAppBuild = function () {
   }
   function sync() {
     const s = src(), pass = s && s.classList.contains('okbtn'), pay = ['#fee', '#fdue', '#finBar'].some(shown), settle = ok && !ok.hidden && ok.classList.contains('settle');
-    set(bG, s ? pass ? arm ? '确认通过' : '通过' : arm ? '开始修改' : '写完了' : settle && pay ? '付尾款' : ok && !ok.hidden ? ok.classList.contains('settle') || !ok.querySelector('.fbok') ? '已确认' : '已提交' : '');
+    set(bG, s ? pass ? arm ? '确认通过' : '通过' : arm ? '开始修改' : '写完了' : settle && pay ? '付尾款' : ok && !ok.hidden ? ok.classList.contains('settle') ? '' : !ok.querySelector('.fbok') ? '已确认' : '已提交' : '');
     bG.hidden = !bG.textContent || typing() || (pass && !heard && !arm); bG.className = s ? arm ? 'arm' : pass ? 'st' : '' : settle && pay ? '' : 'st'; nav.classList.toggle('off', bG.hidden);
     root.classList.toggle('nx-st', !!ok && !ok.hidden && !s); tabs();
   }
@@ -103,7 +104,7 @@ window.cuAppBuild = function () {
   if (meta && P && P.vs) {
     const box = document.createElement('div'), all = document.createElement('button'), seg = document.createElement('div'), L = document.createElement('button'), R = document.createElement('button');
     box.id = 'nxVer'; seg.className = 'nxseg'; [all, L, R].forEach(b => { b.type = 'button'; }); all.id = 'nxAll'; all.setAttribute('aria-label', '全部版本'); all.innerHTML = CHEV;
-    seg.append(document.createElement('i'), L, R); box.append(seg, all); app.append(box);
+    seg.append(document.createElement('i'), L, R); box.append(seg, all); box.dataset.nx = 'play'; if (tm) tm.after(box); else app.append(box);   // 版本管的是波形里放的声音：放在波形正下方、两个时间中间
     let left = -1, seen = -1;
     const open = () => !!vl && !vl.hidden, tog = () => { const b = $('#vtog'); if (b) b.click(); };
     const draw = i => {
@@ -119,10 +120,44 @@ window.cuAppBuild = function () {
     const plain = () => { if (!open()) return; const n = P.vs().n; vl.querySelectorAll('.vli').forEach(r => { r.style.order = -r.dataset.i; const b = r.querySelector('.vlt b'), t = r.querySelector('.vlt i'); if (b) set(b, n[+r.dataset.i]); if (t) set(t, t.textContent.replace(/ · \d+:\d\d/, '')); }); const s = vl.querySelector('.vscroll'); if (s) s.scrollTop = 0; root.style.setProperty('--nx-lr', vl.offsetTop + vl.offsetHeight + 8 + 'px'); };
     addEventListener('pointerdown', e => { if (open() && !e.target.closest('#vlist,#nxVer')) tog(); });
     const pick = i => { if (i === P.vs().i) return; draw(i); P.sw(i); }, now = () => draw(P.vs().i);
-    L.onclick = () => pick(left); R.onclick = () => pick(P.vs().n.length - 1); all.onclick = () => { tog(); plain(); now(); };
+    L.onclick = () => pick(left); R.onclick = () => pick(P.vs().n.length - 1); all.onclick = () => { root.style.setProperty('--nx-vy', box.offsetTop + box.offsetHeight + 8 + 'px'); tog(); plain(); now(); };
     new MutationObserver(now).observe(meta, { childList: true, subtree: true, characterData: true }); if (vl) new MutationObserver(now).observe(vl, { attributes: true, attributeFilter: ['hidden'] });
     now();
   }
+
+  /* 次级页：右上角「⋯」从下往上拉出来。不常用的都在这里：下载、循环、参考歌、名字、同项目的歌 */
+  const IC = { dl: 'M12 4v11M7 10.5l5 5 5-5M5 19.5h14', rp: 'M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4', lp: 'M4 7v10M20 7v10M8 12h8M10.5 9.5L8 12l2.5 2.5M13.5 9.5L16 12l-2.5 2.5', rf: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.8-3.6 3.800-5.500 7.500-5.500s6.700 1.900 7.500 5.500' };
+  const mv = document.createElement('div'), mk = document.createElement('button'); mv.id = 'nxMore'; mv.hidden = true; mk.type = 'button'; mk.id = 'nxDots'; mk.setAttribute('aria-label', '更多');
+  mk.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.500" cy="12" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="18.500" cy="12" r="1.700"/></svg>'; if (hd0) hd0.append(mk);
+  mv.innerHTML = '<div class="nm-bg"></div><div class="nm-s" role="dialog" aria-label="更多"><div class="nm-h"><u></u><i></i><div><b></b><span></span></div></div><div class="nm-b"><div class="nm-g">'
+    + Object.keys(IC).map(k => `<button type="button" data-k="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[k]}"/></svg><span></span><em></em></button>`).join('') + '</div></div></div>';
+  document.body.append(mv); const ms = mv.querySelector('.nm-s'), mb = {}; mv.querySelectorAll('[data-k]').forEach(b => { mb[b.dataset.k] = b; }); const pl = $('#plist'); if (pl) mv.querySelector('.nm-b').append(pl);
+  const mrow = (k, t, v, off) => { const b = mb[k]; if (!b) return; b.hidden = !!off; set(b.children[1], t); set(b.children[2], v || ''); };
+  const fill = () => {
+    const h = $('#app .head'), d = $('#dlBtn'), r = $('#rpt'), l = $('#loopBtn'), f = $('#refPick'), m = $('#meName'), P = window.cuP, n = P && P.vs ? P.vs() : null, name = n ? n.n[n.i] : '';
+    const mt = $('#app .head .meta .ll i'); set(mv.querySelector('.nm-h b'), h.querySelector('h1').textContent); set(mv.querySelector('.nm-h span'), [name, mt && 'Lossless ' + mt.textContent].filter(Boolean).join(' · '));
+    mv.querySelector('.nm-h i').style.backgroundImage = art ? getComputedStyle(art).backgroundImage : '';
+    if (d) { const t = d.classList.contains('asked') ? '已申请下载' : (d.title || '下载').split(' · ')[0]; mrow('dl', t === '下载这一版' ? '下载' + name : t, '', d.hidden); } else mrow('dl', '', '', true);
+    mrow('rp', '循环播放', r && r.classList.contains('one') ? '单曲' : r && r.classList.contains('on') ? '整个项目' : '关', !r);
+    const lt = l ? l.textContent.replace(/ ×$/, '') : ''; mrow('lp', '循环一段', lt === '循环' ? '关' : lt.replace(/^循环 /, ''), !l); if (l) l.classList.toggle('nxon', lt !== '循环');
+    mrow('rf', '参考歌', f && /换/.test(f.textContent) ? '更换' : '添加', !f || f.hidden); mrow('me', '名字', m && m.classList.contains('set') ? m.textContent.replace(/^我是 /, '') : '添加', !m);
+  };
+  const plan = () => { if (!pl) return; const T = $('#app .head h1').textContent, A = ($('#app .head .hart') || {}).textContent, t = pl.querySelector('.plh span'); if (t && t.textContent === T) t.textContent = '歌单'; pl.querySelectorAll('.pli .t i').forEach(i => { i.hidden = i.textContent === A; }); };
+  const more = on => {
+    if (on === !mv.hidden && !mv.classList.contains('out')) return; if (on) { document.activeElement && document.activeElement.blur(); fill(); plan(); mv.classList.remove('out'); mv.hidden = false; ms.style.transform = ''; return; }
+    mv.classList.add('out'); setTimeout(() => { if (mv.classList.contains('out')) { mv.hidden = true; mv.classList.remove('out'); ms.style.transform = ''; } }, 300);
+  };
+  mk.onclick = () => more(true); mv.querySelector('.nm-bg').onclick = () => more(false); addEventListener('keydown', e => { if (e.key === 'Escape' && !mv.hidden) more(false); });
+  mv.querySelector('.nm-g').onclick = e => {
+    const b = e.target.closest('button'), k = b && b.dataset.k; if (!k) return; const hit = { dl: '#dlBtn', rp: '#rpt', lp: '#loopBtn', rf: '#refPick', me: '#meName' }[k];
+    if (k !== 'rp' && k !== 'me') more(false); $(hit).click(); fill();   // 循环播放、名字改完留在这一页，看得到变化
+  };
+  if ($('#loopBtn')) new MutationObserver(fill).observe($('#loopBtn'), { childList: true });
+  /* 往下拖就关：跟着手指走，往上拖有阻力；轻轻一甩也算，动画从松手的位置接着走 */
+  const mh = mv.querySelector('.nm-h'); let y0 = null, dy = 0, py = 0, pt = 0, vy = 0;
+  mh.addEventListener('pointerdown', e => { if (y0 !== null) return; const m = new DOMMatrix(getComputedStyle(ms).transform); y0 = e.clientY - m.m42; dy = m.m42; py = e.clientY; pt = e.timeStamp; vy = 0; mh.setPointerCapture(e.pointerId); mv.classList.remove('out'); ms.style.transition = 'none'; ms.style.transform = `translateY(${dy}px)`; });
+  mh.addEventListener('pointermove', e => { if (y0 === null) return; const v = e.clientY - y0; dy = v < 0 ? v * .55 / (1 - v / 90) : v; const dt = e.timeStamp - pt; if (dt > 0) { vy = (e.clientY - py) / dt; py = e.clientY; pt = e.timeStamp; } ms.style.transform = `translateY(${dy}px)`; });
+  ['pointerup', 'pointercancel'].forEach(k => mh.addEventListener(k, () => { if (y0 === null) return; y0 = null; ms.style.transition = ''; if (dy + vy * 180 > ms.offsetHeight * .35) more(false); else ms.style.transform = ''; }));
 
   /* 键盘弹出：页面跟着可见区域缩，底栏和封面让开，输入框贴着键盘 */
   const vv = window.visualViewport;
