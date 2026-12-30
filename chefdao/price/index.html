@@ -1354,7 +1354,7 @@ footer{display:flex;flex-direction:column-reverse}
 @media(prefers-reduced-motion:reduce){#content-nav .nav-cart{animation:none}}
 @media(max-width:600px){#content-nav:has(.nav-cart:not([hidden])) .nav-link.active{display:none}}
 #content-nav .lang select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
-#content-nav .lang:has(select:focus-visible){outline:2px solid var(--text-primary);border-radius:8px}
+@media (hover:hover) and (pointer:fine) { #content-nav .lang:has(select:focus-visible){outline:2px solid var(--text-primary);border-radius:8px} }
 @media(max-width:374px){#content-nav .nav-dao svg{width:70px}#content-nav .lang{min-width:30px}}
 @media(max-width:899px){.v-card .cat{padding:16px 18px;gap:10px;min-height:84px}.v-card .cat .nm{font-size:18px}.v-card .pr b{font-size:19px}.v-card .ar{width:34px;height:34px}.v-card .cat-in{padding:4px 18px 22px}}
 .qb-bd-line{gap:16px}.qb-bd-line .qb-bd-val{white-space:normal;text-align:right;min-width:0}
