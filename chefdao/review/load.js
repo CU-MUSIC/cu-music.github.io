@@ -94,8 +94,8 @@ window.cuRead = async (url, pws, headers = {}) => {
     window.SONG = j.song; window.SONG_LIVE = { api: API, url, hd };   // SONG_LIVE：可以在页面里上传 / 删除版本
     document.title = 'CU MUSIC';   // 歌名等输对密码再显示
     if (!window.cuLoud) await new Promise((ok, no) => { const q = document.createElement('script'); q.src = player.replace('player.js', 'loud.js'); q.onload = ok; q.onerror = no; document.head.appendChild(q); });   // 播放响度（项目设置），播放器要先有它
-    // 新版面：手机 app.js 固定一屏，电脑 desk.js 左右两栏（760–1079 照旧用原版式）：样式和脚本先装好，播放器一画完就同步重排，不会闪旧版面；没装上就照旧版面用
-    try { if (sessionStorage.getItem('review:app') === '1' && !localStorage.getItem('insights:key') && !j.song.helper && (matchMedia('(max-width:759px)').matches || matchMedia('(min-width:1080px)').matches)) await new Promise((ok, no) => { const nm = matchMedia('(max-width:759px)').matches ? ['napp', 'app'] : ['ndesk', 'desk'], css = document.createElement('link'), q = document.createElement('script'); let n = 0; const one = () => { if (++n === 2) { document.documentElement.classList.add(nm[0]); ok(); } };
+    // 新版面：手机 app.js 固定一屏，2026-12-30 起对客户默认打开，要整体退回旧版就把下面 ap !== '0' 改成 ap === '1'；电脑 desk.js 左右两栏还没做完，只有 ?app=1 才用（760–1079 照旧用原版式）：样式和脚本先装好，播放器一画完就同步重排，不会闪旧版面；没装上就照旧版面用
+    try { const ap = sessionStorage.getItem('review:app'); if (!localStorage.getItem('insights:key') && !j.song.helper && (matchMedia('(max-width:759px)').matches ? ap !== '0' : ap === '1' && matchMedia('(min-width:1080px)').matches)) await new Promise((ok, no) => { const nm = matchMedia('(max-width:759px)').matches ? ['napp', 'app'] : ['ndesk', 'desk'], css = document.createElement('link'), q = document.createElement('script'); let n = 0; const one = () => { if (++n === 2) { document.documentElement.classList.add(nm[0]); ok(); } };
       css.rel = 'stylesheet'; css.href = player.replace('player.js', nm[1] + '.css'); q.src = player.replace('player.js', nm[1] + '.js'); css.onload = q.onload = one; css.onerror = q.onerror = no; document.head.append(css, q); }); } catch (e) {}
     const s = document.createElement('script'); s.src = player;
     // 侧边栏：只有你的设备有。等播放器画完页面再加（播放器会整个重写 body，先加的会被清掉）

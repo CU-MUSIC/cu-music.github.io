@@ -1,6 +1,8 @@
 (function () {
   var EP = !!window.CU_TOUR_EP;   // 专辑 / 项目页（ep/）另一套步骤，单独记“看过”
   var LS_DONE = EP ? 'review:tour:ep' : 'review:tour', LS_KEY = 'insights:key', MAX_WAIT = 60000;
+  var NAPP = document.documentElement.classList.contains('napp');   // 手机新版面：换过位置，看过旧引导的客户也再出一次
+  if (NAPP && !EP) LS_DONE = 'review:tour:app';
   var STEPS = [
     ['#play', '点播放键', '点一下圆形按钮，歌就开始放'],
     ['#wave', '波形', '点或左右拖动，跳到任意位置'],
@@ -8,9 +10,10 @@
     ['#stamp', '时间点', '点时间可以改成一段'],
     ['#seg', '版本', '切换版本，接着当前位置播放'],
     ['#nxVer', '版本', '切换版本，接着当前位置播放'],   // 手机版面才有这两个，电脑上找不到会自动跳过
-    ['#nxGo', '通过', '没有要改的，点两下确认通过'],
+    ['#nxBar:not(.off) #nxGo', '通过', '没有要改的，点两下确认通过'],
     ['#app .head .art', '全屏', '点封面，全屏看歌词和播放']
   ];
+  if (NAPP) { STEPS.shift(); STEPS.push(['#nxDots', '更多', '下载、循环、参考歌、歌单']); }
   if (EP) STEPS = [
     ['#list a.tr', '点歌名，进单曲页', '看歌词、写修改意见，都在单曲页里'],
     ['#pa', '播放', '这里只是连着听。写意见要点歌名']
@@ -71,7 +74,7 @@
   if (!force && (getLS(LS_KEY) || getLS(LS_DONE) === '1' || (inFrame && sp.get('pre') === '1'))) { window.cuTourState = 'done'; return; }
   window.cuTourState = 'wait';
   var POPUPS = '#paySheet,#newsb,.cus,.cuw';   // 已经开着的弹层：等它关掉再开始引导
-  var startAt = Date.now(), rm = matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var inAt = 0, startAt = Date.now(), rm = matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   var LOCK_KEYS = { ArrowUp: 1, ArrowDown: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1, ' ': 1 };
   function ready() {
     if (document.querySelector(POPUPS)) return false;
@@ -79,7 +82,11 @@
     if (window.cuPlPending) return false;   // 还不知道要不要弹艺名
     if (document.getElementById('nameGate')) return false;   // 艺名弹窗还开着，播放键被它盖住
     var app = document.getElementById('app'), play = document.getElementById('play');
-    return !!(app && app.classList.contains('in') && play && !play.disabled && !play.hasAttribute('disabled'));
+    if (!(app && app.classList.contains('in') && play && !play.disabled && !play.hasAttribute('disabled'))) return false;
+    // 等入场动画放完再开始（最多等 8 秒）：没放完时有些控件还是透明的，会被当成不存在而跳过
+    inAt = inAt || Date.now();
+    if (Date.now() - inAt > 8000 || !app.getAnimations) return true;
+    return !app.getAnimations({ subtree: true }).some(function (x) { try { return x.playState === 'running' && x.effect.getComputedTiming().endTime !== Infinity; } catch (_) { return false; } });
   }
   function poll() {
     if (document.getElementById('nameGate') || document.getElementById('nmov') || document.querySelector(POPUPS)) startAt = Date.now();   // 填艺名、看弹层的时间不算超时
@@ -141,12 +148,12 @@
     function frame(now) {
       if (closed) return;
       raf = requestAnimationFrame(frame);
-      var dt = Math.min(64, now - (last || now)); last = now;
+      var dt = Math.min(400, now - (last || now)); last = now;
       var to = !paused && steps[idx] && goal();
       if (!to) return;
       // 弹簧（不回弹）：带着速度走，起步和停下都是缓的，中途换目标也不断。以前每步一开始就是最高速，看着像跳
       if (!cur || rm) { cur = to; vel = to.map(function () { return 0; }); }
-      else { var w = 13, h = Math.min(dt, 34) / 1000, ex = Math.exp(-w * h);
+      else { var w = 13, h = dt / 1000, ex = Math.exp(-w * h);
         cur = cur.map(function (v, n) { var x = v - to[n], c = vel[n] + w * x, nx = (x + c * h) * ex; vel[n] = (vel[n] - w * c * h) * ex; if (Math.abs(nx) < .05 && Math.abs(vel[n]) < 2) { vel[n] = 0; return to[n]; } return to[n] + nx; }); }
       var key = cur.join();
       if (key === drawn) return;
@@ -209,7 +216,7 @@
         clearTimeout(timer);
         if (el.id === 'txt') { pause(el, at); return; }   // 打字时引导让开，打完接着下一步
         if (el.matches('a.tr')) window.cuTourLeft = true;   // 正要进单曲页：这一页别再弹东西
-        if (el.matches('a.tr') || el.id === 'pa' || el.matches('.art')) { close(); return; }   // 开始打字、进了别的画面：引导结束
+        if (el.matches('a.tr') || el.id === 'pa' || el.id === 'nxDots' || el.matches('.art')) { close(); return; }   // 开始打字、进了别的画面：引导结束
         timer = setTimeout(function () { if (!closed && idx === at) show(at + 1, false); }, el.id === 'wave' ? 900 : 350);
       }
       evs.forEach(function (n) { el.addEventListener(n, used); });
