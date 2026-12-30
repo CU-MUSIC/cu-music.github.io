@@ -7819,5 +7819,23 @@ document.addEventListener("DOMContentLoaded", function() {
 	if (qbEdit) { qbEditBar(); entryGo("book-mix"); }   // 跳过入口页，直接到混音选择器
 });
 </script>
+<style>
+/* 惊喜券预览（只在 ?surprise=preview 出现，不发券、不改价） */
+.spz{position:fixed;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top));max-width:420px;margin:0 auto;z-index:1000;padding:20px;border:1px solid var(--border-hover);border-radius:var(--r);background:var(--surface);color:var(--text-primary);box-shadow:0 18px 48px rgba(0,0,0,.35);animation:spzIn .6s cubic-bezier(.2,.9,.3,1.1) both}
+.spz p{margin:0 36px 0 0;font-size:16px;font-weight:600}
+.spz .spz-x{position:absolute;top:10px;right:14px}
+@keyframes spzIn{from{transform:translateY(-140%);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.spz{animation:none}}
+</style>
+<script>
+(function () {
+	if (new URLSearchParams(location.search).get("surprise") !== "preview") return;
+	var el = document.createElement("div"); el.className = "spz"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "混音券");
+	el.innerHTML = '<p>送你一张 ¥50 混音券，7 天内有效</p><button type="button" class="sv-x spz-x" aria-label="关闭">×</button><button type="button" class="qb-cta">收下</button>';
+	el.querySelector(".spz-x").onclick = function () { el.remove(); };
+	el.querySelector(".qb-cta").onclick = function () { this.textContent = "已收下"; this.disabled = true; setTimeout(function () { el.remove(); }, 900); };
+	setTimeout(function () { document.body.appendChild(el); }, 800);
+})();
+</script>
 </body>
 </html>
