@@ -355,3 +355,15 @@
 #nxGo:empty{display:none}
 /* 系统开了「增强对比度」：灰字提亮、分隔线加重 */
 @media (prefers-contrast:more){.napp{--text-2:rgba(255,255,255,.92);--text-3:rgba(255,255,255,.84)}.napp #lyr .ln{color:rgba(255,255,255,.8)}.napp #lyr .ln.on{color:#fff}#nxSeg button[aria-selected=true],#nxSeg button[aria-pressed=true]{color:#fff}}
+/* 2026-12-30 照苹果规范查出来的 */
+.napp .composer textarea:placeholder-shown{overflow:hidden;white-space:nowrap}.napp .composer textarea::placeholder{white-space:nowrap}
+.napp #nxFb .okbar.done{margin:12px 0}.napp #nxFb .row .thr:empty{display:none}
+.napp #nxFb .row .x{opacity:.8}.napp #nxFb .row :is(.x,.t){position:relative}.napp #nxFb .row :is(.x,.t)::before{content:'';position:absolute;inset:-9px 0}.napp #nxFb .row .x::before{inset:-8px}
+.napp .ovok:not(.show){visibility:hidden}
+.nm-s{outline:none}
+/* 删错了能撤回 */
+#nxRow{position:relative}
+#nxUndo{position:absolute;left:0;right:0;bottom:calc(100% + 8px);height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 16px;border-radius:16px;background:#2e2e30;color:var(--text);font-size:15px;visibility:hidden;clip-path:inset(100% 0 0 round 16px);transform:translateY(8px);transition:clip-path .22s cubic-bezier(.23,1,.32,1),transform .22s cubic-bezier(.23,1,.32,1),visibility 0s .22s}
+#nxUndo.on{visibility:visible;clip-path:inset(0 round 16px);transform:none;transition-delay:0s}
+#nxUndo button{min-width:64px;height:44px;border:0;background:none;color:#fff;font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#nxUndo{transition:none}}

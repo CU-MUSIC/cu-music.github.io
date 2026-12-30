@@ -28,7 +28,7 @@ window.cuAppBuild = function () {
   const tabs = () => {
     pb.ly.hidden = !hasLy(); pb.ov.hidden = !ov; pb.vp.hidden = !ent || ent.hidden; pb.pay.hidden = !['#fee', '#fdue', '#finBar'].some(shown);
     const c = document.querySelectorAll('#list > *').length, s = ovb.querySelectorAll('.ovr.set').length + (($('#refs .rflist') || {}).childElementCount || 0);
-    [[pb.fb, c], [pb.ov, s], [pb.vp, ((window.cuP && cuP.vpn && cuP.vpn()) || {}).n || 0]].forEach(([b, n]) => { const e = b.lastElementChild, t = n ? String(n) : ''; if (e.textContent !== t) e.textContent = t; });
+    [[pb.fb, c], [pb.ov, s], [pb.vp, ((window.cuP && cuP.vpn && cuP.vpn()) || {}).n || 0]].forEach(([b, n]) => { const e = b.lastElementChild, t = n ? String(n) : ''; if (e.textContent !== t) { e.textContent = t; b.setAttribute('aria-label', b.firstChild.data + (t ? '，' + t + ' 条' : '')); } });
     if (!touched || (page === 'ly' && !hasLy()) || (page === 'vp' && pb.vp.hidden)) { const k = root.classList.contains('nx-st') ? 'fb' : hasLy() ? 'ly' : c || !ov ? 'fb' : 'ov'; if (k !== page) return show(k); }
     Object.keys(pb).forEach(k => pb[k].setAttribute('aria-selected', k === page));
     const cur = pb[page]; if (cur && cur.offsetWidth) { seg.style.setProperty('--x', cur.offsetLeft + 'px'); seg.style.setProperty('--w', cur.offsetWidth + 'px'); }
@@ -42,6 +42,7 @@ window.cuAppBuild = function () {
   if (au) ['play', 'playing', 'pause', 'ended'].forEach(k => au.addEventListener(k, () => root.classList.toggle('nx-play', !au.paused)));
 
   /* 下一步：和输入框同一行，一颗小按钮；打字时让位给发送键 */
+  const hud = $('#hud'); if (hud) hud.setAttribute('role', 'status');   // 弹出的提示旁白会念
   const nav = document.createElement('nav'); nav.id = 'nxBar';
   nav.innerHTML = '<button type="button" id="nxGo"></button>';
   const down = document.createElement('button'); down.type = 'button'; down.id = 'nxDown'; down.setAttribute('aria-label', '收起');
@@ -77,7 +78,7 @@ window.cuAppBuild = function () {
   }
   function sync() {
     const s = src(), pass = s && s.classList.contains('okbtn'), pay = ['#fee', '#fdue', '#finBar'].some(shown), settle = ok && !ok.hidden && ok.classList.contains('settle');
-    set(bG, s ? pass ? arm ? '确认通过' : '通过' : arm ? '开始修改' : '写完了' : settle && pay ? '付尾款' : ok && !ok.hidden ? ok.classList.contains('settle') ? '' : !ok.querySelector('.fbok') ? '已确认' : '已提交' : '');
+    set(bG, s ? pass ? arm ? '确认通过' : '通过' : arm ? '开始修改' : '写完了' : settle && pay ? '付尾款' : ok && !ok.hidden ? ok.classList.contains('settle') ? '' : !ok.querySelector('.fbok') ? '已确认' : '' : '');
     bG.hidden = !bG.textContent || typing() || (pass && !heard && !arm); bG.className = s ? arm ? 'arm' : pass ? 'st' : '' : settle && pay ? '' : 'st'; nav.classList.toggle('off', bG.hidden);
     root.classList.toggle('nx-st', !!ok && !ok.hidden && !s); tabs();
   }
@@ -96,6 +97,13 @@ window.cuAppBuild = function () {
     const cp = tx.closest('.composer'), upd = () => { root.classList.toggle('nx-ty', !!tx.value.trim()); cp.classList.toggle('act', document.activeElement === tx || !!tx.value.trim() || !$('#clipChip').hidden); sync(); };
     tx.addEventListener('focus', upd); let li = 0, ln = list.children.length; tx.addEventListener('input', () => { li = Date.now(); upd(); }); new MutationObserver(() => { const n = list.children.length; if (n > ln && li && !tx.value.trim()) { li = 0; at = Date.now(); show('fb', true); } ln = n; }).observe(list, { childList: true });   /* 发出一条就翻到意见页，看得到它在 */ tx.addEventListener('blur', () => setTimeout(upd, 400)); new MutationObserver(upd).observe(list, { childList: true }); upd();
   }
+
+  /* 删掉一条意见：输入框上方出「撤回」，6 秒后收起；换版本也收起 */
+  const ud = document.createElement('div'), ub = document.createElement('button'); ud.id = 'nxUndo'; ud.setAttribute('role', 'status'); ub.type = 'button'; ub.textContent = '撤回'; ud.append('已删除', ub); row.prepend(ud);
+  let uf = null, ut = 0; const uoff = () => { clearTimeout(ut); ud.classList.remove('on'); uf = null; };
+  addEventListener('cu-del', e => { uf = e.detail; ud.classList.add('on'); clearTimeout(ut); ut = setTimeout(uoff, 6000); });
+  ub.onclick = () => { const f = uf; uoff(); if (f) f.back(); };
+  if ($('#app .head .meta')) new MutationObserver(() => { if (uf && !uf.ok()) uoff(); }).observe($('#app .head .meta'), { childList: true, subtree: true, characterData: true });
 
   /* 版本列表默认收着（展开时封面让位，列表自己滚动） */
   const vl = $('#vlist'), vt = $('#vtog'); if (vl && !vl.hidden && vt) vt.click();
@@ -129,7 +137,7 @@ window.cuAppBuild = function () {
   const IC = { dl: 'M12 4v11M7 10.5l5 5 5-5M5 19.5h14', rp: 'M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4', lp: 'M4 7v10M20 7v10M8 12h8M10.5 9.5L8 12l2.5 2.5M13.5 9.5L16 12l-2.5 2.5', rf: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.8-3.6 3.800-5.500 7.500-5.500s6.700 1.900 7.500 5.500' };
   const mv = document.createElement('div'), mk = document.createElement('button'); mv.id = 'nxMore'; mv.hidden = true; mk.type = 'button'; mk.id = 'nxDots'; mk.setAttribute('aria-label', '更多');
   mk.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.500" cy="12" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="18.500" cy="12" r="1.700"/></svg>'; if (hd0) hd0.append(mk);
-  mv.innerHTML = '<div class="nm-bg"></div><div class="nm-s" role="dialog" aria-label="更多"><div class="nm-h"><u></u><i></i><div><b></b><span></span></div></div><div class="nm-b"><div class="nm-g">'
+  mv.innerHTML = '<div class="nm-bg"></div><div class="nm-s" role="dialog" aria-modal="true" aria-label="更多" tabindex="-1"><div class="nm-h"><u></u><i></i><div><b></b><span></span></div></div><div class="nm-b"><div class="nm-g">'
     + Object.keys(IC).map(k => `<button type="button" data-k="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[k]}"/></svg><span></span><em></em></button>`).join('') + '</div></div></div>';
   document.body.append(mv); const ms = mv.querySelector('.nm-s'), mb = {}; mv.querySelectorAll('[data-k]').forEach(b => { mb[b.dataset.k] = b; }); const pl = $('#plist'); if (pl) mv.querySelector('.nm-b').append(pl);
   const mrow = (k, t, v, off) => { const b = mb[k]; if (!b) return; b.hidden = !!off; set(b.children[1], t); set(b.children[2], v || ''); };
@@ -143,9 +151,10 @@ window.cuAppBuild = function () {
     mrow('rf', '参考歌', f && /换/.test(f.textContent) ? '更换' : '添加', !f || f.hidden); mrow('me', '名字', m && m.classList.contains('set') ? m.textContent.replace(/^我是 /, '') : '添加', !m);
   };
   const plan = () => { if (!pl) return; const T = $('#app .head h1').textContent, A = ($('#app .head .hart') || {}).textContent, t = pl.querySelector('.plh span'); if (t && t.textContent === T) t.textContent = '歌单'; pl.querySelectorAll('.pli .t i').forEach(i => { i.hidden = i.textContent === A; }); };
+  const behind = on => { app.inert = on; };   // 次级页开着时，旁白和键盘都进不到后面
   const more = on => {
-    if (on === !mv.hidden && !mv.classList.contains('out')) return; if (on) { document.activeElement && document.activeElement.blur(); fill(); plan(); mv.classList.remove('out'); mv.hidden = false; ms.style.transform = ''; return; }
-    mv.classList.add('out'); setTimeout(() => { if (mv.classList.contains('out')) { mv.hidden = true; mv.classList.remove('out'); ms.style.transform = ''; } }, 300);
+    if (on === !mv.hidden && !mv.classList.contains('out')) return; if (on) { document.activeElement && document.activeElement.blur(); fill(); plan(); mv.classList.remove('out'); mv.hidden = false; ms.style.transform = ''; behind(true); ms.focus({ preventScroll: true }); return; }
+    behind(false); mk.focus({ preventScroll: true }); mv.classList.add('out'); setTimeout(() => { if (mv.classList.contains('out')) { mv.hidden = true; mv.classList.remove('out'); ms.style.transform = ''; } }, 300);
   };
   mk.onclick = () => more(true); mv.querySelector('.nm-bg').onclick = () => more(false); addEventListener('keydown', e => { if (e.key === 'Escape' && !mv.hidden) more(false); });
   mv.querySelector('.nm-g').onclick = e => {

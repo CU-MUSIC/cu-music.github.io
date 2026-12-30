@@ -1536,7 +1536,8 @@ function render(newId) {
     }
     row.querySelector('.x').onclick = () => {
       row.classList.add('out');
-      setTimeout(() => { notes = notes.filter(n => n !== o); render(); save(); updateCta(); }, 260);
+      setTimeout(() => { const at = notes.indexOf(o), v = vi; notes = notes.filter(n => n !== o); render(); save(); updateCta();
+        dispatchEvent(new CustomEvent('cu-del', { detail: { ok: () => v === vi, back: () => { if (v !== vi || notes.includes(o)) return; notes.splice(Math.max(0, at), 0, o); render(o.id); save(); updateCta(); } } })); }, 260);   // 手机版面用它做「撤回」
     };
     list.appendChild(row);
   });
