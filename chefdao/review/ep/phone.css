@@ -1,12 +1,17 @@
-/* 专辑页手机版面：只在 html.epn 下生效（index.html 只给宽度 <760px 的客户加），输对密码后再加 .epo。大封面居中，往上滑封面收小、歌名进顶栏；不常用的放「更多」 */
-.epo{--line:rgba(255,255,255,.1);--text-2:#b8b6b1;--text-3:#a09e99}
+/* 专辑页手机版面：只在 html.epn 下生效（index.html 只给宽度 <760px 的客户加），输对密码后再加 .epo。大封面居中，往上滑封面收小、歌名进顶栏；专辑头下面分「曲目 / 详情」两块左右滑 */
+.epo{--line:rgba(255,255,255,.1);--text-2:rgba(255,255,255,.74);--text-3:rgba(255,255,255,.62)}
 .epo,.epo body{height:100%;overflow:hidden;overscroll-behavior:none}
 .epo body{min-height:0;isolation:isolate;padding:0;transition:none}
-.epo main{position:fixed;inset:0;max-width:none;margin:0;padding:calc(env(safe-area-inset-top,0px) + 14px) 0 max(24px,env(safe-area-inset-bottom))!important;display:flex;flex-direction:column;align-items:stretch;text-align:left;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.epo main{position:fixed;inset:0;max-width:none;margin:0;padding:0 0 max(24px,env(safe-area-inset-bottom))!important;display:flex;flex-direction:column;align-items:stretch;text-align:left;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .epo main::-webkit-scrollbar{display:none}
-.epbg{position:fixed;z-index:-1;inset:0;overflow:hidden;pointer-events:none}
-.epbg i{position:absolute;inset:-12% -20% 0;background-size:cover;background-position:center;filter:blur(60px) brightness(.5) saturate(1.25);-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
-.cv-light .epbg i{filter:blur(60px) brightness(.2) saturate(1.2)}
+.epo main::before{content:'';flex:none;height:calc(env(safe-area-inset-top,0px) + 14px)}   /* 顶部留白不用 padding：padding 会把吸顶的滑块再往下推 */
+.epbg{position:fixed;z-index:-1;inset:0;overflow:hidden;pointer-events:none;background:#121214}
+.epbg i{position:absolute;inset:0}
+.epbg canvas{position:absolute;left:50%;top:50%;width:125vmax;height:125vmax;margin:-62.5vmax 0 0 -62.5vmax;filter:saturate(2.2) brightness(.5);animation:epR 48s linear infinite;will-change:transform}
+.epbg .b2{left:85%;top:22%;width:100vmax;height:100vmax;margin:-50vmax 0 0 -50vmax;animation-duration:32s;animation-direction:reverse}
+.cv-light .epbg canvas{filter:saturate(2.2) brightness(.36)}
+.epbg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(12,12,14,.12),rgba(12,12,14,.52) 55%,rgba(12,12,14,.62))}
+@keyframes epR{to{transform:rotate(360deg)}}
 
 .eph{flex:none;display:flex;flex-direction:column;align-items:center;padding:0 22px;text-align:center}
 .epo .eph .cv{width:min(56vw,33vh,280px);border-radius:14px;transform-origin:50% 50%;transition:none;will-change:transform;box-shadow:0 0 0 .5px rgba(255,255,255,.09) inset,0 18px 40px -14px rgba(0,0,0,.85)}
@@ -19,20 +24,19 @@
 .epo .eph .pa{width:min(58vw,240px);height:46px;margin:14px 0 0;padding:0;justify-content:center;opacity:1;animation:none;-webkit-tap-highlight-color:transparent}
 .epo .pa.on svg path,.eptop .on path{d:path("M3.5 2.5h3v11h-3zM9.500 2.500h3v11h-3z")}
 
-/* 顶栏：平时只有「更多」；歌名滑出去以后，歌名和播放键从上面滑进来 */
+/* 顶栏：歌名滑出去以后，歌名和播放键从上面滑进来 */
 .eptop{position:fixed;z-index:20;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 52px);padding:env(safe-area-inset-top,0px) 10px 0 22px;display:flex;align-items:center;gap:2px;overflow:hidden;pointer-events:none}
-.eptop::before{content:'';position:absolute;z-index:-1;inset:0;background:#161618;box-shadow:inset 0 -.5px var(--line);transform:translateY(-101%);transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.eptop::before{content:'';position:absolute;z-index:-1;inset:0;background:rgba(24,24,27,.62);-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);box-shadow:inset 0 -.5px var(--line);transform:translateY(-101%);transition:transform .3s cubic-bezier(.32,.72,0,1)}
 .eptop b{flex:1;min-width:0;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .eptop b,.eptop #epTp{transform:translateY(-60px);visibility:hidden;transition:transform .3s cubic-bezier(.32,.72,0,1),visibility 0s .3s}
 .eptop.in::before,.eptop.in b,.eptop.in #epTp{transform:none}.eptop.in b,.eptop.in #epTp{visibility:visible;transition-delay:0s}
 .eptop button{flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:var(--text);display:grid;place-items:center;pointer-events:auto;-webkit-tap-highlight-color:transparent}
 .eptop #epTp svg{width:22px;height:22px;fill:currentColor}
-#epDots svg{width:24px;height:24px;transition:transform .18s cubic-bezier(.32,.72,0,1)}#epDots:active svg{transform:scale(.86)}
 
 .epo .adue{position:static!important;transform:none!important;flex:none;align-self:center;margin:-4px 0 12px}
 
 /* 进度：一行字加一条线 */
-.epo .apg{flex:none;margin:18px 22px 0;padding:0;border-radius:0;background:none;display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:8px 12px}
+.epo .apg{flex:none;margin:16px 22px 0;padding:0;border-radius:0;background:none;display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:8px 12px}
 .epo .apn{gap:6px}.epo .apn b{font-size:15px;font-weight:600;letter-spacing:0}.epo .apn b i{font-size:15px;font-weight:600;color:var(--text)}.epo .apn span{font-size:15px;color:var(--text)}
 .epo .aps{justify-content:flex-end;font-size:14px;color:var(--text-2)}.epo .aps b{font-size:14px;color:var(--text-2)}
 .epo .aps span+span{display:none}
@@ -41,22 +45,23 @@
 @keyframes epfill{from{transform:scaleX(0)}}
 
 /* 歌单 */
-.epo #list{flex:none;margin-top:12px;padding:0 22px;border-top:.5px solid var(--line)}
+.epo #list{padding:0 22px}
 .epo:has(.epbar.in) main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
 .epo .list{margin:4px 0 0;border:0}
-.epo .tr{grid-template-columns:26px minmax(0,1fr) auto;gap:12px;min-height:66px;margin:0 -12px;padding:9px 12px;border:0;border-radius:14px;opacity:1;transform:none;animation:eprow .42s cubic-bezier(.32,.72,0,1) backwards;-webkit-tap-highlight-color:transparent;transition:background-color .3s}
+.epo .tr{position:relative;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;min-height:64px;margin:0 -12px;padding:8px 12px;border:0;border-radius:14px;opacity:1;transform:none;animation:eprow .42s cubic-bezier(.32,.72,0,1) backwards;-webkit-tap-highlight-color:transparent;transition:background-color .3s}
 @keyframes eprow{from{transform:translateY(28px)}}
 .epo .tr:active{background:rgba(255,255,255,.12);transition:none}
-.epo .list.cvs .tr{grid-template-columns:46px minmax(0,1fr) auto;padding:9px 12px}
+.epo .list.cvs .tr{grid-template-columns:46px minmax(0,1fr) auto}
 .epo .tr .n:not(.tcv){text-align:center;font-size:15px;color:var(--text-2)}
 .epo .tr .t{font-size:17px;line-height:1.35}
-.epo .tr .t i{font-size:14px;color:var(--text-2);margin-top:2px}.epo .tr .t i.same{display:none}
-.epo .tr .t em.pg{margin-top:5px;font-size:14px;line-height:1.3;font-weight:400;gap:10px}
-.epo .tr.wt .t em.pg{color:var(--text);font-weight:600}
-.epo .pg .bar{flex:none}.epo .pg .bar s{width:8px}
-.epo .tr .m{font-size:14px;line-height:1.35;color:var(--text-2)}
-.epo .tr .m i{font-size:13px!important;color:var(--text-2)!important}
-.epo .tr .nwd{margin-left:3px}
+.epo .tr .t i{font-size:14px;color:var(--text-2);margin-top:2px}.epo .tr .t i.same,.epo .tr .t em.pg{display:none}
+.epo .tr .sb{display:block;margin-top:2px;font-style:normal;font-size:14px;line-height:1.4;font-weight:400;color:var(--text-2);overflow:hidden;text-overflow:ellipsis}.epo .tr .sb:empty{display:none}
+.epo .tr .sb u{display:none;text-decoration:none;color:var(--text)}.epo .tr:has(.nwd) .sb u{display:inline}
+.epo .tr:not(.lk) .m{font-size:0}.epo .tr:not(.lk) .m i{display:none!important}
+.epo .tr .st{display:inline-flex;align-items:center;gap:4px;font-size:14px;line-height:1.35;font-weight:400;color:var(--text-2)}
+.epo .tr .st.wt{padding:5px 12px;border-radius:14px;background:#ebe9e5;color:#121213;font-weight:600}
+.epo .tr .st svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.epo .tr .nwd{position:absolute;left:-2px;top:50%;width:8px;height:8px;margin:-4px 0 0;box-shadow:none}
 .epo .tr.now .n:not(.tcv){color:transparent;background-position:5px 50%,11px 50%,17px 50%}
 .epo .cua{margin-top:14px}
 .epo .cub{flex:none;margin:6px 16px 0;max-width:none}
@@ -66,21 +71,53 @@
 .epo .epbar .epi{padding:0 6px 0 8px}.epo .epbar .epi b{font-size:16px;line-height:1.35}.epo .epbar .epi span{font-size:14px;line-height:1.35}
 .epo .epbar .epb{width:44px;height:44px}.epo .epbar .epm{width:42px;height:42px}
 
-/* 更多 */
-#epMore{position:fixed;inset:0;z-index:100}#epMore[hidden]{display:none}
-.em-bg{position:absolute;inset:0;background:rgba(0,0,0,.6);transition:background-color .3s}@starting-style{.em-bg{background:transparent}}
-.em-s{position:absolute;left:0;right:0;bottom:0;max-height:88%;display:flex;flex-direction:column;border-radius:24px 24px 0 0;background:#1f1f21;color:var(--text);outline:none;transition:transform .3s cubic-bezier(.32,.72,0,1)}
-.em-s::after{content:'';position:absolute;left:0;right:0;top:100%;height:60px;background:inherit}
-@starting-style{.em-s{transform:translateY(100%)}}
-#epMore.out .em-s{transform:translateY(100%)!important}#epMore.out .em-bg{background:transparent}
-.em-h{position:relative;flex:none;padding:30px 22px 14px;font-size:17px;line-height:24px;font-weight:700;text-align:left;touch-action:none;box-shadow:inset 0 -1px var(--line)}
-.em-h::before{content:'';position:absolute;left:50%;top:10px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:rgba(255,255,255,.25)}
-.em-b{flex:0 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;padding:8px 22px max(22px,env(safe-area-inset-bottom));text-align:left}.em-b::-webkit-scrollbar{display:none}
-.em-r{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:16px;width:calc(100% + 24px);min-height:52px;margin:0 -12px;padding:0 12px;border:0;border-radius:14px;background:none;color:var(--text);font:500 16px/1.3 var(--font);text-align:left;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background-color .3s}
-button.em-r:active,a.em-r:active{background:rgba(255,255,255,.12);transition:none}
-.em-r svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.em-r em{font-style:normal;font-size:15px;font-weight:400;color:var(--text-2);font-variant-numeric:tabular-nums;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.em-b .paidc{margin:12px 0 0;border-radius:14px}.em-b .paidc .ph b{font-size:16px}.em-b .paidc .pr{font-size:15px}
-.em-b .pay{margin:12px 0 0;border-radius:14px}
-.em-b .pyhd{font-size:16px;color:var(--text)}
-@media (prefers-reduced-motion:reduce){.epo .tr,.epo .apb i{animation:none}.em-s,.em-bg{transition:none}}
+/* 曲目｜详情：专辑头不动，只有下面这块左右滑；滑块滚到顶栏下面就停住 */
+.epsw{position:sticky;z-index:15;top:calc(env(safe-area-inset-top,0px) + 52px);flex:none;margin-top:10px;padding:6px 22px}
+.epsw::before{content:'';position:absolute;inset:0;background:rgba(24,24,27,.62);-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);box-shadow:inset 0 -.5px var(--line);visibility:hidden}
+.eptop.stk::before{box-shadow:none}
+.epsw.stk::before{visibility:visible}
+.epseg{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);height:44px;padding:3px;box-sizing:border-box;border-radius:22px;background:rgba(255,255,255,.1);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.epseg i{position:absolute;left:3px;top:3px;bottom:3px;width:calc((100% - 6px) / var(--n));border-radius:19px;background:rgba(255,255,255,.24)}
+.epseg button{position:relative;border:0;padding:0;background:none;color:var(--text-2);font:600 15px/1 var(--font);transition:color .2s;-webkit-tap-highlight-color:transparent}
+.epseg button[aria-selected=true]{color:#fff}
+.eppg{position:relative;flex:none;display:flex;align-items:flex-start;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}.eppg::-webkit-scrollbar{display:none}
+.epo .eppg>*{box-sizing:border-box;flex:0 0 100%;width:100%;margin:0;scroll-snap-align:start;scroll-snap-stop:always}
+.epdt{padding:6px 22px 0;text-align:left}.epdt .cscroll{overscroll-behavior-x:contain}
+.em-r{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;width:100%;min-height:52px;padding:0 2px;border:0;border-bottom:.5px solid var(--line);background:none;color:var(--text);font:500 16px/1.3 var(--font);text-align:left;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button.em-r:active,a.em-r:active{opacity:.6}
+.em-r em{font-style:normal;font-size:15px;font-weight:400;color:var(--text-2);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.epdt>*{box-sizing:border-box}
+.em-b .paidc,.em-b .pay,.em-b .ols,.epcal{margin:8px 0 12px;padding:16px;border:0;border-radius:16px;background:rgba(255,255,255,.09)}
+.em-b .paidc .ph b{font-size:16px}.em-b .paidc .pr{font-size:15px}
+.em-b .pay[hidden]{display:none}
+.em-b .pyhd,.em-b .ols .hd{font-size:16px;color:var(--text)}.em-b .pyhd i,.em-b .ols .hd i{display:none}
+.ech{display:flex;justify-content:space-between;align-items:baseline}.ech b{font-size:16px;font-weight:600}.ech span{font-size:14px;color:var(--text-2)}
+.eca{position:relative;height:18px;margin:12px 0 4px;font-size:13px;line-height:18px;color:var(--text-2);font-variant-numeric:tabular-nums}.eca i{position:absolute;font-style:normal}.eca .td{right:0;color:var(--text)}
+.ecr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:baseline;padding:9px 0;color:var(--text);text-decoration:none;-webkit-tap-highlight-color:transparent}.ecr:active{opacity:.6}
+.ecr b{font-size:16px;line-height:1.35;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ecr span{font-size:14px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.ecr p{grid-column:1/3;position:relative;height:6px;margin:0;border-radius:3px;background:rgba(255,255,255,.1)}.ecr p i{position:absolute;top:0;bottom:0;min-width:6px;border-radius:3px;background:rgba(255,255,255,.42)}
+.ecr.dn p i{background:#ebe9e5}.ecr.pre p i{background:rgba(255,255,255,.2)}.ecr.slow p i{background:#e0b55a}.ecr.slow span{color:#ecc67a}
+
+/* 你自己的设备：像管理后台，头收小、数字在前 */
+.epm .eph{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:0 14px;padding-right:22px;text-align:left}
+.epm.epo .eph .cv{width:76px;grid-row:1/3;border-radius:12px}
+.epm.epo .eph h1{align-self:end;margin:0;padding-right:84px;font-size:20px;-webkit-line-clamp:1}
+.epm .epsub{grid-column:2/4;grid-row:2;align-self:start;justify-content:flex-start;font-size:14px}
+.epm.epo .eph .pa{grid-column:1/4;width:100%;margin-top:14px;height:44px}
+.epm.epo .apg{display:none}
+.eptl{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 22px 0}
+.eptl button{min-height:64px;padding:10px 12px;border:0;border-radius:14px;background:rgba(255,255,255,.09);color:var(--text);font:400 14px/1.35 var(--font);text-align:left;-webkit-tap-highlight-color:transparent;transition:transform .16s}.eptl button:active{transform:scale(.97)}
+.eptl b{display:block;font-size:20px;line-height:1.3;font-weight:700;font-variant-numeric:tabular-nums}.eptl small{font-size:14px;font-weight:500;color:var(--text-2)}.eptl span{color:var(--text-2)}
+.epm .eptop{padding-right:58px}.epm .eptop .setb{position:static;width:44px;height:44px;border-radius:0;background:none;animation:none}
+.epm .epsw{padding-left:16px;padding-right:16px}
+.epm .addtr{padding:14px;font-size:15px}
+/* 改进度：一首一块，点歌名展开各环节日期 */
+.epm .pgr{grid-template-columns:minmax(0,1fr) auto auto;gap:8px 6px;padding:12px 0 10px;font-size:15px}
+.epm .pgr .n{font-size:16px;font-weight:500;padding:9px 0}.epm .pgr::after{content:'轮';color:var(--text-2)}.epm .pgr .n::after{content:' ▸';color:var(--text-3);font-size:13px}.epm .pgr.op .n::after{content:' ▾'}
+.epm .pay select,.epm .pay input[type=date],.epm .pay input[type=number]{box-sizing:border-box;min-height:44px;max-width:none;font-size:16px;border:0;border-radius:12px;padding:0 10px;background:rgba(255,255,255,.1);color:var(--text)}
+.epm .pgr select{grid-column:2/4}.epm .pgr input[type=date]{width:168px}.epm .pgr .rn{width:52px!important;text-align:center}
+.epm .pge{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px;font-size:14px;color:var(--text-2)}.epm .pgr.op+.pge{display:grid}.epm .pge label{display:grid;gap:4px;min-width:0}.epm .pge input{width:100%;min-width:0}
+.epm .pgall{font-size:15px}
+.epm .pyr{font-size:15px;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.epm .pyr .n i,.epm .pysum span{font-size:14px;color:var(--text-2)}.epm .pyh{font-size:15px}
+.epm .pyr .a{text-align:right}.epm .ols .chips{gap:8px}.epm .ols .chips button{min-height:34px;padding:0 14px;border:0;font-size:14px}.epm .ols .r{font-size:15px}.epm .ols .sum,.epm .ols .r small,.epm .ols .r em,.epm .ols .hd b,.epm .ols .rf{font-size:14px;color:var(--text-2)}
+@media (prefers-reduced-motion:reduce){.epo .tr,.epo .apb i,.epbg canvas{animation:none}}
