@@ -9,7 +9,7 @@ window.cuAppBuild = function () {
   const NONE = ['plist'], PAY = ['fee', 'fdue', 'finBar'], fb = document.createElement('section'); fb.id = 'nxFb';
   const sp = $('.sprog'), first = $('#okbar'), kids = [...app.children], from = kids.indexOf(first);
   kids.forEach((n, i) => { n.dataset.nx = NONE.includes(n.id) ? 'none' : PAY.includes(n.id) ? 'pay' : 'play'; if (from >= 0 && i >= from && !n.matches('.composer,.clipchip,#chips')) fb.append(n); });
-  if (sp) fb.prepend(sp);
+  const hd0 = $('#app .head'); if (sp && hd0) hd0.append(sp);   // 进度（状态、第几轮、交付日期、进度条）跟着歌名走，哪一页都看得到
   fb.dataset.nx = 'play'; app.append(fb); ['#chips', '#clipChip', '.composer'].forEach(q => { const n = $(q); if (n) app.append(n); });
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.parentNode === app && !n.dataset.nx) n.dataset.nx = n.previousElementSibling ? n.previousElementSibling.dataset.nx : 'play'; }))).observe(app, { childList: true });
 

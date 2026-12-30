@@ -131,13 +131,12 @@
 .napp .ovfill{background:var(--text)}
 .napp .overall:placeholder-shown{display:none}
 .napp .overall{height:56px;min-height:0;padding:15px 16px}
-.napp:not(.nx-st) .sprog{display:none}
 
 /* 播放屏只留要用的：音质小标、分段进度条、单曲循环收起；确认区的按钮已搬到底栏 */
-.napp .head .meta,.napp .sprog .spbar,.napp .transport .rpt:not(.on):not([aria-pressed=true]){display:none}
+.napp .head .meta,.napp .transport .rpt:not(.on):not([aria-pressed=true]){display:none}
 .napp[data-tab=play] .vpick{display:none!important}
 .napp .okbar .okbtn,.napp .okbar .fbbtn{display:none!important}
-.napp:not(.nx-st) .okbar:not(:has(.okext)){display:none!important}
+.napp:not(.nx-st) .okbar:not(:has(.okext,.okcd,.okhint)){display:none!important}   /* 反馈时限和自动确认倒计时要看得到：超时会自动算通过 */
 .napp .okbar{order:-1;margin:12px 0 4px}
 .napp[data-tab=pay] .app{padding-top:max(48px,env(safe-area-inset-top))}
 
@@ -225,7 +224,7 @@
 .napp .head{grid-template-columns:80px minmax(0,1fr) auto;gap:0 16px}.napp .head .art{width:80px;height:80px;border-radius:14px}
 .napp .head h1{font-size:26px}.napp .head .hart{font-size:16px}
 }
-.napp .app.in>#nxVer,.napp .app.in>#nxDown{transition-delay:0ms}   /* 先出现，引导启动时才找得到「版本」这一步 */
+.napp .app.in>*{transition-delay:min(calc(var(--i,0) * 20ms),240ms)}.napp .app.in>:is(#nxVer,#nxRow){transition-delay:0ms}   /* 输入框和版本先出现，不排在最后；引导启动时也找得到它们 */
 /* 人声制作单：下半屏的一页，自己带填写框和提交，所以这一页不放意见输入框 */
 #nxVp{flex:1 1 0;min-height:0;display:none;flex-direction:column;margin:0 -22px;padding:6px 22px 0;overflow:hidden}
 .napp[data-tab=play][data-page=vp] #nxVp{display:flex}
@@ -238,3 +237,13 @@
 /* 在单子里打字：下半屏全给填写框，波形留着 */
 .napp.nx-kv .app>:is(.times,.transport){display:none!important}
 .napp.nx-kv .app>.wave{height:44px!important;margin-top:8px!important}
+#nxFb .okbar:has(.okcd,.okhint):not(.done):not(.auto){display:flex;flex-flow:row wrap;justify-content:center;gap:4px 14px;margin:0 0 10px}
+#nxFb .okbar :is(.okcd,.okhint){flex:none;margin:0;font-size:14px;color:var(--text-2)}
+/* 进度：歌名下面一行，状态和交付日期，再下面是分段进度条 */
+.napp .app .head>.sprog{grid-area:4/2/5/4;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:6px 10px;margin:4px 0 0;padding:0;border:0;background:none}
+.napp .app .head>.art{grid-row:2/5}
+.napp .head .sprog .sphead b{font-size:14px;line-height:20px;gap:7px;white-space:nowrap}
+.napp .head .sprog .eta{display:block;animation:none;overflow:hidden;font-size:14px;line-height:20px}
+.napp .head .sprog .etan{flex-wrap:nowrap;white-space:nowrap;gap:5px;font-size:14px}.napp .head .sprog .etan b{font-size:14px;font-weight:500}
+.napp .head .sprog .etan.wait>:not(.etd),.napp .head .sprog .etan:not(.wait):has(>b)>.etd,.napp .head .sprog .etar{display:none}
+.napp .head .sprog .spbar{grid-column:1/3}
