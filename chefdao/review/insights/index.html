@@ -582,7 +582,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261230.2350';
+const BUILD = '261230.2355';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -2154,7 +2154,7 @@ const stgShut = () => { try { return new Set(JSON.parse(store.get('insights:stgs
 const stgGroups = (ps, lv, card) => { const shut = stgShut(), by = {}; ps.forEach(p => { const k = stgOf(p); (by[k] = by[k] || []).push(p); }); const order = [...STG]; order.splice(order.indexOf('待审听'), 0, '改天做'); return [...order, '其他'].map(n => { const g = by[n]; if (!g) return '';
   return `<div class="stg${shut.has(n) ? ' shut' : ''}" data-sg="${n}" style="--c:${STGC[n]}"><div class="sgh"><button type="button" class="sgt" aria-expanded="${!shut.has(n)}"><i></i>${n}<span>${g.length}</span></button><button type="button" class="sgo">只看</button></div><div class="sgb"><div><div class="lgrid ${lv}">${g.map(p => card(p, false)).join('')}</div></div></div></div>`; }).join(''); };
 function bindStg() {
-  const all = [...document.querySelectorAll('.stg')];
+  const all = [...document.querySelectorAll('.stg[data-sg]')];   // 订单卡片也叫 .stg，只认项目分组，不然报错后面的按钮全没绑上
   // 这次页面上没有的分组（暂时没歌，或被类型 / 歌手筛掉了）保留原来的折叠状态，不然再出现时又变回展开
   const save = () => { const gone = [...stgShut()].filter(n => !all.some(x => x.dataset.sg === n)); store.set('insights:stgshut', JSON.stringify([...gone, ...all.filter(x => x.classList.contains('shut')).map(x => x.dataset.sg)])); all.forEach(x => { x.querySelector('.sgt').setAttribute('aria-expanded', !x.classList.contains('shut')); x.querySelector('.sgo').textContent = isOnly(x) ? '全部展开' : '只看'; }); };
   const isOnly = g => all.length > 1 && all.every(x => (x === g) !== x.classList.contains('shut'));
