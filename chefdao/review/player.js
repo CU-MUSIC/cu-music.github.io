@@ -4203,10 +4203,11 @@ async function refDel(row) {
   setTimeout(() => { REFS = j.refs; refsUi(); }, 300);
 }
 // 歌曲页使用统计（2026-12-27，他要的「客户到底有没有看歌词、平常点哪里」）：和 chefdao/ux.js 同一个接口、同一张表，页面名 s
-// 只记固定的按钮名字和次数，不记按钮上的字、评论内容、歌词、名字、设备号；自己的设备、助理、客户视角、本地预览都不算
+// 只记固定的按钮名字和次数，不记按钮上的字、评论内容、歌词、名字、设备号；助理、客户视角、本地预览都不算
+// 12-31 起自己的设备单独记在页面名 sme（他要按自己手机、电脑的实际点击排版面），不混进客户数据
 // 「人次 …」每次打开最多记一次，除以 view 就是比例；「秒 …」是歌词真的在屏幕上的秒数
 (() => {
-  if (IS_OWNER || ME || CV || S.helper || store.get('review:hp') || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  if ((ME && !IS_OWNER) || CV || S.helper || store.get('review:hp') || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
   const NM = [
     ['.lc', '评论这一句'], ['.tu-add', '修音 添加'], ['.tu-tag', '修音 选标签'], ['.tune .tu-x', '修音 关闭'], ['.tu-w,.tu-no', '修音 点字'], ['.ptu', '打开修音'],
     ['.lph', '歌词 点段落'], ['.ln', '歌词 点一句'], ['.lyx', '歌词栏 开全屏'], ['#plyr', '播放器下的歌词条'], ['#ply', '全屏 切歌词封面'],
@@ -4223,6 +4224,7 @@ async function refDel(row) {
   const inApp = () => $('#app') && $('#app').classList.contains('in');   // 输对密码、看到内容才算
   document.addEventListener('click', e => { try {
     if (!front() || !inApp() || !e.target.closest) return;
+    const o = IS_OWNER && e.target.closest('.own,.pendbar,.ols'); if (o) { const b = e.target.closest('button,a,summary'); if (b) add(o.matches('.ols') ? '管理 歌单' : ('管理 ' + (b.id || b.textContent.replace(/[^\u4e00-\u9fa5A-Za-z ]/g, '').trim().slice(0, 12)))); return; }
     const h = NM.find(x => e.target.closest(x[0])); if (!h) { const b = e.target.closest('button,a'); if (b) add('其他按钮'); return; }
     add(h[1]); if (/^歌词 |^歌词栏|歌词条|评论这一句|修音/.test(h[1])) one('点过歌词');
   } catch (x) {} }, true);
@@ -4235,7 +4237,7 @@ async function refDel(row) {
     const w = lyrOn(); if (w) { add('秒 看歌词', d); seen += d; if (seen >= 3) one('看到歌词'); } };
   const send = () => { try { tick(); if (first && sec < 1) return; const o = {}; Object.keys(c).forEach(k => { const n = Math.round(c[k]); if (n > 0) o[k] = n; });
     if (!first && Math.round(sec) < 1 && !Object.keys(o).length) return;
-    const b = { pg: 's', dev, sec: Math.round(sec), c: o, doc: String(S.title || '').slice(0, 40) }; if (first) { b.view = 1; first = false; }
+    const b = { pg: IS_OWNER ? 'sme' : 's', dev, sec: Math.round(sec), c: o, doc: String(S.title || '').slice(0, 40) }; if (first) { b.view = 1; first = false; }
     c = {}; sec = 0; t0 = Date.now();
     fetch(API_BASE + '/ux', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(b) }).catch(() => {}); } catch (e) {} };
   setInterval(() => { tick(); if (Date.now() - t0 > 24e4) send(); }, 1000);   // 4 分钟交一次：后台一项一次最多收 500
