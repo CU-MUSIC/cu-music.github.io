@@ -351,3 +351,7 @@
 .napp .parts:not([hidden])+.wave{margin-top:4px;height:calc(var(--wv) - 24px)}
 .napp .pt[style*="--pc"] span,.napp .lph{color:color-mix(in srgb,var(--pc,#fff) 45%,#fff)}
 .napp #lyr .lph{font-size:13px;position:relative}.napp #lyr .lph::after{content:'';position:absolute;inset:-12px 0}
+/* 没有事要做时整个键不占位（首次引导也不会指到屏幕外） */
+#nxGo:empty{display:none}
+/* 系统开了「增强对比度」：灰字提亮、分隔线加重 */
+@media (prefers-contrast:more){.napp{--text-2:rgba(255,255,255,.92);--text-3:rgba(255,255,255,.84)}.napp #lyr .ln{color:rgba(255,255,255,.8)}.napp #lyr .ln.on{color:#fff}#nxSeg button[aria-selected=true],#nxSeg button[aria-pressed=true]{color:#fff}}
