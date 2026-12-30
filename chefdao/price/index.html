@@ -6378,6 +6378,7 @@ function switchCur(c) {
 function switchLang(lang) {
 	if (lang === currentLang) return;
 	currentLang = lang;
+	try { localStorage.setItem("chefdao_lang", lang); } catch (e) {}   // 和主页共用一份，两页之间、刷新后都不跳回中文
 	curApply();
 	qbSyncPricing();
 	var btns = document.querySelectorAll(".lang-btn[data-lang]");
@@ -7846,7 +7847,12 @@ document.addEventListener("DOMContentLoaded", function() {
 	var hq = (location.hash || "").match(/[#&]q=([^&]+)/);
 	if (!(hq && qbDecodeState(hq[1]))) qbRestoreState();
 	if (qbIsRemembered() && !qbState.mem[0]) qbState.mem[0] = 1; // 老客户不用每次重选身份
-	if (qbEdit) { currentCur = qbEdit.lang; curApply(); qbSyncPricing(); curMarkBtns(); } else curInit();
+	if (qbEdit) { currentCur = qbEdit.lang; curApply(); qbSyncPricing(); curMarkBtns(); } else {
+		curInit();
+		// 主页或这页上亲手选过英文 / 韩文的，接着用；币种照旧默认人民币，和在页面上切语言一样
+		var sl = ""; try { sl = localStorage.getItem("chefdao_lang") || ""; } catch (e) {}
+		if (sl === "en" || sl === "ko") { currentLang = sl; curApply(); qbSyncPricing(); }
+	}
 	render(currentLang);
 	if (qbEdit) { qbEditBar(); entryGo("book-mix"); }   // 跳过入口页，直接到混音选择器
 });
