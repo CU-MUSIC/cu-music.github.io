@@ -5939,17 +5939,21 @@ function renderFlow(svc) {
 			+ '<span class="flow-c"><span class="flow-t">' + svc.steps[i].t + '</span>'
 			+ '<span class="flow-d">' + svc.steps[i].d + '</span></span></div>';
 	}
+// 贴唱起价：按全新报价算，不跟着访客上次选的分轨 / 会员 / 推荐立减走
+function qbFromTotal(q) {
+	var mine = qbState, c = null;
+	qbState = qbDefaultState(); qbSyncPricing();
+	try { c = qbPresetTotal(q, 0); } finally { qbState = mine; qbSyncPricing(); }
+	return c.total + (c.newbie || 0);
+}
 	return '<div class="flow-list">' + h + '</div>';
 }
 // 混音只做介绍：三档套餐 + 分轨，价格取自报价器同一份数据；真正下单去「预约」
 function renderMixIntro(svc) {
 	var t = I18N[currentLang], q = t.quote;
 	var row = function (l, v) { return '<div class="loc-rate"><span class="loc-rate-label">' + l + '</span><span class="loc-rate-price">' + v + '</span></div>'; };
-	var mine = qbState, mix = "";
-	if (!qbJoinOpen()) qbState = qbDefaultState(); // 起价按全新报价算，不跟着访客上次选的分轨 / 会员走
-	var pc = qbPresetTotal(q, 0);
-	qbState = mine; qbSyncPricing();
-	mix += row(q.modeVocal, (pc ? qbFmt(q, pc.total) : "") + "+");
+	var mix = "";
+	mix += row(q.modeVocal, qbFmt(q, qbFromTotal(q)) + "+");
 	mix += row(q.modeStems, qbFmt(q, q.stems[0].price) + "+");
 	var ms = "", m = svc.master || [];
 	for (var i = 0; i < m.length; i++) ms += row(m[i].label, m[i].price);
@@ -7115,7 +7119,7 @@ function vPrice(s) {
 	var q = I18N[currentLang].quote, f = vt().from, p = "";
 	try {
 		if (s.id === "recording") p = s.locations[0].rates[0].price;
-		else if (s.id === "mixing") p = qbFmt(q, qbPresetTotal(q, 0).total) + f;
+		else if (s.id === "mixing") p = qbFmt(q, qbFromTotal(q)) + f;
 		else if (s.id === "creation" || s.id === "rappreset") p = s.items[0].price + f;
 		else if (s.id === "direction") p = s.items[0].price + (s.items[0].unit || "");
 		else if (s.id === "projectlead") p = s.deposit.replace("+", "") + f;
