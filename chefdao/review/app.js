@@ -12,20 +12,27 @@ window.cuAppBuild = function () {
   fb.dataset.nx = 'play'; app.append(fb); ['#chips', '#clipChip', '.composer'].forEach(q => { const n = $(q); if (n) app.append(n); });
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.parentNode === app && !n.dataset.nx) n.dataset.nx = n.previousElementSibling ? n.previousElementSibling.dataset.nx : 'play'; }))).observe(app, { childList: true });
 
-  const ly = $('#plyr'), tm = $('#app > .times'); if (ly && tm) tm.before(ly);   // 歌词条放在时间上面，时间和播放键才能并成一行
-/* 整体感觉（滑杆、参考曲目、补充说明）收成输入框上面的一行，点开才展开；调好点确定就收起，行里留下调了哪几项 */
+  const ly = $('#plyr'), tm = $('#app > .times'); if (ly && tm) tm.before(ly); const lr = $('#lyr'); if (lr && tm) { lr.dataset.nx = 'play'; tm.before(lr); }   // 歌词条放在时间上面，时间和播放键才能并成一行
+  /* 上半屏（版本、歌名、波形、播放键）永远不动；下半屏一次只放一页：歌词 / 意见 / 整体感觉，制作单点开就是全屏那张 */
   const ov = $('#ovtags'), ovb = document.createElement('section'), typing = () => root.classList.contains('nx-ty'); ovb.id = 'nxOv'; ovb.dataset.nx = 'play';
-  if (ov) {
-    const hd = document.createElement('button'), body = document.createElement('div'), sec = ov.previousElementSibling; hd.type = 'button'; hd.id = 'nxOvT'; body.id = 'nxOvB';
-    hd.innerHTML = '<b>整体感觉</b><span></span>' + CHEV; if (sec && sec.matches('.sect')) sec.remove();
-    ['#ovtags', '#overall', '#ovsend', '#refs'].forEach(q => { const n = $(q); if (n) body.append(n); });
-    ovb.append(hd, body); fb.after(ovb);
-    const fold = o => { ovb.classList.toggle('open', o); hd.setAttribute('aria-expanded', o); body.inert = !o; sync(); };
-    const sum = () => { const t = ov.querySelectorAll('.ovr.set'), r = $('#refs .rflist'), n = r ? r.children.length : 0, v = $('#overall'); const s = ov.querySelector('.ovok.show') ? '待确定' : [t.length ? t.length + ' 项' : '', n ? '参考 ' + n + ' 首' : '', v && v.value.trim() ? '有补充' : ''].filter(Boolean).join(' · '), e = hd.children[1]; if (e.textContent !== s) e.textContent = s; };
-    hd.onclick = () => fold(!ovb.classList.contains('open')); body.inert = true; hd.setAttribute('aria-expanded', 'false'); sum();
-    ov.addEventListener('click', e => { if (e.target.closest('#ovyes')) setTimeout(() => fold(false), 260); });
-    new MutationObserver(sum).observe(body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-  }
+  if (ov) { const sec = ov.previousElementSibling; if (sec && sec.matches('.sect')) sec.remove(); ['#ovtags', '#overall', '#ovsend', '#refs'].forEach(q => { const n = $(q); if (n) ovb.append(n); }); }
+  fb.after(ovb);
+  const seg = document.createElement('div'), PG = [['ly', '歌词'], ['fb', '意见'], ['ov', '整体感觉'], ['vp', '制作单']], pb = {}; seg.id = 'nxSeg'; seg.dataset.nx = 'play'; seg.setAttribute('role', 'tablist');
+  seg.innerHTML = '<i></i>' + PG.map(([k, t]) => `<button type="button" role="tab" data-p="${k}">${t}<em></em></button>`).join(''); (lr || fb).before(seg); const tr = $('#app > .transport'); if (tr) tr.after(seg); if (lr) seg.after(lr);
+  seg.querySelectorAll('button').forEach(b => { pb[b.dataset.p] = b; }); const ent = $('#vpEnt'); if (ent) ent.dataset.nx = 'none';
+  let page = '', touched = false; const hasLy = () => !!lr && !lr.hidden && lr.classList.contains('timed');
+  const show = (k, by) => { if (by) touched = true; if (k === page) return; const o = PG.findIndex(x => x[0] === page), n = PG.findIndex(x => x[0] === k); page = root.dataset.page = k;
+    const el = { ly: lr, fb, ov: ovb }[k]; if (o >= 0 && el && !matchMedia('(prefers-reduced-motion:reduce)').matches) el.animate([{ transform: `translateX(${n > o ? 40 : -40}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' }); tabs(); };
+  const tabs = () => {
+    pb.ly.hidden = !hasLy(); pb.ov.hidden = !ov; pb.vp.hidden = !ent || ent.hidden;
+    const c = document.querySelectorAll('#list > *').length, s = ovb.querySelectorAll('.ovr.set').length + (($('#refs .rflist') || {}).childElementCount || 0);
+    [[pb.fb, c], [pb.ov, s]].forEach(([b, n]) => { const e = b.lastElementChild, t = n ? String(n) : ''; if (e.textContent !== t) e.textContent = t; });
+    if (!touched || (page === 'ly' && !hasLy())) { const k = root.classList.contains('nx-st') ? 'fb' : hasLy() ? 'ly' : c || !ov ? 'fb' : 'ov'; if (k !== page) return show(k); }
+    Object.keys(pb).forEach(k => pb[k].setAttribute('aria-selected', k === page));
+    const cur = pb[page]; if (cur && cur.offsetWidth) { seg.style.setProperty('--x', cur.offsetLeft + 'px'); seg.style.setProperty('--w', cur.offsetWidth + 'px'); }
+  };
+  seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p === 'vp') return ent.click(); show(b.dataset.p, true); };
+  new ResizeObserver(tabs).observe(seg); [lr, ent, ovb].forEach(n => n && new MutationObserver(tabs).observe(n, { attributes: true, childList: true, subtree: n === ovb, attributeFilter: ['hidden', 'class'] }));
 
   /* 背景：封面放大虚化；播放时封面弹大一点 */
   if (art) { const bg = document.createElement('div'); bg.className = 'nx-bg'; bg.innerHTML = '<i></i>'; bg.firstChild.style.backgroundImage = getComputedStyle(art).backgroundImage; document.body.prepend(bg); }
@@ -50,7 +57,7 @@ window.cuAppBuild = function () {
   Element.prototype.scrollIntoView = function (o) {
     let n = this; while (n && n.parentNode !== app) n = n.parentElement;
     const at = n && n.dataset.nx;
-    if (at && at !== 'none' && at !== tab) go(at);
+    if (at && at !== 'none' && at !== tab) go(at); if (n === fb) show('fb', true); else if (n === ovb) show('ov', true);
     return siv.call(this, o);
   };
 
@@ -65,21 +72,12 @@ window.cuAppBuild = function () {
     au.addEventListener('timeupdate', () => { const n = Date.now(); if (!au.paused && ht && n - ht < 1500) hs += n - ht; ht = au.paused ? 0 : n; });
     ['pause', 'ended'].forEach(k => au.addEventListener(k, () => { ht = 0; setTimeout(() => { if (!heard && au.paused && hs > 15000) { heard = true; try { localStorage.setItem(HK, '1'); } catch (e) {} sync(); } }, 400); }));
   }
-  /* 波形高度变化时滑过去，不瞬跳 */
-  const wv = $('#wave'); let wh = 0, wq = 0, wa = null;
-  if (wv) new ResizeObserver(() => { wh = wv.offsetHeight; }).observe(wv);
-  const flow = () => { if (!wv || wq) return; wq = requestAnimationFrame(() => {
-    wq = 0; const from = wh; if (wa) wa.cancel(); const to = wv.offsetHeight, d = (nav.hidden ? 0 : nav.offsetHeight) - (parseFloat(getComputedStyle(app).bottom) || 0);
-    if (!from || Math.abs(to - from) < 3 || root.classList.contains('nx-kb') || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-    wa = wv.animate([{ flex: '0 0 ' + from + 'px' }, { flex: '0 0 ' + Math.max(56, to - d) + 'px' }], { duration: 340, easing: 'cubic-bezier(.32,.72,0,1)' });
-  }); };
   function sync() {
-    flow();
     const s = src(), o = !s && !(ok && !ok.hidden) && old(), pass = s && s.classList.contains('okbtn'), pay = ['#fee', '#fdue', '#finBar'].some(shown), settle = ok && !ok.hidden && ok.classList.contains('settle');
     set(bG, s ? pass ? arm ? '再点一次，确认通过' : '没问题，通过' : '写完了，开始修改' : settle && pay ? '结清尾款' : ok && !ok.hidden ? ok.classList.contains('settle') || !ok.querySelector('.fbok') ? '已确认' : '意见已提交' : o ? '回到' + o.n[o.n.length - 1] : '');
-    bG.hidden = !bG.textContent || typing() || ovb.classList.contains('open') || (pass && !heard && !arm); bG.className = s ? pass ? arm ? 'arm' : 'st' : '' : settle && pay ? '' : 'st'; nav.hidden = [bG, bP].every(b => b.hidden); root.classList.toggle('nx-nb', nav.hidden);
+    bG.hidden = !bG.textContent || typing() || (pass && !heard && !arm); bG.className = s ? pass ? arm ? 'arm' : 'st' : '' : settle && pay ? '' : 'st'; nav.hidden = [bG, bP].every(b => b.hidden); root.classList.toggle('nx-nb', nav.hidden);
     bP.hidden = !pay || tab !== 'play' || (!s && settle);
-    root.classList.toggle('nx-st', !!ok && !ok.hidden && !s);
+    root.classList.toggle('nx-st', !!ok && !ok.hidden && !s); tabs();
   }
   bP.onclick = () => go('pay');
   bG.onclick = () => {
@@ -95,7 +93,7 @@ window.cuAppBuild = function () {
     tx.placeholder = '写下想改的地方';
     /* 录屏键点进输入框才出来 */
     const cp = tx.closest('.composer'), upd = () => { root.classList.toggle('nx-ty', !!tx.value.trim()); cp.classList.toggle('act', document.activeElement === tx || !!tx.value.trim() || !$('#clipChip').hidden); sync(); };
-    tx.addEventListener('focus', upd); tx.addEventListener('input', upd); tx.addEventListener('blur', () => setTimeout(upd, 400)); new MutationObserver(upd).observe(list, { childList: true }); upd();
+    tx.addEventListener('focus', upd); let li = 0, ln = list.children.length; tx.addEventListener('input', () => { li = Date.now(); upd(); }); new MutationObserver(() => { const n = list.children.length; if (n > ln && li && !tx.value.trim()) { li = 0; show('fb', true); } ln = n; }).observe(list, { childList: true });   /* 发出一条就翻到意见页，看得到它在 */ tx.addEventListener('blur', () => setTimeout(upd, 400)); new MutationObserver(upd).observe(list, { childList: true }); upd();
   }
 
   /* 版本列表默认收着（展开时封面让位，列表自己滚动） */

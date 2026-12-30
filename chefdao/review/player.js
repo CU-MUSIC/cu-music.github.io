@@ -3618,6 +3618,7 @@ function lyrDraw() {
   el.classList.toggle('timed', timed);
   const fx = el.querySelector('.lyx'); if (fx) fx.onclick = lyrFull;
   lyrBind(el, L);
+  if (timed && napp()) new ResizeObserver(() => { const b = el.querySelector('.lyrs'); if (b.clientHeight) { b.style.setProperty('--lyh', b.clientHeight / 2 + 'px'); lyrSync(lyrIdx); } }).observe(el.querySelector('.lyrs'));   // 手机版面：歌词框会伸缩，当前句保持在中间
   cancelAnimationFrame(lyrRaf); if (timed) lyrTick();
   try { miniUi(); miniLine(true); } catch (e) {}
 }
@@ -3771,6 +3772,19 @@ function lyrHold(box) {
   const put = y => { const n = inn(); if (!n) return; n.style.transition = 'none'; n.style.transform = 'translate3d(0,' + Math.max(-lyrMax(box, n), Math.min(0, y)) + 'px,0)'; };
   const back = ms => { clearTimeout(box._ht); box._ht = setTimeout(() => { box._man = false; lyrSync(lyrIdx); }, ms); };
   let sy = 0, base = 0, drag = false;
+  if (napp() && box.closest('#lyr')) {   // 手机版面：上下滑歌词＝拖波形，中间那句是哪里就到哪里；松手从那句开头接着放
+    let on = false; const L = LYR.lines, first = L.findIndex(x => x.t != null);
+    const at = () => { const n = inn(), y = box.clientHeight / 2 - n.offsetTop - lyrY(n), c = [[0, 0]]; box.querySelectorAll('.ln').forEach(d => { const x = L[+d.dataset.i]; if (x && x.t != null) c.push([d.offsetTop + d.offsetHeight / 2, Math.max(0, x.t + lyrOff())]); }); c.push([n.offsetHeight, dur()]);
+      let k = 0; while (k < c.length - 2 && c[k + 1][0] <= y) k++; const [y0, t0] = c[k], [y1, t1] = c[k + 1]; return t0 + (t1 - t0) * Math.max(0, Math.min(1, (y - y0) / (y1 - y0 || 1))); };
+    const go = () => { if ($('#play').disabled) return; scrubTo(at()); }, end = keep => { if (scrub === null) return back(0);
+      let k = -1; L.forEach((x, i) => { if (x.t != null && x.t + lyrOff() <= scrub + .05) k = i; }); if (k >= first && k >= 0) scrub = Math.max(0, L[k].t + lyrOff()); scrubEnd(keep); back(60); };
+    box.addEventListener('pointerdown', e => { if (e.button || !inn()) return; on = true; drag = false; sy = e.clientY; base = lyrY(inn()); });
+    box.addEventListener('pointermove', e => { if (!on) return; const dy = e.clientY - sy; if (!drag) { if (Math.abs(dy) < 6) return; drag = true; box._man = true; clearTimeout(box._ht); box.setPointerCapture(e.pointerId); } put(base + dy); go(); });
+    box.addEventListener('pointerup', () => { on = false; if (drag) end(true); }); box.addEventListener('pointercancel', () => { on = false; if (drag) end(false); });
+    box.addEventListener('click', e => { if (drag) { drag = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    let wt = 0; box.addEventListener('wheel', e => { e.preventDefault(); box._man = true; clearTimeout(box._ht); put(lyrY(inn()) - e.deltaY); go(); clearTimeout(wt); wt = setTimeout(() => end(true), 180); }, { passive: false });
+    return;
+  }
   box.addEventListener('touchstart', e => { const n = inn(); if (!n) return; sy = e.touches[0].clientY; base = lyrY(n); drag = false; }, { passive: true });
   box.addEventListener('touchmove', e => { const dy = e.touches[0].clientY - sy; if (!drag && Math.abs(dy) < 6) return;
     if (!drag) { drag = true; box._man = true; clearTimeout(box._ht); } e.preventDefault(); put(base + dy); }, { passive: false });
