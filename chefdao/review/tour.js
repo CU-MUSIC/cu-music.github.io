@@ -20,7 +20,8 @@
     '.cut-root{position:fixed;inset:0;z-index:99990;overflow:hidden;opacity:0;transition:opacity .32s cubic-bezier(.32,.72,0,1);overscroll-behavior:none;pointer-events:none;-webkit-user-select:none;user-select:none}' +
     '.cut-root.cut-in{opacity:1}' +
     '.cut-root.cut-out{opacity:0}' +
-    '.cut-spot{position:fixed;box-sizing:border-box;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.32);pointer-events:none;will-change:top,left,width,height}' +
+    '.cut-spot{position:fixed;box-sizing:border-box;border-radius:12px;left:0;top:0;box-shadow:0 0 0 1px rgba(255,255,255,.32);pointer-events:none;will-change:transform}' +
+    '.cut-dim{position:fixed;inset:0;background:rgba(0,0,0,.72);pointer-events:none;will-change:clip-path}' +
     '.cut-cue{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;pointer-events:none}' +
     '.cut-cue::before,.cut-cue::after{content:"";position:absolute;border-radius:50%;pointer-events:none;opacity:0}' +
     '.cut-cue::before{inset:0;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.42),0 0 0 1px rgba(0,0,0,.18);transform:scale(1.2);animation:cut-press 1.85s cubic-bezier(.22,1,.36,1) infinite}' +
@@ -100,7 +101,7 @@
     }
     if (!steps.length) { window.cuTourState = 'done'; return; }
     window.cuTourState = 'on';
-    var style = mk('style', '', CSS), root = mk('div', 'cut-root'), spot = mk('div', 'cut-spot');
+    var style = mk('style', '', CSS), root = mk('div', 'cut-root'), spot = mk('div', 'cut-spot'), dim = mk('div', 'cut-dim');
     spot.appendChild(mk('span', 'cut-cue'));
     var card = mk('div', 'cut-card'), title = mk('h3', 'cut-t'), desc = mk('p', 'cut-d');
     var foot = mk('div', 'cut-f'), dotsWrap = mk('div', 'cut-dots'), dots = [];
@@ -110,11 +111,11 @@
     foot.append(dotsWrap, btnSkip, btnNext);
     card.append(title, desc, foot);
     var bl = [mk('div', 'cut-bl'), mk('div', 'cut-bl'), mk('div', 'cut-bl'), mk('div', 'cut-bl')];
-    root.append(bl[0], bl[1], bl[2], bl[3], spot, card);
+    root.append(bl[0], bl[1], bl[2], bl[3], dim, spot, card);
     document.head.appendChild(style);
     document.body.appendChild(root);
     document.documentElement.classList.add('cut-on');
-    var idx = 0, closed = false, endT = 0, swapT = 0, paused = false, raf = 0, last = 0, cur = null, drawn = '';
+    var idx = 0, closed = false, endT = 0, swapT = 0, paused = false, raf = 0, last = 0, cur = null, vel = null, drawn = '', step = -1;
     function find(st) {   // 页面重画会换掉元素，按选择器重新找
       if (!st.el.isConnected) st.el = document.querySelector(st.q) || st.el;
       return st.el;
@@ -143,14 +144,19 @@
       var dt = Math.min(64, now - (last || now)); last = now;
       var to = !paused && steps[idx] && goal();
       if (!to) return;
-      var k = !cur || rm ? 1 : 1 - Math.exp(-dt / 90);
-      cur = cur ? cur.map(function (v, n) { var d = to[n] - v; return Math.abs(d) < .4 ? to[n] : v + d * k; }) : to;
+      // 弹簧（不回弹）：带着速度走，起步和停下都是缓的，中途换目标也不断。以前每步一开始就是最高速，看着像跳
+      if (!cur || rm) { cur = to; vel = to.map(function () { return 0; }); }
+      else { var w = 13, h = Math.min(dt, 34) / 1000, ex = Math.exp(-w * h);
+        cur = cur.map(function (v, n) { var x = v - to[n], c = vel[n] + w * x, nx = (x + c * h) * ex; vel[n] = (vel[n] - w * c * h) * ex; if (Math.abs(nx) < .05 && Math.abs(vel[n]) < 2) { vel[n] = 0; return to[n]; } return to[n] + nx; }); }
       var key = cur.join();
       if (key === drawn) return;
       drawn = key;
       var sx = cur[0], sy = cur[1], sw = cur[2], sh = cur[3];
-      spot.classList.toggle('is-wave', steps[idx].el.id === 'wave');
-      spot.style.cssText = 'left:' + sx + 'px;top:' + sy + 'px;width:' + sw + 'px;height:' + sh + 'px;border-radius:' + cur[4] + 'px;--cut-sx:' + Math.round(Math.max(18, Math.min(72, (to[2] - 48) / 2))) + 'px';
+      if (step !== idx) { step = idx; spot.classList.toggle('is-wave', steps[idx].el.id === 'wave'); spot.style.setProperty('--cut-sx', Math.round(Math.max(18, Math.min(72, (to[2] - 48) / 2))) + 'px'); }
+      // 一整块半透明黑，中间挖洞；以前靠 9999px 的阴影，每帧整屏重画，手机上会掉帧
+      var R = Math.min(cur[4], sw / 2, sh / 2), arc = 'a' + R + ' ' + R + ' 0 0 1 ';
+      dim.style.clipPath = 'path(evenodd,"M0 0H' + innerWidth + 'V' + innerHeight + 'H0ZM' + (sx + R) + ' ' + sy + 'h' + (sw - 2 * R) + arc + R + ' ' + R + 'v' + (sh - 2 * R) + arc + -R + ' ' + R + 'h' + (2 * R - sw) + arc + -R + ' ' + -R + 'v' + (2 * R - sh) + arc + R + ' ' + -R + 'Z")';
+      spot.style.transform = 'translate3d(' + sx + 'px,' + sy + 'px,0)'; spot.style.width = sw + 'px'; spot.style.height = sh + 'px'; spot.style.borderRadius = cur[4] + 'px';
       card.style.left = cur[5] + 'px';
       card.style.top = cur[6] + 'px';
       // 上、下、左、右四块，中间留出控件本身

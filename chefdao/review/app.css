@@ -381,4 +381,24 @@
 .napp :is(input,textarea,.row .m){-webkit-user-select:text;user-select:text}
 .napp :is(#nxFb,#nxOv,#nxVp){touch-action:pan-y}
 .napp .plfs .pdrag{display:none}
-@media (max-height:640px){.napp .plfs .pcol{gap:10px}.napp .plfs .plyrs{height:32vh;padding:11vh 4px}.napp .plfs .pcv{width:min(100%,34vh)}.napp .plfs .pwv{height:72px}}   /* 小屏安卓：封面页不用往下滑 */
+@media (max-height:640px){.napp .plfs .pcol{gap:10px}.napp .plfs .plyrs{height:32vh;padding:11vh 4px}.napp .plfs .pcv{width:min(100%,32vh)}.napp .plfs .pwv{height:72px}}   /* 小屏安卓：封面页不用往下滑 */
+/* 封面点进去的那一页：标题居中，歌词占满剩下的高度，版本键和主页同款；顶上重复的「下一首」去掉 */
+.napp .plfs .fhd{display:grid;grid-template-columns:92px minmax(0,1fr) 92px;align-items:center;gap:0}
+.napp .plfs .fhd .fx{grid-column:1;grid-row:1;justify-self:start;background:none;width:44px;height:44px;margin-left:-8px}
+.napp .plfs .fhd>div{grid-column:2;grid-row:1;text-align:center;min-width:0}
+.napp .plfs .fhd>div>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.napp .plfs .fhd .ply{grid-column:3;grid-row:1;justify-self:end;margin:0;height:44px;padding:0 4px;background:none;color:var(--text);font-size:15px}
+.napp .plfs .fhd .fup{display:none}
+.napp .plfs .pbody{align-items:stretch;padding-left:22px;padding-right:22px}
+.napp .plfs .pcol{max-width:none;gap:14px;justify-content:flex-end}
+.napp .plfs.showly .plyrs{flex:1 1 0;height:auto;min-height:120px;padding-left:0;padding-right:0}
+.napp .plfs:not(.showly) .pcv{margin:auto;width:min(100%,40vh)}
+.napp .plfs .pvs{gap:0;padding:3px;min-height:36px;border-radius:999px;background:rgba(255,255,255,.12)}
+.napp .plfs .pvs span{margin:0 4px 0 10px;font-size:13px}
+.napp .plfs .pvs button{height:30px;min-width:38px;background:none;color:var(--text-2)}
+.napp .plfs .pvs button.on{background:var(--pearl);color:var(--ink)}
+.napp .plfs .phint{display:none}
+@media (max-height:640px){.napp .plfs .pcol{gap:8px}.napp .plfs:not(.showly) .pcv{width:min(100%,30vh)}}
+.napp .plfs .fhd .ptu{grid-column:3;grid-row:1;justify-self:start;height:44px;margin:0;padding:0 4px;background:none;color:var(--text-2);font-size:15px;font-weight:600}
+.napp .plfs .fhd:not(:has(.ptu)){grid-template-columns:64px minmax(0,1fr) 64px}
+.napp .plfs{background:var(--bg)}.napp .plfs .fbg{-webkit-mask-image:linear-gradient(transparent 14%,#000 38%);mask-image:linear-gradient(transparent 14%,#000 38%)}   /* 顶上和状态栏同色，没有接缝 */
