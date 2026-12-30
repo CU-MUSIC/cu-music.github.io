@@ -5202,7 +5202,8 @@ function renderQuoteBuilder() {
 		var helpQ = ' <span class="qb-help" role="button" tabindex="0" title="' + q.memberHelp + '" onclick="event.stopPropagation();qbScrollTo(\'svc-daomen\')">?</span>';
 		var perksBody = "";
 		// 朋友推荐首单：老会员不适用，用过即消失
-		if (qbNewbieOk()) {
+		if (qbEdit) perksBody += vEdNbHtml(q);   // 改单：推荐立减是开关
+		else if (qbNewbieOk()) {
 			perksBody += '<div class="qb-member qb-newbie on">'
 				+ '<span><span class="qb-member-label">' + q.newbieTitle + ' <span class="qb-plus">−' + qbFmt(q, q.newbieOff) + '</span></span>'
 				+ '<span class="qb-member-sub">' + q.newbieSub + '</span></span></div>';
@@ -7109,7 +7110,7 @@ function qbEditSave() {
 	if (qbEdit.promo && qbEdit.off) { var sy = CUR_SYM[currentCur] || "¥"; detail += "\n" + (currentLang === "zh" ? "优惠码 " : "Promo ") + qbEdit.promo + " −" + sy + qbEdit.off + " → " + sy + (total - qbEdit.off); }
 	var btn = document.getElementById("qbEditOk"); btn.disabled = true; btn.textContent = "保存中…";
 	fetch(QBS_API + "/oedit", { method: "POST", headers: { Authorization: "Bearer " + qbEdit.key, "Content-Type": "application/json" },
-		body: JSON.stringify({ id: qbEdit.id, f: { plan: qbStatPlan(), total: total, detail: detail, q: qbEncodeState() } }) })
+		body: JSON.stringify({ id: qbEdit.id, f: { plan: qbStatPlan(), total: total, detail: detail, q: vEdState() } }) })
 		.then(function (r) { return r.json(); })
 		.then(function (j) { if (!j.ok) throw 0; location.href = "/chefdao/review/insights/#orders"; })
 		.catch(function () { btn.disabled = false; btn.textContent = "保存到订单"; alert("没保存成功，检查网络再试"); });
@@ -7755,20 +7756,47 @@ function vPlace() {
 if (qbEdit) {
 	var vEdQ = false, vEdDay = "", vDecode0 = qbDecodeState, vDayOk0 = qbRecDayOk;
 	qbRecDayOk = function (iso) { return !!iso && iso === vEdDay || vDayOk0(iso); };
-	qbIsRemembered = qbNewbieUsed = qbRestoreState = function () { return false; };
+	qbIsRemembered = qbNewbieUsed = qbRestoreState = qbTrialEligible = function () { return false; };
 	qbRememberMember = function () {};
+	// 这台设备自己的 cd_ 记录（推荐人、优惠码、上次报价、下过的单……）一律不读也不写，只留深浅色
+	var vEdLsGet0 = qbLsGet, vEdLsSet0 = qbLsSet;
+	qbLsGet = function (k) { return /^cd_/.test(k) && k !== LS_THEME ? null : vEdLsGet0(k); };
+	qbLsSet = function (k, v) { if (!/^cd_/.test(k) || k === LS_THEME) vEdLsSet0(k, v); };
+	// 优惠码也只认订单自己的那张：在看板的改单表单里改，这里只照减、不给输入框
+	qbSumView = function (c) {
+		if (!qbEdit.promo || !qbEdit.off) return c;
+		var v = {}; for (var k in c) v[k] = c[k];
+		v.promoCode = qbEdit.promo; v.promoOff = qbEdit.off; v.total = Math.max(0, c.total - qbEdit.off);
+		v.deposit = Math.min(c.deposit, v.total); v.balance = v.total - v.deposit;
+		return v;
+	};
+	qbSumHtml = function () { return ""; };
 	// 推荐立减看订单当时有没有，不看这台设备；12-29 以前的单是「新客首单立减」（只限单人）
-	var vEdNb = false, vEdRef = "";
+	// 看板里也能手动开关；关掉后推荐人另存在 refOff，之后再打开还认得
+	var vEdNb = false, vEdRef = "", vEdOld = false;
 	qbFrom = function () { return vEdRef; };
 	qbNewbieOk = function () { return vEdNb && qbMemState(0) !== 1; };
+	var vEdNbToggle = function () { vEdNb = !vEdNb; renderQuoteBuilder(); };
+	var vEdNbHtml = function (q) {
+		if (qbMemState(0) === 1) return ""; // 老会员没有这项
+		return '<button type="button" class="qb-member qb-newbie' + (vEdNb ? " on" : "") + '" onclick="vEdNbToggle()" aria-pressed="' + vEdNb + '">'
+			+ '<span><span class="qb-member-label">' + q.newbieLine + ' <span class="qb-plus">−' + qbFmt(q, q.newbieOff) + '</span></span>'
+			+ '<span class="qb-member-sub">' + (vEdRef ? "推荐人微信 " + vEdRef : vEdQ ? "订单里没有推荐人" : "这单没存下当时的选择，要不要减由你定") + '</span></span>'
+			+ '<span class="qb-switch"></span></button>';
+	};
+	var vEdState = function () {
+		var on = false; try { on = qbCompute(I18N[currentLang].quote).newbie > 0; } catch (e) {}
+		return qbEncodeState(on ? (vEdOld ? { newbie: true } : { newbie: true, ref: vEdRef }) : vEdRef ? { newbie: false, refOff: vEdRef } : { newbie: false });
+	};
 	qbDecodeState = function (str) {
 		var s = {};
 		try { s = JSON.parse(decodeURIComponent(escape(atob(str)))).s || {}; } catch (e) {}
 		if (s.rec && /^\d{4}-\d{2}-\d{2}$/.test(s.rec.d || "")) vEdDay = s.rec.d;
 		if (s.lane === 1 && s.targetDate) vEdDue = s.targetDate;
-		vEdRef = /^[A-Za-z0-9_-]{5,20}$/.test(s.ref || "") ? s.ref : "";
-		vEdNb = !!s.newbie && (!!vEdRef || s.count === 1);
-		if (vEdNb && !vEdRef) { I18N.zh.quote.newbieLine = "新客首单立减"; I18N.en.quote.newbieLine = "First-order discount"; I18N.ko.quote.newbieLine = "첫 주문 할인"; }
+		vEdRef = (/^[A-Za-z0-9_-]{5,20}$/.exec(s.ref || s.refOff || "") || [""])[0];
+		vEdOld = !!s.newbie && !("ref" in s) && s.count === 1;   // 有 ref 这一格的都是推荐立减；手动加的没有推荐人，存成空
+		vEdNb = !!s.newbie && ("ref" in s || vEdOld);
+		if (vEdOld) { I18N.zh.quote.newbieLine = "新客首单立减"; I18N.en.quote.newbieLine = "First-order discount"; I18N.ko.quote.newbieLine = "첫 주문 할인"; }
 		vEdQ = vDecode0(str);
 		if (vEdQ && s.preset === null) qbState.preset = null;
 		return vEdQ;
