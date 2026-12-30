@@ -18,7 +18,6 @@
 .mn-sp .dot{fill:#7fb894}
 .mn-sp{display:block;width:100%;height:72px;margin:10px 0 4px;overflow:visible}.mn-sp polyline,.mn-sp path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .mn-sp .sv{stroke:#7fb894;stroke-width:2}.mn-sp .pl{stroke:var(--text-3);stroke-width:1;stroke-dasharray:3 4}
-.mn-wr{position:relative;margin:18px 0 4px}.mn-wr .mn-sp{margin:0}.mn-wr i{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:#7fb894;color:#10130f;font:600 11px/18px inherit;font-style:normal;text-align:center}
 .mn-mk{display:flex;gap:8px;font-size:13.5px;line-height:1.7;color:var(--text-3);font-variant-numeric:tabular-nums}.mn-mk b{margin-left:auto;font-weight:600}.mn-mk b.ok{color:#7fb894}.mn-mk b.warn{color:var(--red)}
 .mn-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 8px}.mn-st>div{background:var(--fill);border-radius:12px;padding:8px 10px;min-width:0}
 .mn-st span{display:block;font-size:13px;margin-bottom:2px;color:var(--text-3)}.mn-st b{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}.mn-st b.ok{color:#7fb894}.mn-st b.warn{color:var(--red)}
@@ -152,8 +151,8 @@
     const big = (a, b) => a && b && Math.abs(a.s - b.s) > (hi - lo) * .1;
     let px = -Infinity;
     const pts = S.filter((x, i) => { const keep = days <= 31 || i === 0 || marks.some(m => i === m.i || i === m.i - 1) || i === S.length - 1 || big(x, S[i - 1]) || big(x, S[i + 1]) || (X(x.d) - px >= 6 && W - X(x.d) >= 3); if (keep) px = X(x.d); return keep; }).map(x => [X(x.d), Yv(x.s)]);
-    return `<div class="mn-wr"><svg class="mn-sp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${hasPlan ? `<polyline class="pl" points="${X(pS).toFixed(1)},${Yv(planAt(pS)).toFixed(1)} ${W},${Yv(planAt(last.d)).toFixed(1)}"/>` : ''}<path class="sv" d="${smooth(pts)}"/></svg>${marks.map((m, n) => `<i style="left:${(X(m.d) / W * 100).toFixed(2)}%;top:${(Yv(S[m.i].s) / H * 100).toFixed(2)}%">${n + 1}</i>`).join('')}</div>
-      <div class="mn-cd"><span>${md(S[0].d)} ${yen(S[0].s)}</span><span>${RANGES.find(r => r[0] === RG)[1]}${cut && i0 === 0 && ser[0].d > cut ? '（记录从 ' + md(ser[0].d) + ' 起）' : ''} <b class="${dv >= 0 ? 'ok' : 'warn'}">${dv >= 0 ? '+' : '−'}${yen(Math.abs(dv))}</b></span><span>${md(last.d)} ${yen(last.s)}</span></div>` + marks.map((m, n) => { const c = S[m.i].s - S[m.i - 1].s; return `<div class="mn-mk"><span>${n + 1}　${md(m.d)}　${G.esc(m.t)}</span><b class="${c >= 0 ? 'ok' : 'warn'}">${c >= 0 ? '+' : '−'}${yen(Math.abs(c))}</b></div>`; }).join('');
+    return `<svg class="mn-sp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${hasPlan ? `<polyline class="pl" points="${X(pS).toFixed(1)},${Yv(planAt(pS)).toFixed(1)} ${W},${Yv(planAt(last.d)).toFixed(1)}"/>` : ''}<path class="sv" d="${smooth(pts)}"/></svg>
+      <div class="mn-cd"><span>${md(S[0].d)} ${yen(S[0].s)}</span><span>${RANGES.find(r => r[0] === RG)[1]}${cut && i0 === 0 && ser[0].d > cut ? '（记录从 ' + md(ser[0].d) + ' 起）' : ''} <b class="${dv >= 0 ? 'ok' : 'warn'}">${dv >= 0 ? '+' : '−'}${yen(Math.abs(dv))}</b></span><span>${md(last.d)} ${yen(last.s)}</span></div>` + marks.map(m => { const c = S[m.i].s - S[m.i - 1].s; return `<div class="mn-mk"><span>${md(m.d)}　${G.esc(m.t)}</span><b class="${c >= 0 ? 'ok' : 'warn'}">${c >= 0 ? '+' : '−'}${yen(Math.abs(c))}</b></div>`; }).join('');
   }
   const rangeBar = () => `<div class="mn-rg" role="group" aria-label="曲线范围">${RANGES.map(([k, lb]) => `<button type="button" data-rg="${k}" class="${k === RG ? 'on' : ''}" aria-pressed="${k === RG}">${lb}</button>`).join('')}</div>`;
   // 饼图：环形，周长 100，按占比切段
