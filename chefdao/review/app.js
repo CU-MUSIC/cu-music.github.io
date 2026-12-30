@@ -6,7 +6,7 @@ window.cuAppBuild = function () {
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg>';
   const shown = q => { const n = $(q); return !!n && !n.hidden && !!n.textContent.trim(); };
   /* 评论区之后的节点收进一个会滚动的盒子（输入框和附件留在外面固定）；费用单独一屏；歌单从左上角回专辑看，这里不放 */
-  const NONE = ['plist'], PAY = ['fee', 'fdue', 'finBar'], fb = document.createElement('section'); fb.id = 'nxFb';
+  const NONE = ['plist', 'urge'], PAY = ['fee', 'fdue', 'finBar'], fb = document.createElement('section'); fb.id = 'nxFb';
   const sp = $('.sprog'), first = $('#okbar'), kids = [...app.children], from = kids.indexOf(first);
   kids.forEach((n, i) => { n.dataset.nx = NONE.includes(n.id) ? 'none' : PAY.includes(n.id) ? 'pay' : 'play'; if (from >= 0 && i >= from && !n.matches('.composer,.clipchip,#chips')) fb.append(n); });
   const hd0 = $('#app .head'); if (sp && hd0) hd0.append(sp);   // 进度（状态、第几轮、交付日期、进度条）跟着歌名走，哪一页都看得到
@@ -141,7 +141,7 @@ window.cuAppBuild = function () {
   }
 
   /* 次级页：右上角「⋯」从下往上拉出来。不常用的都在这里：下载、循环、参考歌、名字、同项目的歌 */
-  const IC = { dl: 'M12 4v11M7 10.5l5 5 5-5M5 19.5h14', rp: 'M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4', lp: 'M4 7v10M20 7v10M8 12h8M10.5 9.5L8 12l2.5 2.5M13.5 9.5L16 12l-2.5 2.5', rf: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.8-3.6 3.800-5.500 7.500-5.500s6.700 1.900 7.500 5.500' };
+  const IC = { ug: 'M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM12 7.500V12l3 2', dl: 'M12 4v11M7 10.5l5 5 5-5M5 19.5h14', rp: 'M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4', lp: 'M4 7v10M20 7v10M8 12h8M10.5 9.5L8 12l2.5 2.5M13.5 9.5L16 12l-2.5 2.5', rf: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.8-3.6 3.800-5.500 7.500-5.500s6.700 1.900 7.500 5.500' };
   const mv = document.createElement('div'), mk = document.createElement('button'); mv.id = 'nxMore'; mv.hidden = true; mk.type = 'button'; mk.id = 'nxDots'; mk.setAttribute('aria-label', '更多');
   mk.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.500" cy="12" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="18.500" cy="12" r="1.700"/></svg>'; if (hd0) hd0.append(mk);
   mv.innerHTML = '<div class="nm-bg"></div><div class="nm-s" role="dialog" aria-modal="true" aria-label="更多" tabindex="-1"><div class="nm-h"><u></u><i></i><div><b></b><span></span></div></div><div class="nm-b"><div class="nm-g">'
@@ -155,6 +155,7 @@ window.cuAppBuild = function () {
     if (d) { const t = d.classList.contains('asked') ? '已申请下载' : (d.title || '下载').split(' · ')[0]; mrow('dl', t === '下载这一版' ? '下载' + name : t, '', d.hidden); } else mrow('dl', '', '', true);
     mrow('rp', '循环播放', r && r.classList.contains('one') ? '单曲' : r && r.classList.contains('on') ? '整个项目' : '关', !r);
     const lt = l ? l.textContent.replace(/ ×$/, '') : ''; mrow('lp', '循环一段', lt === '循环' ? '关' : lt.replace(/^循环 /, ''), !l); if (l) l.classList.toggle('nxon', lt !== '循环');
+    const u = $('#urgeB'), ut = u ? u.textContent : ''; mrow('ug', '问问进度', /已提醒/.test(ut) ? '已提醒' : /没发/.test(ut) ? '没发出去，再点一次' : '', !u); if (mb.ug) mb.ug.disabled = !!u && u.disabled;   // 等得着急的客户用；歌名下面放不下，收在这里
     mrow('rf', '参考歌', f && /换/.test(f.textContent) ? '更换' : '添加', !f || f.hidden); mrow('me', '名字', m && m.classList.contains('set') ? m.textContent.replace(/^我是 /, '') : '添加', !m);
   };
   const plan = () => { if (!pl) return; const T = $('#app .head h1').textContent, A = ($('#app .head .hart') || {}).textContent, t = pl.querySelector('.plh span'); if (t && t.textContent === T) t.textContent = '歌单'; pl.querySelectorAll('.pli .t i').forEach(i => { i.hidden = i.textContent === A; }); };
@@ -165,9 +166,10 @@ window.cuAppBuild = function () {
   };
   mk.onclick = () => more(true); mv.querySelector('.nm-bg').onclick = () => more(false); addEventListener('keydown', e => { if (e.key === 'Escape' && !mv.hidden) more(false); });
   mv.querySelector('.nm-g').onclick = e => {
-    const b = e.target.closest('button'), k = b && b.dataset.k; if (!k) return; const hit = { dl: '#dlBtn', rp: '#rpt', lp: '#loopBtn', rf: '#refPick', me: '#meName' }[k];
-    if (k !== 'rp' && k !== 'me') more(false); $(hit).click(); fill();   // 循环播放、名字改完留在这一页，看得到变化
+    const b = e.target.closest('button'), k = b && b.dataset.k; if (!k) return; const hit = { ug: '#urgeB', dl: '#dlBtn', rp: '#rpt', lp: '#loopBtn', rf: '#refPick', me: '#meName' }[k];
+    if (k !== 'rp' && k !== 'me' && k !== 'ug') more(false); $(hit).click(); fill();   // 循环播放、名字、问进度点完留在这一页，看得到变化
   };
+  [hd0, $('#urge')].forEach(n => n && new MutationObserver(() => { if (!mv.hidden) fill(); }).observe(n, { childList: true, subtree: true }));   // 提醒发出去后，那一行跟着变
   if ($('#loopBtn')) new MutationObserver(fill).observe($('#loopBtn'), { childList: true });
   /* 往下拖就关：跟着手指走，往上拖有阻力；轻轻一甩也算，动画从松手的位置接着走 */
   const mh = mv.querySelector('.nm-h'); let y0 = null, dy = 0, py = 0, pt = 0, vy = 0;

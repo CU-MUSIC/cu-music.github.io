@@ -26,11 +26,11 @@ html.cu-bar #cuStage{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
   display:flex;align-items:center;gap:14px;padding:0 14px 0 9px;border-radius:16px;background:#1b1b1e;border:1px solid rgba(236,234,230,.07);box-shadow:0 8px 30px rgba(0,0,0,.45);
   color:#e8e6e2;font:13px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;transform:translateY(calc(100% + 20px + env(safe-area-inset-bottom,0px)));visibility:hidden;transition:transform .26s cubic-bezier(.3,.7,.2,1),left .22s,visibility 0s .26s}
 html.cu-bar #cuBar{transform:none;visibility:visible;transition-delay:0s}
-/* 从主屏幕的 Insights 进来：iOS 把页面高度少算一截（正好是顶部安全区），底下空出黑带。改用 100vh 定高，底部的东西从顶上往下量 */
-html.cu-app,html.cu-app body{height:100vh}
-html.cu-app #cuStage,html.cu-app #cuSide,html.cu-app #cuSideMask{bottom:auto;height:100vh}
-html.cu-app.cu-bar #cuStage{bottom:auto;height:calc(100vh - 80px - env(safe-area-inset-bottom,0px))}
-html.cu-app #cuBar{bottom:auto;top:calc(100vh - 74px - env(safe-area-inset-bottom,0px))}
+/* 从主屏幕的 Insights 进来：iOS 把页面高度少算一截（正好是顶部安全区），底下空出黑带。改用整屏高（--sh，脚本量屏幕得到；有的 iOS 连 100vh 也少算），底部的东西从顶上往下量 */
+html.cu-app{--vh:max(100vh,var(--sh,0px))}html.cu-app,html.cu-app body{height:var(--vh)}
+html.cu-app #cuStage,html.cu-app #cuSide,html.cu-app #cuSideMask{bottom:auto;height:var(--vh)}
+html.cu-app.cu-bar #cuStage{bottom:auto;height:calc(var(--vh) - 80px - env(safe-area-inset-bottom,0px))}
+html.cu-app #cuBar{bottom:auto;top:calc(var(--vh) - 74px - env(safe-area-inset-bottom,0px))}
 html.cu-side-pin #cuBar{left:${W + 12}px}
 #cuBar button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;flex:none}
 #cuBar .cv{flex:none;width:44px;height:44px;border-radius:8px;background:#2a2a2e url(/chefdao/assets/dao-cover.png) center/cover;display:grid;place-items:center;color:#5c5a58}
@@ -68,7 +68,11 @@ html.cu-side-pin #cuBar{left:${W + 12}px}
   #cuBar .pg{display:block}
 }`;
   document.head.appendChild(css);
-  if (OWNER && navigator.standalone) document.documentElement.classList.add('cu-app');   // 只有 iPhone 主屏幕 App 有这个值
+  if (OWNER && navigator.standalone) {   // 只有 iPhone 主屏幕 App 有这个值
+    const R = document.documentElement, full = () => {   // 页面顶到状态栏下面（顶部安全区大于 0）、又是竖屏，才能按整块屏幕的高度算
+      const t = document.createElement('div'); t.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden'; document.body.append(t); const st = t.offsetHeight; t.remove();
+      R.style.setProperty('--sh', st > 0 && innerWidth === screen.width && screen.height - innerHeight <= st + 2 ? screen.height + 'px' : '0px'); };
+    R.classList.add('cu-app'); full(); addEventListener('resize', full); }
 
   const stage = document.createElement('div'); stage.id = 'cuStage';
   const bar = document.createElement('div'); bar.id = 'cuBar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', '播放');
