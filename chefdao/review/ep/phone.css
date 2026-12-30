@@ -5,6 +5,7 @@
 .epo main{position:fixed;inset:0;max-width:none;margin:0;padding:0 0 max(24px,env(safe-area-inset-bottom))!important;display:flex;flex-direction:column;align-items:stretch;text-align:left;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .epo main::-webkit-scrollbar{display:none}
 .epo main::before{content:'';flex:none;height:calc(env(safe-area-inset-top,0px) + 14px)}   /* 顶部留白不用 padding：padding 会把吸顶的滑块再往下推 */
+.epo:not(.epm) main::before{height:max(calc(env(safe-area-inset-top,0px) + 14px),34px)}   /* 客户版大封面：Safari 里没有刘海留白，只留 14 显得顶着浏览器栏 */
 .epbg{position:fixed;z-index:-1;inset:0;overflow:hidden;pointer-events:none;background:#121214}
 .epbg i{position:absolute;inset:0}
 .epbg canvas{position:absolute;left:50%;top:50%;width:125vmax;height:125vmax;margin:-62.5vmax 0 0 -62.5vmax;filter:saturate(2.2) brightness(.5);animation:epR 48s linear infinite;will-change:transform}
