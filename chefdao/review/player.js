@@ -3862,6 +3862,19 @@ async function vpOpen(f, tell) {
 }
 // 全屏播放（照 Samply）：大封面 + 版本切换 + 滚动波形（播放头固定在中间，左右拖动找位置）+ Lossless + 「在 0:41 写评论」
 // 审听页里点封面或底部悬浮条进来；⌄ 或往下滑回到审听页，播放不中断
+// 手机全屏页背景：封面糊成色块，两层慢慢反着转。只在打开时糊一次，之后只转，不逐帧重算
+function plBg(f, url) {
+  if (!url) return; const im = new Image();
+  im.onload = () => { const box = f.querySelector('.fbg'); if (!box || !im.width) return;
+    const bake = crop => { let n = 12, c = document.createElement('canvas'), g; c.width = c.height = n; g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+      const m = Math.min(im.width, im.height) * crop; g.drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, n, n);
+      while (n < 192) { n *= 2; const b = document.createElement('canvas'); b.width = b.height = n; g = b.getContext('2d'); g.drawImage(c, 0, 0, n, n); g.globalAlpha = .5; const o = n / 24; [[o, 0], [-o, 0], [0, o], [0, -o]].forEach(p => g.drawImage(c, p[0], p[1], n, n)); c = b; }
+      return c; };
+    const a1 = bake(1), a2 = bake(.6), g = a2.getContext('2d'), n = a2.width, k = g.createRadialGradient(n / 2, n / 2, n * .12, n / 2, n / 2, n / 2); k.addColorStop(0, '#000'); k.addColorStop(1, 'transparent');
+    g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.fillStyle = k; g.fillRect(0, 0, n, n);
+    a1.className = 'fb1'; a2.className = 'fb2'; box.style.backgroundImage = 'none'; box.append(a1, a2); box.classList.add('mv'); };
+  im.src = url;
+}
 function playFull() {
   if ($('#plfs') || $('#lyfs')) return;
   const f = document.createElement('div'); f.className = 'lyfs plfs notrk'; f.id = 'plfs';
@@ -3908,10 +3921,13 @@ function playFull() {
   // 滚动波形：每秒 12 像素，播放头固定在正中；左右拖 = 前后找位置
   const wv = f.querySelector('.pwv'), c = wv.querySelector('canvas'), g = c.getContext('2d'), PPS = 12;
   let dg = null;
-  const FW = napp(), fwAt = e => { const r = c.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur(); };   // 手机版面：整首波形一次看全，点哪里就到哪里，和主页面同一种用法
-  wv.addEventListener('pointerdown', e => { dg = { x: e.clientX, t: curTime(), moved: false }; wv.setPointerCapture(e.pointerId); if (FW) { dg.moved = true; scrubTo(fwAt(e)); } });
-  wv.addEventListener('pointermove', e => { if (!dg) return; if (FW) return scrubTo(fwAt(e)); const dx = e.clientX - dg.x; if (Math.abs(dx) > 3) { dg.moved = true; const h = wv.querySelector('.pdrag'); if (h) { h.remove(); store.set('review:plfsTip', '9'); } } if (dg.moved) scrubTo(dg.t - dx / PPS); });
-  const up = e => { if (dg) scrubEnd(e.type === 'pointerup'); dg = null; }; wv.addEventListener('pointerup', up); wv.addEventListener('pointercancel', up);
+  // 手机版面：看封面时整首波形一次看全；看歌词时只显示附近一段，跟着歌曲滚动。切换时波形放大 / 缩小过去
+  if (napp()) plBg(f, cvu);
+  let zm = -1, zt = 0;
+  const FWx = () => napp() && !f.classList.contains('showly'), fwAt = e => { const r = c.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur(); };
+  wv.addEventListener('pointerdown', e => { dg = { x: e.clientX, t: curTime(), moved: false }; wv.setPointerCapture(e.pointerId); if (FWx()) { dg.moved = true; scrubTo(fwAt(e)); } });
+  wv.addEventListener('pointermove', e => { if (!dg) return; if (FWx()) return scrubTo(fwAt(e)); const dx = e.clientX - dg.x; if (Math.abs(dx) > 3) { dg.moved = true; const h = wv.querySelector('.pdrag'); if (h) { h.remove(); store.set('review:plfsTip', '9'); } } if (dg.moved) scrubTo(dg.t - dx / PPS); });
+  const up = e => { if (dg && !dg.moved && napp() && e.type === 'pointerup') { const r = c.getBoundingClientRect(); dg.moved = true; scrubTo(Math.max(0, Math.min(dur(), dg.t + (e.clientX - r.left - r.width / 2) / PPS))); } if (dg) scrubEnd(e.type === 'pointerup'); dg = null; }; wv.addEventListener('pointerup', up); wv.addEventListener('pointercancel', up);
   // 往下滑收起
   let sy = null; f.querySelector('.fhd').addEventListener('touchstart', e => { sy = e.touches[0].clientY; }, { passive: true });
   f.querySelector('.pcv').addEventListener('touchstart', e => { sy = e.touches[0].clientY; }, { passive: true });
@@ -3923,7 +3939,8 @@ function playFull() {
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
     const d = dur() || 1, tt = curTime(), mid = (h - 10) / 2, bw = 2.5, step = 5, n = P.length;
     // 竖条钉在时间上（每 step/PPS 秒一根），整条波形随播放平移；以前钉在屏幕上、只变高度，看起来像在「沸腾」
-    const X = FW ? t => bw / 2 + t / d * (w - bw) : t => w / 2 + (t - tt) * PPS, ts = FW ? d / Math.max(1, Math.floor((w - bw) / step)) : step / PPS, k0 = FW ? 0 : Math.max(0, Math.floor((tt - w / 2 / PPS) / ts)), k1 = FW ? Math.floor((w - bw) / step) : Math.ceil((tt + w / 2 / PPS) / ts);
+    const z1 = FWx() ? 0 : 1, nw = performance.now(); if (zm < 0 || matchMedia('(prefers-reduced-motion:reduce)').matches) zm = z1; else if (zm !== z1) { zm += (z1 - zm) * (1 - Math.exp(-Math.min(64, nw - zt) / 80)); if (Math.abs(z1 - zm) < .002) zm = z1; } zt = nw;
+    const W = w - bw, hf = W / 2 / PPS, v0 = (tt - hf) * zm, v1 = d + (tt + hf - d) * zm, X = t => bw / 2 + (t - v0) / (v1 - v0) * W, ts = zm ? step * (v1 - v0) / W : d / Math.max(1, Math.floor(W / step)), k0 = Math.max(0, Math.floor(v0 / ts)), k1 = Math.ceil(v1 / ts);
     for (let k = k0; k <= k1; k++) {
       const t = k * ts; if (t > d + .001) break; const x = X(t);
       const fi = t / d * (n - 1), i = Math.floor(fi), u = fi - i, v = (P[i] || 0) * (1 - u) + (P[Math.min(n - 1, i + 1)] || 0) * u, bh = Math.max(2, v * (h - 14));
@@ -3933,7 +3950,7 @@ function playFull() {
     (f._vpt || []).forEach(r => { const x1 = X(r[0]), x2 = X(r[1]); if (x2 < 0 || x1 > w) return; g.fillStyle = 'rgba(236,235,232,.6)'; g.fillRect(x1, h - 4, Math.max(3, x2 - x1), 2); });   // 制作单标过的段落
     notes.forEach(o => { if (!o.nt) dot(o.t, 'rgba(236,235,232,.9)', 2.5); });
     if (!IS_OWNER && ONOTES.length) ONOTES.forEach(o => { if (o.ver === cur.ver) dot(o.t, '#3f8a68', 3); });
-    if (!FW) { g.fillStyle = '#fff'; g.fillRect(w / 2 - 1, 0, 2, h - 9); g.beginPath(); g.arc(w / 2, 3, 3.5, 0, 7); g.fill(); }
+    if (zm) { g.globalAlpha = zm; g.fillStyle = '#fff'; g.fillRect(w / 2 - 1, 0, 2, h - 9); g.beginPath(); g.arc(w / 2, 3, 3.5, 0, 7); g.fill(); g.globalAlpha = 1; }
     const tx = fmt(tt); if (f._t !== tx) { f._t = tx; f.querySelector('.pc').textContent = tx; f.querySelector('.pr').textContent = '-' + fmt(d - tt); $('#pcm').textContent = '在 ' + tx + ' 写评论'; }
     const ll = /wav|flac|alac/.test(cur.mime || ''), pk = partAt(tt), mt = ll ? '<svg viewBox="0 0 16 12"><path d="M1 6h1.5M4 3.5v5M6.5 1v10M9 3v6M11.5 4.5v3M14 6h1"/></svg>Lossless' + (WFMT[vi] ? '<i>' + WFMT[vi].bits + '-bit · ' + (WFMT[vi].rate / 1000).toFixed(WFMT[vi].rate % 1000 ? 1 : 0) + ' kHz</i>' : '') : pk >= 0 ? esc(PARTS[pk].n) : '';
     if (f._m !== mt) { f._m = mt; const el = f.querySelector('.pm'); el.innerHTML = mt; el.classList.toggle('ll', ll); }

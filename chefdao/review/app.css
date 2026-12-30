@@ -401,4 +401,11 @@
 @media (max-height:640px){.napp .plfs .pcol{gap:8px}.napp .plfs:not(.showly) .pcv{width:min(100%,30vh)}}
 .napp .plfs .fhd .ptu{grid-column:3;grid-row:1;justify-self:start;height:44px;margin:0;padding:0 4px;background:none;color:var(--text-2);font-size:15px;font-weight:600}
 .napp .plfs .fhd:not(:has(.ptu)){grid-template-columns:64px minmax(0,1fr) 64px}
-.napp .plfs{background:var(--bg)}.napp .plfs .fbg{-webkit-mask-image:linear-gradient(transparent 14%,#000 38%);mask-image:linear-gradient(transparent 14%,#000 38%)}   /* 顶上和状态栏同色，没有接缝 */
+.napp .plfs{background:var(--bg)}
+.napp .plfs .fbg.mv{inset:0;left:0;top:0;width:auto;height:auto;margin:0;transform:none;filter:none;background:none;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 20%,#000 82%,transparent)}   /* 顶上接住状态栏，没有接缝 */
+.napp .plfs .fbg.mv canvas{position:absolute;left:50%;top:50%;width:125vmax;height:125vmax;margin:-62.5vmax 0 0 -62.5vmax;filter:saturate(2.2) brightness(.55);animation:fbR 48s linear infinite;will-change:transform}
+.napp .plfs .fbg.mv .fb2{left:85%;top:22%;width:100vmax;height:100vmax;margin:-50vmax 0 0 -50vmax;animation-duration:32s;animation-direction:reverse}
+.napp .plfs .fbg.mv::after{background:linear-gradient(rgba(12,12,14,.18),rgba(12,12,14,.5) 60%)}
+.napp .plfs .ptm,.napp .plfs .pm i,.napp .plfs .fhd span,.napp .plfs .pvs span,.napp .plfs .pvs button:not(.on){color:rgba(255,255,255,.78)}
+@keyframes fbR{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.napp .plfs .fbg.mv canvas{animation:none}}
