@@ -2183,7 +2183,7 @@ function ownerTools() {
     x.className = 'vdel'; x.setAttribute('role', 'button'); x.setAttribute('aria-label', '删除 ' + v.ver); x.textContent = '×';
     x.onclick = async e => {
       e.stopPropagation();
-      if (!confirm('删除《' + S.title + '》' + v.ver + '？客户将看不到这个版本，删了不能恢复')) return;
+      if (!confirm('删除《' + S.title + '》' + vname(v) + '？这一版下面的意见会一起看不到，删了不能撤销。\n只是不想让客户看到：点取消，改点眼睛（隐藏）。')) return;
       try { busy('正在删除 ' + v.ver + '…'); await post('/radm/del', { slug: S.slug, ver: v.ver }); softReload(); }
       catch (err) { busy('没删掉，检查网络再试'); }
     };
@@ -2218,6 +2218,18 @@ function ownerTools() {
       const keep = k ? others[k - 1] : null;
       try { busy('正在设为 Final…'); await post('/radm/ver', { slug: S.slug, set: V.map(x => x === v ? { ver: x.ver, fin: 1, hide: false } : { ver: x.ver, fin: 0, hide: x !== keep }) }); softReload(); } catch (err) { busy('没保存上，检查网络再试'); } };
     row.insertBefore(fn, hd);
+  });
+  // 并列备选整组（2 [A|B|C…]）：一次隐藏 / 恢复 / 删除
+  document.querySelectorAll('#seg .vabx').forEach(box => {
+    const vs = [...box.querySelectorAll('.vrow')].map(r => V[+r.dataset.i]).filter(Boolean); if (vs.length < 2) return;
+    const name = vname(vs[0]).replace(/ ?A$/, ''), all = vs.every(x => x.hide);
+    const btn = (text, title, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'vabg press'; b.textContent = text; b.title = title; b.onclick = fn; box.appendChild(b); };
+    btn(all ? '整组恢复' : '整组隐藏', all ? '客户重新看到这组备选' : '这组备选对客户隐藏，可恢复', async () => {
+      try { busy(all ? '正在恢复…' : '正在隐藏…'); await post('/radm/ver', { slug: S.slug, set: vs.map(x => ({ ver: x.ver, hide: !all })) }); softReload(); } catch (e) { busy('没保存上，检查网络再试'); } });
+    btn('整组删除', '删掉这组全部备选', async () => {
+      if (!confirm('删除《' + S.title + '》' + name + ' 的 ' + vs.length + ' 个备选（' + vs.map(vname).join('、') + '）？\n它们下面的意见会一起看不到，删了不能撤销。')) return;
+      try { busy('正在删除整组…'); for (const v of vs.slice().reverse()) await post('/radm/del', { slug: S.slug, ver: v.ver }); softReload(); }
+      catch (e) { busy('没删完，刷新看看还剩哪几个'); } });
   });
   // 点阶段名（编辑 / 混音…）：整个阶段对客户隐藏或恢复
   document.querySelectorAll('#seg .vg').forEach(g => {
