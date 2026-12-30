@@ -1254,6 +1254,7 @@ footer{display:flex;flex-direction:column-reverse}
 .qb-member,.qb-check{min-height:60px;padding:12px 18px;border:1px solid var(--border);border-radius:28px;background:none!important}.qb-member.on,.qb-check.on,.qb-memblock.on{border-color:var(--text-primary)}
 .qb-member-label{font-size:16px}.qb-switch{width:46px;height:28px;background:var(--off)}.qb-switch::after{top:3px;left:3px;width:22px;height:22px}.qb-member.on .qb-switch{background:var(--text-primary)}.qb-member.on .qb-switch::after{transform:translateX(18px);background:var(--bg)}
 .qb-payback,.qb-hl,.qb-rec,.qb-cap,.qb-step.active .qb-rec{animation:none!important;box-shadow:none!important}
+#qb-code::placeholder,#qbo-promo::placeholder{text-transform:none}
 .qb-notice{border-radius:var(--r);border-color:var(--border);background:var(--surface)}.qb-notice::before,.qb-lane-cap::before{display:none}
 .qb-lane-cap{border-radius:20px;border-color:var(--border);background:none;padding:14px 18px}
 .qb-last{border-radius:var(--r);border:1px solid var(--border);background:var(--surface);padding:16px 18px;margin-bottom:14px}.qb-last-btn{width:auto;min-height:44px;margin:0;background:none!important;color:var(--text-primary)!important}
@@ -2818,6 +2819,7 @@ var I18N = {
 			capBusy: "Filling up · delivery pushed back {w}",
 			capFull: "Fully booked · delivery pushed back {w}, dates still firm",
 			newbieOff: 8, newbieLine: "Referral discount",
+			roundLine: "Rounding", roundNote: "Totals in ¥ are rounded down to the nearest 10; the deposit is rounded to a whole hundred.",
 			newbieTitle: "A friend sent you", newbieSub: "$8 off your first order · any size, any number of vocalists", copyFail: "Copy failed — select the text below", share: "Copy a link so everyone can set their own", shareDone: "Link copied ✓", aaCopyLabel: "Include the split in the copied quote", lastResume: "Resume", lastClear: "Clear",
 			copyTerms: "Working terms", copyMore: "Full details",
 			copyTermsList: [
@@ -3411,6 +3413,7 @@ var I18N = {
 			capBusy: "일정 혼잡 · 납품 {w} 순연",
 			capFull: "일정 마감 · 납품 {w} 순연, 날짜는 명확합니다",
 			newbieOff: 10000, newbieLine: "친구 추천 할인",
+			roundLine: "끝자리 절사", roundNote: "위안(¥) 총액은 10 단위로 내림하고, 계약금은 100 단위로 맞춥니다.",
 			newbieTitle: "친구 추천", newbieSub: "첫 협업 ₩10,000 할인 · 인원·금액 제한 없음", copyFail: "복사 실패 · 아래 텍스트를 선택하세요", share: "설정 링크 복사 · 각자 수정 가능", shareDone: "링크 복사됨 ✓", aaCopyLabel: "견적 복사 시 분담 내역 포함", lastResume: "이어하기", lastClear: "삭제",
 			copyTerms: "협업 요점", copyMore: "전체 안내",
 			copyTermsList: [
@@ -4713,7 +4716,7 @@ function qbComputeRecOnly(q) {
 function qbDepositNote(q, c) {
 	var base = c.mixTotal < q.depositTier1 ? q.depositNoteT1
 		: c.mixTotal < q.depositTier2 ? q.depositNoteT2 : q.depositNoteT3;
-	if (q.roundNote) base += " " + q.roundNote;
+	if (q.roundNote && q.roundTotal) base += " " + q.roundNote;
 	return c.rec > 0 ? q.depositNoteRec.replace("{r}", qbFmt(q, c.recDeposit)).replace("{m}", qbFmt(q, c.deposit - c.recDeposit)) + " " + base : base;
 }
 // AA 账单：共同部分（基础/分轨价 + 多主唱混音 + 和声）按人头平摊，
@@ -5254,7 +5257,7 @@ function renderQuoteBuilder() {
 		var minISO = qbFmtISO(qbAddDays(RUSH_MIN_DAYS + cut));
 		var relaxBtn = '<button class="qb-seg-btn' + (QB_REC.lane === 0 ? " qb-rec" : "") + (qbState.lane === 0 ? " active" : "") + '" onclick="qbSet(\'lane\',0)">'
 			+ '<span class="qb-seg-name">' + (qbIsFull() ? q.laneRelaxed : q.lanes[0].name) + qbBadge(q.recMost) + '</span>'
-			+ '<span class="qb-seg-price">' + q.laneStdSub.replace("{n}", qbWeekLabel(q)).replace("{r}", stdRange) + '</span></button>';
+			+ '<span class="qb-seg-price">' + q.laneStdSub.replace("{n}", qbWeekLabel(q)).replace("{r}", '<span style="white-space:nowrap">' + stdRange + '</span>') + '</span></button>';
 		var specBtn = '<button class="qb-seg-btn' + (qbState.lane === 1 ? " active" : "") + '" onclick="qbSet(\'lane\',1)">'
 			+ '<span class="qb-seg-name">' + q.lanes[1].name + '</span>'
 			+ '<span class="qb-seg-price">' + q.laneSpecSub + '</span></button>';
