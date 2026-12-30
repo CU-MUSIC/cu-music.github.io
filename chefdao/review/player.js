@@ -68,13 +68,14 @@ function progHtml(g) {   // 进度：项目页里改的阶段，这里只显示
     if (!g || !(g.s >= 0)) return '';
     const BAR = [0, 1, 2, 3, 4, 5, 3, 4, 5], cur = BAR[g.s] ?? 0;   // 人声制作并入混音、修改中并入审听：来回修改进度条不后退
     const ST = ['待付款', '准备中', '编辑中', g.s === 6 ? '人声制作中' : '混音中', g.s === 7 ? '修改中 · 第 ' + (g.r || 1) + ' 轮' : g.s === 4 && g.r ? '待审听 · 第 ' + (g.r + 1) + ' 轮' : '待审听', g.s === 8 ? '交付结算' : '已交付'];
-    const W = [3.4, 1, .7, .55];   // 当前阶段占最宽，离得越远越窄（透视感）
     // 外卖进度单：先一行大字说此刻在哪，再一行说明（几点进入这一步），下面才是细进度条；在做的阶段轻轻呼吸，已交付 / 待付款不动
     const live = g.s > 0 && g.s !== 5, SUB = ['付款后安排排期', '已收款，正在检查素材', '正在进行音频编辑', '正在混音', '新一版已完成，请审听', '最终文件已交付', '正在做人声制作', '正在按意见修改', '整首歌已确认通过，结清尾款后交付'], at = g.at && g.at[g.s];
     // 只做混音、母带另找人（设了 Final）：交付结算 / 已交付都显示「混音定稿」；文件等整张专辑整理好再一起交母带，不按单曲算已交
     if (typeof V !== 'undefined' && V.some(v => v.fin)) { ST[5] = '混音定稿'; SUB[8] = '结清尾款后，随专辑一起交给母带工程师'; SUB[5] = '尾款已结清，随专辑一起交给母带工程师'; }
+    // 进度条：六段一样宽，每段下面写阶段名，看字就知道走到哪（人声制作、修改中换成当下的叫法）
+    const NAME = ['付款', '准备', '编辑', g.s === 6 ? '人声' : '混音', g.s === 7 ? '修改' : '审听', ST[5] === '混音定稿' ? '定稿' : '交付'];
     const head = `<div class="sphead"><b>${live ? '<i class="spdot"></i>' : ''}${ST[cur]}</b><span>${SUB[g.s] || ''}${at ? ' · ' + relTime(at) : ''}</span></div>`;
-    return `<div class="sprog${g.s === 8 ? ' settle' : ''}${live ? ' live' : ''}">${head}<div class="spbar" style="grid-template-columns:${ST.map((n, i) => W[Math.min(3, Math.abs(i - cur))] + 'fr').join(' ')}">${ST.map((n, i) => `<span class="k${Math.min(3, Math.abs(i - cur))} ${i < cur ? 'd' : i === cur ? 'c' : ''}"><i></i></span>`).join('')}</div>`
+    return `<div class="sprog${g.s === 8 ? ' settle' : ''}${live ? ' live' : ''}">${head}<div class="spbar">${NAME.map((n, i) => `<span class="${i < cur ? 'd' : i === cur ? 'c' : ''}"><i></i><em>${n}</em></span>`).join('')}</div>`
       + etaBlock(g) + '</div>';
 }
 function etaBlock(g) {
@@ -92,7 +93,7 @@ function etaBlock(g) {
   }
   const ed = store.get('insights:key') ? `<label class="etaed" title="改下一版预计日期（清空 = 自动按 2 个工作日）">改<input type="date" value="${eta.next || ''}"></label>` : '';
   const due = g.due && g.s !== 8 ? `<span class="etd">交付<b>${cdate(g.due)}</b></span>` : '';
-  const big = next ? `<div class="etan"><span>${lab}预计</span><b>${wdate(next)}</b>${due}${ed}</div>`
+  const big = next ? `<div class="etan"><span><u>${lab}</u>预计</span><b>${cdate(next)}<u> ${wdate(next).slice(-2)}</u></b>${due}${ed}</div>`
     : g.s === 4 ? `<div class="etan wait"><span>下一版</span><b>意见发送后 2 个工作日内</b>${due}${ed}</div>` : due ? `<div class="etan">${due}${ed}</div>` : '';
   const row = ETA_K.filter(([k]) => eta[k]).map(([k, n]) => `<span class="${rank[k] < curR ? 'd' : k === curK && g.s !== 4 ? 'c' : ''}">${n}<b>${cdate(eta[k])}</b></span>`)
     .concat(g.due && g.s !== 8 ? [`<span class="etd">交付<b>${cdate(g.due)}</b></span>`] : []);

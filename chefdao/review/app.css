@@ -247,6 +247,7 @@
 .napp .head .sprog .etan{flex-wrap:nowrap;white-space:nowrap;gap:5px;font-size:14px}.napp .head .sprog .etan b{font-size:14px;font-weight:500}
 .napp .head .sprog .etan.wait>:not(.etd),.napp .head .sprog .etan:not(.wait):has(>b)>.etd,.napp .head .sprog .etar{display:none}
 .napp .head .sprog .spbar{grid-column:1/3}
+@media (max-width:440px){.napp .head .sprog .etan u{display:none}}   /* 手机上只写「预计 12月31日」，不然左边会被裁掉 */
 
 /* ===== 版面尺寸（2026-12-30）：上半屏所有间距只在这里定，都是 4 的倍数；同一组贴近，换一组拉开 =====
    头（封面 = 歌名 + 歌手 + 进度，上下齐平） → 波形 + 时间和版本 → 播放键 → 分页 */
@@ -262,7 +263,6 @@
 .napp .head .hart{grid-area:3/2;font-size:15px;line-height:20px}
 .napp .head .hdl{grid-area:2/3/4/4;align-self:start;justify-self:end;width:40px;height:40px;margin:0}
 .napp .app .head>.sprog{grid-area:4/2/5/4;align-self:end;gap:6px 12px;margin:0}
-.napp .head .spbar span,.napp .head .spbar i{height:3px}
 .napp .app>.wave,.napp .app:has(#vlist:not([hidden]))>.wave{height:var(--wv);margin-top:var(--g1)}
 .napp .app>.times{height:36px;margin:var(--g2) 0 -36px;font-size:13px;color:var(--text-2)}
 #nxVer{position:relative;left:auto;top:auto;transform:none;align-self:center;gap:0;height:36px;max-width:calc(100% - 100px);border-radius:18px;background:rgba(255,255,255,.12)}
