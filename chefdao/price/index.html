@@ -6721,6 +6721,9 @@ function svRefSync(cb) {
 			if (cb) cb(j);
 		}).catch(function () {});
 }
+// 问卷领券活动到北京时间 2027-01-01 00:00 结束：没领过券的人不再看到入口
+var SV_END = Date.parse("2027-01-01T00:00:00+08:00");
+function svEnded() { return Date.now() >= SV_END; }
 function svGateHtml() {
 	if (currentLang !== "zh") return "";   // 首尔时区默认韩元，中文访客也要看到；券只对人民币付款有效，副标题写明
 	var rmbNote = currentCur !== "zh" ? " · 人民币付款可用" : "";
@@ -6729,6 +6732,7 @@ function svGateHtml() {
 	var ri = svRefInfo(), nNew = ri && ri.rewards ? ri.rewards.filter(function (x) { return !x.used && (!x.expires || Date.now() < x.expires); }).length : 0;
 	var m = svMine();
 	if (m && m.code && m.expires && Date.now() > m.expires && !nNew) return frHtml;
+	if (svEnded() && !(m && m.code) && !nNew) return frHtml;
 	return frHtml + '<button class="gate-survey" onclick="svOpen(true)">'
 		+ '<span class="gate-survey-t"><b>' + (nNew ? "你有 " + nNew + " 张推荐奖励券（¥50）" : m && m.code ? "你的问卷优惠码 " + m.code : "答 2 分钟问卷，领 ¥" + svVal + " 混音券") + '</b>'
 		+ '<span>' + (m && m.code ? "满 ¥400 可用 · 点开看券和你的推荐链接" : svLeft === 0 ? "前 50 名的 ¥100 已发完 · 不用填名字" : "前 50 名 ¥100" + (svLeft != null ? "（还剩 " + svLeft + " 张）" : "") + "，之后 ¥50 · 不用填名字") + rmbNote + '</span></span>'
@@ -6743,7 +6747,9 @@ function svOpen(fromGate) {
 	document.body.appendChild(el);
 	var m = svMine();
 	svPg = m && m.code ? SV_DONE : 0;
-	svRender(1, m);
+	if (svEnded() && !(m && m.code)) document.getElementById("sv-sheet").innerHTML = '<div class="sv-head"><div class="qbo-grab"></div><div class="sv-top"><span class="sv-step"></span><button type="button" class="sv-x" aria-label="关闭" onclick="qbOrderClose()">×</button></div></div>'
+		+ '<div class="sv-body"><div class="sv-page"><h2 class="sv-h">问卷已结束</h2></div></div>';
+	else svRender(1, m);
 	if (m && m.code) svRefSync(function () { if (svPg === SV_DONE && document.getElementById("sv-sheet")) svRender(0, svMine()); });
 	document.documentElement.classList.add("qbo-lock");
 	document.addEventListener("keydown", qbOrderKey);
