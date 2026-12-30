@@ -209,6 +209,16 @@ body:has(.epbar.in) .app,body:has(.epbar.in) main{padding-bottom:96px}
 .aps{display:flex;gap:20px;font-size:13px;color:var(--text-3)}
 .aps b{color:var(--text);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;margin-right:2px}
 </style>
+<script>
+// 手机新版面（phone.css / phone.js）：手机上的客户默认用；整体退回旧版：把 ap !== '0' 改成 ap === '1'。单次看旧版 ?app=0，你自己的设备加 ?app=1 看新版
+try { const nx = new URLSearchParams(location.search).get('app'); if (nx === '1' || nx === '0') sessionStorage.setItem('review:app', nx); const ap = sessionStorage.getItem('review:app');
+  if (ap === '1' && localStorage.getItem('insights:key') && matchMedia('(max-width:759px)').matches) {   // 你自己的设备看新版：这个标签页按客户视角来，钥匙藏起来，写入都拦掉（和 load.js 开头那段同一套）
+    sessionStorage.setItem('review:cv', '1'); window.__cuCV = 1; const L = localStorage, sp = Storage.prototype, g = sp.getItem, w = sp.setItem, d = sp.removeItem, OK = /^review:(pw:|pj:|tok$|hp$)/, F = window.fetch.bind(window);
+    sp.getItem = function (k) { if (this !== L) return g.call(this, k); k = String(k); if (k === 'insights:key' || k === 'review:me') return null; const v = g.call(sessionStorage, 'cv:' + k); return v !== null ? v : OK.test(k) ? g.call(L, k) : null; };
+    sp.setItem = function (k, v) { return this === L ? w.call(sessionStorage, 'cv:' + k, v) : w.call(this, k, v); }; sp.removeItem = function (k) { return this === L ? d.call(sessionStorage, 'cv:' + k) : d.call(this, k); };
+    window.fetch = (u, o) => { const m = String((o && o.method) || 'GET').toUpperCase(), t = typeof u === 'string' ? u : (u && u.url) || ''; return m !== 'GET' && t.startsWith('https://stats.cumusic.work') && !/^https:\/\/stats\.cumusic\.work\/(rs|pj)\?/.test(t) ? Promise.resolve(new Response('{"ok":true}', { headers: { 'Content-Type': 'application/json' } })) : F(u, o); }; navigator.sendBeacon = () => true; }
+  if (matchMedia('(max-width:759px)').matches && (ap === '1' || (ap !== '0' && !localStorage.getItem('insights:key') && !localStorage.getItem('review:hp')))) { document.documentElement.classList.add('epn'); document.write('<link rel="stylesheet" href="phone.css?v=261230c"><script src="phone.js?v=261230c"><\/script>'); } } catch (e) {}
+</script>
 </head>
 <body>
 <main id="m"><div class="boot">正在载入…</div></main>
@@ -474,6 +484,7 @@ async function open(pw, key) {
     sc.onload = () => window.cuListenStats({ api: API, key: ls.get('insights:key'), slugs: P.tracks.map(t => t.slug), tracks: P.tracks.map(t => ({ slug: t.slug, artist: t.artist })), title: P.title, mount: el => document.getElementById('list').appendChild(el) });
     document.head.appendChild(sc); }
   else try { calMount(false); } catch (e) {}   // 客户：精简版制作进度
+  if (window.cuEpPhone && document.documentElement.classList.contains('epn') && !ls.get('insights:key')) try { cuEpPhone(P, { now: () => EP.i >= 0, toggle: () => epToggle() }); } catch (e) { console.error(e); }   // 手机新版面
 }
 // 进度：和订单进度一样的六个阶段。客户在曲目列表里看到每首歌走到哪；你在下面的「进度」面板里改
 // 管理面板（进度、收款情况、聆听情况）都可以点标题折叠，折叠状态记在本机
