@@ -582,7 +582,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261231.0030';
+const BUILD = '261231.0031';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -914,7 +914,7 @@ async function lpeek(gap) {
   const vis = document.visibilityState === 'visible';
   if (!KEY || !data || Date.now() - lpAt < gap || LMAX > +(store.get('insights:lseen') || 0) || (vis && (tab === 'feed' || tab === 'listen'))) return;
   lpAt = Date.now();
-  try { const j = await (await fetch(API + '/q?days=1', { headers: { Authorization: 'Bearer ' + KEY } })).json(); if (j.ok && j.rows) drawLdot(j.rows); } catch (e) {}
+  try { const j = await (await fetch(API + '/q?days=1', { headers: { Authorization: 'Bearer ' + KEY } })).json(); if (j.ok && j.rows) drawLdot(j.rows.filter(notBot)); } catch (e) {}
 }
 const lback = () => { if (document.visibilityState === 'visible') lpeek(5000); };
 document.addEventListener('visibilitychange', lback); addEventListener('focus', lback);
@@ -924,8 +924,14 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 const IDB = (() => { let p; const db = () => p || (p = new Promise((ok, no) => { const r = indexedDB.open('insights', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
   const tx = (m, f) => db().then(d => new Promise((ok, no) => { const t = d.transaction('kv', m), q = f(t.objectStore('kv')); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error); }));
   return { get: k => tx('readonly', s => s.get(k)).catch(() => null), set: (k, v) => tx('readwrite', s => { s.put(v, k); }).catch(() => {}) }; })();
+// Claude 改页面时自己点出来的访问（备注名是 Claude 的访客）：动态、网站、审听里一律不显示；数据库里不删
+let BOTS = new Set();
+const notBot = x => !x || !BOTS.has(x.lid);
 function applyRaw(raw) {
   const { q: j, pq: j2, list: j3, lib: jl } = raw;
+  BOTS = new Set((j.listeners || []).filter(x => /^claude/i.test(x.name || x.self || '')).map(x => x.lid));
+  ['rows', 'access', 'acts', 'feedback', 'geo'].forEach(k => { if (j[k]) j[k] = j[k].filter(notBot); });
+  if (j2 && j2.ok) ['events', 'trace'].forEach(k => { if (j2[k]) j2[k] = j2[k].filter(notBot); });
   if (jl && jl.ok) { LIB = jl; setTimeout(ensureWraps, 1500); }
   if (j3 && j3.ok) RSONGS = j3.songs;
   j.rows.forEach(x => { try { x.bins = typeof x.bins === 'string' ? JSON.parse(x.bins || 'null') : x.bins; } catch (e) { x.bins = null; } });
@@ -1327,7 +1333,7 @@ async function loadFeed(more) {
   try {
     const before = more && FEED && FEED.length ? FEED[FEED.length - 1].ts : 0;
     const j = await api('/radm/feed?limit=80' + (before ? '&before=' + before : ''));
-    const got = j.items || [];
+    const got = (j.items || []).filter(notBot);
     // 刷新只拿最新一页：和手里的旧列表接得上，就把已经翻出来的更早部分留着（接不上说明中间有缺口，重新翻）
     const end = got.length ? got[got.length - 1].ts : 0, old = !more && j.more && FEED && FEED.length && FEED[0].ts >= end ? FEED.filter(x => x.ts < end) : [];
     FEED = more ? (FEED || []).concat(got) : got.concat(old); if (!old.length) FMORE = !!j.more; FERR = '';
@@ -3057,7 +3063,7 @@ function renderOrders() {
     ${o.paid != null ? `<div class="wx">已收定金 <b>${money(o.paid, o.cur)}</b> · 尾款 <b>${money(Math.max(0, (o.total || 0) - (o.discount || 0) - o.paid), o.cur)}</b></div>` : ''}
     ${o.promo ? `<div class="wx">优惠码 <b>${esc(o.promo)}</b> · −${money(o.discount || 0, o.cur)} · 应付 <b>${money((o.total || 0) - (o.discount || 0), o.cur)}</b></div>` : ''}
     ${o.note ? `<div class="note">${esc(o.note)}</div>` : ''}
-    ${o.detail ? `<details data-id="${o.id}"><summary>完整报价单${o.lid ? ' · <span class="ln" data-hs="' + esc(o.lid) + '">' + (lnote(o.lid) && lnote(o.lid).name ? esc(lnote(o.lid).name) + ' ' : '访客 ') + esc(o.lid) + '</span>' : ''}${o.lang !== 'zh' ? ' · ' + esc(o.lang) : ''}${o.pushed ? '' : ' · 未推送'}</summary><pre>${esc(o.detail)}</pre></details>` : ''}
+    ${o.detail ? `<details data-id="${o.id}"><summary>完整报价单${o.lid && !BOTS.has(o.lid) ? ' · <span class="ln" data-hs="' + esc(o.lid) + '">' + (lnote(o.lid) && lnote(o.lid).name ? esc(lnote(o.lid).name) + ' ' : '访客 ') + esc(o.lid) + '</span>' : ''}${o.lang !== 'zh' ? ' · ' + esc(o.lang) : ''}${o.pushed ? '' : ' · 未推送'}</summary><pre>${esc(o.detail)}</pre></details>` : ''}
     ${orderRev(o)}${oedit === o.id ? orderForm(o) : `<button class="ed" data-oed="${o.id}">改单</button>${o.lid ? ` <button class="ed" data-hs="${esc(o.lid)}">访问历史</button>` : ''}`}
     ${o.code ? `<div class="stg">
       <div class="stg-h"><b>${o.cancelled ? '已取消' : SNAME[st[k]]}${due !== null ? ` <em class="${due < 0 ? 'late' : due <= 2 ? 'soon' : ''}">${due < 0 ? '已超期 ' + -due + ' 天' : due === 0 ? '今天交付' : '距交付 ' + due + ' 天'}</em>` : ''}</b><span>${o.last_view ? '客户最近查看 ' + when(o.last_view, now) + ' · 共 ' + o.views + ' 次' : '客户还没打开过'}</span></div>
