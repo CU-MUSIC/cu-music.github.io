@@ -1,0 +1,209 @@
+/* 手机版面：只在 html.napp 下生效（load.js 只给宽度 <760px 的手机加）。写意见是主角：波形、意见、输入框同一屏，只有意见列表滚动；电脑用 player.css 原来的网页版式 */
+.napp{--tb:calc(64px + env(safe-area-inset-bottom,0px));--dk:0px;--line:rgba(255,255,255,.1)}
+.napp,.napp body{height:100%;overflow:hidden;overscroll-behavior:none}
+.napp body{isolation:isolate;min-height:0}
+.napp .app{position:fixed;inset:0 0 calc(var(--tb) + var(--dk));display:flex;flex-direction:column;max-width:none;margin:0;padding:max(6px,env(safe-area-inset-top)) 22px 10px;overflow:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.napp .app::-webkit-scrollbar{display:none}
+.napp .app>*{flex:none}
+.napp[data-tab=play] .app>:not([data-nx=play]),.napp[data-tab=pay] .app>:not([data-nx=pay]){display:none!important}
+.napp.nx-sw .app.in>*{animation:nx-tab .34s cubic-bezier(.32,.72,0,1)}
+@keyframes nx-tab{from{transform:translateY(var(--nx-d,64px))}}
+
+/* 背景 */
+.nx-bg{position:fixed;z-index:-1;inset:0;overflow:hidden;pointer-events:none}
+.nx-bg i{position:absolute;inset:-12% -20% 0;background-size:cover;background-position:center;filter:blur(60px) brightness(.5) saturate(1.25);-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+.cv-light .nx-bg i{filter:blur(60px) brightness(.3)}
+.napp:not([data-tab=play]) .nx-bg i{filter:blur(60px) brightness(.28) saturate(1.1)}
+
+/* 底栏 */
+#nxBar{position:fixed;z-index:21;left:0;right:0;bottom:0;height:var(--tb);padding:0 22px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px}
+#nxBar button{flex:none;min-width:92px;height:52px;padding:0 16px;border:0;border-radius:26px;background:rgba(255,255,255,.12);color:var(--text);font:600 16px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .18s cubic-bezier(.32,.72,0,1),background-color .25s,color .25s}
+#nxBar button[hidden]{display:none}
+#nxBar button:active{transform:scale(.96)}
+#nxBar #nxPay{min-width:0}
+#nxBar #nxGo{flex:1;min-width:0;background:var(--pearl);color:var(--ink);font-weight:700}
+#nxBar #nxGo.arm{background:#fff;transform:scale(1.03)}
+#nxBar #nxGo.st{background:rgba(255,255,255,.07);color:var(--text-2);font-weight:600}
+#nxBar[hidden]{display:none}
+#nxBar #nxGo.st{background:rgba(255,255,255,.12);color:var(--text)}
+.napp.nx-nb{--tb:env(safe-area-inset-bottom,0px)}
+.napp .dock{display:none}
+
+/* 收起箭头 */
+#nxDown{position:fixed;z-index:22;left:12px;top:max(6px,env(safe-area-inset-top));width:44px;height:44px;padding:0;border:0;background:none;color:var(--text);display:grid;place-items:center;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.32,.72,0,1)}
+#nxDown svg{width:26px;height:26px}#nxDown:active{transform:scale(.88)}
+.napp[data-tab=play] #nxDown{display:none}
+/* 版本：左上一版、右最新版，滑块左右滑 */
+#nxVer{position:fixed;z-index:21;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:6px;max-width:calc(100vw - 124px);height:40px}
+#nxVer button{border:0;background:none;color:var(--text-2);font:600 14px/1 inherit;font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#nxVer [hidden]{display:none}
+.nxseg{position:relative;display:grid;grid-template-columns:1fr 1fr;height:40px;padding:3px;box-sizing:border-box;border-radius:20px;background:rgba(255,255,255,.12);min-width:0}
+.nxseg button{position:relative;min-width:76px;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .25s}
+.nxseg button[aria-pressed=true]{color:var(--ink)!important}
+.nxseg i{position:absolute;left:50%;top:3px;bottom:3px;width:calc(50% - 3px);border-radius:17px;background:var(--pearl);transition:transform .32s cubic-bezier(.32,.72,0,1)}
+.nxseg.l i{transform:translateX(-100%)}
+.nxseg.one{display:block}.nxseg.one i{display:none}.nxseg.one button{height:100%;color:var(--text)!important}
+#nxAll{width:40px;height:40px;padding:0;border-radius:20px;background:rgba(255,255,255,.12)!important;display:grid;place-items:center}
+#nxAll svg{width:18px;height:18px;transition:transform .3s cubic-bezier(.32,.72,0,1)}#nxAll.open svg{transform:rotate(180deg)}
+.napp:not([data-tab=play]) #nxVer,.napp.nx-kb #nxVer{display:none}
+
+/* 头：小封面 + 歌名 + 版本键，一行放完 */
+.napp .head{display:grid;grid-template-columns:52px minmax(0,1fr) auto;grid-template-rows:44px auto auto;align-items:center;gap:0 12px;margin:0}
+.napp .head>div:not(.art){display:contents}
+.napp .head .pjb{grid-area:1/1/2/3;display:inline-flex;align-items:center;min-height:44px;margin:0;font-size:15px;font-weight:600;color:var(--text)}
+.napp .head .hdl{grid-area:1/3;justify-self:end;margin:0}
+.napp .head .art{grid-area:2/1/4/2;width:52px;height:52px;margin:0;border-radius:10px;box-shadow:0 6px 18px -6px rgba(0,0,0,.7)}
+.napp .head .art>:not(.lcv,.lbg){display:none}
+.napp .head h1{grid-area:2/2;margin:0;align-self:end;font-size:20px;line-height:1.25;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.napp .head .hart{grid-area:3/2;margin:0;align-self:start;font-size:14px;line-height:1.5;font-weight:500;color:var(--text-2);opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.napp .sprog{margin-top:10px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px 12px}
+.napp .sprog .sphead{margin:0;min-width:0}.napp .sprog .sphead>span{display:none}
+.napp .sprog .sphead b{font-size:14px;font-weight:600}
+.napp .sprog .eta{margin:0;grid-area:1/2;text-align:right;font-size:13px}
+.napp .sprog .etan{justify-content:flex-end;margin:0}
+.napp .sprog .spbar{grid-column:1/3;margin:0}
+.napp .spdot{background:var(--text)}
+
+/* 版本：点歌名右边的键，原地展开（列表 + 对比 / REF / 循环）；平时工具只留正在用的 */
+.napp .vlist{margin-top:12px;border-radius:16px;background:rgba(255,255,255,.07);animation:nx-up .36s cubic-bezier(.32,.72,0,1)}
+@keyframes nx-up{from{transform:translateY(-14px) scale(.98)}}
+.napp .vlist:not([hidden]){flex:0 1 auto;min-height:100px;max-height:228px;padding:0;display:flex;flex-direction:column}
+.napp .vlist::before{display:none}.napp .vlist .vscroll{max-height:none;min-height:0;flex:0 1 auto}
+.napp .vlh{background:#29292b}.napp .vli{height:60px}
+.napp .app:has(#vlist:not([hidden])) .loudrow{margin-top:6px;flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;scrollbar-width:none}
+.napp .app:has(#vlist[hidden]) .loudrow>.loud:not(.on):not([aria-pressed=true]){display:none}
+.napp .loudrow{margin:0;gap:8px}
+.napp .loud{margin:8px 0 0;background:rgba(255,255,255,.1)}
+
+/* 波形是点意见的地方，给足高度；时间和播放键并成一行 */
+.napp .wave{margin-top:18px;height:92px}
+.napp .app:has(#vlist:not([hidden])) .wave{height:56px}
+.napp .times{height:60px;margin:2px 0 -60px;align-items:center;font-size:14px;pointer-events:none}
+.napp .times .pnow,.napp .times .llx{display:none}
+.napp .transport{height:60px;margin:0 56px;gap:26px}
+.napp .playbtn{width:54px;height:54px;box-shadow:none}
+.napp .skip{color:var(--text);width:48px;height:48px}.napp .skip svg{width:28px;height:28px}
+.napp .plyr{margin:0;padding:2px 8px}.napp .plyr span{-webkit-line-clamp:1;font-size:15px}
+
+/* 意见列表：剩下的高度全给它，只有这一段滚动 */
+#nxFb{flex:1 1 0;min-height:0;margin:4px -22px 0;padding:0 22px 8px;display:flex;flex-direction:column;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 14px),transparent)}
+.napp .app>#nxFb{flex:1 1 0}
+#nxFb::-webkit-scrollbar{display:none}
+#nxFb>*{flex:none}
+
+/* 输入框：一直贴着底部的大按钮 */
+.napp .clipchip{margin:0 0 8px}
+.napp .composer{margin:0;border-color:transparent;border-radius:26px;background:rgba(255,255,255,.18)}
+.napp .composer textarea::placeholder{color:var(--text-2)}
+
+/* 评论 / 歌单 / 确认：大标题 + 列表 */
+.napp .sect{margin:26px 0 10px;font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.napp .sect .r{font-size:13px;color:var(--text-3)}
+.napp .sect:has(#meName){display:none}
+.napp .sect:has(#n){font-size:15px;font-weight:600;color:var(--text-2);margin-top:12px}
+.napp #tipline{display:none}
+.napp .sect:has(#n):has(~.empty:not([hidden])),.napp .empty{display:none}
+.napp .plist{margin:0}
+.napp .plh{pointer-events:none;align-items:center;min-height:0;padding:12px 0 14px;border:0;font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+.napp .plh i{color:var(--text-2);font-size:14px;font-weight:500;letter-spacing:0}.napp .plh .plc{display:none}
+.napp .plist .pli,.napp .plist.collapsed .pli{display:grid;min-height:60px;margin:0 -12px;padding:10px 12px;border:0;border-radius:14px}
+.napp .plist.collapsed .plg{display:block}
+.napp .plist .pli.on{background:rgba(255,255,255,.1)}
+.napp .pli .t{font-size:17px}.napp .pli .t i{font-size:13px}
+.napp .okbar:not(.auto):not(.settle):not(.done){margin:16px 0 0;gap:10px}
+.napp .okbtn,.napp .okbar .fbbtn{min-height:54px;border:0;border-radius:18px;background:rgba(255,255,255,.1);color:var(--text);font-size:16px;font-weight:600}
+.napp .okbar .fbbtn.dim{color:var(--text-3);background:rgba(255,255,255,.05)}
+.napp .okbar.hasfb .fbbtn{background:var(--pearl);color:var(--ink)}
+.napp .okbar.hasfb .okbtn{background:none;color:var(--text-2)}
+.napp .overall{border-radius:18px;background:rgba(255,255,255,.08)}
+.napp #cvBtn{right:auto;left:10px;top:16px;height:26px;padding:0 12px;font-size:0}
+.napp #cvBtn.on::after{content:"退出";font-size:12px}
+.napp #cvBtn:not(.on)::after{content:"客户";font-size:12px}
+/* 整体感觉：四项两两并排，一屏放下 */
+.napp .ovt{margin:0;border:0;border-radius:0;background:none;overflow:visible;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.napp .ovr{padding:10px 14px 0;border:0;border-radius:18px;background:rgba(255,255,255,.08)}
+.napp .ovh{font-size:14px}.napp .ovh b{font-size:13px}
+.napp .ovk{gap:6px}.napp .ovtr{height:36px}
+.napp .ovok{grid-column:1/3;margin-top:-10px}.napp .ovok.show{margin-top:0}
+.napp .ovok>div{padding:0}.napp .ovok.show>div{padding:0 0 4px}
+.napp .ovok button{border-radius:22px}
+.napp .ovok .ovyes{border-color:transparent;background:var(--pearl);color:var(--ink)}
+.napp .ovfill{background:var(--text)}
+.napp .overall:placeholder-shown{display:none}
+/* 参考曲目：没加时是右上角一个小键；加了或正在填时排到最后，照常展开 */
+.napp #refs{order:1}
+.napp #refs:has(.rflist:empty):has(.rfform[hidden]){order:0;height:36px;margin:8px 0 -44px;z-index:1;align-self:flex-end}
+.napp #refs:has(.rflist:empty):has(.rfform[hidden]) .sect{display:none}
+.napp #refs:has(.rflist:empty):has(.rfform[hidden]) .rfadd{width:auto;min-height:36px;margin:0;padding:0 14px;border:0;border-radius:18px;background:rgba(255,255,255,.1);font-size:14px}
+.napp .sect:has(+#ovtags){min-height:36px;margin:8px 0 10px;align-items:center;font-size:18px}
+.napp .overall{height:56px;min-height:0;padding:15px 16px}
+.napp:not(.nx-st) .sprog{display:none}
+
+/* 播放屏只留要用的：音质小标、分段进度条、单曲循环收起；确认区的按钮已搬到底栏 */
+.napp .head .meta,.napp .sprog .spbar,.napp .transport .rpt:not(.on):not([aria-pressed=true]){display:none}
+.napp[data-tab=play] .vpick{display:none!important}
+.napp .okbar .okbtn,.napp .okbar .fbbtn{display:none!important}
+.napp:not(.nx-st) .okbar:not(:has(.okext)){display:none!important}
+.napp .okbar{order:-1;margin:12px 0 4px}
+.napp[data-tab=pay] .app{padding-top:max(48px,env(safe-area-inset-top))}
+
+/* 键盘弹出 */
+.napp.nx-kb #nxBar,.napp.nx-kb .dock{display:none}
+.napp.nx-kb #nxDown{top:calc(var(--nx-vt,0px) + 6px)}
+.napp.nx-kb .app{inset:var(--nx-vt,0px) 0 auto;height:var(--nx-vh,100%);padding-top:6px}
+.napp.nx-kb .app>:is(.head,.vlist,.loudrow,.plyr){display:none!important}
+.napp.nx-kb .wave{height:64px;margin-top:22px}
+
+@media (max-height:600px){.napp .wave{height:72px;margin-top:12px}}
+@media (prefers-reduced-motion:reduce){.napp .head .art,#nxBar button{transition:none}.napp.nx-sw .app.in>*,.napp .vlist{animation:none}}
+
+/* 意见屏：不用绿色；整体感觉没动过时不露发送键 */
+.napp .ovr.set .ovh b{color:var(--text)}
+.napp .ovsend{background:rgba(255,255,255,.14);border-color:transparent;color:var(--text)}
+.napp .ovsend:disabled{display:none}
+
+.napp .head .art::after,.napp .head .art::before{display:none}
+/* 状态条：手机版面统一黑白灰 */
+.napp .fbok,.napp .okbar.done,.napp .okbar.auto,.napp .okbar.auto.done{background:rgba(255,255,255,.1);color:var(--text);border-radius:16px}
+
+/* 整体感觉和参考曲目：意见区第一块不留大空；去掉右侧灰色滚动条 */
+.napp #list[hidden]~.sect,.napp #empty~.sect{margin-top:10px}
+.napp .overall{overflow:hidden;scrollbar-width:none}.napp .overall::placeholder{white-space:nowrap}
+.napp .overall::-webkit-scrollbar,.napp .vscroll::-webkit-scrollbar{display:none}.napp .vscroll{scrollbar-width:none}
+.napp .plyr{margin-top:8px}
+
+/* 标准版以上的手机：高度够，间距放开 */
+@media (min-height:700px){
+.napp{--tb:calc(72px + env(safe-area-inset-bottom,0px))}
+.napp .app{padding-bottom:12px}
+#nxBar{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}#nxBar button{height:56px;border-radius:28px}
+.napp .head{grid-template-columns:64px minmax(0,1fr) auto;gap:0 14px}
+.napp .head .art{width:64px;height:64px;border-radius:12px}
+.napp .head h1{font-size:22px}.napp .head .hart{font-size:15px}
+.napp .wave{margin-top:24px;height:112px}
+.napp .app:has(#vlist:not([hidden])) .wave{height:88px;margin-top:20px}
+.napp .vlist{margin-top:18px}.napp .vlist:not([hidden]){max-height:260px}
+.napp .plyr{margin-top:14px}
+.napp .times{height:76px;margin:6px 0 -82px}
+.napp .transport{height:76px;margin:6px 56px 0;gap:30px}.napp .playbtn{width:64px;height:64px}
+#nxFb{margin-top:10px}
+}
+@media (max-height:699px){.napp .sect:has(+#ovtags){margin:4px 0 8px}.napp #refs:has(.rflist:empty):has(.rfform[hidden]){margin:4px 0 -40px}.napp .ovt{gap:8px}.napp .ovr{padding-top:8px}.napp .ovtr{height:32px}}
+/* 拖了滑杆：标题行收起，让位给「取消 / 确定」，仍是一屏 */
+.napp .sect:has(+#ovtags){height:36px;overflow:hidden;transition:height .28s cubic-bezier(.2,.8,.2,1),min-height .28s cubic-bezier(.2,.8,.2,1),margin .28s cubic-bezier(.2,.8,.2,1)}
+.napp .sect:has(+#ovtags .ovok.show){height:0;min-height:0;margin:0}
+.napp #refs:has(+.sect+#ovtags .ovok.show):has(.rflist:empty):has(.rfform[hidden]){height:0;margin:0;overflow:hidden}
+@media (max-height:699px){.napp .ovtr{height:30px}.napp .sect:has(+#ovtags){margin-bottom:6px}.napp .sect:has(+#ovtags .ovok.show){margin:0}}
+/* 全部版本：浮在波形上面，不挤意见区；对比交给顶部切换 */
+.napp .vlist:not([hidden]){position:absolute;z-index:15;left:22px;right:22px;top:max(56px,calc(env(safe-area-inset-top) + 48px));margin:0;max-height:min(340px,52vh);background:#2b2b2e;border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.napp .vlist .vcmp{display:none}
+.napp .vlist .vlh{background:#2b2b2e}
+.napp .vlist .vlh,.napp .vlist .vli canvas{display:none}
+.napp .vlist .vscroll{padding:6px;display:flex;flex-direction:column}
+.napp .vlist .vli{display:flex;flex:none;align-items:center;height:44px;padding:0 14px;border:0;border-radius:14px}
+.napp .vlist .vli::before,.napp .vlist .vli::after{display:none}
+.napp .vlist .vlt{flex:1;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;width:auto;max-width:none}
+.napp .vlist .vlt b{font-size:16px}.napp .vlist .vlt i{font-size:14px;color:var(--text-2)}
+.napp .app:has(#vlist:not([hidden])) .loudrow{position:absolute;z-index:15;left:22px;right:22px;top:var(--nx-lr,400px);margin:0;padding:6px;justify-content:flex-start;gap:6px;background:#2b2b2e;border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.napp #cmp:not(.on){display:none}

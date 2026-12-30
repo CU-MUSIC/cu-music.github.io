@@ -959,6 +959,7 @@ function draw(now) {
   const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  const NAPP = document.documentElement.classList.contains('napp');
   const mid = h / 2, H = h / 2 - 6, tt = curTime(), px = tt / dur() * w, hx = hover === null ? null : hover * w;
 
   // 圆角竖条波形（苹果语音备忘录式）
@@ -969,7 +970,7 @@ function draw(now) {
     const v = started ? amp(f, now) : 0;
     const bh = Math.max(3, v * H * 2);
     const cx = x + bw / 2;
-    ctx.fillStyle = cx < px ? gPlay : (hx !== null && cx < hx ? '#5c5b59' : '#363635');
+    ctx.fillStyle = cx < px ? gPlay : (hx !== null && cx < hx ? '#5c5b59' : NAPP ? 'rgba(236,234,230,.32)' : '#363635');
     ctx.beginPath();
     ctx.roundRect ? ctx.roundRect(x, mid - bh / 2, bw, bh, bw / 2) : ctx.rect(x, mid - bh / 2, bw, bh);
     ctx.fill();
@@ -1111,7 +1112,7 @@ function setProg(np) {
   try { if (etaRewire) etaRewire(); renderUrge(); renderOk(); renderFee(); } catch (e) {}
   return true;
 }
-window.cuP = { a, song: S, setProg, ver: () => { try { return vname(cur); } catch (e) { return cur.ver; } }, peaks: () => cur.peaks || [], dur, time: () => curTime(), seek, toggle, ready: () => !$('#play').disabled, activate, pre: () => PRE, line: () => { try { return curLine(); } catch (e) { return ''; } }, hasLyr: () => { try { return miniHasLyr(); } catch (e) { return false; } }, full: () => { try { playFull(); return true; } catch (e) {} return false; } };
+window.cuP = { a, song: S, setProg, vs: () => ({ i: vi, n: V.map(vname) }), sw: i => switchTo(i), ver: () => { try { return vname(cur); } catch (e) { return cur.ver; } }, peaks: () => cur.peaks || [], dur, time: () => curTime(), seek, toggle, ready: () => !$('#play').disabled, activate, pre: () => PRE, line: () => { try { return curLine(); } catch (e) { return ''; } }, hasLyr: () => { try { return miniHasLyr(); } catch (e) { return false; } }, full: () => { try { playFull(); return true; } catch (e) {} return false; } };
 if (SHELL && SHELL.__cuShellBar) document.documentElement.classList.add('inshell');
 if (PRE && window.__cuAct) setTimeout(() => activate(window.__cuAct), 0);   // 还没载完就被换到前台了
 document.addEventListener('keydown', e => {
@@ -1205,7 +1206,7 @@ function ownerPush(i, now) {
   ownT[ver] = setTimeout(() => { fetch(window.SONG_LIVE.api + '/on', { method: 'POST', headers: { Authorization: 'Bearer ' + store.get('insights:key'), 'Content-Type': 'application/json' },
     body: JSON.stringify({ slug: S.slug, ver, notes: list }), keepalive: true }).catch(() => {}); }, now ? 0 : 900);
 }
-const grow = el => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; };
+const grow = el => { el.style.height = 'auto'; el.style.height = el.value ? el.scrollHeight + 'px' : ''; };   // 清空后回到一行，不按占位字算高度
 
 // 段落评论（照 Samply 实测）：
 //   没打字时：时间跟着播放头走
@@ -4100,7 +4101,7 @@ async function refDel(row) {
     ['#plfs .fx', '全屏 收起'], ['#plfs .fpl', '全屏 播放'], ['#plfs .pbk,#plfs .pfw', '全屏 前后5秒'], ['#plfs .fsk,#plfs .fup', '全屏 换歌'], ['#pvs button', '全屏 换版本'], ['#pcm', '全屏 写评论'], ['#plfs .pvp', '制作单'], ['#plfs .pwv', '全屏 拖波形'],
     ['#mpp', '悬浮条 播放'], ['#mbar', '悬浮条 进度'], ['#mini', '悬浮条 开全屏'], ['.head .art', '封面 开全屏'], ['.pjb', '回项目页'], ['#dlBtn', '下载'],
     ['.vcmp', '版本对比'], ['.vrow,#vlist [data-i]', '换版本'], ['.vsum,#vtog', '展开版本'], ['#play', '播放'], ['#back,#fwd', '前后5秒'], ['#rpt', '循环播放'], ['.pt', '点段落'], ['#wave', '点波形'],
-    ['#loud', '响度统一'], ['#abMix,#abRef', '混音和REF切换'], ['#refPick', '加REF'], ['#cmp', '对比上一版'], ['#loopBtn', '循环'], ['#snapBtn', '吸附'], ['#mstBtn', '数据'],
+    ['#nxVer', '版本键'], ['#nxPay', '底栏 费用'], ['#nxGo', '底栏 大按钮'], ['#loud', '响度统一'], ['#abMix,#abRef', '混音和REF切换'], ['#refPick', '加REF'], ['#cmp', '对比上一版'], ['#loopBtn', '循环'], ['#snapBtn', '吸附'], ['#mstBtn', '数据'],
     ['#plist a,#plist button', '播放列表'], ['#fee button,#fee a', '费用'], ['#fnote summary', '定稿说明'], ['#txt', '点评论框'], ['#add', '发评论'], ['#clipB', '附录屏'], ['#chips button', '快捷评论'], ['#ovtags button', '整体感觉 标签'], ['#overall', '整体感觉 输入'], ['#ovsend', '整体感觉 发送'], ['#cta', '发送给刀大厨'], ['#meName', '我的名字'], ['#list button', '我的评论'], ['#cfb button', '客户评论']
   ];
   const dev = matchMedia('(max-width:760px)').matches ? 'm' : 'd', once = new Set();

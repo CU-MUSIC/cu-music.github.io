@@ -1,6 +1,8 @@
 // 客户视角（审听页右上角的小按钮）：这个标签页里把你的看板钥匙和「我的设备」标记藏起来，页面就按客户看到的样子加载；所有写入（收听记录、反馈、提醒）一律拦掉
 (() => { try {
-  if (new URLSearchParams(location.search).get('cv') === '1') sessionStorage.setItem('review:cv', '1');
+  const q = new URLSearchParams(location.search), nx = q.get('app');   // App 版面的开关：?app=1 开、?app=0 关，记在这个标签页里；你自己的设备打开时自动用客户视角看
+  if (nx === '1' || nx === '0') sessionStorage.setItem('review:app', nx);
+  if (q.get('cv') === '1' || (nx === '1' && window.localStorage.getItem('insights:key'))) sessionStorage.setItem('review:cv', '1');
   if (sessionStorage.getItem('review:cv') !== '1') return;
   const g = Storage.prototype.getItem; window.__cuCV = 1; window.__cuKey = g.call(window.localStorage, 'insights:key');   // 钥匙只留给读 /rs（放行申请制），别处一律藏起来
   const ls = window.localStorage, OK = /^review:(pw:|pj:|tok$|hp$)/, sp = Storage.prototype, S0 = sp.setItem, D0 = sp.removeItem;   // 密码 / 项目令牌可读；其余本机数据都走这个标签页自己的一份（客户视角从空白开始，不带你写的评论）
@@ -92,9 +94,12 @@ window.cuRead = async (url, pws, headers = {}) => {
     window.SONG = j.song; window.SONG_LIVE = { api: API, url, hd };   // SONG_LIVE：可以在页面里上传 / 删除版本
     document.title = 'CU MUSIC';   // 歌名等输对密码再显示
     if (!window.cuLoud) await new Promise((ok, no) => { const q = document.createElement('script'); q.src = player.replace('player.js', 'loud.js'); q.onload = ok; q.onerror = no; document.head.appendChild(q); });   // 播放响度（项目设置），播放器要先有它
+    // 手机版面（固定一屏 + 底部页签，电脑照旧用网页版式）：样式和脚本先装好，播放器一画完就同步重排，不会闪旧版面；没装上就照旧版面用
+    try { if (sessionStorage.getItem('review:app') === '1' && !localStorage.getItem('insights:key') && !j.song.helper && matchMedia('(max-width:759px)').matches) await new Promise((ok, no) => { const css = document.createElement('link'), q = document.createElement('script'); let n = 0; const one = () => { if (++n === 2) { document.documentElement.classList.add('napp'); ok(); } };
+      css.rel = 'stylesheet'; css.href = player.replace('player.js', 'app.css'); q.src = player.replace('player.js', 'app.js'); css.onload = q.onload = one; css.onerror = q.onerror = no; document.head.append(css, q); }); } catch (e) {}
     const s = document.createElement('script'); s.src = player;
     // 侧边栏：只有你的设备有。等播放器画完页面再加（播放器会整个重写 body，先加的会被清掉）
-    s.onload = () => { pills.forEach(d => document.body.appendChild(d)); const tr = document.createElement('script'); tr.src = me.src.replace(/load\.js(\?.*)?$/, 'tour.js') + (me.dataset.v ? '?v=' + me.dataset.v : ''); document.body.appendChild(tr); try { if (!embedded && localStorage.getItem('insights:key')) { const sd = document.createElement('script'); sd.src = me.src.replace(/load\.js(\?.*)?$/, 'side.js') + (me.dataset.v ? '?v=' + me.dataset.v : ''); document.body.appendChild(sd); } } catch (e) {} };
+    s.onload = () => { if (document.documentElement.classList.contains('napp')) { try { window.cuAppBuild(); } catch (e) { console.error(e); } } pills.forEach(d => document.body.appendChild(d)); const tr = document.createElement('script'); tr.src = me.src.replace(/load\.js(\?.*)?$/, 'tour.js') + (me.dataset.v ? '?v=' + me.dataset.v : ''); document.body.appendChild(tr); try { if (!embedded && localStorage.getItem('insights:key')) { const sd = document.createElement('script'); sd.src = me.src.replace(/load\.js(\?.*)?$/, 'side.js') + (me.dataset.v ? '?v=' + me.dataset.v : ''); document.body.appendChild(sd); } } catch (e) {} };
     document.body.appendChild(s);
   } catch (e) { fail('net'); }
 })();
