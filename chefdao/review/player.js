@@ -3313,31 +3313,43 @@ function paySheet() {
       if (j.link && !S.final) { el.querySelector('.pbox').innerHTML = '<b>已记录，文件已开放</b><p>点下面的按钮打开文件。</p><a class="press pgo" href="' + j.link.replace(/"/g, '%22') + '" target="_blank" rel="noopener">打开最终文件</a><button class="press pno" id="payX2">关闭</button>'; $('#payX2').onclick = () => el.remove(); }
       else { el.remove(); $('#dlBtn').click(); } } catch (e) { g.disabled = false; g.textContent = '我已付款，获取文件'; hud('没提交成功，检查网络再试'); } };
 }
-// 交付后评分：客户领到最终文件 2.5 秒后在页面里弹一次，可跳过；每个项目只问一次，你自己的设备不弹。
-// 题目和价格页「客户评分」同一套（q31–q35 各 1–5 星 + q36 推荐 0–10 + 选填改进），交到同一个 /survey（kind: client），带上项目 → Insights 合并看
-const RATE_Q = [['q31', '声音效果', '成品听起来是不是你想要的'], ['q32', '需求理解与沟通', '说得清、听得懂、回得及时'], ['q33', '交付准时', '按约定的日期交付'], ['q34', '修改体验', '改得到位、改得顺畅'], ['q35', '性价比', '这个价格值不值']];
+// 交付后评价：客户领到最终文件 2.5 秒后在歌曲页顶部出一张小卡，点一下就提交；标签选填。每个项目只问一次，你自己的设备不出现。
+// 交到 /survey（kind: client）：verdict = good / ok / bad，不换算成星级；补交标签带同一个 rid，后台更新同一条
+const RATE_V = [['good', '很满意'], ['ok', '还行'], ['bad', '有点问题']];
+const RATE_GOOD = ['就是我要的感觉', '听得懂我想要什么', '沟通省心', '改得快', '交付准时', '其他'];
+const RATE_FIX = ['声音还差一点', '交付再快一点', '回消息再快一点', '改之前多确认一下', '进度看不清楚', '其他'];
 function rateAsk(force) {
   if (IS_OWNER && !force) return; const k = 'cr:asked:' + (S.project ? S.project.slug : S.slug);
   if (store.get(k) && !force) return; store.set(k, '1');
-  setTimeout(() => { if (document.getElementById('paySheet')) return;
-    const A = {}, el = document.createElement('div'); el.id = 'paySheet';
-    el.innerHTML = '<div class="pbox rate"><b>文件拿到了 ✓ 给这次合作打个分？</b><p class="dim">点星星就行，大约 30 秒。说实话对我最有用，打低分也没关系。</p>'
-      + RATE_Q.map(q => '<div class="rq" data-k="' + q[0] + '"><span>' + q[1] + '<i>' + q[2] + '</i></span><div class="rs">' + [1, 2, 3, 4, 5].map(i => '<button type="button" data-v="' + i + '" aria-label="' + i + ' 星">★</button>').join('') + '</div></div>').join('')
-      + '<div class="rq rn" data-k="q36"><span>会把我推荐给做音乐的朋友吗？<i>0 完全不会 · 10 一定会</i></span><div class="rs nps">' + [...Array(11).keys()].map(i => '<button type="button" data-v="' + i + '">' + i + '</button>').join('') + '</div></div>'
-      + '<textarea id="rateNote" maxlength="500" rows="2" placeholder="最希望我改进的一件事（选填）"></textarea>'
-      + '<p class="rerr" id="rateErr"></p><button class="press pgo" id="rateGo">提交</button><button class="press pno" id="rateX">下次再说</button></div>';
-    document.body.appendChild(el);
-    el.querySelectorAll('.rq').forEach(r => r.querySelectorAll('button').forEach(b => b.onclick = () => { A[r.dataset.k] = b.dataset.v; r.classList.remove('miss'); $('#rateErr').textContent = '';
-      r.querySelectorAll('button').forEach(x => x.classList.toggle('on', r.dataset.k === 'q36' ? x === b : +x.dataset.v <= +b.dataset.v)); }));
-    $('#rateX').onclick = () => el.remove();
-    $('#rateGo').onclick = async () => {
-      const miss = [...el.querySelectorAll('.rq')].filter(r => A[r.dataset.k] == null); miss.forEach(r => r.classList.add('miss'));
-      if (miss.length) { $('#rateErr').textContent = '还有 ' + miss.length + ' 项没选'; miss[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-      const g = $('#rateGo'); g.disabled = true; g.textContent = '提交中…';
-      try { const j = await (await fetch(API_BASE + '/survey', { method: 'POST', headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify({ kind: 'client', a: A, note: $('#rateNote').value.trim(), song: (S.title || '').slice(0, 60), proj: S.project ? S.project.slug : '', lid, device: '审听页' }) })).json();
-        if (!j.ok) throw 0; el.querySelector('.pbox').innerHTML = '<b>收到了，谢谢 ✓</b><p>每一条我都会看。</p><button class="press pno" id="rateX">关闭</button>'; $('#rateX').onclick = () => el.remove(); }
-      catch (e) { g.disabled = false; g.textContent = '提交'; $('#rateErr').textContent = '没提交成功，检查网络再点一次'; } };
+  setTimeout(() => {
+    const top = document.querySelector('#app .head'); if (!top || document.getElementById('rateCard')) return;
+    const el = document.createElement('section'); el.id = 'rateCard'; el.className = 'rcard';
+    el.innerHTML = '<div class="rchead"><b>这次还顺吗？</b><button type="button" class="rcx press" aria-label="关闭">×</button></div>'
+      + '<div class="rcv">' + RATE_V.map(v => '<button type="button" class="press" data-v="' + v[0] + '">' + v[1] + '</button>').join('') + '</div><p class="rerr" role="alert"></p>';
+    top.after(el);
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const rid = Math.random().toString(36).slice(2, 12), err = () => el.querySelector('.rerr');
+    el.querySelector('.rcx').onclick = () => el.remove();
+    const send = async body => { const j = await (await fetch(API_BASE + '/survey', { method: 'POST', headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ kind: 'client', rid, song: (S.title || '').slice(0, 60), proj: S.project ? S.project.slug : '', lid, device: '审听页', ...body }) })).json();
+      if (!j.ok) throw 0; };
+    const bs = [...el.querySelectorAll('.rcv button')];
+    bs.forEach(b => b.onclick = async () => {
+      const verdict = b.dataset.v; bs.forEach(x => { x.disabled = true; x.classList.toggle('on', x === b); }); err().textContent = '';
+      try { await send({ verdict }); } catch (e) { bs.forEach(x => { x.disabled = false; x.classList.remove('on'); }); err().textContent = '没提交成功，再点一次'; return; }
+      el.querySelector('.rchead b').textContent = '收到了，谢谢 ✓'; el.querySelector('.rcv').remove();
+      const more = document.createElement('div'); more.className = 'rcmore';
+      more.innerHTML = '<div class="rct">' + (verdict === 'good' ? RATE_GOOD : RATE_FIX).map(t => '<button type="button" class="press" aria-pressed="false">' + t + '</button>').join('') + '</div>'
+        + '<input type="text" class="rco" maxlength="100" placeholder="写一句（选填）" aria-label="其他" hidden><button type="button" class="press rcgo" hidden>发送</button>';
+      el.insertBefore(more, err());
+      const other = more.querySelector('.rco'), go = more.querySelector('.rcgo'), ts = [...more.querySelectorAll('.rct button')];
+      ts.forEach(t => t.onclick = () => { t.setAttribute('aria-pressed', t.classList.toggle('on'));
+        if (t.textContent === '其他') { other.hidden = !t.classList.contains('on'); if (!other.hidden) other.focus(); }
+        go.hidden = !ts.some(x => x.classList.contains('on')); err().textContent = ''; });
+      go.onclick = async () => { go.disabled = true; const tags = ts.filter(x => x.classList.contains('on')).map(x => x.textContent);
+        try { await send({ verdict, tags, other: tags.includes('其他') ? other.value.trim() : '' }); more.remove(); setTimeout(() => el.remove(), 2000); }
+        catch (e) { go.disabled = false; err().textContent = '没发出去，再点一次'; } };
+    });
   }, force ? 0 : 2500);
 }
 $('#dlBtn').onclick = async () => {
