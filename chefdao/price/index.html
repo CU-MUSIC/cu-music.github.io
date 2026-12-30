@@ -1847,7 +1847,7 @@ function qbAllMember() {
 }
 // 刀门会员福利：调价对会员延后一个月。
 // ¥99 入会通道是否仍开放。关闭后只剩「非会员 / 创始会员」两种身份。
-function qbJoinOpen() { return new Date() < new Date(PRICING.joinUntil + "T00:00:00"); }
+function qbJoinOpen() { return new Date() < new Date(PRICING.joinUntil + "T00:00:00+09:00"); } // 首尔时间切换
 // 非会员 newFrom 起用新价，全员会员 memberFrom 起才用。
 function qbNewPriceOn() {
 	if (PRICING.off) return false;
@@ -2039,6 +2039,7 @@ var I18N = {
 			},
 			extraLabel: "附加服务", perksLabel: "优惠",
 			memSelfTitle: "刀门会员", memSelfSub: "混音与制作人费 8 折 · 交付快{fast}",
+			memSelfTitleClosed: "创始会员", memSelfSubClosed: "仅限已入会会员，下单后核对，核对不到按标准价", memberTitleClosed: "创始会员",
 			joinOnTitle: "本单加入刀门", joinOnSub: "入会费 {fee} 已计入 · 本单起 8 折 · 交付快{fast}",
 			// 帮助卡：整行、提问式标题 + 一句承诺。Apple 从不用图标当帮助入口。
 			assist: {
@@ -2344,14 +2345,14 @@ var I18N = {
 			{
 				id: "daomen", type: "membership", step: "C / U Music", title: "刀门 Daomen", groupHead: "会员 Membership",
 				intro: "它<strong>不是一个粉丝群</strong>，而是认真做音乐的人彼此成就的地方。加入刀门，你的问题会被认真对待：录音、混音、母带、职业方向，长期而稳定的陪伴与指导。",
-				introClosed: "它<strong>不是一个粉丝群</strong>，而是认真做音乐的人彼此成就的地方。在这里，问题会被认真对待：录音、混音、母带、职业方向，长期而稳定的陪伴与指导。",
+				introClosed: "它<strong>不是一个粉丝群</strong>，而是认真做音乐的人彼此成就的地方。创始会员招募已结束，现有会员权益继续有效：录音、混音、母带、职业方向，长期而稳定的陪伴与指导。",
 				joinLabel: "加入方式",
 				joins: [
 					{ num: "01", main: "¥99 / 人", sub: "加入刀门" }
 				],
 				joinClosedLabel: "入会通道",
-				joinClosedMain: "仅限邀请",
-				joinClosedSub: "新成员仅由 ChefDao 邀请，不接受申请。已加入的创始会员，全部权益终身有效。",
+				joinClosedMain: "创始会员 · 招募已结束",
+				joinClosedSub: "",
 				perksLabel: "创始会员权益",
 				perks: [
 					{ t: "加速通道", d: "单曲贴唱：标准 5–7 个工作日 → 创始会员 <strong>3–5 个工作日</strong>。分轨混音：10–12 → 6–9 个工作日。同一单里只要有一位是创始会员，整单都走加速。" },
@@ -2645,6 +2646,7 @@ var I18N = {
 			},
 			extraLabel: "Add-on", perksLabel: "Discounts",
 			memSelfTitle: "Daomen member", memSelfSub: "20% off mixing and producer fee · delivered {fast} sooner",
+			memSelfTitleClosed: "Founding member", memSelfSubClosed: "Existing members only. Checked after you order; standard price if we find no match", memberTitleClosed: "Founding member",
 			joinOnTitle: "Joining Daomen with this order", joinOnSub: "{fee} membership fee included · 20% off from this order · {fast} sooner",
 			assist: {
 				preset: { t: "What is in each package?", d: "Compare vocal production, editing and harmony tier side by side." },
@@ -2940,14 +2942,14 @@ var I18N = {
 			{
 				id: "daomen", type: "membership", step: "C / U Music", title: "Daomen Membership", groupHead: "Membership",
 				intro: "It's <strong>not a fan club</strong> — it's where people serious about music help each other level up. Join Daomen and your questions get real answers: recording, mixing, mastering, career direction, with long-term, steady guidance.",
-				introClosed: "It's <strong>not a fan club</strong> — it's where people serious about music help each other level up. Questions get real answers here: recording, mixing, mastering, career direction, with long-term, steady guidance.",
+				introClosed: "It's <strong>not a fan club</strong> — it's where people serious about music help each other level up. Founding membership is now closed; existing members keep their benefits: recording, mixing, mastering, career direction, with long-term, steady guidance.",
 				joinLabel: "How to join",
 				joins: [
 					{ num: "01", main: "$15 / person", sub: "Join Daomen" }
 				],
 				joinClosedLabel: "Membership",
-				joinClosedMain: "Invitation only",
-				joinClosedSub: "New members join by invitation from ChefDao only; applications are not accepted. Founding members keep every benefit for life.",
+				joinClosedMain: "Founding membership · now closed",
+				joinClosedSub: "",
 				perksLabel: "Founding member benefits",
 				perks: [
 					{ t: "Fast lane", d: "Single vocal mix: standard 5–7 working days becomes <strong>3–5</strong> for founding members. Stem mix: 10–12 becomes 6–9. One founding member on the order moves the whole order up." },
@@ -3237,6 +3239,7 @@ var I18N = {
 			},
 			extraLabel: "추가 서비스", perksLabel: "할인",
 			memSelfTitle: "刀门 회원입니다", memSelfSub: "믹싱·프로듀서 비용 20% 할인 · 납품 {fast} 단축",
+			memSelfTitleClosed: "창립 회원", memSelfSubClosed: "기존 회원 전용. 주문 후 확인하며, 확인되지 않으면 정가가 적용됩니다", memberTitleClosed: "창립 회원",
 			joinOnTitle: "이번 주문에서 刀门 가입", joinOnSub: "가입비 {fee} 포함 · 이번 주문부터 20% 할인 · {fast} 단축",
 			assist: {
 				preset: { t: "각 패키지에 무엇이 들어 있나요?", d: "세 등급의 보컬 프로덕션·편집·화음을 나란히 비교합니다." },
@@ -3532,14 +3535,14 @@ var I18N = {
 			{
 				id: "daomen", type: "membership", step: "C / U Music", title: "刀门 Daomen 멤버십", groupHead: "멤버십 Membership",
 				intro: "<strong>팬클럽이 아닙니다</strong> — 진지하게 음악을 만드는 사람들이 서로 성장하는 곳입니다. 刀门에 가입하면 레코딩, 믹싱, 마스터링, 커리어 방향까지 장기적이고 안정적인 가이드를 받을 수 있습니다.",
-				introClosed: "<strong>팬클럽이 아닙니다</strong> — 진지하게 음악을 만드는 사람들이 서로 성장하는 곳입니다. 이곳에서는 레코딩, 믹싱, 마스터링, 커리어 방향까지 장기적이고 안정적인 가이드를 받을 수 있습니다.",
+				introClosed: "<strong>팬클럽이 아닙니다</strong> — 진지하게 음악을 만드는 사람들이 서로 성장하는 곳입니다. 창립 회원 모집은 마감되었으며, 기존 회원의 혜택은 계속 유지됩니다: 레코딩, 믹싱, 마스터링, 커리어 방향까지 장기적이고 안정적인 가이드.",
 				joinLabel: "가입 방법",
 				joins: [
 					{ num: "01", main: "₩20,000 / 1인", sub: "刀门 가입" }
 				],
 				joinClosedLabel: "가입",
-				joinClosedMain: "초대 전용",
-				joinClosedSub: "신규 회원은 ChefDao의 초대로만 가입하며, 신청은 받지 않습니다. 창립 회원의 모든 혜택은 평생 유지됩니다.",
+				joinClosedMain: "창립 회원 · 모집 마감",
+				joinClosedSub: "",
 				perksLabel: "창립 회원 혜택",
 				perks: [
 					{ t: "패스트 레인", d: "보컬 믹스 1곡: 표준 영업일 5–7일 → 창립 회원 <strong>3–5일</strong>. 스템 믹스: 10–12일 → 6–9일. 한 주문에 창립 회원이 한 명만 있어도 전체가 빨라집니다." },
@@ -5198,8 +5201,8 @@ function renderQuoteBuilder() {
 		if (qbState.count === 1) {
 			var m0 = qbMemState(0);
 			perksBody += '<button class="qb-member' + (m0 === 1 ? " on" : "") + '" onclick="qbSetMemberSelf()" aria-pressed="' + (m0 === 1) + '">'
-				+ '<span><span class="qb-member-label">' + q.memSelfTitle + helpQ + '</span>'
-				+ '<span class="qb-member-sub">' + q.memSelfSub.replace("{fast}", qbGainText(q)) + '</span></span>'
+				+ '<span><span class="qb-member-label">' + (joinOn ? q.memSelfTitle : q.memSelfTitleClosed) + helpQ + '</span>'
+				+ '<span class="qb-member-sub">' + (joinOn ? q.memSelfSub.replace("{fast}", qbGainText(q)) : q.memSelfSubClosed) + '</span></span>'
 				+ '<span class="qb-switch"></span></button>';
 			if (m0 === 2) {
 				perksBody += '<button class="qb-member on" onclick="qbSetMem(0,0)" aria-pressed="true">'
@@ -5225,9 +5228,9 @@ function renderQuoteBuilder() {
 				}
 				memRows += '<div class="qb-voc-row"><span class="qb-voc-name">' + q.vocalistLabel + ' ' + (mv + 1) + '</span><div class="qb-mini-seg">' + mchips + '</div></div>';
 			}
-			perksBody += '<div class="qb-member-label">' + q.memberTitle + helpQ + '</div>'
+			perksBody += '<div class="qb-member-label">' + (joinOn ? q.memberTitle : q.memberTitleClosed) + helpQ + '</div>'
 				+ '<div class="qb-voc-list">' + memRows + '</div>'
-				+ '<div class="qb-member-sub" style="margin:9px 0 14px">' + q.memberPerNote + '</div>' + pbHtml;
+				+ '<div class="qb-member-sub" style="margin:9px 0 14px">' + q.memberPerNote + (joinOn ? "" : "<br>" + q.memSelfSubClosed) + '</div>' + pbHtml;
 		}
 		// 通道关闭后补一句说明：既解释为什么没有加入按钮，也向创始会员保证权益照兑现
 		if (!joinOn) perksBody += '<div class="qb-member-sub" style="margin-top:4px">' + q.memClosedNote + '</div>';
@@ -5939,7 +5942,10 @@ function renderFlow(svc) {
 function renderMixIntro(svc) {
 	var t = I18N[currentLang], q = t.quote;
 	var row = function (l, v) { return '<div class="loc-rate"><span class="loc-rate-label">' + l + '</span><span class="loc-rate-price">' + v + '</span></div>'; };
-	var pc = qbPresetTotal(q, 0), mix = "";
+	var mine = qbState, mix = "";
+	if (!qbJoinOpen()) qbState = qbDefaultState(); // 起价按全新报价算，不跟着访客上次选的分轨 / 会员走
+	var pc = qbPresetTotal(q, 0);
+	qbState = mine; qbSyncPricing();
 	mix += row(q.modeVocal, (pc ? qbFmt(q, pc.total) : "") + "+");
 	mix += row(q.modeStems, qbFmt(q, q.stems[0].price) + "+");
 	var ms = "", m = svc.master || [];
