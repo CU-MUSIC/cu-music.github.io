@@ -1,5 +1,5 @@
 /* 手机版面：只在 html.napp 下生效（load.js 只给宽度 <760px 的手机加）。写意见是主角：波形、意见、输入框同一屏，只有意见列表滚动；电脑用 player.css 原来的网页版式 */
-.napp{--tb:calc(64px + env(safe-area-inset-bottom,0px));--dk:0px;--line:rgba(255,255,255,.1)}
+.napp{--tb:env(safe-area-inset-bottom,0px);--dk:0px;--line:rgba(255,255,255,.1)}
 .napp,.napp body{height:100%;overflow:hidden;overscroll-behavior:none}
 .napp body{isolation:isolate;min-height:0}
 .napp .app{position:fixed;inset:0 0 calc(var(--tb) + var(--dk));display:flex;flex-direction:column;max-width:none;margin:0;padding:max(6px,env(safe-area-inset-top)) 22px 10px;overflow:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
@@ -15,19 +15,18 @@
 .cv-light .nx-bg i{filter:blur(60px) brightness(.3)}
 .napp:not([data-tab=play]) .nx-bg i{filter:blur(60px) brightness(.28) saturate(1.1)}
 
-/* 底栏 */
-#nxBar{position:fixed;z-index:21;left:0;right:0;bottom:0;height:var(--tb);padding:0 22px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px}
-#nxBar button{flex:none;min-width:92px;height:52px;padding:0 16px;border:0;border-radius:26px;background:rgba(255,255,255,.12);color:var(--text);font:600 16px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .18s cubic-bezier(.32,.72,0,1),background-color .25s,color .25s}
-#nxBar button[hidden]{display:none}
-#nxBar button:active{transform:scale(.96)}
-#nxBar #nxPay{min-width:0}
-#nxBar #nxGo{flex:1;min-width:0;background:var(--pearl);color:var(--ink);font-weight:700}
-#nxBar #nxGo.arm{background:#fff;transform:scale(1.03)}
-#nxBar #nxGo.st{background:rgba(255,255,255,.07);color:var(--text-2);font-weight:600}
-#nxBar[hidden]{display:none}
-#nxBar #nxGo.st{background:rgba(255,255,255,.12);color:var(--text)}
-.napp.nx-nb{--tb:env(safe-area-inset-bottom,0px)}
+/* 下一步：输入框右边的小按钮，出现时把输入框挤窄 */
+#nxRow{display:flex;align-items:flex-end;flex:none}
+.napp #nxRow .composer{flex:1 1 0;min-width:0}
+#nxBar{flex:none;overflow:hidden;max-width:120px;margin-left:8px;border-radius:26px;transition:max-width .34s cubic-bezier(.32,.72,0,1),margin .34s cubic-bezier(.32,.72,0,1)}
+#nxBar.off{max-width:0;margin-left:0}
+#nxGo{display:block;height:50px;padding:0 18px;border:0;border-radius:26px;background:var(--pearl);color:var(--ink);font:600 16px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .18s cubic-bezier(.32,.72,0,1),background-color .25s,color .25s}
+#nxGo:active{transform:scale(.96)}
+#nxGo.st{background:rgba(255,255,255,.18);color:var(--text)}#nxGo.arm{background:#fff}
 .napp .dock{display:none}
+/* 没打字时不露发送键和录屏键 */
+.napp:not(.nx-ty) .composer .send{display:none}
+.napp .composer:not(.act) .clipb{display:none}
 
 /* 收起箭头 */
 #nxDown{position:fixed;z-index:22;left:12px;top:max(6px,env(safe-area-inset-top));width:44px;height:44px;padding:0;border:0;background:none;color:var(--text);display:grid;place-items:center;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.32,.72,0,1)}
@@ -143,14 +142,14 @@
 .napp[data-tab=pay] .app{padding-top:max(48px,env(safe-area-inset-top))}
 
 /* 键盘弹出 */
-.napp.nx-kb #nxBar,.napp.nx-kb .dock{display:none}
+.napp.nx-kb .dock{display:none}
 .napp.nx-kb #nxDown{top:calc(var(--nx-vt,0px) + 6px)}
 .napp.nx-kb .app{inset:var(--nx-vt,0px) 0 auto;height:var(--nx-vh,100%);padding-top:6px}
 .napp.nx-kb .app>:is(.head,.vlist,.loudrow,.plyr){display:none!important}
 .napp.nx-kb .wave{height:64px;margin-top:22px}
 
 @media (max-height:600px){.napp .wave{height:72px;margin-top:12px}}
-@media (prefers-reduced-motion:reduce){.napp .head .art,#nxBar button{transition:none}.napp.nx-sw .app.in>*,.napp .vlist{animation:none}}
+@media (prefers-reduced-motion:reduce){.napp .head .art,#nxBar,#nxGo{transition:none}.napp.nx-sw .app.in>*,.napp .vlist{animation:none}}
 
 /* 意见屏：不用绿色；整体感觉没动过时不露发送键 */
 .napp .ovr.set .ovh b{color:var(--text)}
@@ -168,9 +167,7 @@
 
 /* 标准版以上的手机：高度够，间距放开 */
 @media (min-height:700px){
-.napp{--tb:calc(72px + env(safe-area-inset-bottom,0px))}
-.napp .app{padding-bottom:12px}
-#nxBar{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}#nxBar button{height:56px;border-radius:28px}
+.napp .app{padding-bottom:16px}
 .napp .head{grid-template-columns:64px minmax(0,1fr) auto;gap:0 14px}
 .napp .head .art{width:64px;height:64px;border-radius:12px}
 .napp .head h1{font-size:22px}.napp .head .hart{font-size:15px}
@@ -200,7 +197,7 @@
 .napp .app>#plyr{display:none}
 #nxSeg{position:relative;flex:none;display:flex;height:40px;margin:12px 0 0;padding:3px;border-radius:20px;background:rgba(255,255,255,.1)}
 #nxSeg i{position:absolute;top:3px;bottom:3px;left:0;width:var(--w,0);transform:translateX(var(--x,3px));border-radius:17px;background:rgba(255,255,255,.2);transition:transform .34s cubic-bezier(.32,.72,0,1),width .34s cubic-bezier(.32,.72,0,1)}
-#nxSeg button{position:relative;flex:1 1 auto;padding:0 6px;border:0;background:none;color:var(--text-2);font:600 15px/34px inherit;font-family:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+#nxSeg button{position:relative;flex:1 1 0;min-width:0;padding:0;border:0;background:none;color:var(--text-2);font:600 15px/34px inherit;font-family:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 #nxSeg button[hidden]{display:none}#nxSeg button[aria-selected=true]{color:var(--text)}
 #nxSeg em{margin-left:5px;font-style:normal;font-variant-numeric:tabular-nums;color:var(--text-2)}#nxSeg em:empty{display:none}
 .napp .app>#nxFb,.napp .app>#nxOv{flex:1 1 0;min-height:0;margin:0 -22px;padding:14px 22px 12px;-webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent)}
@@ -208,12 +205,12 @@
 .napp:not([data-page=fb]) #nxFb,.napp:not([data-page=ov]) #nxOv{display:none}
 .napp #nxFb .empty:not([hidden]){display:block;margin:auto;padding:0;font-size:15px}.napp #nxFb .sect:has(#n){display:none}
 .napp .app>#lyr{display:none!important}
-.napp[data-page=ly] .app>#lyr.timed:not([hidden]){display:block!important;position:relative;flex:1 1 0;min-height:0;margin:0;overflow:hidden}
+.napp[data-tab=play][data-page=ly] .app>#lyr.timed:not([hidden]){display:block!important;position:relative;flex:1 1 0;min-height:0;margin:0;overflow:hidden}
 .napp #lyr .lyx{display:none}
 .napp #lyr.timed .lyrs{position:absolute;inset:0;max-height:none;padding:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .napp #lyr .lyin{padding-block:var(--lyh,80px)}
 .napp #lyr .ln{min-height:36px;padding:4px 0;font-size:17px;line-height:28px}
-.napp #lyr .ln .lc{font-size:14px;line-height:28px;padding:0 14px;color:var(--text)}
+.napp #lyr .ln .lc{display:none!important}
 .napp .ovt{gap:8px}
 .napp #refs{margin:8px 0 0}.napp #refs .sect{display:none}
 .napp #refs .rfadd{width:100%;min-height:44px;margin:0;border:0;border-radius:18px;background:rgba(255,255,255,.08);font-size:14px}

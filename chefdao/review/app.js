@@ -4,6 +4,7 @@ window.cuAppBuild = function () {
   const $ = q => document.querySelector(q), root = document.documentElement, app = $('#app'), au = $('#a'), art = $('#app .head .art');
   if (!app || $('#nxBar')) return;
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg>';
+  const shown = q => { const n = $(q); return !!n && !n.hidden && !!n.textContent.trim(); };
   /* 评论区之后的节点收进一个会滚动的盒子（输入框和附件留在外面固定）；费用单独一屏；歌单从左上角回专辑看，这里不放 */
   const NONE = ['plist'], PAY = ['fee', 'fdue', 'finBar'], fb = document.createElement('section'); fb.id = 'nxFb';
   const sp = $('.sprog'), first = $('#okbar'), kids = [...app.children], from = kids.indexOf(first);
@@ -17,35 +18,35 @@ window.cuAppBuild = function () {
   const ov = $('#ovtags'), ovb = document.createElement('section'), typing = () => root.classList.contains('nx-ty'); ovb.id = 'nxOv'; ovb.dataset.nx = 'play';
   if (ov) { const sec = ov.previousElementSibling; if (sec && sec.matches('.sect')) sec.remove(); ['#ovtags', '#overall', '#ovsend', '#refs'].forEach(q => { const n = $(q); if (n) ovb.append(n); }); }
   fb.after(ovb);
-  const seg = document.createElement('div'), PG = [['ly', '歌词'], ['fb', '意见'], ['ov', '整体感觉'], ['vp', '制作单']], pb = {}; seg.id = 'nxSeg'; seg.dataset.nx = 'play'; seg.setAttribute('role', 'tablist');
+  const seg = document.createElement('div'), PG = [['ly', '歌词'], ['fb', '意见'], ['ov', '整体'], ['vp', '制作单'], ['pay', '费用']], pb = {}; seg.id = 'nxSeg'; seg.dataset.nx = 'play'; seg.setAttribute('role', 'tablist');
   seg.innerHTML = '<i></i>' + PG.map(([k, t]) => `<button type="button" role="tab" data-p="${k}">${t}<em></em></button>`).join(''); (lr || fb).before(seg); const tr = $('#app > .transport'); if (tr) tr.after(seg); if (lr) seg.after(lr);
   seg.querySelectorAll('button').forEach(b => { pb[b.dataset.p] = b; }); const ent = $('#vpEnt'); if (ent) ent.dataset.nx = 'none';
   let page = '', touched = false; const hasLy = () => !!lr && !lr.hidden && lr.classList.contains('timed');
   const show = (k, by) => { if (by) touched = true; if (k === page) return; const o = PG.findIndex(x => x[0] === page), n = PG.findIndex(x => x[0] === k); page = root.dataset.page = k;
     const el = { ly: lr, fb, ov: ovb }[k]; if (o >= 0 && el && !matchMedia('(prefers-reduced-motion:reduce)').matches) el.animate([{ transform: `translateX(${n > o ? 40 : -40}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' }); tabs(); };
   const tabs = () => {
-    pb.ly.hidden = !hasLy(); pb.ov.hidden = !ov; pb.vp.hidden = !ent || ent.hidden;
+    pb.ly.hidden = !hasLy(); pb.ov.hidden = !ov; pb.vp.hidden = !ent || ent.hidden; pb.pay.hidden = !['#fee', '#fdue', '#finBar'].some(shown);
     const c = document.querySelectorAll('#list > *').length, s = ovb.querySelectorAll('.ovr.set').length + (($('#refs .rflist') || {}).childElementCount || 0);
     [[pb.fb, c], [pb.ov, s]].forEach(([b, n]) => { const e = b.lastElementChild, t = n ? String(n) : ''; if (e.textContent !== t) e.textContent = t; });
     if (!touched || (page === 'ly' && !hasLy())) { const k = root.classList.contains('nx-st') ? 'fb' : hasLy() ? 'ly' : c || !ov ? 'fb' : 'ov'; if (k !== page) return show(k); }
     Object.keys(pb).forEach(k => pb[k].setAttribute('aria-selected', k === page));
     const cur = pb[page]; if (cur && cur.offsetWidth) { seg.style.setProperty('--x', cur.offsetLeft + 'px'); seg.style.setProperty('--w', cur.offsetWidth + 'px'); }
   };
-  seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p === 'vp') return ent.click(); show(b.dataset.p, true); };
+  seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p === 'vp') return ent.click(); if (b.dataset.p === 'pay') return go('pay'); show(b.dataset.p, true); };
   new ResizeObserver(tabs).observe(seg); [lr, ent, ovb].forEach(n => n && new MutationObserver(tabs).observe(n, { attributes: true, childList: true, subtree: n === ovb, attributeFilter: ['hidden', 'class'] }));
 
   /* 背景：封面放大虚化；播放时封面弹大一点 */
   if (art) { const bg = document.createElement('div'); bg.className = 'nx-bg'; bg.innerHTML = '<i></i>'; bg.firstChild.style.backgroundImage = getComputedStyle(art).backgroundImage; document.body.prepend(bg); }
   if (au) ['play', 'playing', 'pause', 'ended'].forEach(k => au.addEventListener(k, () => root.classList.toggle('nx-play', !au.paused)));
 
-  /* 底栏：唯一的大按钮写明下一步；有费用时左边多一个费用键 */
+  /* 下一步：和输入框同一行，一颗小按钮；打字时让位给发送键 */
   const nav = document.createElement('nav'); nav.id = 'nxBar';
-  nav.innerHTML = '<button type="button" id="nxPay" hidden>费用</button><button type="button" id="nxGo"></button>';
+  nav.innerHTML = '<button type="button" id="nxGo"></button>';
   const down = document.createElement('button'); down.type = 'button'; down.id = 'nxDown'; down.setAttribute('aria-label', '收起');
   down.innerHTML = CHEV; down.onclick = () => { document.activeElement && document.activeElement.blur(); go('play'); };
-  document.body.append(nav, down);
-  const bG = $('#nxGo'), bP = $('#nxPay'), pos = {};
-  let tab = '', arm = 0;
+  document.body.append(down); const cpr = $('.composer'), row = document.createElement('div'); row.id = 'nxRow'; row.dataset.nx = 'play'; cpr.before(row); row.append(cpr, nav);
+  const bG = $('#nxGo'), pos = {};
+  let tab = '', arm = 0, at = 0;
   const go = k => {
     if (k === tab) return;
     if (tab) { pos[tab] = app.scrollTop; root.style.setProperty('--nx-d', k === 'play' ? '-28px' : '64px'); root.classList.add('nx-sw'); }
@@ -62,9 +63,8 @@ window.cuAppBuild = function () {
   };
 
   /* 大按钮跟着确认区的状态走：没写意见＝通过，写了意见＝开始修改，已处理＝看状态 */
-  const ok = $('#okbar'), list = $('#list'), shown = q => { const n = $(q); return !!n && !n.hidden && !!n.textContent.trim(); }, set = (b, t) => { if (b.textContent !== t) b.textContent = t; };
+  const ok = $('#okbar'), list = $('#list'), set = (b, t) => { if (b.textContent !== t) b.textContent = t; };
   const src = () => ok && !ok.hidden ? ok.querySelector('.fbbtn:not(.dim)') || ok.querySelector('.okbtn') : null;
-  const old = () => { const v = window.cuP && cuP.vs && cuP.vs(); return v && v.i < v.n.length - 1 ? v : null; };   // 正在听旧版
   /* 「通过」要听过一段、停下来才出现（播放中途不动画面）；正在写一条时，大按钮先收起 */
   const HK = 'review:heard:' + location.hash.slice(1).split(/[&?]/)[0] + ':' + (window.cuP && cuP.vs ? cuP.vs().n.length : 0);
   let heard = false, hs = 0, ht = 0; try { heard = !!localStorage.getItem(HK); } catch (e) {}
@@ -73,18 +73,16 @@ window.cuAppBuild = function () {
     ['pause', 'ended'].forEach(k => au.addEventListener(k, () => { ht = 0; setTimeout(() => { if (!heard && au.paused && hs > 15000) { heard = true; try { localStorage.setItem(HK, '1'); } catch (e) {} sync(); } }, 400); }));
   }
   function sync() {
-    const s = src(), o = !s && !(ok && !ok.hidden) && old(), pass = s && s.classList.contains('okbtn'), pay = ['#fee', '#fdue', '#finBar'].some(shown), settle = ok && !ok.hidden && ok.classList.contains('settle');
-    set(bG, s ? pass ? arm ? '再点一次，确认通过' : '没问题，通过' : '写完了，开始修改' : settle && pay ? '结清尾款' : ok && !ok.hidden ? ok.classList.contains('settle') || !ok.querySelector('.fbok') ? '已确认' : '意见已提交' : o ? '回到' + o.n[o.n.length - 1] : '');
-    bG.hidden = !bG.textContent || typing() || (pass && !heard && !arm); bG.className = s ? pass ? arm ? 'arm' : 'st' : '' : settle && pay ? '' : 'st'; nav.hidden = [bG, bP].every(b => b.hidden); root.classList.toggle('nx-nb', nav.hidden);
-    bP.hidden = !pay || tab !== 'play' || (!s && settle);
+    const s = src(), pass = s && s.classList.contains('okbtn'), pay = ['#fee', '#fdue', '#finBar'].some(shown), settle = ok && !ok.hidden && ok.classList.contains('settle');
+    set(bG, s ? pass ? arm ? '确认通过' : '通过' : arm ? '开始修改' : '写完了' : settle && pay ? '付尾款' : ok && !ok.hidden ? ok.classList.contains('settle') || !ok.querySelector('.fbok') ? '已确认' : '已提交' : '');
+    bG.hidden = !bG.textContent || typing() || (pass && !heard && !arm); bG.className = s ? arm ? 'arm' : pass ? 'st' : '' : settle && pay ? '' : 'st'; nav.classList.toggle('off', bG.hidden);
     root.classList.toggle('nx-st', !!ok && !ok.hidden && !s); tabs();
   }
-  bP.onclick = () => go('pay');
   bG.onclick = () => {
-    const s = src(), o = !s && ok.hidden && old();
-    if (o) return cuP.sw(o.n.length - 1);
+    const s = src();
     if (!s) return go(['#fee', '#fdue', '#finBar'].some(shown) && ok.classList.contains('settle') ? 'pay' : 'play');
-    if (s.classList.contains('okbtn') && !arm) { arm = setTimeout(() => { arm = 0; sync(); }, 3500); return sync(); }   // 通过会进入结算，按两下才算，防误触
+    if (Date.now() - at < 600) return;   // 它就在发送键原来的位置：刚发出一条、或连点两下，都不算
+    if (!arm) { at = Date.now(); arm = setTimeout(() => { arm = 0; sync(); }, 3500); return sync(); }   // 通过会进入结算、写完了会开始修改，都按两下才算
     clearTimeout(arm); arm = 0; s.click(); sync();
   };
   const mo = new MutationObserver(sync); [list, ok, $('#fee'), $('#fdue'), $('#finBar')].forEach(n => n && mo.observe(n, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] }));
@@ -93,7 +91,7 @@ window.cuAppBuild = function () {
     tx.placeholder = '写下想改的地方';
     /* 录屏键点进输入框才出来 */
     const cp = tx.closest('.composer'), upd = () => { root.classList.toggle('nx-ty', !!tx.value.trim()); cp.classList.toggle('act', document.activeElement === tx || !!tx.value.trim() || !$('#clipChip').hidden); sync(); };
-    tx.addEventListener('focus', upd); let li = 0, ln = list.children.length; tx.addEventListener('input', () => { li = Date.now(); upd(); }); new MutationObserver(() => { const n = list.children.length; if (n > ln && li && !tx.value.trim()) { li = 0; show('fb', true); } ln = n; }).observe(list, { childList: true });   /* 发出一条就翻到意见页，看得到它在 */ tx.addEventListener('blur', () => setTimeout(upd, 400)); new MutationObserver(upd).observe(list, { childList: true }); upd();
+    tx.addEventListener('focus', upd); let li = 0, ln = list.children.length; tx.addEventListener('input', () => { li = Date.now(); upd(); }); new MutationObserver(() => { const n = list.children.length; if (n > ln && li && !tx.value.trim()) { li = 0; at = Date.now(); show('fb', true); } ln = n; }).observe(list, { childList: true });   /* 发出一条就翻到意见页，看得到它在 */ tx.addEventListener('blur', () => setTimeout(upd, 400)); new MutationObserver(upd).observe(list, { childList: true }); upd();
   }
 
   /* 版本列表默认收着（展开时封面让位，列表自己滚动） */

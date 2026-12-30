@@ -4120,7 +4120,7 @@ async function refDel(row) {
     ['#plfs .fx', '全屏 收起'], ['#plfs .fpl', '全屏 播放'], ['#plfs .pbk,#plfs .pfw', '全屏 前后5秒'], ['#plfs .fsk,#plfs .fup', '全屏 换歌'], ['#pvs button', '全屏 换版本'], ['#pcm', '全屏 写评论'], ['#plfs .pvp', '制作单'], ['#plfs .pwv', '全屏 拖波形'],
     ['#mpp', '悬浮条 播放'], ['#mbar', '悬浮条 进度'], ['#mini', '悬浮条 开全屏'], ['.head .art', '封面 开全屏'], ['.pjb', '回项目页'], ['#dlBtn', '下载'],
     ['.vcmp', '版本对比'], ['.vrow,#vlist [data-i]', '换版本'], ['.vsum,#vtog', '展开版本'], ['#play', '播放'], ['#back,#fwd', '前后5秒'], ['#rpt', '循环播放'], ['.pt', '点段落'], ['#wave', '点波形'],
-    ['#nxVer', '版本键'], ['#nxPay', '底栏 费用'], ['#nxGo', '底栏 大按钮'], ['#loud', '响度统一'], ['#abMix,#abRef', '混音和REF切换'], ['#refPick', '加REF'], ['#cmp', '对比上一版'], ['#loopBtn', '循环'], ['#snapBtn', '吸附'], ['#mstBtn', '数据'],
+    ['#nxVer', '版本键'], ['#nxSeg [data-p=pay]', '分页 费用'], ['#nxSeg button', '分页'], ['#nxGo', '通过/写完了'], ['#loud', '响度统一'], ['#abMix,#abRef', '混音和REF切换'], ['#refPick', '加REF'], ['#cmp', '对比上一版'], ['#loopBtn', '循环'], ['#snapBtn', '吸附'], ['#mstBtn', '数据'],
     ['#plist a,#plist button', '播放列表'], ['#fee button,#fee a', '费用'], ['#fnote summary', '定稿说明'], ['#txt', '点评论框'], ['#add', '发评论'], ['#clipB', '附录屏'], ['#chips button', '快捷评论'], ['#ovtags button', '整体感觉 标签'], ['#overall', '整体感觉 输入'], ['#ovsend', '整体感觉 发送'], ['#cta', '发送给刀大厨'], ['#meName', '我的名字'], ['#list button', '我的评论'], ['#cfb button', '客户评论']
   ];
   const dev = matchMedia('(max-width:760px)').matches ? 'm' : 'd', once = new Set();
