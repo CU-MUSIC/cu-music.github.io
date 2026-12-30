@@ -107,7 +107,7 @@ function log(v) {
   try { fetch("https://stats.cumusic.work/p", { method: "POST", body, keepalive: true, headers: { "Content-Type": "text/plain" } }).then(r => { if (r.ok) set("cd_ref_sent2", v); }, () => {}); } catch (e) {}
 }
 function copy(b, t, no) {
-  const old = b.textContent;
+  const old = b.dataset.t || (b.dataset.t = b.textContent);   // 连点两下也能变回原来的字
   const fail = () => { b.textContent = no; };
   try { navigator.clipboard.writeText(t).then(() => { b.textContent = "已复制"; setTimeout(() => { b.textContent = old; }, 1800); }, fail); } catch (e) { fail(); }
 }
