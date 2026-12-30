@@ -1,26 +1,35 @@
-/* 专辑页手机版面：只在 html.epn 下生效（index.html 只给宽度 <760px 的客户加），输对密码后再加 .epo。顶上固定封面和进度，只有歌单滚动；不常用的放「更多」 */
+/* 专辑页手机版面：只在 html.epn 下生效（index.html 只给宽度 <760px 的客户加），输对密码后再加 .epo。大封面居中，往上滑封面收小、歌名进顶栏；不常用的放「更多」 */
 .epo{--line:rgba(255,255,255,.1);--text-2:#b8b6b1;--text-3:#a09e99}
 .epo,.epo body{height:100%;overflow:hidden;overscroll-behavior:none}
-.epo body{display:flex;flex-direction:column;min-height:0;isolation:isolate;padding:max(6px,env(safe-area-inset-top)) 0 0;transition:none}
-.epo main{flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:0!important;display:flex;flex-direction:column;align-items:stretch;text-align:left}
+.epo body{min-height:0;isolation:isolate;padding:0;transition:none}
+.epo main{position:fixed;inset:0;max-width:none;margin:0;padding:calc(env(safe-area-inset-top,0px) + 14px) 0 max(24px,env(safe-area-inset-bottom))!important;display:flex;flex-direction:column;align-items:stretch;text-align:left;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.epo main::-webkit-scrollbar{display:none}
 .epbg{position:fixed;z-index:-1;inset:0;overflow:hidden;pointer-events:none}
 .epbg i{position:absolute;inset:-12% -20% 0;background-size:cover;background-position:center;filter:blur(60px) brightness(.5) saturate(1.25);-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
 .cv-light .epbg i{filter:blur(60px) brightness(.2) saturate(1.2)}
 
-.eph{flex:none;display:grid;grid-template-columns:104px minmax(0,1fr) 48px;grid-template-rows:auto auto 1fr;column-gap:16px;padding:16px 22px 0}
-.epo .eph .cv{grid-area:1/1/4/2;width:104px;border-radius:12px;transform-origin:0 0;transition:none;box-shadow:0 0 0 .5px rgba(255,255,255,.09) inset,0 10px 26px -10px rgba(0,0,0,.8)}
+.eph{flex:none;display:flex;flex-direction:column;align-items:center;padding:0 22px;text-align:center}
+.epo .eph .cv{width:min(56vw,33vh,280px);border-radius:14px;transform-origin:50% 50%;transition:none;will-change:transform;box-shadow:0 0 0 .5px rgba(255,255,255,.09) inset,0 18px 40px -14px rgba(0,0,0,.85)}
 .epo .eph .cv::after{display:none}
-.epo .eph h1{grid-area:1/2;margin:0;font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.02em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-.epo .eph .ar{grid-area:2/2;margin:4px 0 0;font-size:15px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.epo .eph .kind{grid-area:3/2;align-self:end;margin:0;font-size:14px;line-height:1.4;letter-spacing:0;text-transform:none;color:var(--text-2)}
+.epo .eph h1{margin:16px 0 0;max-width:100%;font-size:22px;line-height:1.3;font-weight:800;letter-spacing:-.02em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.epsub{display:flex;justify-content:center;gap:0 6px;max-width:100%;margin-top:2px;font-size:15px;line-height:1.45;color:var(--text-2)}
+.epsub>*{margin:0!important;font-size:15px!important;line-height:1.45!important;letter-spacing:0!important;text-transform:none!important;color:var(--text-2)!important;white-space:nowrap}
+.epo .epsub .ar{min-width:0;overflow:hidden;text-overflow:ellipsis}.epsub .kind{flex:none}.epsub .kind::before{content:'· '}
 .epo .mename{display:none}
-#epDots{grid-area:1/3;width:48px;height:44px;margin:-8px 0 0;padding:0;border:0;background:none;color:var(--text);display:grid;place-items:center;justify-self:end;transform:translateX(10px);-webkit-tap-highlight-color:transparent}
-#epDots svg{width:24px;height:24px;transition:transform .18s cubic-bezier(.32,.72,0,1)}#epDots:active svg{transform:scale(.86)}
-.epo .eph .pa{grid-area:2/3/4/4;align-self:end;width:48px;height:48px;margin:0;padding:0;justify-content:center;font-size:0;gap:0;opacity:1;animation:none;-webkit-tap-highlight-color:transparent}
-.epo .eph .pa svg{width:20px;height:20px}
-.epo .eph .pa.on svg path{d:path("M3.5 2.5h3v11h-3zM9.500 2.500h3v11h-3z")}
+.epo .eph .pa{width:min(58vw,240px);height:46px;margin:14px 0 0;padding:0;justify-content:center;opacity:1;animation:none;-webkit-tap-highlight-color:transparent}
+.epo .pa.on svg path,.eptop .on path{d:path("M3.5 2.5h3v11h-3zM9.500 2.500h3v11h-3z")}
 
-.epo .adue{position:static!important;transform:none!important;flex:none;align-self:center;margin-top:4px}
+/* 顶栏：平时只有「更多」；歌名滑出去以后，歌名和播放键从上面滑进来 */
+.eptop{position:fixed;z-index:20;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 52px);padding:env(safe-area-inset-top,0px) 10px 0 22px;display:flex;align-items:center;gap:2px;overflow:hidden;pointer-events:none}
+.eptop::before{content:'';position:absolute;z-index:-1;inset:0;background:#161618;box-shadow:inset 0 -.5px var(--line);transform:translateY(-101%);transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.eptop b{flex:1;min-width:0;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.eptop b,.eptop #epTp{transform:translateY(-60px);visibility:hidden;transition:transform .3s cubic-bezier(.32,.72,0,1),visibility 0s .3s}
+.eptop.in::before,.eptop.in b,.eptop.in #epTp{transform:none}.eptop.in b,.eptop.in #epTp{visibility:visible;transition-delay:0s}
+.eptop button{flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:var(--text);display:grid;place-items:center;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.eptop #epTp svg{width:22px;height:22px;fill:currentColor}
+#epDots svg{width:24px;height:24px;transition:transform .18s cubic-bezier(.32,.72,0,1)}#epDots:active svg{transform:scale(.86)}
+
+.epo .adue{position:static!important;transform:none!important;flex:none;align-self:center;margin:-4px 0 12px}
 
 /* 进度：一行字加一条线 */
 .epo .apg{flex:none;margin:18px 22px 0;padding:0;border-radius:0;background:none;display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:8px 12px}
@@ -32,9 +41,8 @@
 @keyframes epfill{from{transform:scaleX(0)}}
 
 /* 歌单 */
-.epo #list{flex:1;min-height:0;margin-top:14px;padding:0 22px max(20px,env(safe-area-inset-bottom));overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-top:.5px solid var(--line)}
-.epo #list::-webkit-scrollbar{display:none}
-.epo:has(.epbar.in) #list{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.epo #list{flex:none;margin-top:12px;padding:0 22px;border-top:.5px solid var(--line)}
+.epo:has(.epbar.in) main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
 .epo .list{margin:4px 0 0;border:0}
 .epo .tr{grid-template-columns:26px minmax(0,1fr) auto;gap:12px;min-height:66px;margin:0 -12px;padding:9px 12px;border:0;border-radius:14px;opacity:1;transform:none;animation:eprow .42s cubic-bezier(.32,.72,0,1) backwards;-webkit-tap-highlight-color:transparent;transition:background-color .3s}
 @keyframes eprow{from{transform:translateY(28px)}}
@@ -75,5 +83,4 @@ button.em-r:active,a.em-r:active{background:rgba(255,255,255,.12);transition:non
 .em-b .paidc{margin:12px 0 0;border-radius:14px}.em-b .paidc .ph b{font-size:16px}.em-b .paidc .pr{font-size:15px}
 .em-b .pay{margin:12px 0 0;border-radius:14px}
 .em-b .pyhd{font-size:16px;color:var(--text)}
-@media (max-height:600px){.eph{grid-template-columns:84px minmax(0,1fr) 48px;padding-top:8px}.epo .eph .cv{width:84px}.epo .eph h1{font-size:20px;-webkit-line-clamp:1}.epo .apg{margin-top:12px}.epo #list{margin-top:10px}}
 @media (prefers-reduced-motion:reduce){.epo .tr,.epo .apb i{animation:none}.em-s,.em-bg{transition:none}}
