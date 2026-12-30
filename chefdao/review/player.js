@@ -1215,6 +1215,7 @@ const grow = el => { el.style.height = 'auto'; el.style.height = el.value ? el.s
 //   开着 A–B 循环时开始打字：直接用循环这一段，结束点不跟播放头
 let lockedE = null, ePin = false, noTime = false;   // noTime：点时钟图标关掉时间点 = 不带时间点的评论（照 Samply）
 const napp = () => document.documentElement.classList.contains('napp');   // 手机版面：开始打字时间就定住，点时间才变成一段，再点定住结尾
+const ndesk = () => document.documentElement.classList.contains('ndesk');   // 电脑新版面：左边播放器钉住，右边写意见
 const endUi = () => {
   const s = $('#stampT'), rg = $('#rng');
   if (locked === null) { rg.hidden = true; return; }
@@ -3618,7 +3619,7 @@ function lyrDraw() {
   el.classList.toggle('timed', timed);
   const fx = el.querySelector('.lyx'); if (fx) fx.onclick = lyrFull;
   lyrBind(el, L);
-  if (timed && napp()) new ResizeObserver(() => { const b = el.querySelector('.lyrs'); if (b.clientHeight) { b.style.setProperty('--lyh', b.clientHeight / 2 + 'px'); lyrSync(lyrIdx); } }).observe(el.querySelector('.lyrs'));   // 手机版面：歌词框会伸缩，当前句保持在中间
+  if (timed && (napp() || ndesk())) new ResizeObserver(() => { const b = el.querySelector('.lyrs'); if (b.clientHeight) { b.style.setProperty('--lyh', b.clientHeight / 2 + 'px'); lyrSync(lyrIdx); } }).observe(el.querySelector('.lyrs'));   // 手机版面：歌词框会伸缩，当前句保持在中间
   cancelAnimationFrame(lyrRaf); if (timed) lyrTick();
   try { miniUi(); miniLine(true); } catch (e) {}
 }
@@ -3772,7 +3773,7 @@ function lyrHold(box) {
   const put = y => { const n = inn(); if (!n) return; n.style.transition = 'none'; n.style.transform = 'translate3d(0,' + Math.max(-lyrMax(box, n), Math.min(0, y)) + 'px,0)'; };
   const back = ms => { clearTimeout(box._ht); box._ht = setTimeout(() => { box._man = false; lyrSync(lyrIdx); }, ms); };
   let sy = 0, base = 0, drag = false;
-  if (napp() && box.closest('#lyr')) {   // 手机版面：上下滑歌词＝拖波形，中间那句是哪里就到哪里；松手从那句开头接着放
+  if ((napp() || ndesk()) && box.closest('#lyr')) {   // 手机版面：上下滑歌词＝拖波形，中间那句是哪里就到哪里；松手从那句开头接着放
     let on = false; const L = LYR.lines, first = L.findIndex(x => x.t != null);
     const at = () => { const n = inn(), y = box.clientHeight / 2 - n.offsetTop - lyrY(n), c = [[0, 0]]; box.querySelectorAll('.ln').forEach(d => { const x = L[+d.dataset.i]; if (x && x.t != null) c.push([d.offsetTop + d.offsetHeight / 2, Math.max(0, x.t + lyrOff())]); }); c.push([n.offsetHeight, dur()]);
       let k = 0; while (k < c.length - 2 && c[k + 1][0] <= y) k++; const [y0, t0] = c[k], [y1, t1] = c[k + 1]; return t0 + (t1 - t0) * Math.max(0, Math.min(1, (y - y0) / (y1 - y0 || 1))); };

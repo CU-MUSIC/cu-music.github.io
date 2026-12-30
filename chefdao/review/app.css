@@ -228,3 +228,4 @@
 .napp .head{grid-template-columns:80px minmax(0,1fr) auto;gap:0 16px}.napp .head .art{width:80px;height:80px;border-radius:14px}
 .napp .head h1{font-size:26px}.napp .head .hart{font-size:16px}
 }
+.napp .app.in>#nxVer,.napp .app.in>#nxDown{transition-delay:0ms}   /* 先出现，引导启动时才找得到「版本」这一步 */
