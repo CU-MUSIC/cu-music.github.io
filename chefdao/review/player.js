@@ -3647,13 +3647,16 @@ const lyrToText = L => L.map(x => (x.h ? '【' + x.h + '】\n' : '') + x.x + (x.
 // 自动对齐回来的行可能被拆句、补重复：按原文把段落和和声备注挂回去
 function lyrRemark(src, L) {
   const k = v => String(v || '').split(' // ')[0].toLowerCase().replace(/[\s\p{P}\p{S}]/gu, '');
+  const used = new Set();
   let j = 0, hit = true;
   while (hit && j < L.length) { hit = false;
     src.forEach(o => { const a = k(o.x); if (!a) return;
       const i = L.findIndex((x, i) => i >= j && k(x.x) && a.startsWith(k(x.x))); if (i < 0) return;
       let end = i, got = k(L[i].x); while (L[end + 1] && got.length < a.length && a.startsWith(got + k(L[end + 1].x))) got += k(L[++end].x);
-      if (o.h) L[i].h = o.h; if (o.n) L[end].n = o.n; j = end + 1; hit = true; });
+      if (o.h) L[i].h = o.h; if (o.n) L[end].n = o.n; for (let q = i; q <= end; q++) used.add(q); j = end + 1; hit = true; });
   }
+  // 对齐服务补进来的重唱段落（原文里没有对应的那一行）：照第一次出现时的段落名和备注
+  L.forEach((x, i) => { if (used.has(i)) return; const o = src.find(o => k(o.x) === k(x.x)); if (!o) return; if (o.h) x.h = o.h; if (o.n) x.n = o.n; });
   return L;
 }
 // 逐字歌词：x.w = [[字/词, 距这句开头的秒, 唱多久]]（本机对齐服务 DTW 给的）
@@ -4084,7 +4087,7 @@ function lyrEdit() {
       const src = lines; tx.value = j.lrc; tx.oninput(); lyrRemark(src, lines); tx.value = lyrToText(lines); draw(); preview();
       // 逐字时间：转成「距这句开头」存（之后微调这句的时间，字跟着一起动）
       if (j.words) { lines.forEach((x, i) => { const w = j.words[i]; if (w && x.t != null) x.w = w.map(u => [u[0], Math.max(0, Math.round((u[1] - x.t) * 100) / 100), Math.round((u[2] - u[1]) * 100) / 100]); else delete x.w; }); preview(); }
-      hint((j.words ? '已带逐字时间。' : '这首没算出逐字时间，只有整句。') + '对上 ' + Math.round(j.rate * 100) + '% 的字' + (j.weak.length ? '，第 ' + j.weak.join('、') + ' 句没怎么对上，重点检查' : '，边听边检查一遍再保存'));
+      hint((j.extra && j.extra.length ? '有歌词里没写的声音：' + j.extra.map(e => fmt(e[0])).join('、') + '。' : '') + (j.words ? '已带逐字时间。' : '这首没算出逐字时间，只有整句。') + '对上 ' + Math.round(j.rate * 100) + '% 的字' + (j.weak.length ? '，第 ' + j.weak.join('、') + ' 句没怎么对上，重点检查' : '，边听边检查一遍再保存'));
     } catch (e) { hint('自动对齐没成：' + (e.message || '本机服务没开')); }
     b.disabled = false; b.textContent = '自动对齐…'; };
   $('#lyAuto').onclick = () => $('#lyFile').click();
