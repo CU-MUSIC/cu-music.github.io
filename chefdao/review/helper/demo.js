@@ -164,7 +164,7 @@ async function run(z, o) {
   // 4) 整体正常化：统一 -14 LUFS，峰值不超过 -1 dBFS
   step('整体正常化…'); bar(.58);
   let pk = 0; for (let i = 0; i < N; i++) { const x = Math.abs(L[i]), y = Math.abs(R[i]); if (x > pk) pk = x; if (y > pk) pk = y; }
-  const cur = await lufsOf([L, R], sr), target = -14;   // 统一 -14 LUFS（和播放页默认一致）；客户 demo 是母带级的响度，不跟它
+  const cur = await lufsOf([L, R], sr), target = -14;   // 统一 -14 LUFS（和播放页默认一致）；艺人 demo 是母带级的响度，不跟它
   if (Number.isFinite(cur)) {
     const k = Math.pow(10, (target - cur) / 20); for (let i = 0; i < N; i++) { L[i] *= k; R[i] *= k; }
     // 前瞻限幅（10 ms）：把超过 -1 dBFS 的峰值压下来，不是削波；所需增益取窗口内最小再滑动平均，保证每个峰值处都够
@@ -185,7 +185,7 @@ async function run(z, o) {
   const md = new Date(), stamp = String(md.getMonth() + 1).padStart(2, '0') + String(md.getDate()).padStart(2, '0');
   const demo = new File([wav32(L, R, sr)], `${z.title} Demo @ChefDao_V1_${stamp}.wav`, { type: 'audio/wav' });   // 文件名里的 Demo 让版本自动归到「Demo」
   // 5) 上传：助理 = 占位建歌 → 提交时才建项目（共享给他自己）；你自己（owner）= 第一版直接按标题新建，项目建好后共享给助理由调用方做
-  const jobs = (z.client ? [[z.client, '客户 demo']] : []).concat([[demo, '干声 demo']]);
+  const jobs = (z.client ? [[z.client, '艺人 demo']] : []).concat([[demo, '干声 demo']]);
   const auth = { Authorization: 'Bearer ' + (o.owner ? o.key : 'hp_' + o.tok), 'Content-Type': 'application/json' };
   let nj = null;
   step('新建项目…'); bar(.62);
@@ -211,7 +211,7 @@ async function run(z, o) {
 }
 
 
-// ── 界面：弹层里选 zip（+ 客户 demo）→ 认角色 → 自动出 Demo → 完成。助理工作台和 Insights 共用
+// ── 界面：弹层里选 zip（+ 艺人 demo）→ 认角色 → 自动出 Demo → 完成。助理工作台和 Insights 共用
 //   cuDemo.ui({ file?, client?, api, tok | (owner:true, key), onDone(r), onBusy(b) })
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ZIP = /\.zip$/i, AUD = /\.(mp3|wav|m4a|aif|aiff)$/i;
@@ -252,7 +252,7 @@ function ui(o) {
   $e('#cX').onclick = close; el.onclick = e => { if (e.target === el) close(); };
   const fail = (m, again) => { busyF(false); B.innerHTML = `<div class="cdm-err">${esc(m)}</div><button class="cdm-go" id="cR">${again || '重新选一个'}</button>`; $e('#cR').onclick = pickZip; };
   function pickZip() {
-    B.innerHTML = '<button class="cdm-pick" id="cP">点这里选，或者直接拖进来<br><span class="cdm-d">分轨 zip 必选；客户发了他自己的 demo（mp3 / wav / m4a）就一起选，会当 V1「客户 demo」，干声 demo 当 V2</span></button>';
+    B.innerHTML = '<button class="cdm-pick" id="cP">点这里选，或者直接拖进来<br><span class="cdm-d">分轨 zip 必选；艺人发了自己的 demo（mp3 / wav / m4a）就一起选，会当 V1「艺人 demo」，干声 demo 当 V2</span></button>';
     $e('#cP').onclick = () => { const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = '.zip,application/zip,audio/*,.mp3,.wav,.m4a,.aif,.aiff'; inp.hidden = true; document.body.appendChild(inp);
       inp.onchange = () => { const fs = [...inp.files]; inp.remove(); if (!fs.length) return; const z = fs.find(x => ZIP.test(x.name)); if (!z) return fail('没选到 zip 压缩包（分轨要打成 zip）'); start(z, fs.find(x => x !== z && AUD.test(x.name))); }; inp.click(); };
   }
@@ -260,7 +260,7 @@ function ui(o) {
     B.innerHTML = '<div class="cdm-d">正在解压…</div>';
     let z; try { z = await open(f, cl); } catch (e) { return fail(e.message || '读不了这个压缩包'); }
     // 总是先停在这张列表：勾掉参考 / 小样，点右边标签改角色，再点「出 Demo」
-    B.innerHTML = `<div><div class="cdm-t">${esc(z.title)}</div><div class="cdm-d">${z.tracks.length} 个音频 · 项目名用压缩包名${z.client ? ' · 客户 demo：' + esc(z.client.name) : ' · 没带客户 demo，只出干声 demo'}</div></div>
+    B.innerHTML = `<div><div class="cdm-t">${esc(z.title)}</div><div class="cdm-d">${z.tracks.length} 个音频 · 项目名用压缩包名${z.client ? ' · 艺人 demo：' + esc(z.client.name) : ' · 没带艺人 demo，只出干声 demo'}</div></div>
       <div class="cdm-rows">${z.tracks.map((t, i) => `<div class="cdm-r" data-i="${i}" style="animation-delay:${Math.min(i, 12) * 30}ms"><button class="cdm-u" role="checkbox"><i></i><span>${esc(t.name)}${t.dir ? `<small>${esc(t.dir)}</small>` : ''}</span></button><button class="cdm-role"></button><div class="cdm-w"><svg viewBox="0 0 160 32" preserveAspectRatio="none" aria-hidden="true"><path/></svg><small>读取中…</small></div></div>`).join('')}</div>
       <div class="cdm-d" id="cH"></div><button class="cdm-go" id="cG"></button>`;
     const sync = () => {
@@ -292,7 +292,7 @@ function ui(o) {
       busyF(true); B.innerHTML = `<div class="cdm-t">${esc(z.title)}</div><div class="cdm-d" id="cT">准备中…</div><div class="cdm-bar"><b id="cBar"></b></div><div class="cdm-d">别关页面，约 1–2 分钟</div>`;
       try { const r = await run(z, { api: o.api, tok: o.tok, key: o.key, owner: !!o.owner, step: t => { const x = $e('#cT'); if (x) x.textContent = t; }, bar: p => { const x = $e('#cBar'); if (x) x.style.width = Math.round(p * 100) + '%'; } });
         let extra = ''; if (o.onDone) { try { extra = (await o.onDone(r)) || ''; } catch (e) { extra = '（共享给助理没成功，到项目里手动点一下）'; } }
-        busyF(false); B.innerHTML = `<div class="cdm-ok">✓</div><div class="cdm-t">《${esc(r.title)}》Demo 已上传</div><div class="cdm-d">已建成新项目：${r.client ? 'V1 客户 demo + V2 干声 demo' : 'V1 干声 demo'}（${r.tracks} 条分轨混成）${esc(extra)}</div><button class="cdm-go" id="cO">打开项目</button>`;
+        busyF(false); B.innerHTML = `<div class="cdm-ok">✓</div><div class="cdm-t">《${esc(r.title)}》Demo 已上传</div><div class="cdm-d">已建成新项目：${r.client ? 'V1 艺人 demo + V2 干声 demo' : 'V1 干声 demo'}（${r.tracks} 条分轨混成）${esc(extra)}</div><button class="cdm-go" id="cO">打开项目</button>`;
         $e('#cO').onclick = () => { el.remove(); if (o.onOpen) o.onOpen(r); };
       } catch (e) { console.error(e); fail(/[一-龥]/.test(e.message || '') ? e.message : '没做成，换个网络再试一次'); } }
     sync();

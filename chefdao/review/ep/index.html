@@ -242,7 +242,7 @@ try { const nx = new URLSearchParams(location.search).get('app'); if (nx === '1'
 (async () => {
 const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://stats.cumusic.work';
 // 你自己的设备：整页交给审听外壳（见 load.js）
-try { if (window.top === window && localStorage.getItem('insights:key') && !/[?&]noshell\b/.test(location.search)) { const sh = document.createElement('script'); sh.src = '../shell.js?v=20261223b'; document.head.appendChild(sh); return; } } catch (e) {}
+try { if (window.top === window && localStorage.getItem('insights:key') && !/[?&]noshell\b/.test(location.search)) { const sh = document.createElement('script'); sh.src = '../shell.js?v=261230i'; document.head.appendChild(sh); return; } } catch (e) {}
 // 在独立应用窗口里打开审听页：左上角给一个返回看板的小标签（只有你自己的设备才有）
 try { if (window.top === window && matchMedia('(display-mode: standalone)').matches && localStorage.getItem('insights:key')) { const bk = document.createElement('a'); bk.href = '/chefdao/review/insights/'; bk.textContent = '‹ Insights';
   bk.style.cssText = 'position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:12px;z-index:98;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.1);color:#d8d6d2;font:500 13px -apple-system,"PingFang SC",sans-serif;text-decoration:none;backdrop-filter:blur(8px)'; document.body.appendChild(bk); } } catch (e) {}
