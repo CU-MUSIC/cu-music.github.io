@@ -14,25 +14,27 @@ window.cuAppBuild = function () {
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.parentNode === app && !n.dataset.nx) n.dataset.nx = n.previousElementSibling ? n.previousElementSibling.dataset.nx : 'play'; }))).observe(app, { childList: true });
 
   const ly = $('#plyr'), tm = $('#app > .times'); if (ly && tm) tm.before(ly); const lr = $('#lyr'); if (lr && tm) { lr.dataset.nx = 'play'; tm.before(lr); }   // 歌词条放在时间上面，时间和播放键才能并成一行
-  /* 上半屏（版本、歌名、波形、播放键）永远不动；下半屏一次只放一页：歌词 / 意见 / 整体感觉，制作单点开就是全屏那张 */
+  /* 上半屏（版本、歌名、波形、播放键）永远不动；下半屏一次只放一页：歌词 / 意见 / 整体感觉，制作单也是其中一页 */
   const ov = $('#ovtags'), ovb = document.createElement('section'), typing = () => root.classList.contains('nx-ty'); ovb.id = 'nxOv'; ovb.dataset.nx = 'play';
   if (ov) { const sec = ov.previousElementSibling; if (sec && sec.matches('.sect')) sec.remove(); ['#ovtags', '#overall', '#ovsend', '#refs'].forEach(q => { const n = $(q); if (n) ovb.append(n); }); }
-  fb.after(ovb);
+  const vpb = document.createElement('section'); vpb.id = 'nxVp'; vpb.dataset.nx = 'play'; vpb.innerHTML = '<div class="plyrs"></div>';
+  fb.after(ovb, vpb);
   const seg = document.createElement('div'), PG = [['ly', '歌词'], ['fb', '意见'], ['ov', '整体'], ['vp', '制作单'], ['pay', '费用']], pb = {}; seg.id = 'nxSeg'; seg.dataset.nx = 'play'; seg.setAttribute('role', 'tablist');
   seg.innerHTML = '<i></i>' + PG.map(([k, t]) => `<button type="button" role="tab" data-p="${k}">${t}<em></em></button>`).join(''); (lr || fb).before(seg); const tr = $('#app > .transport'); if (tr) tr.after(seg); if (lr) seg.after(lr);
   seg.querySelectorAll('button').forEach(b => { pb[b.dataset.p] = b; }); const ent = $('#vpEnt'); if (ent) ent.dataset.nx = 'none';
   let page = '', touched = false; const hasLy = () => !!lr && !lr.hidden && lr.classList.contains('timed');
   const show = (k, by) => { if (by) touched = true; if (k === page) return; const o = PG.findIndex(x => x[0] === page), n = PG.findIndex(x => x[0] === k); page = root.dataset.page = k;
-    const el = { ly: lr, fb, ov: ovb }[k]; if (o >= 0 && el && !matchMedia('(prefers-reduced-motion:reduce)').matches) el.animate([{ transform: `translateX(${n > o ? 40 : -40}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' }); tabs(); };
+    const el = { ly: lr, fb, ov: ovb, vp: vpb }[k]; if (o >= 0 && el && !matchMedia('(prefers-reduced-motion:reduce)').matches) el.animate([{ transform: `translateX(${n > o ? 40 : -40}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' }); tabs(); };
   const tabs = () => {
     pb.ly.hidden = !hasLy(); pb.ov.hidden = !ov; pb.vp.hidden = !ent || ent.hidden; pb.pay.hidden = !['#fee', '#fdue', '#finBar'].some(shown);
     const c = document.querySelectorAll('#list > *').length, s = ovb.querySelectorAll('.ovr.set').length + (($('#refs .rflist') || {}).childElementCount || 0);
-    [[pb.fb, c], [pb.ov, s]].forEach(([b, n]) => { const e = b.lastElementChild, t = n ? String(n) : ''; if (e.textContent !== t) e.textContent = t; });
-    if (!touched || (page === 'ly' && !hasLy())) { const k = root.classList.contains('nx-st') ? 'fb' : hasLy() ? 'ly' : c || !ov ? 'fb' : 'ov'; if (k !== page) return show(k); }
+    [[pb.fb, c], [pb.ov, s], [pb.vp, ((window.cuP && cuP.vpn && cuP.vpn()) || {}).n || 0]].forEach(([b, n]) => { const e = b.lastElementChild, t = n ? String(n) : ''; if (e.textContent !== t) e.textContent = t; });
+    if (!touched || (page === 'ly' && !hasLy()) || (page === 'vp' && pb.vp.hidden)) { const k = root.classList.contains('nx-st') ? 'fb' : hasLy() ? 'ly' : c || !ov ? 'fb' : 'ov'; if (k !== page) return show(k); }
     Object.keys(pb).forEach(k => pb[k].setAttribute('aria-selected', k === page));
     const cur = pb[page]; if (cur && cur.offsetWidth) { seg.style.setProperty('--x', cur.offsetLeft + 'px'); seg.style.setProperty('--w', cur.offsetWidth + 'px'); }
   };
-  seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p === 'vp') return ent.click(); if (b.dataset.p === 'pay') return go('pay'); show(b.dataset.p, true); };
+  seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p === 'pay') return go('pay'); if (b.dataset.p === 'vp') ent.click(); else show(b.dataset.p, true); };
+  if (ent) ent.addEventListener('cu-vp', () => show('vp', true));
   new ResizeObserver(tabs).observe(seg); [lr, ent, ovb].forEach(n => n && new MutationObserver(tabs).observe(n, { attributes: true, childList: true, subtree: n === ovb, attributeFilter: ['hidden', 'class'] }));
 
   /* 背景：封面放大虚化；播放时封面弹大一点 */
@@ -127,7 +129,7 @@ window.cuAppBuild = function () {
   if (vv) {
     const fit = () => {
       const f = document.activeElement, kb = vv.height < innerHeight - 120 && vv.scale < 1.05 && !!f && f.matches('input,textarea') && !f.closest('#lock');
-      root.classList.toggle('nx-kb', kb);
+      root.classList.toggle('nx-kb', kb); root.classList.toggle('nx-kv', kb && !!f.closest('#nxVp'));
       root.style.setProperty('--nx-vh', kb ? vv.height + 'px' : ''); root.style.setProperty('--nx-vt', kb ? vv.offsetTop + 'px' : '');
       if (!kb && !$('#lock') && scrollY) scrollTo(0, 0);
     };

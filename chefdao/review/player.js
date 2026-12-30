@@ -1112,7 +1112,7 @@ function setProg(np) {
   try { if (etaRewire) etaRewire(); renderUrge(); renderOk(); renderFee(); } catch (e) {}
   return true;
 }
-window.cuP = { a, song: S, setProg, vs: () => ({ i: vi, n: V.map(vname) }), sw: i => switchTo(i), ver: () => { try { return vname(cur); } catch (e) { return cur.ver; } }, peaks: () => cur.peaks || [], dur, time: () => curTime(), seek, toggle, ready: () => !$('#play').disabled, activate, pre: () => PRE, line: () => { try { return curLine(); } catch (e) { return ''; } }, hasLyr: () => { try { return miniHasLyr(); } catch (e) { return false; } }, full: () => { try { playFull(); return true; } catch (e) {} return false; } };
+window.cuP = { a, song: S, vpn: () => VP, setProg, vs: () => ({ i: vi, n: V.map(vname) }), sw: i => switchTo(i), ver: () => { try { return vname(cur); } catch (e) { return cur.ver; } }, peaks: () => cur.peaks || [], dur, time: () => curTime(), seek, toggle, ready: () => !$('#play').disabled, activate, pre: () => PRE, line: () => { try { return curLine(); } catch (e) { return ''; } }, hasLyr: () => { try { return miniHasLyr(); } catch (e) { return false; } }, full: () => { try { playFull(); return true; } catch (e) {} return false; } };
 if (SHELL && SHELL.__cuShellBar) document.documentElement.classList.add('inshell');
 if (PRE && window.__cuAct) setTimeout(() => activate(window.__cuAct), 0);   // 还没载完就被换到前台了
 document.addEventListener('keydown', e => {
@@ -1353,13 +1353,14 @@ function decorate(row, r) {
 // 人声制作单：你在单子里打开「客户可见」后，客户才看到入口；你自己一直看得到。VP = { open, sent, dirty, n }
 let VP = null;
 const vpCan = () => miniHasLyr() && !S.helper && (IS_OWNER || !!(VP && VP.open));
-const vpAuto = () => vpCan() && !!VP && !!(VP.open || VP.n || VP.sent);   // 有单子：全屏歌词自己就带着它，不用再点进去
+const vpPane = () => napp() && !!$('#nxVp');   // 手机版面：单子长在下半屏那一页，全屏播放里不再放第二份
+const vpAuto = () => vpCan() && !vpPane() && !!VP && !!(VP.open || VP.n || VP.sent);   // 有单子：全屏歌词自己就带着它，不用再点进去
 function vpUi() {
   { const f = $('#plfs'); if (f && vpAuto()) vpOpen(f); }
   const b = $('#vpEnt'); if (!b) return; const on = vpCan(); b.hidden = !on; if (!on) return;
   const v = VP || {}, n = v.n || 0;
   b.innerHTML = `<b>人声制作单</b><span>${v.sent && v.dirty ? n + ' 处 · 有改动未提交' : v.sent ? '已提交 · ' + n + ' 处' : n ? '已标 ' + n + ' 处 · 未提交' : '在歌词里写想要的效果'}${IS_OWNER && !v.open ? ' · 客户不可见' : ''}</span>`;
-  b.onclick = () => { store.set('review:plly', '1'); playFull(); vpOpen($('#plfs'), true); };
+  b.onclick = () => { if (vpPane()) { b.dispatchEvent(new Event('cu-vp')); return vpOpen($('#nxVp'), true); } store.set('review:plly', '1'); playFull(); vpOpen($('#plfs'), true); };
   try { if (sessionStorage.getItem('vp:open') === S.slug) { sessionStorage.removeItem('vp:open'); b.onclick(); } } catch (e) {}   // 从 vp/#歌码 链接进来的：直接打开
 }
 let NOTICE = '';
@@ -3839,7 +3840,7 @@ const VPV = '20261224tr';   // 改了 vp/vp.js 或 vp.css 就换
 async function vpOpen(f, tell) {
   if (!f || f._vpl) return; f._vpl = true;   // f._vpl：正在装或已经装上
   if (!window.cuVP) try { await Promise.all([['link', { rel: 'stylesheet', href: '../vp/vp.css?v=' + VPV }], ['script', { src: '../vp/vp.js?v=' + VPV }]].map(([t, o]) => new Promise((ok, no) => { const n = Object.assign(document.createElement(t), o); n.onload = ok; n.onerror = no; document.head.appendChild(n); }))); } catch (e) { f._vpl = false; if (tell) hud('没打开，检查网络再试'); return; }
-  if (!f.isConnected || !f.classList.contains('lyfs')) return;
+  if (!f.isConnected || !f.matches('.lyfs,#nxVp')) return;
   const setLoop = r => { LOOP = r ? { a: r[0], b: r[1] } : { a: null, b: null }; loopUi(); };
   const hd = { 'Content-Type': 'application/json', ...(IS_OWNER ? { Authorization: 'Bearer ' + store.get('insights:key') } : {}) };
   // 接口：4xx 也有 { ok:false, e } ，网络断了 / 服务端出错才抛
@@ -3872,7 +3873,7 @@ function playFull() {
   document.body.appendChild(f); document.documentElement.classList.add('lyfs-on');
   if (LL && LL.some(x => x.w)) { const tb = document.createElement('button'); tb.className = 'ptu press'; tb.textContent = '修音'; tb.setAttribute('aria-label', '修音模式：点歌词里的字标出问题'); const hd = f.querySelector('.fhd'), py = hd.querySelector('.ply'); hd.insertBefore(tb, py); tb.onclick = () => { if (!a.paused) a.pause(); tuneOpen(); }; }
   // 人声制作单：有单子就直接长在歌词里；还没有单子时，只有你的设备多一个「制作单」按钮用来开始
-  if (LL && vpCan() && !vpAuto()) { const vb = document.createElement('button'); vb.className = 'pcm pvp press'; vb.textContent = '制作单'; const pc = f.querySelector('#pcm'), rw = document.createElement('div'); rw.className = 'pcr'; pc.before(rw); rw.append(vb, pc); vb.onclick = () => { if (!f.classList.contains('showly')) $('#ply').click(); vpOpen(f, true); }; }
+  if (LL && vpCan() && !vpAuto() && !vpPane()) { const vb = document.createElement('button'); vb.className = 'pcm pvp press'; vb.textContent = '制作单'; const pc = f.querySelector('#pcm'), rw = document.createElement('div'); rw.className = 'pcr'; pc.before(rw); rw.append(vb, pc); vb.onclick = () => { if (!f.classList.contains('showly')) $('#ply').click(); vpOpen(f, true); }; }
   if (LL) { lyrBind(f, LL); const ply = $('#ply'), lyUi = () => { ply.textContent = f.classList.contains('showly') ? '封面' : '歌词'; };
     lyUi(); ply.onclick = () => { f.classList.toggle('showly'); store.set('review:plly', f.classList.contains('showly') ? '1' : '0'); lyrIdx = -2; lyrStep(true); lyUi(); if (f._vp) f._vp.show(); }; if (vpAuto()) vpOpen(f); }
   // 版本：当前阶段的版本一排（并列备选显示成 12A 12B），点了直接切，接着原位置播

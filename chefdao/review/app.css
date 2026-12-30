@@ -226,3 +226,15 @@
 .napp .head h1{font-size:26px}.napp .head .hart{font-size:16px}
 }
 .napp .app.in>#nxVer,.napp .app.in>#nxDown{transition-delay:0ms}   /* 先出现，引导启动时才找得到「版本」这一步 */
+/* 人声制作单：下半屏的一页，自己带填写框和提交，所以这一页不放意见输入框 */
+#nxVp{flex:1 1 0;min-height:0;display:none;flex-direction:column;margin:0 -22px;padding:6px 22px 0;overflow:hidden}
+.napp[data-tab=play][data-page=vp] #nxVp{display:flex}
+.napp[data-page=vp] #nxRow,.napp[data-page=vp] .app>.clipchip{display:none!important}
+#nxVp .plyrs{display:none}#nxVp .vpm{display:flex;min-height:0;animation:none}
+#nxVp .vp-tx{font-size:19px;line-height:30px;padding:5px 0}
+#nxVp .vp-cm,#nxVp .vp-cl{display:none}
+#nxVp .vp-in{padding-bottom:16vh}
+#nxVp .vp-sc{-webkit-mask-image:linear-gradient(transparent,#000 10px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(transparent,#000 10px,#000 calc(100% - 18px),transparent)}
+/* 在单子里打字：下半屏全给填写框，波形留着 */
+.napp.nx-kv .app>:is(.times,.transport){display:none!important}
+.napp.nx-kv .app>.wave{height:44px!important;margin-top:8px!important}
