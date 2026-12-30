@@ -35,6 +35,7 @@
     '.cut-spot.is-wave .cut-cue::after{inset:auto;left:50%;top:50%;width:calc(var(--cut-sx,48px) * 2 + 24px);height:2px;margin:-1px 0 0 calc(var(--cut-sx,48px) * -1 - 12px);border:0;border-radius:1px;background:rgba(255,255,255,.32);box-shadow:0 0 0 1px rgba(0,0,0,.16);transform:none;animation:cut-rail 2.4s ease infinite}' +
     '@keyframes cut-swipe{0%{opacity:0;transform:translateX(calc(var(--cut-sx,48px) * -1)) scale(1.16)}10%{opacity:.95;transform:translateX(calc(var(--cut-sx,48px) * -1)) scale(.86)}42%{opacity:.95;transform:translateX(var(--cut-sx,48px)) scale(.86)}50%{opacity:.95;transform:translateX(var(--cut-sx,48px)) scale(.86)}80%{opacity:.95;transform:translateX(calc(var(--cut-sx,48px) * -1)) scale(.86)}90%{opacity:0;transform:translateX(calc(var(--cut-sx,48px) * -1)) scale(1.1)}100%{opacity:0;transform:translateX(calc(var(--cut-sx,48px) * -1)) scale(1.16)}}' +
     '@keyframes cut-rail{0%,100%{opacity:0}10%,82%{opacity:1}92%{opacity:0}}' +
+    '.cut-root.cut-zz .cut-bl,.cut-root.cut-zz .cut-card{pointer-events:none!important}' +
     '.cut-bl{position:fixed;pointer-events:auto;touch-action:none}' +
     '.cut-card{pointer-events:auto;position:fixed;box-sizing:border-box;width:min(320px,calc(100vw - 24px));padding:18px 18px 14px;border-radius:16px;background:#161617;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 36px rgba(0,0,0,.65);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;opacity:0;transform:translateY(12px) scale(.96);transition:opacity .32s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1)}' +
     '.cut-root.cut-in .cut-card{opacity:1;transform:translateY(0) scale(1)}' +
@@ -211,30 +212,49 @@
     function hook() {   // 用户真的上手了当前控件：拖完波形、点完按钮就进下一步
       if (unhook) unhook();
       var el = steps[idx].el, at = idx, timer = 0;
-      var evs = el.id === 'wave' ? ['pointerup', 'touchend'] : el.id === 'txt' ? ['focus'] : ['click'];
+      var evs = el.id === 'wave' ? ['pointerup', 'touchend'] : el.id === 'txt' ? ['focus', 'click'] : ['click'];
       function used() {
         clearTimeout(timer);
         if (el.id === 'txt') { pause(el, at); return; }   // 打字时引导让开，打完接着下一步
         if (el.matches('a.tr')) window.cuTourLeft = true;   // 正要进单曲页：这一页别再弹东西
-        if (el.matches('a.tr') || el.id === 'pa' || el.id === 'nxDots' || el.matches('.art')) { close(); return; }   // 开始打字、进了别的画面：引导结束
-        timer = setTimeout(function () { if (!closed && idx === at) show(at + 1, false); }, el.id === 'wave' ? 900 : 350);
+        if (el.matches('a.tr') || el.id === 'pa') { close(); return; }   // 进了别的页面：引导结束
+        if (el.id === 'nxDots' || el.matches('.art')) { rest(at, layer); return; }   // 打开了一层画面：让开，关掉它再接着下一步
+        timer = setTimeout(function () { if (closed || idx !== at) return; if (layer()) rest(at, layer); else show(at + 1, false); }, el.id === 'wave' ? 900 : 350);
       }
       evs.forEach(function (n) { el.addEventListener(n, used); });
       unhook = function () { clearTimeout(timer); evs.forEach(function (n) { el.removeEventListener(n, used); }); unhook = null; };
     }
-    function pause(el, at) {
+    function layer() {   // 盖在页面上的一层：封面全屏、「更多」、手机新版的版本列表
+      return document.querySelector('#plfs,#lyfs,#paySheet,#nxMore:not([hidden])' + (NAPP ? ',#vlist:not([hidden])' : ''));
+    }
+    /* 引导先让开；busy() 变成假以后接着下一步。刚点下去的一小会儿那一层可能还没出来，先等 600 毫秒 */
+    function rest(at, busy) {
+      if (paused) return;
       paused = true;
       if (unhook) unhook();
-      root.style.display = 'none';
-      var back = function () {
-        el.removeEventListener('blur', back);
-        setTimeout(function () {
-          if (closed || idx !== at) return;
-          paused = false; root.style.display = '';
-          show(at + 1, false);
-        }, 500);   // 等键盘收起再量位置
-      };
-      el.addEventListener('blur', back);
+      var t0 = Date.now(), free = 0;
+      root.classList.add('cut-zz'); root.classList.remove('cut-in');
+      setTimeout(function () { if (paused) root.style.display = 'none'; }, rm ? 0 : 240);
+      (function wait() {
+        if (closed || idx !== at) return;
+        if (Date.now() - t0 < 600 || busy()) free = 0; else free++;
+        if (free < 2) { setTimeout(wait, 150); return; }   // 连着两次都空了才算，免得换层的空当里冒出来
+        var i = at + 1;
+        while (i < steps.length && !vis(find(steps[i]))) i++;
+        if (i >= steps.length) { root.style.display = 'none'; close(); return; }
+        paused = false; cur = null; root.style.display = '';
+        void root.offsetWidth;
+        root.classList.remove('cut-zz'); show(i, true);
+      })();
+    }
+    function pause(el, at) {   // 打字：失去焦点或键盘收起来，都算写完（安卓收键盘不会失去焦点）
+      var vv = window.visualViewport, full = vv ? vv.height : 0, up = false;
+      rest(at, function () {
+        if (layer()) return true;
+        if (vv && vv.height < full - 120) up = true;
+        if (up && vv.height > full - 60 && document.activeElement === el) el.blur();
+        return document.activeElement === el;
+      });
     }
     function onKey(e) {
       if (paused) return;
