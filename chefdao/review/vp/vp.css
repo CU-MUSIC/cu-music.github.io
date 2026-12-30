@@ -99,3 +99,9 @@
 .vp-sg{display:flex;gap:8px;margin-top:10px;animation:vpUp .3s var(--ios)}
 .vpm.sent .x{display:none}
 @media (prefers-reduced-motion:reduce){.vpm,.vpm *,.plfs .pvs,.plfs #pcm{transition-duration:.01s!important;animation-duration:.01s!important}}
+
+.vp-eng:not(:empty){margin-bottom:12px}
+.vp-et{display:flex;width:100%;justify-content:space-between;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;font-size:15px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(236,235,232,.3)}
+.vp-et span{font-weight:400;opacity:.65}
+.vp-eng .vp-itb{margin:8px 0 0}
+.vp-eng textarea{display:block;box-sizing:border-box;width:100%;margin-top:6px;padding:8px 10px;border:0;border-radius:8px;background:rgba(0,0,0,.25);color:inherit;font:inherit;font-size:16px;line-height:1.6;resize:vertical}

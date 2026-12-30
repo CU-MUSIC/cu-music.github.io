@@ -25,7 +25,7 @@ window.cuVP = C => {
 
   const el = document.createElement('div'); el.className = 'vpm'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', '歌词和人声制作单');
   el.innerHTML = `<div class="vp-hd"><small aria-live="polite">正在载入…</small><button class="vp-go press" data-a="send" hidden>提交</button></div>
-    <div class="vp-sc"><div class="vp-in"><div class="vp-own" hidden><button class="press" data-a="open" aria-pressed="false"></button><button class="press" data-a="link">复制链接</button><button class="press" data-a="man" aria-pressed="false">编辑</button></div><div class="vp-refs"></div><div class="vp-ly"></div>
+    <div class="vp-sc"><div class="vp-in"><div class="vp-own" hidden><button class="press" data-a="open" aria-pressed="false"></button><button class="press" data-a="link">复制链接</button><button class="press" data-a="man" aria-pressed="false">编辑</button></div><div class="vp-eng"></div><div class="vp-refs"></div><div class="vp-ly"></div>
       <div class="vp-ed" inert><div><div class="vp-eb"><div class="vp-sq"><button class="vp-lp press" data-a="loop"></button><p></p><button class="vp-cm press" data-a="cm">评论</button><button class="x" data-a="clear" aria-label="收起">×</button></div>
         <div class="vp-r"><textarea maxlength="500" placeholder="想要的效果或感觉" aria-label="想要的效果或感觉"></textarea><button class="vp-go press" data-a="add">加入</button></div>
         <div class="vp-cs vp-fx" aria-label="常用效果"></div><div class="vp-cs vp-rf" aria-label="参考"></div>
@@ -63,7 +63,7 @@ window.cuVP = C => {
     if (bad) return false; const more = diff(); return more.put.length || more.del.length ? flush() : true;
   }
   async function pull() { const j = await C.call('/vp'); if (!j.ok) throw 0; load(j); }
-  function load(j) { D.open = j.open; D.sent = j.sent; D.free = j.free || 0; D.dirty = j.dirty || 0; srv.clear(); const it = j.items.map(x => ({ ...x }));
+  function load(j) { D.open = j.open; D.sent = j.sent; D.free = j.free || 0; D.dirty = j.dirty || 0; D.eng = Object.fromEntries(j.items.filter(x => x.k === 'n').map(x => [x.ref, x.text])); srv.clear(); const it = j.items.map(x => ({ ...x }));
     D.refs = it.filter(x => x.k === 'r').map(x => ({ id: x.id, name: x.name, v: x.v || '' })); D.items = it.filter(x => x.k === 'i').map(x => place({ id: x.id, a: x.a, b: x.b, q: x.q, note: x.note || '', fx: x.fx || [], refs: (x.refs || []).filter(r => D.refs.some(y => y.id === r)), done: x.done }));
     sort(); pack().forEach((v, k) => srv.set(k, v)); }
   const sort = () => D.items.sort((x, y) => cmp(x.a, y.a));
@@ -81,7 +81,20 @@ window.cuVP = C => {
     const w = document.createElement('div'); w.className = 'vp-vw'; w.innerHTML = '<div><video controls playsinline></video></div>'; const v = w.querySelector('video');
     v.onerror = () => { shut(c); C.hud('这个录屏打不开'); }; v.src = C.clipUrl(r.v); c.appendChild(w); void w.offsetHeight; w.classList.add('sh'); v.play().catch(() => {});
     setTimeout(() => { if (!w.isConnected || !w.classList.contains('sh')) return; const x = sc.getBoundingClientRect(), y = c.getBoundingClientRect(), dy = Math.min(y.bottom - x.bottom + 12, y.top - x.top - 8); if (dy > 0 || y.top < x.top) sc.scrollBy({ top: dy, behavior: 'smooth' }); }, 340); }
+  // 录屏整理：你逐条写「听到了什么效果」，客户只读；一条都没写时客户看不到这一块
+  let engOn = false;
+  function drawEng() {
+    const box = $('.vp-eng'), E = D.eng || {}, done = D.refs.filter(r => E[r.id]), l = C.owner ? D.refs : done;
+    if (!ready || !l.length) { box.innerHTML = ''; return; }
+    const where = r => D.items.filter(t => !t.lost && refsOf(t).some(x => x.id === r.id)).map(t => quote(t))[0] || '';
+    box.innerHTML = `<button class="vp-et press" aria-expanded="${engOn}">录屏整理 · ${C.owner ? done.length + ' / ' + D.refs.length : done.length + ' 条'}<span>${engOn ? '收起' : '展开'}</span></button>`
+      + (engOn ? l.map(r => `<div class="vp-itb lk" data-ref="${r.id}"><div class="e">${refBtn(r)}${where(r) ? `<p class="lq">「${esc(where(r).slice(0, 40))}」</p>` : ''}${C.owner ? `<textarea maxlength="500" rows="2" placeholder="听到的效果" aria-label="参考 ${refNo(r.id)} 听到的效果">${esc(E[r.id] || '')}</textarea>` : `<p>${esc(E[r.id])}</p>`}</div></div>`).join('') : '');
+    box.querySelector('.vp-et').onclick = () => { engOn = !engOn; drawEng(); };
+    box.querySelectorAll('textarea').forEach(a => a.onchange = () => { const ref = a.closest('[data-ref]').dataset.ref, text = a.value.trim(), send = () => C.call('/vp', { eng: { ref, text } }).then(j => { if (!j.ok) throw 0; if (text) D.eng[ref] = text; else delete D.eng[ref];
+      box.querySelector('.vp-et').firstChild.textContent = '录屏整理 · ' + D.refs.filter(r => D.eng[r.id]).length + ' / ' + D.refs.length; C.hud('已存，客户看得到'); }).catch(() => C.hud('没存上，改一个字再试')); send(); });
+  }
   function drawRefs() {
+    drawEng();
     if (look()) { const us = new Set(D.items.flatMap(t => refsOf(t).map(r => r.id))), l = D.refs.filter(r => !us.has(r.id)); $('.vp-refs').innerHTML = l.length ? `<div class="vp-itb lk"><div class="e"><p class="lq">没写在哪一句</p>${l.map(refBtn).join('')}</div></div>` : ''; return; }
     $('.vp-refs').innerHTML = D.refs.map((r, i) => `<div class="vp-ref" data-id="${r.id}"><i>参考 ${i + 1}</i><button class="n">${esc(r.name)}</button>${up.has(r.id) ? `<i class="pc">${up.get(r.id)}%</i>` : r.v ? '<i>▶</i>' : ''}<button class="x" aria-label="删除参考 ${i + 1}">×</button></div>`).join('');
     $$('.vp-ref').forEach(d => { const r = D.refs.find(x => x.id === d.dataset.id);
