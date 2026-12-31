@@ -1352,7 +1352,20 @@ footer{display:flex;flex-direction:column-reverse}
 #content-nav .nav-cart[hidden]{display:none}
 #content-nav .nav-cart svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #content-nav .nav-cart::after{content:"";position:absolute;top:11px;right:6px;width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px var(--bg)}
+#content-nav .nav-cart[data-qty]::after{content:attr(data-qty);top:6px;right:1px;width:auto;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--text-primary);color:var(--bg);font:700 11px/17px var(--font);text-align:center}
 @keyframes cartIn{from{opacity:0;transform:scale(.6)}}
+/* 购物车弹层：一份报价一张卡；删掉的收成一行，可以撤销 */
+.ct-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.ct .qbo-sheet:focus{outline:none!important}.ct .qbo-t{font:900 26px/1.2 var(--head)}
+.ct-c{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;background:none;color:var(--text-secondary);cursor:pointer}
+.ct-i+.ct-i{margin-top:10px}.ct-a,.ct-u{display:grid;transition:grid-template-rows .32s var(--ease)}.ct-a{grid-template-rows:1fr}.ct-u{grid-template-rows:0fr}.ct-i.gone .ct-a{grid-template-rows:0fr}.ct-i.gone .ct-u{grid-template-rows:1fr}
+.ct-a>div,.ct-u>div{min-height:0;overflow:hidden;transition:visibility .32s}.ct-i.gone .ct-a>div,.ct-i:not(.gone) .ct-u>div{visibility:hidden}
+.ct-k{border:1px solid var(--border);border-radius:var(--r);background:var(--bg)}
+.ct-m{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;width:100%;padding:18px 18px 6px;border:0;border-radius:var(--r) var(--r) 0 0;background:none;color:var(--text-primary);font:400 15px/1.5 var(--font);text-align:left;cursor:pointer}
+.ct-n{font-size:17px;font-weight:600;line-height:1.4}.ct-p{font:900 22px/1.1 DaoNum,var(--font);white-space:nowrap;text-align:right;align-self:center}.ct-p small{margin-left:3px;font:500 14px/1 var(--font);color:var(--text-secondary)}.ct-s{grid-column:1/-1;color:var(--text-secondary);text-wrap:pretty}
+.ct-b{display:flex;align-items:center;gap:8px;padding:8px 12px 12px}.ct-b button,.ct-u button{min-height:44px;padding:0 18px;border:1px solid var(--green-line);border-radius:22px;background:none;color:var(--text-primary);font:500 16px/1.2 var(--font);white-space:nowrap;cursor:pointer;transition:transform .2s var(--ease)}.ct-b button:active,.ct-u button:active{transform:scale(.97)}
+.ct-b .ct-x{margin-right:auto;padding:0 10px 0 6px;border-color:transparent;color:var(--text-secondary)}.ct-b .ct-g{border-color:var(--cta-bg);background:var(--cta-bg);color:var(--cta-fg);font-weight:700}
+.ct-u>div{display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 18px;color:var(--text-secondary);font-size:16px}.ct-u button{border-color:transparent}
+@media(max-width:374px){.ct-m{padding:16px 14px 4px}.ct-b{gap:6px;padding:6px 8px 10px}.ct-b button{padding:0 14px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){#content-nav .nav-cart{animation:none}}
 @media(max-width:600px){#content-nav:has(.nav-cart:not([hidden])) .nav-link.active{display:none}}
 #content-nav .lang select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
@@ -1555,7 +1568,7 @@ html[lang^="en"] .v-order .hero h1{font-size:20px!important}
 	<a class="nav-link" data-n="0" href="/chefdao/#works"></a>
 	<a class="nav-link" data-n="1" href="/chefdao/#about"></a>
 	<a class="nav-link active" data-n="2" href="/chefdao/price/" aria-current="page"></a>
-	<button type="button" class="nav-cart" id="nav-cart" onclick="vCartGo()" aria-label="购物车 Cart 장바구니" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 4h2.9l2.3 11.2h10.4l2.2-8H6.2"/><circle cx="9.3" cy="19.4" r="1.3"/><circle cx="16.9" cy="19.4" r="1.3"/></svg></button><button class="theme-btn" id="theme-btn" onclick="qbToggleTheme()" aria-label="Theme"></button><label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4" ry="9.2"/><path d="M2.8 12h18.4M4.3 7h15.4M4.3 17h15.4"/></svg><select id="lang-pick" aria-label="语言 Language 언어" onchange="switchLang(this.value)"><option value="zh">中文</option><option value="en">English</option><option value="ko">한국어</option></select></label>
+	<button type="button" class="nav-cart" id="nav-cart" onclick="vCartOpen()" aria-haspopup="dialog" aria-label="购物车 Cart 장바구니" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 4h2.9l2.3 11.2h10.4l2.2-8H6.2"/><circle cx="9.3" cy="19.4" r="1.3"/><circle cx="16.9" cy="19.4" r="1.3"/></svg></button><button class="theme-btn" id="theme-btn" onclick="qbToggleTheme()" aria-label="Theme"></button><label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4" ry="9.2"/><path d="M2.8 12h18.4M4.3 7h15.4M4.3 17h15.4"/></svg><select id="lang-pick" aria-label="语言 Language 언어" onchange="switchLang(this.value)"><option value="zh">中文</option><option value="en">English</option><option value="ko">한국어</option></select></label>
 </nav>
 <div class="container">
 	<div id="mark" role="img" aria-label="DAO"><span><svg viewBox="7.4 2 265.6 71.2" aria-hidden="true"><path d="M7.4 72L7.4 3.2L52.6 3.2Q65.4 3.2 74.7 7.2Q84 11.2 89 18.9Q94 26.6 94 37.6Q94 48.6 89 56.3Q84 64 74.7 68Q65.4 72 52.6 72ZM32.1 54.9L51.1 54.9Q55.2 54.9 58.4 53.7Q61.6 52.5 63.9 50.3Q66.2 48.2 67.4 45.2Q68.6 42.3 68.6 38.7L68.6 36.3Q68.6 32.7 67.4 29.8Q66.2 26.9 63.9 24.8Q61.6 22.6 58.4 21.4Q55.2 20.3 51.1 20.3L32.1 20.3Z"/></svg></span><span><svg viewBox="7.4 2 265.6 71.2" aria-hidden="true"><path d="M93.3 72L126.6 3.2L153.8 3.2L187.1 72L160.6 72L156.5 62.9L122.8 62.9L118.8 72ZM130.3 45.8L149 45.8L144.2 34.2Q143.9 33.4 143.4 32Q142.9 30.7 142.3 29Q141.7 27.3 141.2 25.6Q140.6 23.9 140.1 22.5L139.4 22.5Q138.8 24.2 138 26.4Q137.2 28.6 136.4 30.7Q135.7 32.8 135.1 34.2Z"/></svg></span><span><svg viewBox="7.4 2 265.6 71.2" aria-hidden="true"><path d="M229.7 73.2Q218.2 73.2 207.9 68.9Q197.6 64.6 192 56.6Q186.4 48.7 186.4 37.6Q186.4 26.5 192 18.5Q197.6 10.5 207.9 6.2Q218.2 2 229.7 2Q241.3 2 251.6 6.2Q261.8 10.5 267.4 18.5Q273 26.5 273 37.6Q273 48.7 267.4 56.6Q261.8 64.6 251.6 68.9Q241.3 73.2 229.7 73.2ZM229.7 56.1Q233.53 56.1 236.63 54.8Q239.73 53.6 242.1 51.2Q244.8 48.9 246.2 45.7Q247.6 42.5 247.6 38.7L247.6 36.3Q247.6 32.5 246.2 29.3Q244.8 26.2 242.1 23.9Q239.73 21.6 236.63 20.3Q233.53 19.1 229.7 19.1Q225.87 19.1 222.77 20.3Q219.67 21.6 217.3 23.9Q214.6 26.2 213.2 29.3Q211.8 32.5 211.8 36.3L211.8 38.7Q211.8 42.5 213.2 45.7Q214.6 48.9 217.3 51.2Q219.67 53.6 222.77 54.8Q225.87 56.1 229.7 56.1Z"/></svg></span></div>
@@ -6629,6 +6642,7 @@ function qbOrderOpen() {
 	// 明细和总价同时定稿：表单里再用优惠码会取消推荐立减，那时重算会和总价对不上
 	try { qbOrderLast.detail = qbMO ? qbMO.detail : qbQuoteText(); } catch (e) { qbOrderLast.detail = ""; }
 	qbOrderLast.q = qbMO ? "" : qbEncodeState(qbOrderLast.nb || cc && cc.newbie ? { newbie: true, ref: qbFrom() } : null);
+	qbOrderLast.cart = qbMO ? null : vCartMark(); // 提交成功后只清购物车里的这一份
 	qbPromo = null;
 	if (qbMO) { var pf = document.getElementById("qbo-promo"); if (pf && pf.closest(".qbo-f")) pf.closest(".qbo-f").remove(); }
 	var pgo = document.getElementById("qbo-promo-go"), pin = document.getElementById("qbo-promo");
@@ -7045,6 +7059,7 @@ function qbOrderSend(e) {
 	if (pcode && qbPromoBusy) { btn.disabled = false; err.textContent = t.promoErr; return; }   // 校验超时：提示一下，客户可以再点提交
 	if (pcode && !qbPromo) { btn.disabled = false; return; }   // 码无效：下面已显示原因，客户删掉码或换一个再提交
 	btn.disabled = true; btn.textContent = t.sending;
+	var cart = qbOrderLast.cart;
 	qbLsSet("cd_order_me", JSON.stringify({ name: name, wechat: wx }));
 	var detail = qbOrderLast.detail || "";
 	if (qbPromo) { var sy = CUR_SYM[currentCur] || "¥"; detail += "\n" + (currentLang === "zh" ? "优惠码 " : "Promo ") + qbPromo.code + " −" + sy + qbPromo.off + " → " + sy + qbPromo.final; }
@@ -7056,7 +7071,7 @@ function qbOrderSend(e) {
 		.then(function (j) {
 			if (!j.ok && j.e === "promo") { btn.disabled = false; btn.textContent = t.send; var pm2 = document.getElementById("qbo-pm"); qbPromo = null; if (pm2) { pm2.className = "qbo-pm err"; pm2.textContent = t["promo_" + j.why] || t.promoErr; } return; }
 			if (!j.ok) { if (j.e === "field") { btn.disabled = false; btn.textContent = t.send; return qbOrderFieldErr("qbo-wx", t.errWechat); } return fail(j.status === 429 ? t.errRate : t.errNet); }
-			qbStatHit("ordered"); if (qbOrderLast.nb > 0) qbLsSet(LS_NEWBIE_USED, "1"); if (!qbMO) vCartClear();
+			qbStatHit("ordered"); if (qbOrderLast.nb > 0) qbLsSet(LS_NEWBIE_USED, "1"); vCartClear(cart);
 			var sh = document.querySelector("#qbo .qbo-sheet");
 			if (!sh) return;
 			if (!j.code) {
@@ -7317,7 +7332,7 @@ function vShow(v, kind, id) {
 	["home", "more", "info", "order"].forEach(function (k) { C.toggle("v-" + k, k === v); });
 	if (!was && v === "home" && !vStill()) vEnter(); // 第一次打开：等页面忙完再让刀标出场
 	else if (!C.contains("v-wait")) { C.remove("v-in"); void document.body.offsetWidth; C.add("v-in"); }
-	vHead(); vNavShow();
+	vHead(); vNavShow(); vCartShow();
 	if (was) { qbScrollCancel(); window.scrollTo({ top: v === "home" ? vHomeY : 0, behavior: "instant" }); }
 	if (id) vAim(id);
 }
@@ -7428,7 +7443,7 @@ qbRecWhenHtml = function (q, rs) {
 bookGo = function (kind) {
 	kind = kind === "rec" ? "rec" : "mix"; vAbGo(kind);
 	if (!qbEdit) vPush(vUrl(kind));
-	vState(kind); vShow("order", kind); renderQuoteBuilder();
+	vCartSetId(""); vState(kind); vShow("order", kind); renderQuoteBuilder();
 };
 entryGo = function (target) {
 	if (/^book-/.test(target)) bookGo(target.slice(5));
@@ -7442,6 +7457,7 @@ window.addEventListener("popstate", function () {
 	var m = location.search.match(/order=(mix|rec)/);
 	if (document.getElementById("qbo")) qbOrderClose();
 	if (document.getElementById("dm")) { vDmHide(); return; }
+	if (document.getElementById("ct")) { vCartHide(); return; }
 	if (m) { vState(m[1], true); if (vStep && vStep[0] === m[1]) { qbFocus = vStep[1]; if (vStep[1] !== "rec") qbState.mode = vStep[2]; } vShow("order", m[1]); renderQuoteBuilder(); }
 	else if (!/q=/.test(location.hash)) vShow(vSubOf() || "home", "", vHash());
 });
@@ -7494,31 +7510,173 @@ renderQuoteBuilder = function () {
 	var bk = nav && nav.querySelector(".qbf-back"); if (bk && nav.classList.contains("v-bar")) bk.setAttribute("aria-label", bk.textContent);
 	vTracks(); vRecStep(); vPlace(); vBill(); vFit(); vCartSave();
 };
-// ===== 购物车：走到最后一步就把整份选择存在本机，点顶栏购物车直接回到下单页；下单成功后清空 =====
-var LS_CART = "cd_cart", vCartDone = ""; // vCartDone：刚下过单的那份，切语言重画时不再存回去
-function vCart() {
-	try { var o = JSON.parse(qbLsGet(LS_CART)); return o && o.v === 1 && o.s && Date.now() - o.t < LS_MAX_AGE ? o : null; } catch (e) { return null; }
+// ===== 购物车：选过第一步就存在本机（30 天），点顶栏购物车列出存着的几份：接着下单、改、删；下单成功只清那一份 =====
+// cd_cart = 最近那份 { v:1, t, kind, diy, s, id, u, f }，其余在 more 里。u:1 = 还没走到报价单，f = 停在哪一步。
+// 只有一份的旧数据（没有 id、more）照常读；主页顶栏也读这个键，改格式要两边一起改
+var LS_CART = "cd_cart", CART_MAX = 10, vCartDone = ""; // vCartDone：刚下过单或刚删掉的那份，重画时不再存回去
+var vCartId = ""; // 正在选的是哪一份；从首页重新进来 = 新的一份，后退、刷新 = 原来那份
+try { if (history.state && history.state.v) vCartId = sessionStorage.getItem("cd_cart_id") || ""; } catch (e) {}
+var V_CT = {
+	zh: { t: "购物车", x: "关闭", del: "删除", gone: "已删除", undo: "撤销", edit: "修改", go: "接着选", redo: "重选日期", late: "指定的日期已过", step: "选到第 {n} 步，共 {m} 步", ppl: "{n} 位主唱", rec: "含录音 {h}", noWhen: "时间未选" },
+	en: { t: "Cart", x: "Close", del: "Remove", gone: "Removed", undo: "Undo", edit: "Edit", go: "Continue", redo: "Pick a new date", late: "The chosen date has passed", step: "Stopped at step {n} of {m}", ppl: "{n} vocalists", rec: "with {h} recording", noWhen: "time not picked" },
+	ko: { t: "장바구니", x: "닫기", del: "삭제", gone: "삭제됨", undo: "실행 취소", edit: "수정", go: "이어서 선택", redo: "날짜 다시 선택", late: "지정한 날짜가 지났습니다", step: "{m}단계 중 {n}단계까지 선택", ppl: "보컬 {n}인", rec: "녹음 {h} 포함", noWhen: "시간 미선택" }
+};
+function vCartSetId(id) { vCartId = id; try { sessionStorage.setItem("cd_cart_id", id); } catch (e) {} }
+// 比两份选择是不是一样：展开了哪块说明这类界面状态不算
+function vCartKey(s) {
+	var d = qbDefaultState(), o = [], k;
+	for (k in d) if (!/^(help|aaOpen|fineOpen|aaCopy|moreCount|newbie|recV|rec)$/.test(k)) o.push(s[k] === undefined ? null : s[k]);
+	o.push(s.rec ? [s.rec.o, s.rec.h, s.rec.d || "", s.rec.t == null ? "" : s.rec.t] : 0);
+	return JSON.stringify(o);
 }
-function vCartShow() { document.getElementById("nav-cart").hidden = !!qbEdit || !vCart(); }
+function vCartAll() {
+	var o = null; try { o = JSON.parse(qbLsGet(LS_CART)); } catch (e) {}
+	if (!o || o.v !== 1) return [];
+	return [o].concat(Array.isArray(o.more) ? o.more : []).filter(function (x) { return x && x.s && Date.now() - x.t < LS_MAX_AGE; })
+		.map(function (x) { return { id: x.id || "c" + x.t, t: x.t, kind: x.kind, diy: x.diy, s: x.s, u: x.u ? 1 : 0, f: x.f || "" }; });
+}
+function vCartPut(all) {
+	all.sort(function (a, b) { return b.t - a.t; });
+	var o = { v: 1 }, k; if (all.length) for (k in all[0]) o[k] = all[0][k];
+	o.more = all.slice(1, CART_MAX);
+	qbLsSet(LS_CART, all.length ? JSON.stringify(o) : null);
+}
+function vCartFind(all, id) { return all.filter(function (x) { return x.id === id; })[0]; }
+function vCartShow() {
+	var el = document.getElementById("nav-cart"), t = V_CT[currentLang] || V_CT.zh;
+	// 第一次往下选的途中不冒出来打扰；走到报价单、或离开这一页才显示
+	var n = qbEdit ? 0 : vCartAll().filter(function (x) { return !(x.u && x.id === vCartId && vNow === "order"); }).length;
+	el.hidden = !n; el.setAttribute("aria-label", t.t + (n > 1 ? " " + n : ""));
+	if (n > 1) el.dataset.qty = n; else delete el.dataset.qty;
+}
 function vCartSave() {
-	if (!qbEdit && vNow === "order" && qbFocus === "summary" && qbComplete()) {
-		var s = JSON.stringify(qbState);
-		if (s !== vCartDone) { vCartDone = ""; qbLsSet(LS_CART, JSON.stringify({ v: 1, t: Date.now(), kind: vKind, diy: qbFocusDiy, s: qbState })); }
+	if (!qbEdit && vNow === "order") {
+		var sum = qbFocus === "summary" && qbComplete(), key = vCartKey(qbState), all = vCartAll(), me = vCartFind(all, vCartId);
+		var far = qbFocusSeq().indexOf(qbFocus) > 0 || !!(qbState.rec && qbState.rec.d);
+		if (key !== vCartDone && (me || sum || far)) {
+			vCartDone = "";
+			var same = me ? null : all.filter(function (x) { return vCartKey(x.s) === key; })[0];
+			if (same && same.u) { me = same; vCartSetId(same.id); } // 没选完就离开，又从头走进来：接着用那一份
+			if (same && !me) { if (sum) { same.t = Date.now(); vCartPut(all); } } // 和存着的一模一样，不多存一份；之后改了才另存
+			else {
+				if (!me) {
+					me = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), u: 1 };
+					all = all.filter(function (x) { return !(x.u && x.kind === vKind); }); // 没选完的，录音、混音各留最近一份
+					all.push(me); vCartSetId(me.id);
+				}
+				if (sum) me.u = 0;
+				me.t = Date.now(); me.kind = vKind; me.diy = qbFocusDiy; me.f = qbFocus; me.s = qbState;
+				vCartPut(all);
+			}
+		}
 	}
 	vCartShow();
 }
-function vCartClear() { vCartDone = JSON.stringify(qbState); qbLsSet(LS_CART, null); vCartShow(); }
-function vCartGo() {
-	var o = vCart(); if (!o) { vCartShow(); return; }
+function vCartMark() { return { id: vCartId, key: vCartKey(qbState) }; } // 打开下单表单时记住提交的是哪一份
+function vCartClear(m) {
+	if (!m) return;
+	var all = vCartAll(), it = vCartFind(all, m.id) || all.filter(function (x) { return vCartKey(x.s) === m.key; })[0];
+	if (vCartKey(qbState) === m.key) vCartDone = m.key;
+	if (vCartId === m.id) vCartSetId("");
+	vCartPut(all.filter(function (x) { return x !== it; })); vCartShow();
+}
+function vCartLoad(o) { // 把存着的选择放进报价器
+	for (var k in qbState) if (o.s.hasOwnProperty(k)) qbState[k] = o.s[k];
+	qbMigrateRec(o.s); qbState.help = {}; qbNormalizeState(); qbFocusDiy = !!o.diy;
+}
+// 打开存着的一份。act：order = 直接弹下单表单，edit = 从第一步改起，不写 = 报价单（没选完的回到停下的那一步）
+function vCartGo(id, act) {
+	var all = vCartAll(), o = vCartFind(all, id) || all[0]; if (!o) { vCartShow(); return; }
 	var kind = o.kind === "rec" ? "rec" : "mix", k;
 	if (vNow === "order") history.replaceState(history.state, "", vUrl(kind)); else vPush(vUrl(kind));
-	for (k in qbState) if (o.s.hasOwnProperty(k)) qbState[k] = o.s[k];
-	qbMigrateRec(o.s); qbState.help = {}; qbNormalizeState();
-	vKind = kind; qbFocusDiy = !!o.diy; qbFocusShown = null; qbFocusDir = 1; qbFocus = "summary";
+	vCartLoad(o); vCartDone = ""; vCartSetId(o.id);
+	vKind = kind; qbFocusShown = null; qbFocusDir = 1;
+	var seq = qbFocusSeq(), st = qbSteps(); qbFocus = act === "edit" ? seq[0] : o.u && seq.indexOf(o.f) >= 0 ? o.f : "summary";
 	// 隔了几天回来，原来选的加急日期可能已经来不及：停在那一步重选
-	var st = qbSteps(); for (k = 0; k < st.length; k++) if (!qbAnswered(st[k])) { qbFocus = st[k]; break; }
+	if (act !== "edit") for (k = 0; k < st.length; k++) if (!qbAnswered(st[k])) { qbFocus = st[k]; break; }
 	vShow("order", kind); renderQuoteBuilder();
+	if (act === "order" && qbFocus === "summary") qbOrderOpen();
 }
+// 一份报价在购物车里怎么写：借报价器算一遍，算完原样放回去，价格和报价单同一套算法
+function vCartView(o) {
+	var mine = qbState, diy = qbFocusDiy, q = I18N[currentLang].quote, t = V_CT[currentLang] || V_CT.zh, r = {};
+	qbState = qbDefaultState();
+	try {
+		vCartLoad(o);
+		if (qbState.mode !== "rec" && qbComplete()) { qbEnforceCover(); qbEnforceFloor(q); } // 和报价单画之前的检查一样
+		var s = qbState, c = qbCompute(q), x = qbSumCtx(c), seq = qbFocusSeq(), rc = s.rec, hrs = rc ? rc.h + (currentLang === "ko" ? "" : " ") + q.recHrUnit.trim() : "", by = [];
+		r.late = !qbAnswered("lane") && s.mode !== "rec"; r.u = !!o.u;
+		if (s.mode === "rec") {
+			r.n = q.recLine + " · " + q.recOpts[rc.o].name.replace(/^[^·]*· /, "");
+			by.push(hrs, qbRecWhenText(q, rc) || t.noWhen);
+		} else {
+			r.n = (s.mode === "stems" ? q.modeStems : q.modeVocal) + " · " + (qbRapSetOn() ? qbSetsT().rapName : s.preset === null ? q.presetCustom : q.presets[s.preset].name);
+			by.push(currentLang === "en" && s.count === 1 ? "1 vocalist" : t.ppl.replace("{n}", s.count));
+			if (rc) by.push(t.rec.replace("{h}", hrs));
+			if (!r.late && !r.u) by.push(q.copyDeliver + " " + (c.fast ? qbFmtDate(s.targetDate, currentLang) : qbFmtRange(qbAddWorkdays(qbStdMinDays()), qbAddWorkdays(qbStdMaxDays()), currentLang)));
+		}
+		if (r.late) by.push(t.late);
+		else if (r.u) by.push(t.step.replace("{n}", Math.max(1, seq.indexOf(o.f) + 1)).replace("{m}", seq.length));
+		// 报价单上正生效的优惠码照减，别的份不另外去查
+		var tot = x.code && qbSum.key === qbSumKey(x) && qbSum.res ? qbSum.res.final : c.total;
+		r.p = r.late ? "" : qbFmt(q, tot) + (c.from ? '<small>' + q.fromSuffix + '</small>' : "");
+		r.s = by.map(function (w) { return '<span style="white-space:nowrap">' + w + '</span>'; }).join(" · ");
+	} finally { qbState = mine; qbFocusDiy = diy; qbSyncPricing(); vPrSync(q); }
+	return r;
+}
+var vCartNext = null, vCartFrom = null, vCartGone = {};
+function vCartOpen() {
+	var all = vCartAll(), t = V_CT[currentLang] || V_CT.zh, el, h; if (!all.length || document.getElementById("ct")) { vCartShow(); return; }
+	h = all.map(function (o) {
+		var v; try { v = vCartView(o); } catch (e) { return ""; }
+		var btn = function (c, a, w) { return '<button type="button" class="' + c + '" data-act="' + a + '">' + w + '</button>'; };
+		return '<div class="ct-i" data-id="' + qbOrderEsc(o.id) + '"><div class="ct-a"><div><div class="ct-k"><button type="button" class="ct-m" data-act="open"><span class="ct-n">' + v.n + '</span><span class="ct-p">' + v.p + '</span><span class="ct-s">' + v.s + '</span></button>'
+			+ '<div class="ct-b">' + btn("ct-x", "del", t.del) + (v.late ? btn("ct-g", "open", t.redo) : v.u ? btn("ct-g", "open", t.go) : btn("ct-e", "edit", t.edit) + btn("ct-g", "order", qbOrderT().btn)) + '</div></div></div></div>'
+			+ '<div class="ct-u"><div role="status"><span>' + t.gone + ' · ' + v.n + '</span>' + btn("", "undo", t.undo) + '</div></div></div>';
+	}).join("");
+	el = document.createElement("div"); el.className = "qbo ct"; el.id = "ct"; vCartGone = {}; vCartNext = null;
+	el.innerHTML = '<div class="qbo-back"></div><div class="qbo-sheet" role="dialog" aria-modal="true" aria-labelledby="ct-t" tabindex="-1"><div class="qbo-grab"></div><div class="ct-h"><div class="qbo-t" id="ct-t">' + t.t + '</div><button type="button" class="ct-c" aria-label="' + t.x + '"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 3l12 12M15 3 3 15"/></svg></button></div>' + h + '</div>';
+	vCartFrom = document.activeElement; vPush(location.pathname + location.search + location.hash);
+	document.body.appendChild(el); document.documentElement.classList.add("qbo-lock");
+	el.querySelector(".ct-c").onclick = el.querySelector(".qbo-back").onclick = function () { history.back(); };
+	el.onclick = function (e) {
+		var b = e.target.closest("[data-act]"), row = b && b.closest(".ct-i"), id = row && row.dataset.id, act = b && b.dataset.act; if (!b || vCartNext) return;
+		if (act === "del" || act === "undo") { (act === "del" ? vCartDel : vCartUndo)(id); row.classList.toggle("gone", act === "del"); row.querySelector(act === "del" ? '[data-act="undo"]' : ".ct-m").focus({ preventScroll: true }); return; }
+		vCartNext = function () { vCartGo(id, act === "open" ? "" : act); }; history.back(); // 先收起弹层（退掉它那一格历史），再打开那一份
+	};
+	el.querySelector(".qbo-sheet").focus({ preventScroll: true });
+	requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("on"); }); });
+}
+function vCartHide() {
+	var el = document.getElementById("ct"), go = vCartNext; if (!el) return;
+	el.removeAttribute("id"); el.classList.remove("on"); el.onclick = null; document.documentElement.classList.remove("qbo-lock"); vCartNext = null;
+	setTimeout(function () { el.remove(); }, 320);
+	if (go) go(); else if (vCartFrom && vCartFrom.isConnected && !vCartFrom.hidden) vCartFrom.focus({ preventScroll: true });
+}
+function vCartDel(id) {
+	var all = vCartAll(), o = vCartFind(all, id); if (!o) return;
+	vCartGone[id] = { o: o, cur: id === vCartId };
+	if (id === vCartId) { vCartDone = vCartKey(qbState); vCartSetId(""); } // 页面上还开着这份：不改就不再存回去
+	vCartPut(all.filter(function (x) { return x !== o; })); vCartShow();
+}
+function vCartUndo(id) {
+	var g = vCartGone[id], all = vCartAll(); if (!g) return; delete vCartGone[id];
+	if (!vCartFind(all, id)) all.push(g.o);
+	if (g.cur && !vCartId) { vCartSetId(id); vCartDone = ""; }
+	vCartPut(all); vCartShow();
+}
+document.addEventListener("keydown", function (e) {
+	var d = document.getElementById("ct"); if (!d) return;
+	if (e.key === "Escape") history.back();
+	else if (e.key === "Tab") {
+		var f = Array.prototype.filter.call(d.querySelectorAll("button"), function (b) { return getComputedStyle(b).visibility !== "hidden"; }), i = f.indexOf(document.activeElement), n = i + (e.shiftKey ? -1 : 1);
+		if (i < 0 || n < 0 || n >= f.length) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+	}
+}, true);
+window.addEventListener("storage", function (e) { if (e.key === LS_CART) vCartShow(); }); // 别的标签页改了购物车
+window.addEventListener("pageshow", function (e) { if (e.persisted) vCartShow(); });
+var vLoadOrder0 = qbLoadOrder;
+qbLoadOrder = function () { vCartSetId(""); vLoadOrder0(); }; // 「上次报价」另算一份
 // 混音类型示意图：同一首歌，贴唱的伴奏是合好的一整块，分轨的每件乐器各占一轨；下面人声两边一样
 // 每轨写「起点 长度」，单位是整首歌的百分比
 var V_INST = ["0 100", "12 38 56 44", "12 22 40 10 56 44", "0 24 28 22 56 20 80 20", "12 88", "28 22 78 22", "0 50 56 18", "40 10 56 44"], V_VOX = ["14 22 40 26 72 24", "40 26 72 24", "44 8 58 8 84 12"], vTrkSeen = false;
@@ -7570,8 +7728,8 @@ render = function (lang) {
 		if (q && !m && qbState.mode === "rec") m = [0, "rec"];
 		vShow(m || q || qbEdit ? "order" : vSubOf() || "home", m ? m[1] : "mix", m || q || qbEdit ? "" : id);
 		if (q && vKind === "rec" && !qbEdit) renderQuoteBuilder(); // 只录音的报价链接，画完才认出来，补画一次
-		if (/[?&]cart=1/.test(location.search)) { history.replaceState(null, "", location.pathname); vCartGo(); } // 从主页购物车进来
-	} else vHead();
+		if (/[?&]cart=1/.test(location.search)) { history.replaceState(null, "", location.pathname); vCartGo(); vCartOpen(); } // 从主页购物车进来
+	} else { vHead(); vCartShow(); }
 };
 // 地址栏颜色跟新底色走
 var vTheme0 = qbApplyTheme;
@@ -7616,7 +7774,7 @@ qbSetRec = function (o) {
 	if (o >= 0 && rs && rs.t != null && qbRecSlotOk(rs.t, rs.h, rs.d)) { rs.o = o; if (!qbRecSlotOk(rs.t, rs.h, rs.d)) { rs.t = null; if (!qbRecDayOk(rs.d)) rs.d = null; } }
 	vSetRec0(o);
 };
-qbReset = function () { vReset0(); if (vKind === "rec" && !vAsk()) { vState("rec"); renderQuoteBuilder(); } };
+qbReset = function () { vCartSetId(""); vReset0(); if (vKind === "rec" && !vAsk()) { vState("rec"); renderQuoteBuilder(); } };
 function vRecOff() { qbState.rec = null; if (qbState.mode === "rec") qbState.mode = "vocal"; if (qbFocus === "rec") qbFocusGo("mode", true); else renderQuoteBuilder(); }
 function vRecOn() { if (!qbState.rec) qbState.rec = { o: 0, h: 2 }; qbFocusGo("rec", true); }
 function vSw(on, act, t, d) {

@@ -312,6 +312,7 @@ a:focus-visible, button:focus-visible { outline:2px solid #ecebe8; outline-offse
 .nav-cart[hidden] { display:none; }
 .nav-cart svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
 .nav-cart::after { content:""; position:absolute; top:11px; right:6px; width:8px; height:8px; border-radius:50%; background:currentColor; box-shadow:0 0 0 2px #0a0a0b; }
+.nav-cart[data-qty]::after { content:attr(data-qty); top:6px; right:1px; width:auto; min-width:17px; height:17px; padding:0 4px; box-sizing:border-box; border-radius:9px; background:#ecebe8; color:#0a0a0b; font:700 11px/17px -apple-system,BlinkMacSystemFont,sans-serif; text-align:center; }
 .lang svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.5; }
 .lang select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; }
 @media (hover:hover) and (pointer:fine) { .lang:has(select:focus-visible) { outline:2px solid #ecebe8; border-radius:8px; } }
@@ -509,10 +510,12 @@ button.album-compact { cursor:default; }
   <a href="/chefdao/price" class="nav-link nav-ext" data-i18n="nav_s">服务报价</a>
   <a class="nav-cart" id="nav-cart" href="/chefdao/price/?cart=1" aria-label="购物车 Cart 장바구니" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 4h2.9l2.3 11.2h10.4l2.2-8H6.2"/><circle cx="9.3" cy="19.4" r="1.3"/><circle cx="16.9" cy="19.4" r="1.3"/></svg></a>
   <script>
-  /* 购物车：价格页存着没下单的报价（30 天内）才出现，点开直接回到下单页 */
+  /* 购物车：价格页存着没下单的报价（30 天内）才出现，点开回到下单页并列出存着的几份；两份以上显示数字 */
   addEventListener('pageshow', function () {
     var o = null; try { o = JSON.parse(localStorage.getItem('cd_cart')); } catch (e) {}
-    document.getElementById('nav-cart').hidden = !(o && o.v === 1 && o.s && Date.now() - o.t < 30 * 86400000);
+    var ok = function (x) { return x && x.s && Date.now() - x.t < 30 * 86400000; }, el = document.getElementById('nav-cart');
+    var n = o && o.v === 1 ? [o].concat(Array.isArray(o.more) ? o.more : []).filter(ok).length : 0;
+    el.hidden = !n; if (n > 1) el.dataset.qty = n; else delete el.dataset.qty;
   });
   </script>
   <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4" ry="9.2"/><path d="M2.8 12h18.4M4.3 7h15.4M4.3 17h15.4"/></svg>
