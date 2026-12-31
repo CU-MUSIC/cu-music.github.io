@@ -1083,7 +1083,7 @@ function renderHome() {
   if ($('copyKey')) $('copyKey').onclick = () => navigator.clipboard.writeText(KEY).then(() => toast('已复制，到手机韩语 App 底部点「连接同步」粘贴'), () => sheet(`<h3>同步码</h3><p class="ko" style="word-break:break-all;user-select:all;font-size:15px">${esc(KEY)}</p>`));
 }
 // ───────── 今天的几步（前两步固定是单词、听力）：按顺序做，做完一步自动接下一步 ─────────
-const WGOAL = 30;
+const WGOAL = 20;
 function mAdd(sec) { const t = today(); if (!ST.mDay || ST.mDay.d !== t) ST.mDay = { d: t, s: 0 }; ST.mDay.s += Math.min(sec, 1800); }   // 今天学了多久（单组最多算 30 分钟，挂机不算）
 const mToday = () => ST.mDay && ST.mDay.d === today() ? Math.round(ST.mDay.s / 60) : 0;
 function pDay() { const t = today(); if (!ST.pDay || ST.pDay.d !== t) ST.pDay = { d: t, s: ST.dailyDone === DAILY.date && DAILY.date === t ? 1 : 0, x: 0 }; return ST.pDay; }
@@ -1094,7 +1094,7 @@ function planSteps() {
   if (wt) { const v = typeStats()[wt]; x = { name: '专项：' + short(wt), why: `最近 ${v.n} 题只对 ${v.ok} 题，错得最多，先看方法再刷`, go: () => start('type-' + wt, buildType(wt)) }; }
   else { const s = p ? p.weak : 'R', o = s === 'L' ? 'R' : 'L', d = p ? p[o].II - p[s].II : 0; x = { name: '补' + SEC[s] + ' · 8 题', why: d > 0 ? `${SEC[s]}比${SEC[o]}低 ${d} 分，补它涨分最快` : `${SEC[s]}是现在最拖分的一项`, go: () => start('sec-' + s, buildSec(s, 8)) }; }
   return [   // 12-22 用户定：单词和听力放最前，再做测试；最后的「补弱项」按测试结果挑
-    { k: 'w', name: '刷词 ' + WGOAL + ' 个', why: ws.due ? `${ws.due} 个词到期，今天不复习就会忘` : '新词加复习，先把脑子热起来', cur: Math.min(wn, WGOAL), need: WGOAL, min: 5, go: wdStart },
+    { k: 'w', name: '刷词 ' + WGOAL + ' 个', why: ws.due ? `${ws.due} 个词到期，今天不复习就会忘` : '新词加复习，先把脑子热起来', cur: Math.min(wn, WGOAL), need: WGOAL, min: 3, go: wdStart },
     { k: 'l', name: '听力 · 6 题', why: '趁脑子清醒先练耳朵，戴上耳机', cur: Math.min(pd.l || 0, 1), need: 1, min: 4, go: () => start('sec-L', buildSec('L', 6)) },
     { k: 's', name: '每日测试 · TOPIK II 10 题', why: '听力 4 + 阅读 6，大部分是你现在能做的，最后 2 道是 TOPIK 真题短题；做完更新预测分', cur: Math.min(pd.s, 1), need: 1, min: 10, go: startTest },
     tyStep(),
