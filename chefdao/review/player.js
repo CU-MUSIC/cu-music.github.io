@@ -1716,7 +1716,7 @@ async function renderOk() {
   const v = cur.ver, on = !!OKS[v], ai = !on && !mineFb && FBV && !FBV[v] ? autoInfo(!!OKS['ext:' + v]) : null, auto = ai && ai.left <= 0;
   bar.hidden = false; bar.className = 'okbar' + (on || auto ? ' done' : canFb && !fbOn ? ' hasfb' : '');
   if (bar.dataset.st && bar.dataset.st !== v + bar.className + fbOn) bar.classList.add('sw'); bar.dataset.st = v + bar.className.replace(' sw', '') + fbOn;   // 状态变了才淡入，每分钟重画不闪
-  bar.innerHTML = on ? '<span>✓ 已确认 ' + esc(v) + ' 整首通过' + (OKN.need > 1 ? '，等其他歌手也确认后进入交付结算' : '，可以准备交付') + '</span><button type="button" class="okundo">撤回</button>'
+  bar.innerHTML = on ? '<span>✓ 已确认 ' + esc(vname(cur)) + ' 整首通过' + (OKN.need > 1 ? '，等其他歌手也确认后进入交付结算' : '，可以准备交付') + '</span><button type="button" class="okundo">撤回</button>'
     : auto ? '<span>✓ 超过反馈时限无意见，已视为没有意见，进入母带交付流程。有想法随时写在下面，会作为交付后微调处理</span>'
     : (() => { const hh = hint && !on ? '<div class="okhint">' + hint + '</div>' : '', txt = leftTxt(ai ? ai.left : 0) + '后自动确认' + (ai && ai.ext ? ' · 已延长 24 小时' : ''),
         late = ai && ai.left <= 432e5;
