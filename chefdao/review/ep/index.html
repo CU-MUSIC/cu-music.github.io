@@ -217,7 +217,7 @@ try { const nx = new URLSearchParams(location.search).get('app'); if (nx === '1'
     sp.getItem = function (k) { if (this !== L) return g.call(this, k); k = String(k); if (k === 'insights:key' || k === 'review:me') return null; const v = g.call(sessionStorage, 'cv:' + k); return v !== null ? v : OK.test(k) ? g.call(L, k) : null; };
     sp.setItem = function (k, v) { return this === L ? w.call(sessionStorage, 'cv:' + k, v) : w.call(this, k, v); }; sp.removeItem = function (k) { return this === L ? d.call(sessionStorage, 'cv:' + k) : d.call(this, k); };
     window.fetch = (u, o) => { const m = String((o && o.method) || 'GET').toUpperCase(), t = typeof u === 'string' ? u : (u && u.url) || ''; return m !== 'GET' && t.startsWith('https://stats.cumusic.work') && !/^https:\/\/stats\.cumusic\.work\/(rs|pj)\?/.test(t) ? Promise.resolve(new Response('{"ok":true}', { headers: { 'Content-Type': 'application/json' } })) : F(u, o); }; navigator.sendBeacon = () => true; }
-  if (matchMedia('(max-width:759px)').matches && (ap === '1' || (ap !== '0' && !localStorage.getItem('review:hp')))) { document.documentElement.classList.add('epn'); document.write('<link rel="stylesheet" href="phone.css?v=261231b"><script src="phone.js?v=261230h"><\/script>'); } } catch (e) {}
+  if (matchMedia('(max-width:759px)').matches && (ap === '1' || (ap !== '0' && !localStorage.getItem('review:hp')))) { document.documentElement.classList.add('epn'); document.write('<link rel="stylesheet" href="phone.css?v=261231b"><script src="phone.js?v=261231a"><\/script>'); } } catch (e) {}
 </script>
 </head>
 <body>

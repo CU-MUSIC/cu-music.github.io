@@ -34,7 +34,7 @@ window.cuEpPhone = (P, o) => {
   root.classList.add('epo');
   /* 封面从解锁页的位置缩过来；之后跟着滚动：往上滑收小，往下拉放大 */
   const r1 = cv.getBoundingClientRect(); if (!calm && r0.width && r1.width) cv.animate([{ transform: `translate(${r0.left + r0.width / 2 - r1.left - r1.width / 2}px,${r0.top + r0.height / 2 - r1.top - r1.height / 2}px) scale(${r0.width / r1.width})` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.32,.72,0,1)' });
-  let raf = 0, pin = () => {}; const roll = () => { raf = 0; const y = m.scrollTop, h = cv.offsetHeight || 1; if (!calm) cv.style.transform = y > 0 ? `translateY(${Math.min(y, h) * .14}px) scale(${1 - Math.min(y / h, 1) * .3})` : y < 0 ? `scale(${1 - y / h})` : 'none'; top.classList.toggle('in', !!h1 && h1.getBoundingClientRect().bottom < top.offsetHeight - 6); pin(); };
+  let raf = 0, pin = () => {}; const roll = () => { raf = 0; const y = m.scrollTop, h = cv.offsetHeight || 1; if (!calm) cv.style.transform = y > 0 ? `translateY(${Math.min(y, h) * .14}px) scale(${1 - Math.min(y / h, 1) * .3})` : y < 0 && !o.own ? `scale(${1 - y / h})` : 'none'; top.classList.toggle('in', !!h1 && h1.getBoundingClientRect().bottom < top.offsetHeight - 6); pin(); };
   m.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(roll); }, { passive: true }); roll();
 
   /* 播放键跟着底部播放条：在放就变暂停 */
