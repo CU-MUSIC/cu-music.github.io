@@ -51,7 +51,7 @@
       document.querySelectorAll('[data-dko]').forEach(b => b.onclick = () => { osel = +b.dataset.dko; pos = {}; G.render(); });
       document.querySelectorAll('[data-dkv]').forEach(b => b.onclick = () => { wv = b.dataset.dkv; ls.set('insights:wkview', wv); G.render(); });
       const fb = $('#dkFilt'); if (fb) fb.onclick = () => { const m = $('#dkFm'); m.hidden = !m.hidden; fb.setAttribute('aria-expanded', !m.hidden); };
-      document.querySelectorAll('[data-dkl]').forEach(b => b.onclick = () => { ls.set('insights:dklib', b.dataset.dkl); if (b.dataset.dkl === 'board') ls.set('insights:libsort', 'stage'); G.render(); });
+      document.querySelectorAll('[data-dkl]').forEach(b => b.onclick = () => { ls.set('insights:dklib', b.dataset.dkl); G.render(); });
       mark();
     },
     // 自动更新之后：停靠着的项目如果在别的设备上改过，就用新的重画；正在填就先不动

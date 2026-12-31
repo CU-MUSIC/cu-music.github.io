@@ -573,7 +573,7 @@ button.av{cursor:pointer;padding:0}
     if (p.startsWith('/ra/')) return go(CDN + p, 'omit', 8000).catch(direct);
     // 接口不走 Bunny：Bunny 会忽略 ?s= 把不同歌的回复当成同一份缓存（2026-11-10 出过事），只有 /ra/ 音频走 Bunny
     return direct(); }; })();</script>
-<link rel="stylesheet" href="desk.css?v=261231c"><script src="desk.js?v=261231c"></script>
+<link rel="stylesheet" href="desk.css?v=261231c"><script src="desk.js?v=261231d"></script>
 <script src="hush.js?v=261231c"></script>
 <script src="../upload.js?v=20261227a"></script>
 <script src="../reflib.js?v=20261109p"></script>
@@ -584,7 +584,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261231.2230';
+const BUILD = '261231.2240';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1289,7 +1289,7 @@ function render() {
   const lar = document.getElementById('lart'); if (lar) lar.onchange = () => { store.set('insights:libart', lar.value); render(); };
   bindStg();
   const ldm = document.getElementById('lDemo'); if (ldm) ldm.onclick = () => demoOwner();
-  const lso = document.getElementById('lsort'); if (lso) lso.onchange = () => { store.set('insights:libsort', lso.value); render(); };
+  const lso = document.getElementById('lsort'); if (lso) lso.onchange = () => { store.set('insights:libsort', lso.value); if (window.DK) store.set('insights:dklib', 'grid'); render(); };
   const lvt = document.getElementById('lvt'); if (lvt) lvt.onclick = e => { const b = e.target.closest('[data-lv]'); if (b) { store.set('insights:libview', b.dataset.lv); render(); } };
   const ln = document.getElementById('lNew'); if (ln) ln.onclick = newProject;
   const la = document.getElementById('lArch'); if (la) la.onclick = () => lfoldTg('arch', showArch, () => { showArch = !showArch; });
@@ -2215,7 +2215,7 @@ function renderLib() {
   const artSel = AL.length > 1 ? `<label class="lsort"><select id="lart" aria-label="按歌手筛选"><option value="">所有歌手</option>${AL.map(a => `<option value="${esc(a)}"${a === fa ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select></label>` : '';
   const card = (p, a) => `<button class="lcard${a ? ' arch' : ''}${p.deliv && !a ? ' dlv' : ''}" data-p="${esc(p.slug)}">${coverOf(p)}
     <b>${esc(p.title)}</b><span>${esc(p.artist || '未填歌手')} · ${KINDS[p.kind] || 'EP'}${p.tracks.length > 1 ? ' · ' + p.tracks.length + ' 首' : ''}</span>${p.deliv && !a ? `<em class="adue">${dleft(p) ? dleft(p) + ' 天后归档' : '今天归档'}</em>` : ''}${!a && nstOf(p) ? `<em class="lst" style="color:${STGC[stgOf(p)]}">${esc(nstOf(p))}</em>` : ''}${!a && !p.deliv ? dtTag(p) + `<span class="lsnz" role="button" tabindex="0" data-snz="${esc(p.slug)}">${laterOf(p) ? dayLabel(laterOf(p)) + ' 做' : '排日子'}</span>` : ''}${feeTag(p)}${NPRI && ls !== 'pri' && priOf(p) < 3 ? `<em class="lpri p${priOf(p)}">优先级 ${PRIN[priOf(p)]}</em>` : ''}</button>`;
-  const dkb = window.DK && ls === 'stage' && store.get('insights:dklib') !== 'grid';
+  const dkb = window.DK && store.get('insights:dklib') !== 'grid';   // 电脑默认三栏，不看这台设备以前选的排序
   const dkt = window.DK ? DK.libTools(dkb, `<div class="lbar">${filt}<span class="lr">${artSel}<label class="lsort"><select id="lsort" aria-label="排序">${Object.entries(LSORT).map(([k, o]) => `<option value="${k}"${k === ls ? ' selected' : ''}>${o.n}</option>`).join('')}</select></label></span></div>`, !!(fk || fa)) : '';
   if (dkb) return dkt + DK.board({ act, dlv, arch, showArch, stgOf, STGC, dleft, coverOf, ndtOf, dayN, laterOf, dayLabel, reqs: renderReqs(), loose: LIB.loose, esc });
   return `${window.DK ? dkt : `<div class="lbar">${filt}<span class="lr"><button class="go" id="lDemo" type="button" title="拖进分轨 zip（可带艺人 demo），自动平衡出干声 demo，新建项目并共享给助理">压缩包出 Demo</button>${artSel}<label class="lsort"><select id="lsort" aria-label="排序">${Object.entries(LSORT).map(([k, o]) => `<option value="${k}"${k === ls ? ' selected' : ''}>${o.n}</option>`).join('')}</select></label><span class="lvt" id="lvt" role="group" aria-label="视图"><button data-lv="grid" class="${lv === 'grid' ? 'on' : ''}" aria-label="网格" title="网格"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button data-lv="list" class="${lv === 'list' ? 'on' : ''}" aria-label="单列" title="单列"><svg viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button></span><button class="go" id="lNew">＋ 新项目</button></span></div>`}
