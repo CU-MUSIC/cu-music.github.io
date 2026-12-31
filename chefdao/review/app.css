@@ -13,6 +13,8 @@
 .nx-bg{position:fixed;z-index:-1;inset:0;overflow:hidden;pointer-events:none}
 .nx-bg i{position:absolute;inset:-12% -20% 0;background-size:cover;background-position:center;filter:blur(60px) brightness(.5) saturate(1.25);-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
 .cv-light .nx-bg i{filter:blur(60px) brightness(.3)}
+/* 主屏图标打开时 iPhone 在页面下面留一条只能是纯底色的区域：背景到底部渐变成同一个色，看不出接缝 */
+@media (display-mode:standalone){.napp .nx-bg::after{content:'';position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(transparent,var(--bg))}}
 .napp:not([data-tab=play]) .nx-bg i{filter:blur(60px) brightness(.28) saturate(1.1)}
 
 /* 下一步：输入框右边的小按钮，出现时把输入框挤窄 */
