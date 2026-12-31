@@ -93,7 +93,7 @@
     const lg = G.root.querySelector('.wk-leg'), foot = lg ? lg.offsetHeight + 4 : 0;
     const ch = Math.max(40, Math.min(window.DK ? 122 : 94, Math.floor((window.innerHeight - bar - top - head - foot - 6 - rows * 2) / rows)));
     g.style.setProperty('--ch', ch + 'px');
-    g.style.setProperty('--d', Math.min(Math.floor((g.clientWidth - 12) / 7) - 5, ch - 6, window.DK ? 68 : 54) + 'px');
+    g.style.setProperty('--d', Math.min(Math.floor((g.clientWidth - 12) / 7) - (window.DK ? 14 : 5), ch - 6, window.DK ? 68 : 54) + 'px');
   }
   window.addEventListener('resize', fitCal);
   let ck = ls.get('insights:calkind') || '';   // 日历选中的类别，可多选（如 'me' = 混音+编辑，空 = 全部），记住上次选的

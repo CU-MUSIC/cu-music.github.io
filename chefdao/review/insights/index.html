@@ -573,18 +573,18 @@ button.av{cursor:pointer;padding:0}
     if (p.startsWith('/ra/')) return go(CDN + p, 'omit', 8000).catch(direct);
     // 接口不走 Bunny：Bunny 会忽略 ?s= 把不同歌的回复当成同一份缓存（2026-11-10 出过事），只有 /ra/ 音频走 Bunny
     return direct(); }; })();</script>
-<link rel="stylesheet" href="desk.css?v=261231b"><script src="desk.js?v=261231b"></script>
+<link rel="stylesheet" href="desk.css?v=261231c"><script src="desk.js?v=261231c"></script>
 <script src="hush.js?v=261231c"></script>
 <script src="../upload.js?v=20261227a"></script>
 <script src="../reflib.js?v=20261109p"></script>
 <script src="report.js?v=261230"></script>
-<script src="work.js?v=261231i"></script>
+<script src="work.js?v=261231j"></script>
 <script src="money.js?v=261231c"></script>
 <script src="rec.js?v=261222a"></script>
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261231.2130';
+const BUILD = '261231.2230';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1211,7 +1211,7 @@ function bindHp() {
     catch (e) { b.textContent = '没发出去'; } };
 }
 // 工作页在 work.js 里，这里把它要用的东西递过去（取值时现读，所以是当前值）
-window.__ins = { pjInfo: p => ({ st: laterOf(p) ? '改天做' : nstOf(p) || (p.deliv ? '已交付' : ''), c: STGC[stgOf(p)], later: laterOf(p) ? dayLabel(laterOf(p)) : '', pri: priOf(p) < 3 ? PRIN[priOf(p)] : '', ...ndtOf(p) }), get data() { return data; }, get pdata() { return pdata; }, openProject: s => openProject(s), openHist: l => openHist(l), openUpload: o => openUpload(o), who: (l, d) => who(l, d), lnote: l => lnote(l), when, SNAME, stepsOf, isDone, money: (v, c) => money(v, c), go: t => { goTab(t); render(); scrollTo(0, 0); tabIn(); }, API, esc, root, typing, toast: (t, ms) => toast(t, ms), get KEY() { return KEY; }, get tab() { return tab; }, get LIB() { return LIB; }, render: () => render() };
+window.__ins = { pjInfo: p => ({ st: laterOf(p) ? '改天做' : nstOf(p) || (p.deliv ? '已交付' : ''), c: STGC[stgOf(p)], later: laterOf(p) ? dayLabel(laterOf(p)) : '', pri: priOf(p) < 3 ? PRIN[priOf(p)] : '', ...ndtOf(p) }), get data() { return data; }, get pdata() { return pdata; }, openProject: s => openProject(s), openHist: l => openHist(l), openUpload: o => openUpload(o), who: (l, d) => who(l, d), lnote: l => lnote(l), when, SNAME, stepsOf, isDone, money: (v, c) => money(v, c), reload: () => load(), go: t => { goTab(t); render(); scrollTo(0, 0); tabIn(); }, API, esc, root, typing, toast: (t, ms) => toast(t, ms), get KEY() { return KEY; }, get tab() { return tab; }, get LIB() { return LIB; }, render: () => render() };
 function render() {
   // 每分钟自动刷新时，保留展开着的报价单
   const opened = [...root.querySelectorAll('details[open][data-id]')].map(d => d.dataset.id);
@@ -1284,7 +1284,7 @@ function render() {
     if (v && k !== 'eta' && !/^https?:\/\/\S+$/.test(v)) { alert('链接要以 https:// 开头'); return; }
     stage(o, { [k]: v });
   });
-  root.querySelectorAll('.lcard[data-p]').forEach(b => b.onclick = () => openProject(b.dataset.p));
+  root.querySelectorAll('.lcard[data-p]').forEach(b => b.onclick = e => window.DK ? DK.card(b.dataset.p, !!e.target.closest('.lc')) : openProject(b.dataset.p));
   const lfi = document.getElementById('lfilt'); if (lfi) lfi.onclick = e => { const b = e.target.closest('[data-fk]'); if (b) { store.set('insights:libkind', b.dataset.fk); render(); } };
   const lar = document.getElementById('lart'); if (lar) lar.onchange = () => { store.set('insights:libart', lar.value); render(); };
   bindStg();
