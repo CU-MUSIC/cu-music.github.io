@@ -5,7 +5,7 @@
   if (q.get('cv') === '1' || (nx === '1' && window.localStorage.getItem('insights:key'))) sessionStorage.setItem('review:cv', '1');
   if (sessionStorage.getItem('review:cv') !== '1') return;
   const g = Storage.prototype.getItem; window.__cuCV = 1; window.__cuKey = g.call(window.localStorage, 'insights:key');   // 钥匙只留给读 /rs（放行申请制），别处一律藏起来
-  const ls = window.localStorage, OK = /^review:(pw:|pj:|tok$|hp$)/, sp = Storage.prototype, S0 = sp.setItem, D0 = sp.removeItem;   // 密码 / 项目令牌可读；其余本机数据都走这个标签页自己的一份（客户视角从空白开始，不带你写的评论）
+  const ls = window.localStorage, OK = /^(insights:hush$|review:(pw:|pj:|tok$|hp$))/, sp = Storage.prototype, S0 = sp.setItem, D0 = sp.removeItem;   // 密码 / 项目令牌可读；其余本机数据都走这个标签页自己的一份（客户视角从空白开始，不带你写的评论）
   sp.getItem = function (k) { if (this !== ls) return g.call(this, k); k = String(k); if (k === 'insights:key' || k === 'review:me') return null; const v = g.call(sessionStorage, 'cv:' + k); return v !== null ? v : OK.test(k) ? g.call(ls, k) : null; };
   sp.setItem = function (k, v) { return this === ls ? S0.call(sessionStorage, 'cv:' + k, v) : S0.call(this, k, v); };
   sp.removeItem = function (k) { return this === ls ? D0.call(sessionStorage, 'cv:' + k) : D0.call(this, k); };

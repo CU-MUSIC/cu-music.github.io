@@ -480,7 +480,7 @@ async function open(pw, key) {
       const tj = document.createElement('script'); tj.src = '../tonal.js?v=20261222c';
       tj.onload = () => window.cuTonal({ tracks: P.tracks.filter(t => t.dur > 0 && !t.locked), song: epSong, plain: (t, x) => epPlain(t, x.S, x.v), lib: epLib, api: API, key: ls.get('insights:key'), slug, mount: el => tb.replaceWith(el) }); document.head.appendChild(tj); }
     progPanel(); try { calMount(true); } catch (e) {} payPanel(); dlPanel();
-    const sc = document.createElement('script'); sc.src = '../ownstats.js?v=20261219a';
+    const sc = document.createElement('script'); sc.src = '../ownstats.js?v=20261231h';
     sc.onload = () => window.cuListenStats({ api: API, key: ls.get('insights:key'), slugs: P.tracks.map(t => t.slug), tracks: P.tracks.map(t => ({ slug: t.slug, artist: t.artist })), title: P.title, mount: el => document.getElementById('list').appendChild(el) });
     document.head.appendChild(sc); }
   else try { calMount(false); } catch (e) {}   // 客户：精简版制作进度

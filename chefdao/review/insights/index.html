@@ -573,16 +573,17 @@ button.av{cursor:pointer;padding:0}
     if (p.startsWith('/ra/')) return go(CDN + p, 'omit', 8000).catch(direct);
     // 接口不走 Bunny：Bunny 会忽略 ?s= 把不同歌的回复当成同一份缓存（2026-11-10 出过事），只有 /ra/ 音频走 Bunny
     return direct(); }; })();</script>
+<script src="hush.js?v=261231a"></script>
 <script src="../upload.js?v=20261227a"></script>
 <script src="../reflib.js?v=20261109p"></script>
 <script src="report.js?v=261230"></script>
-<script src="work.js?v=261230"></script>
+<script src="work.js?v=261231h"></script>
 <script src="money.js?v=261231b"></script>
 <script src="rec.js?v=261222a"></script>
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '261231.0050';
+const BUILD = '261231.1230';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -636,6 +637,12 @@ const GROUPS = { work: ['work', 'hp', 'rec'], lib: ['lib', 'listen', 'rlib'], ho
 // 左侧导航的分组（电脑宽屏）：顺序即数字键 1–9
 // 常用在最上面（数字键 1–5），偶尔用的在中间，网站数据默认收起
 const SIDE0 = [['常用', ['work', 'hp', 'feed', 'lib', 'listen', 'money']], ['更多', ['rec', 'rlib', 'home', 'orders', 'price', 'beat', 'survey'], 1]];   // 不常用的都收进「更多」，默认隐藏
+const HUSH = !!(window.cuHush && window.cuHush.on);   // 客户意见先藏着（hush.js）
+if (HUSH) {   // 问卷页整页都是访客和客户的意见
+  const no = k => k === 'survey';
+  TABS.splice(TABS.findIndex(t => no(t[0])), 1); GROUPS.home = GROUPS.home.filter(k => !no(k)); SIDE0[1][1] = SIDE0[1][1].filter(k => !no(k));
+  if (no(tab)) tab = 'work';
+}
 let SIDE = SIDE0, SIDEK = [];
 let SFOLD = store.get('insights:sidefold') !== '0';
 // 使用记录（只存在这台设备）：每页打开次数 + 实际停留秒数（窗口在前台、2 分钟内有操作才算），铃铛里看
@@ -686,7 +693,7 @@ function sideOrder() {
     store.set('insights:sideorder', JSON.stringify(o));
   }
   const ALL = SIDE0.flatMap(g => g[1]);
-  if (o && o.top && o.top.length) o = { ...o, top: ['work', 'hp', 'feed', ...o.top.filter(k => k !== 'feed' && k !== 'work' && k !== 'hp').slice(0, 2)] };   // 工作日历永远排第一，动态第二
+  if (o && o.top && o.top.length) o = { ...o, top: ['work', 'hp', 'feed', ...o.top.filter(k => k !== 'feed' && k !== 'work' && k !== 'hp' && ALL.includes(k)).slice(0, 2)] };   // 工作日历永远排第一，动态第二
   SIDE = o && o.top && o.top.length ? [['常用', o.top], ['更多', ALL.filter(k => !o.top.includes(k)), 1]] : SIDE0;
   SIDEK = SIDE.filter(g => !g[2]).flatMap(g => g[1]);
 }
@@ -740,13 +747,18 @@ async function setupPush() {
   const iOS = /iPhone|iPad/.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const ok = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   let reg = null, sub = null, msg = '', prefs = null, open = false;
-  const PT = [['order', '新订单'], ['apply', '审听申请'], ['fb', '歌手发来评论'], ['reply', '评论里的回复'], ['listen', '有人开始听（默认关，只亮红点）'], ['promo', '优惠码被领取 / 被使用'], ['report', '日报 / 周报 / 月报']];
+  const PT = [['order', '新订单'], ['apply', '审听申请'], ['fb', '歌手发来评论'], ['reply', '评论里的回复'], ['listen', '有人开始听（默认关，只亮红点）'], ['promo', '优惠码被领取 / 被使用'], ['report', '日报 / 周报 / 月报']].filter(x => !(HUSH && (x[0] === 'fb' || x[0] === 'reply')));
   const defPrefs = () => ({ types: { order: 1, apply: 1, fb: 1, reply: 1, listen: 0, promo: 1, report: 1 }, proj: {}, dnd: { on: 1, from: '22:00', to: '10:00' }, tz: -new Date().getTimezoneOffset() });
   if (!ok || (iOS && !standalone)) msg = iOS ? '要收通知：用 Safari 点分享 → 添加到主屏幕，再从主屏幕图标打开' : '';
   else { reg = await navigator.serviceWorker.register('sw.js').catch(() => null); sub = reg && await reg.pushManager.getSubscription(); }
-  const sync = async (p) => { try { const j = await (await fetch(API + '/pushsub', { method: 'POST', headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint, prefs: p }) })).json(); if (j.prefs) prefs = j.prefs; return !!j.prefs; } catch (e) { return false; } };
+  const sync = async (p) => { try { const j = await (await fetch(API + '/pushsub', { method: 'POST', headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint, prefs: window.cuHush ? window.cuHush.prefs(p) : p }) })).json(); if (j.prefs) prefs = j.prefs; return !!j.prefs; } catch (e) { return false; } };
   if (sub && Notification.permission === 'granted') {
     const got = await sync();
+    // 客户意见藏着：评论、回复、反馈汇总的推送关掉；恢复后第一次打开还原
+    if (got && window.cuHush) {
+      if (window.cuHush.needsOff(prefs)) await sync(prefs);
+      const back = window.cuHush.restored(prefs); if (back && await sync(back)) window.cuHush.restoredDone();
+    }
     // 2026-12-27：有人开始听不弹通知，只亮红点。以前开过的设备自动关一次；之后在铃铛里手动勾回去就照他的
     if (got && prefs.types && store.get('insights:lpushoff') !== '1') {
       if (!prefs.types.listen || await sync({ ...prefs, types: { ...prefs.types, listen: 0 } })) store.set('insights:lpushoff', '1');
@@ -761,16 +773,16 @@ async function setupPush() {
     const muted = (prefs.mute || 0) > Date.now();
     bar.innerHTML = on ? '手机通知已开启 ' + (muted ? '<button id="nMute">静音到明早 10 点 · 取消</button>' : '<button id="nMute">今天先不推送</button>') + ' <button id="nTest">发一条测试</button><button id="nDot">试一下红点</button><button id="nSet">' + (open ? '收起设置' : '通知设置') + '</button>' + (open ? '<div class="nset">'
         + '<div class="nt">收哪些通知</div>' + PT.map(([k, n]) => '<label><input type="checkbox" data-t="' + k + '"' + ((prefs.types[k] === undefined ? k !== 'listen' : prefs.types[k]) ? ' checked' : '') + '>' + n + '</label>').join('')
-        + '<div class="nt">按项目（评论 / 聆听 / 申请）</div>' + ((typeof LIB !== 'undefined' && LIB && LIB.projects ? LIB.projects : []).filter(p => !p.archived).map(p => { const pp = (prefs.proj || {})[p.slug] || {}; return '<div class="npj"><b>' + esc(p.title) + '</b>' + [['c', '评论'], ['l', '聆听'], ['a', '申请']].map(([g, n]) => '<label><input type="checkbox" data-p="' + p.slug + '" data-g="' + g + '"' + (pp[g] === 0 ? '' : ' checked') + '>' + n + '</label>').join('') + '</div>'; }).join('') || '<div class="nh">还没有项目</div>')
+        + '<div class="nt">按项目（' + (HUSH ? '' : '评论 / ') + '聆听 / 申请）</div>' + ((typeof LIB !== 'undefined' && LIB && LIB.projects ? LIB.projects : []).filter(p => !p.archived).map(p => { const pp = (prefs.proj || {})[p.slug] || {}; return '<div class="npj"><b>' + esc(p.title) + '</b>' + [['c', '评论'], ['l', '聆听'], ['a', '申请']].filter(x => !(HUSH && x[0] === 'c')).map(([g, n]) => '<label><input type="checkbox" data-p="' + p.slug + '" data-g="' + g + '"' + (pp[g] === 0 ? '' : ' checked') + '>' + n + '</label>').join('') + '</div>'; }).join('') || '<div class="nh">还没有项目</div>')
         + '<div class="nt">免打扰</div><label><input type="checkbox" id="nDnd"' + (prefs.dnd.on ? ' checked' : '') + '>开启</label><span class="ntm"><input type="time" id="nFrom" value="' + prefs.dnd.from + '"> 到 <input type="time" id="nTo" value="' + prefs.dnd.to + '"></span>'
         + '<div class="nh">免打扰时段内的通知不会推送，不补发（微信推送不受影响）。时间按这台设备的时区算。</div>'
-        + '<div class="nt">客户反馈汇总</div><label><input type="checkbox" id="nDig"' + (prefs.dig && prefs.dig.on ? ' checked' : '') + '>开启</label><span class="ntm">每天 <input type="time" id="nDigAt" value="' + ((prefs.dig && prefs.dig.at) || '13:00') + '"> 推一次</span>'
-        + '<div class="nh">开启后，歌手评论和回复不再即时推送，每天到点合成一条推给你（没有新反馈就不推）。反馈照常记在首页「错过的通知」里。</div></div>' : '') : '手机通知未开启 <button id="nOn">开启通知</button>';
+        + (HUSH ? '' : '<div class="nt">客户反馈汇总</div><label><input type="checkbox" id="nDig"' + (prefs.dig && prefs.dig.on ? ' checked' : '') + '>开启</label><span class="ntm">每天 <input type="time" id="nDigAt" value="' + ((prefs.dig && prefs.dig.at) || '13:00') + '"> 推一次</span>'
+        + '<div class="nh">开启后，歌手评论和回复不再即时推送，每天到点合成一条推给你（没有新反馈就不推）。反馈照常记在首页「错过的通知」里。</div>') + '</div>' : '') : '手机通知未开启 <button id="nOn">开启通知</button>';
     const ns = document.getElementById('nSet'); if (ns) ns.onclick = () => { open = !open; window.__pushDraw(); };
     if (open) { const save = () => { const p = { types: {}, dnd: { on: document.getElementById('nDnd').checked ? 1 : 0, from: document.getElementById('nFrom').value || '22:00', to: document.getElementById('nTo').value || '10:00' }, tz: -new Date().getTimezoneOffset(), mute: prefs.mute || 0,
-          dig: { on: document.getElementById('nDig').checked ? 1 : 0, at: document.getElementById('nDigAt').value || '13:00' } };
+          dig: HUSH ? prefs.dig : { on: document.getElementById('nDig').checked ? 1 : 0, at: document.getElementById('nDigAt').value || '13:00' } };
         bar.querySelectorAll('[data-t]').forEach(c => { p.types[c.dataset.t] = c.checked ? 1 : 0; }); p.proj = {};
-        bar.querySelectorAll('[data-p]').forEach(c => { const o = p.proj[c.dataset.p] || (p.proj[c.dataset.p] = { c: 1, l: 1, a: 1 }); o[c.dataset.g] = c.checked ? 1 : 0; }); prefs = p; sync(p); };
+        bar.querySelectorAll('[data-p]').forEach(c => { const was = (prefs.proj || {})[c.dataset.p] || {}; const o = p.proj[c.dataset.p] || (p.proj[c.dataset.p] = { c: was.c === 0 ? 0 : 1, l: 1, a: 1 }); o[c.dataset.g] = c.checked ? 1 : 0; }); prefs = p; sync(p); };
       bar.querySelectorAll('input').forEach(x => x.onchange = save); }
     const nm = document.getElementById('nMute'); if (nm) nm.onclick = () => { if ((prefs.mute || 0) > Date.now()) prefs.mute = 0; else { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0); prefs.mute = d.getTime(); } sync(prefs); window.__pushDraw(); };
     const t = document.getElementById('nTest'); if (t) t.onclick = async () => { t.textContent = '已发送…'; try { const j = await (await fetch(API + '/push/test', { method: 'POST', headers: { Authorization: 'Bearer ' + KEY } })).json(); t.textContent = j.ready ? '已发送，几秒内会弹' : '服务器还没设置通知密钥'; } catch (e) { t.textContent = '没发出去'; } };
@@ -801,7 +813,7 @@ let SAVING = false;
 async function offlineSave() {
   if (SAVING) return; SAVING = true;
   const btn = () => document.getElementById('ofb'), spin = on => { const b = btn(); if (b) b.classList.toggle('spin', on); };
-  spin(true); toast('正在更新评论和数据…', 0);
+  spin(true); toast(HUSH ? '正在更新数据…' : '正在更新评论和数据…', 0);
   let ok = false; try { ok = navigator.storage && navigator.storage.persist ? await navigator.storage.persist() : false; } catch (e) {}
   try { await load(); } catch (e) {}
   spin(true);
@@ -830,7 +842,7 @@ async function offlineSave() {
   OFF = true; SAVING = false; spin(false); { const b = btn(); if (b) { b.classList.add('on'); b.title = '已离线保存在这台设备'; } }
   if (navigator.vibrate) navigator.vibrate(12);
   const n = got + had;
-  toast('✓ 已存到这台设备：' + n + ' 首最新版音频' + (got ? '（新存 ' + (bytes / 1048576).toFixed(0) + ' MB）' : '') + '、全部评论、' + covers.length + ' 张封面' + (fail ? '，' + fail + ' 首没存上，再点一次补' : '') + (ok ? '' : '。从主屏幕图标打开，系统才不会清掉'), 5200);
+  toast('✓ 已存到这台设备：' + n + ' 首最新版音频' + (got ? '（新存 ' + (bytes / 1048576).toFixed(0) + ' MB）' : '') + (HUSH ? '、' : '、全部评论、') + covers.length + ' 张封面' + (fail ? '，' + fail + ' 首没存上，再点一次补' : '') + (ok ? '' : '。从主屏幕图标打开，系统才不会清掉'), 5200);
 }
 document.addEventListener('click', e => { if (e.target.closest('#ofb')) offlineSave(); });
 // 右上角刷新：不重载页面，原地重新拉数据（听众、评论、Library、问卷…），开着的盲听结果也一起刷新；页面本身有新版本时底部另有「有新版本，点这里刷新」
@@ -887,7 +899,7 @@ function drawMissed() {
     + MISSED.slice(0, 30).map(x => `<a class="msi" href="${esc(x.url || '#')}" target="_blank" rel="noopener"><span class="mst">${esc(x.title)}</span><span class="msb">${esc(String(x.body || '').replace(/\n/g, ' · '))}</span><i>${mAgo(x.ts)}</i></a>`).join('')
     + (MISSED.length > 30 ? `<div class="msm">还有 ${MISSED.length - 30} 条</div>` : '') + '</div>';
   document.getElementById('mtg').onclick = () => { const to = !mFolded(); store.set('insights:mfoldp', to ? '1' : '0'); foldMissed(to); };
-  document.getElementById('mok').onclick = async () => { MISSED = []; drawMissed(); try { await api('/radm/missed', { method: 'POST' }); } catch (e) {} };
+  document.getElementById('mok').onclick = async () => { const keep = window.cuHush && window.cuHush.missedKeep(); if (keep) window.cuHush.missedSeen(MISSED); MISSED = []; drawMissed(); if (keep) return; try { await api('/radm/missed', { method: 'POST' }); } catch (e) {} };
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && KEY) loadMissed(); });
 // 有人开始听：不推通知，「动态」亮红点，标签页标题前和程序坞 / 主屏幕图标也亮；打开「动态」或「审听」就算看过（记在这台设备）
@@ -929,6 +941,7 @@ let BOTS = new Set();
 const notBot = x => !x || !BOTS.has(x.lid);
 function applyRaw(raw) {
   const { q: j, pq: j2, list: j3, lib: jl } = raw;
+  if (window.cuHush) window.cuHush.clean('/q', j);
   BOTS = new Set((j.listeners || []).filter(x => /^claude/i.test(x.name || x.self || '')).map(x => x.lid));
   ['rows', 'access', 'acts', 'feedback', 'geo'].forEach(k => { if (j[k]) j[k] = j[k].filter(notBot); });
   if (j2 && j2.ok) ['events', 'trace'].forEach(k => { if (j2[k]) j2[k] = j2[k].filter(notBot); });
@@ -1153,7 +1166,7 @@ function hpEdit(slug) {
   const el = hpModal(x.t.title, `<div class="dim">${esc(x.p.title)}${d && d.done ? ' · 这首已完成' : ''}</div>
     <label>截止日期（可不填）<input type="date" id="hwDue" value="${d && d.due || ''}"></label>
     <label>备注（可不填）<input type="text" id="hwNote" maxlength="100" value="${esc(d && d.note || '')}"></label>
-    ${shared ? '' : '<div class="hwwarn">这首还没共享给 HanP。确认后会同时共享：HanP 能看到歌名、进度、带水印试听和分给 HanP 的评论。</div>'}
+    ${shared ? '' : '<div class="hwwarn">这首还没共享给 HanP。确认后会同时共享：HanP 能看到歌名、进度、带水印试听' + (HUSH ? '' : '和分给 HanP 的评论') + '。</div>'}
     <button type="button" class="go" id="hwOk">${d ? '保存' : shared ? '派给 HanP' : '共享并派给 HanP'}</button>
     ${d ? '<button type="button" class="ghost" id="hwOff">取消派单（共享还在）</button>' : ''}<div class="msg2" id="hwMsg"></div>`);
   const send = async (on, ok) => {
@@ -1205,7 +1218,7 @@ function render() {
   if (KEY && tab !== useLast) { useLast = tab; USE.n[tab] = (USE.n[tab] || 0) + 1; useSave(); }
   const head = `<div class="top"><div class="ttl"><div class="eyebrow"><span class="ebw">Insights</span> <span class="bv" title="页面版本号">v${BUILD}</span></div><h1>${tab === 'hp' ? 'HanP 工作台' : TTL[tab] || 'Insights'}</h1></div><button class="rfb nfb${NOPEN ? ' on' : ''}" id="nfb" aria-label="通知设置" title="通知设置"><svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i></i></button><button class="rfb mfb" id="mfb" aria-label="更多" aria-expanded="${MOPEN}" title="更多"><svg viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/></svg></button><div class="mmenu" id="mmenu" ${MOPEN ? '' : 'hidden'}><a class="mi" href="../read/" aria-label="信息库" title="信息库"><em>文</em><span>信息库</span></a><a class="mi" href="../ko/" aria-label="韩语学习" title="韩语学习"><em>한</em><span>韩语学习</span></a><button class="mi ofb${OFF ? ' on' : ''}" id="ofb" aria-label="离线保存" title="${OFF ? '已离线保存在这台设备' : '离线保存：数据和封面存在这台设备，打开秒开'}"><svg viewBox="0 0 24 24"><path d="M12 4v10M7.5 9.5 12 14l4.5-4.5"/><path d="M5 17.5c0 1.4 1.1 2.5 2.5 2.5h9c1.4 0 2.5-1.1 2.5-2.5"/></svg><span>离线保存</span></button><button class="mi" id="rfb" aria-label="刷新" title="刷新"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg><span>刷新</span></button></div>
     ${tab === 'feed' || tab === 'orders' || tab === 'lib' || tab === 'rlib' || tab === 'work' || tab === 'rec' || tab === 'money' || tab === 'hp' ? '' : `<div class="seg" id="seg">${[7, 30, 90].map(d => `<button data-d="${d}" class="${d === days ? 'on' : ''}">${d} 天</button>`).join('')}</div>`}</div>
-    <div class="nbar${NOPEN ? ' open' : ''}" id="nbar" hidden></div><div class="lout${NOPEN ? ' open' : ''}" id="lout"><button id="loutb">退出这台设备</button><span>清掉钥匙和本机缓存，下次要重新输钥匙</span>${useHtml()}</div><div class="missed" id="missed" hidden></div>
+    <div class="nbar${NOPEN ? ' open' : ''}" id="nbar" hidden></div><div class="lout${NOPEN ? ' open' : ''}" id="lout"><button id="hushb" style="color:var(--text-2)">${HUSH ? '恢复显示客户意见' : '藏起客户意见'}</button><button id="loutb">退出这台设备</button><span>清掉钥匙和本机缓存，下次要重新输钥匙</span>${useHtml()}</div><div class="missed" id="missed" hidden></div>
     <nav class="tabs" id="tabs">${TABS.filter(([k]) => !groupOf(k) || GROUPS[k]).map(([k, t]) => `<button data-t="${k}" class="${GROUPS[k] ? (GR === k ? 'on' : '') : tab === k ? 'on' : ''}">${TICON[k] || ''}<span class="tl">${GNAME[k] || t}</span>${(k === 'home' || k === 'orders') && nNew ? '<span class="dot">' + nNew + '</span>' : ''}</button>`).join('')}</nav><nav class="side" id="side">${SIDE.map(([g, ks, f], gi) => `<div class="sgp p${Math.min(gi, 1)}">` + (f ? `<button class="sg sgf" id="sgf">${g}<i>${SFOLD && !ks.includes(tab) ? '展开' : '收起'}</i></button>` : `<div class="sg">${g}</div>`) + (f && SFOLD && !ks.includes(tab) ? [] : ks).map(k => { const i = SIDEK.indexOf(k); return `<button data-t2="${k}" class="${tab === k ? 'on' : ''}">${TTL[k] === '工作' ? '工作日历' : TTL[k]}${k === 'orders' && nNew ? '<span class="dot">' + nNew + '</span>' : ''}${i >= 0 ? '<span class="k">' + (i + 1) + '</span>' : ''}</button>`; }).join('') + '</div>').join('')}</nav>${GR ? `<div class="seg subseg">${GROUPS[GR].map(k => `<button data-t2="${k}" class="${tab === k ? 'on' : ''}">${TTL[k]}${k === 'orders' && nNew ? ' <span class="dot" style="position:static;display:inline-block;vertical-align:middle">' + nNew + '</span>' : ''}</button>`).join('')}</div>` : ''}`;
   root.innerHTML = head + (tab === 'feed' ? renderFeed() : tab === 'money' ? renderMoney() : tab === 'rec' ? renderRec() : tab === 'hp' ? renderHp() : tab === 'work' ? renderWork() : tab === 'lib' ? renderLib() : tab === 'rlib' ? renderRlib() : tab === 'beat' ? renderBeat() : tab === 'survey' ? renderSurvey() : tab === 'price' ? renderPrice() : tab === 'home' ? renderHome() : tab === 'orders' ? renderOrders() : renderSongs() + '<button class="upbtn" id="upOpen">＋ 上传审听版本</button>' + renderListen());
   const uo = document.getElementById('upOpen'); if (uo) uo.onclick = openUpload;
@@ -1216,6 +1229,7 @@ function render() {
   root.querySelectorAll('[data-t2]').forEach(b => b.onclick = () => { tab = b.dataset.t2; store.set('insights:tab', tab); if (groupOf(tab)) store.set('insights:g:' + groupOf(tab), tab); render(); scrollTo(0, 0); tabIn(); });
   document.getElementById('nfb').onclick = () => { NOPEN = !NOPEN; document.getElementById('nfb').classList.toggle('on', NOPEN); const nb = document.getElementById('nbar'); fold(nb, NOPEN); fold(document.getElementById('lout'), NOPEN); if (NOPEN) nb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   document.getElementById('loutb').onclick = logout;
+  document.getElementById('hushb').onclick = () => { if (!window.cuHush) return; window.cuHush.set(!HUSH); location.reload(); };
   const sgf = document.getElementById('sgf'); if (sgf) sgf.onclick = () => { SFOLD = !SFOLD; store.set('insights:sidefold', SFOLD ? '1' : '0'); render(); };
   document.getElementById('tabs').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.t) { const g = GROUPS[b.dataset.t]; tab = g ? (g.includes(store.get('insights:g:' + b.dataset.t)) ? store.get('insights:g:' + b.dataset.t) : b.dataset.t) : b.dataset.t; store.set('insights:tab', tab); render(); scrollTo(0, 0); tabIn(); } };
   if (tab === 'hp') bindHp();
@@ -2353,12 +2367,12 @@ function openProject(slug) {
     <div class="inl" id="inList"></div></div></details>
     <details class="pjg" data-g="rm"><summary><b>一起听</b><span id="rmSum"></span></summary><div class="pjgb"><div class="row hprow"><button type="button" class="ghost" id="rmAlbum">＋ 开专辑试听房（整张，用现有曲目）</button><button type="button" class="ghost" id="rmNew">＋ 单曲房（选 m4a / wav / flac）</button><input type="file" id="rmFile" accept=".wav,.flac,.aif,.aiff,.m4a,.mp3,audio/*" hidden></div>
     <div class="inl" id="rmList"></div></div></details>
-    ${HOOK[slug] ? `<details class="pjg" data-g="hv"><summary><b>主打盲听</b><span id="hvSum"></span></summary><div class="pjgb"><div class="row hprow"><button type="button" class="ghost" id="hvCopy">复制盲听链接和密码</button><button type="button" class="ghost" id="hvRe">刷新</button></div>
+    ${HOOK[slug] && !HUSH ? `<details class="pjg" data-g="hv"><summary><b>主打盲听</b><span id="hvSum"></span></summary><div class="pjgb"><div class="row hprow"><button type="button" class="ghost" id="hvCopy">复制盲听链接和密码</button><button type="button" class="ghost" id="hvRe">刷新</button></div>
     <div class="inl hvl" id="hvList"></div></div></details>` : ''}
-    <details class="pjg" data-g="rt"><summary><b>评分</b><span id="rtSum">查询中…</span></summary><div class="pjgb"><div class="inl" id="rtList"></div></div></details></div>
+    ${HUSH ? '' : `<details class="pjg" data-g="rt"><summary><b>评分</b><span id="rtSum">查询中…</span></summary><div class="pjgb"><div class="inl" id="rtList"></div></div></details>`}</div>
     <div class="pjgh">助理</div>
     <div class="pjgs"><details class="pjg" data-g="hp"><summary><b>共享给 hanp</b><span id="hpSum">查询中…</span></summary><div class="pjgb"><div class="row hprow"><button type="button" class="ghost" id="hpPj">整个项目：关</button><button type="button" class="ghost" id="hpGo">派任务、看进度 →</button></div>
-    <div class="dim hpnote">打开后 hanp 能看到歌名、进度、试听（带水印），和你分到「音频编辑 / 人声制作」的评论；看不到价格、下载、谁在听。也可以只点某首歌旁边的「助理」。</div></div></details></div>
+    <div class="dim hpnote">打开后 hanp 能看到歌名、进度、试听（带水印）${HUSH ? '' : '，和你分到「音频编辑 / 人声制作」的评论'}；看不到价格、下载、谁在听。也可以只点某首歌旁边的「助理」。</div></div></details></div>
     <div class="pjgh">设置</div>
     <div class="pjgs"><details class="pjg" data-g="set"><summary><b>审听和密码</b><span id="setSum"></span></summary><div class="pjgb"><label>审听方式<select id="pjM"><option value="once"${p.mode !== 'approve' && p.once !== 0 ? ' selected' : ''}>密码 · 首位设备锁定（默认）：第一个输对密码的放行，之后转申请制</option><option value="pass"${p.mode !== 'approve' && p.once === 0 ? ' selected' : ''}>密码：谁输对都能进</option><option value="approve"${p.mode === 'approve' ? ' selected' : ''}>申请制：客户填 ID，你批准</option></select></label><div class="row"><label>密码<input type="tel" id="pjP" maxlength="4" value="${esc(p.pass)}" placeholder="不设密码"></label><label>类型<select id="pjK">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}"${p.kind === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div><div class="row"><label>播放响度<select id="pjL">${[['off', '原始响度'], ['', '-14 LUFS（默认）'], ['-9', '-9 LUFS'], ['-7', '-7 LUFS'], ['num', '自定义'], ['min', '对齐最小声版本']].map(([v, t]) => `<option value="${v}"${v === ldSel ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label id="pjLnW" class="${ldSel === 'num' ? '' : 'off'}">目标 LUFS<input type="text" id="pjLn" value="${ldSel === 'num' ? esc(p.loud) : ''}" placeholder="-24 到 -5"></label></div></div></details>
     <details class="pjg" data-g="cv"><summary><b>封面、归档、删除</b><span id="cvSum">${p.archived ? '已归档' : ''}</span></summary><div class="pjgb"><button type="button" class="ghost" id="pjEm">用苹果 emoji 做封面</button><div class="row"><button type="button" class="ghost" id="pjArch">${p.archived ? '取消归档' : '归档'}</button><button type="button" class="ghost danger" id="pjDel">删除项目</button></div></div></details></div>
@@ -2558,7 +2572,7 @@ function openProject(slug) {
     navigator.clipboard ? navigator.clipboard.writeText(t).then(done, done) : done(); $p('inNew').hidden = false; $p('inCopy').dataset.url = j.url;
     if (reset) msg('已换新链接，旧链接失效'); } catch (e) { msg('没拿到链接，检查网络再试', true); } };
   // 主打盲听：朋友在 cumusic.work/chefdao/hook/ 左右滑投票；片段编号 → 歌名的对照表用管理钥匙加密在 hook/key.bin
-  const hv = HOOK[slug];
+  const hv = HUSH ? null : HOOK[slug];
   let hvRole = '', hvNames = null;
   const hvLoad = async () => { if (!hv) return; try {
     const [j, kb, dj] = await Promise.all([api('/hv?proj=' + hv.proj), fetch(hv.url + 'key.bin', { cache: 'no-store' }).then(r => r.arrayBuffer()), api('/hd?proj=' + hv.proj).catch(() => ({ ids: [], rows: [] }))]);
@@ -2627,7 +2641,7 @@ function openProject(slug) {
       const scH = l => l.map(s => `<div class="dim" style="padding:3px 0">${esc(s.name)}：${RMD.map(([k, l]) => l + ' ' + (s.dims[k] ?? '–')).join(' · ')}${s.note ? '　' + esc(s.note) : ''}</div>`).join('');
       const body = tis.map(ti => { const c = cms.filter(x => (x.ti || 0) === ti), s = scs.filter(x => (x.ti || 0) === ti), a = rmAvg(s.map(per).filter(v => v != null));
         return (al ? `<div style="margin-top:8px;font-weight:600">${esc(rmTt(ti))}${a != null ? `<span class="dim"> · 均分 ${Math.round(a * 10) / 10}</span>` : ''}</div>` : '') + cmH(c) + scH(s); }).join('');
-      return `<div style="flex-direction:column;align-items:stretch"><div class="row" style="justify-content:space-between;gap:8px"><span class="n">${esc(r.title)}<em>${new Date(r.ts).toLocaleDateString('zh-CN')} · ${al ? '专辑房 · ' + left + ' 天后关闭' : Math.round(r.size / 1048576) + ' MB · ' + left + ' 天后删音频'} · 留言 ${cms.length} · 打分 ${scs.length}${all != null ? ' · 均分 ' + (Math.round(all * 10) / 10) : ''}</em></span>
+      return `<div style="flex-direction:column;align-items:stretch"><div class="row" style="justify-content:space-between;gap:8px"><span class="n">${esc(r.title)}<em>${new Date(r.ts).toLocaleDateString('zh-CN')} · ${al ? '专辑房 · ' + left + ' 天后关闭' : Math.round(r.size / 1048576) + ' MB · ' + left + ' 天后删音频'}${HUSH ? '' : ' · 留言 ' + cms.length + ' · 打分 ' + scs.length}${all != null ? ' · 均分 ' + (Math.round(all * 10) / 10) : ''}</em></span>
         <span class="row" style="gap:6px;flex-wrap:nowrap"><button type="button" class="ghost" data-rmc="${esc(r.code)}" data-rmt="${esc(r.title)}" data-rma="${al ? 1 : ''}">复制链接</button><a href="${rmUrl(r.code, al)}" target="_blank" rel="noopener">进入</a><button type="button" class="ghost danger" data-rmx="${esc(r.code)}" data-rma="${al ? 1 : ''}">关闭</button></span></div>
         ${cms.length || scs.length ? `<details style="margin-top:6px"><summary class="dim">留言和打分</summary>${body}</details>` : ''}</div>`; }).join('');
     $p('rmList').querySelectorAll('[data-rmc]').forEach(b => { b.onclick = () => { const al = !!b.dataset.rma, t = (al ? '专辑试听会《' : '一起听《') + b.dataset.rmt + '》（建议用电脑、戴耳机）：\n' + rmUrl(b.dataset.rmc, al);
@@ -2656,7 +2670,7 @@ function openProject(slug) {
     nb.disabled = false; };
   rmLoad();
   // 客户评分：客户在审听页领到最终文件后打的分（和价格页客户评分同一套题，问卷页「混音评分」里也能看到）
-  (async () => { try { const j = await api('/survey/list'), RQ = ['q31', 'q32', 'q33', 'q34', 'q35'];
+  if (!HUSH) (async () => { try { const j = await api('/survey/list'), RQ = ['q31', 'q32', 'q33', 'q34', 'q35'];
     const rs = j.surveys.filter(r => r.proj === slug).map(r => { let a = {}; try { a = JSON.parse(r.a) || {}; } catch (e) {} return { ...r, a }; });
     if (!rs.length) { $p('rtSum').textContent = '还没有'; return; }
     const st = rs.filter(r => r.a.q31), vs = rs.filter(r => r.a.verdict), day = r => new Date(r.created).toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' });

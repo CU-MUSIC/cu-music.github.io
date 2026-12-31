@@ -34,6 +34,14 @@ self.addEventListener('push', e => e.waitUntil((async () => {
     const sub = await self.registration.pushManager.getSubscription();
     if (sub) { const j = await (await fetch(API + '/push/last?e=' + await sha16(sub.endpoint), { cache: 'no-store' })).json(); if (j.ok && j.title) n = { title: j.title, body: j.body || '', url: j.url || n.url, silent: !!j.silent }; }
   } catch (err) {}
+  // 客户意见先藏着：没来得及关掉推送的设备，评论类的换成一句中性的话、不出声（收到推送必须弹一条，不然苹果会取消订阅）
+  let hush = true;
+  try { const r = await (await caches.open('cu-hush')).match('/chefdao/review/insights/__hush'); if (r) hush = (await r.text()) !== '0'; } catch (err) {}
+  if (hush) {
+    const words = /评论|回复|反馈|意见|评分|评价|打分|留言|问卷/;
+    if (words.test(n.title.replace(/《[^》]*》/g, ''))) n = { title: 'CU MUSIC', body: '有新动态', url: '/chefdao/review/insights/', silent: true };
+    else n.body = n.body.split('\n').filter(l => !words.test(l)).join('\n');
+  }
   await self.registration.showNotification(n.title, { body: n.body, icon: '/chefdao/assets/dao-icon-192.png', badge: '/chefdao/assets/dao-badge-96.png', data: { url: n.url }, silent: n.silent, tag: 'cu-' + Date.now() });
 })()));
 self.addEventListener('notificationclick', e => { e.notification.close(); let u = e.notification.data && e.notification.data.url || '/chefdao/review/insights/'; if (/review\/insights\/$/.test(u)) u += '#feed'; e.waitUntil(self.clients.openWindow(u)); });

@@ -280,6 +280,8 @@ let FBQ = {};   // 各版本最后一次有新意见的时间（来自 /cr，自
 let FBV = null;   // 各版本有没有人写过意见（来自 /cr）：2 = 别人写的还在，1 = 写过；null = 还没读到，先不显示自动确认倒计时
 let OTHERS = [], othersSeen = new Set();   // 开了「大家可见」的歌：其他人的评论（只读，来自 /cr）
 const IS_OWNER = !!store.get('insights:key');
+// 你自己的设备：客户意见先藏着（Insights 铃铛里「恢复显示客户意见」打开后照旧）。客户和助理没有看板钥匙，永远不受影响
+const HUSH = !!(store.get('insights:key') || window.__cuKey) && store.get('insights:hush') !== '0';
 const DL = S.dl || { on: 0, wm: 1 };   // on 允许客户下载（下载的是原文件）；wm 客户播放时叠合唱水印防内录（见下面「播放水印」）
 if (!IS_OWNER) document.documentElement.classList.add('cli');
 // 助理（服务端认出助理钥匙才给 S.helper）：不显示费用、下载、确认这一版、最终文件
@@ -1399,6 +1401,7 @@ async function loadReplies() {
     ONOTES = j.onotes || [];
     OTHERS = j.others || [];
     MSGS = j.msgs || [];
+    if (HUSH) { FBV = null; FBQ = {}; OTHERS = []; MSGS = MSGS.filter(x => x.who === 'o'); }
     NOTICE = (j.notice && j.notice.text) || ''; drawNotice(); VP = j.vp || VP; vpUi();
     verCheck(); newsCheck();
     render(); renderOk();
@@ -1657,9 +1660,11 @@ async function renderOk() {
   const bar = $('#okbar'); if (!bar || !WK) return;
   const owner = ME || !!store.get('insights:key');
   if (owner) {
-    if (okAll === null || Date.now() - okAt > 55000) { okAt = Date.now(); okAll = okAll || []; try { const j = await (await fetch(API_BASE + '/okq?s=' + S.slug, { headers: { Authorization: 'Bearer ' + store.get('insights:key') }, cache: 'no-store' })).json(); if (j.all) okAll = j.all; } catch (e) {} }
+    if (HUSH) okAll = [];
+    else if (okAll === null || Date.now() - okAt > 55000) { okAt = Date.now(); okAll = okAll || []; try { const j = await (await fetch(API_BASE + '/okq?s=' + S.slug, { headers: { Authorization: 'Bearer ' + store.get('insights:key') }, cache: 'no-store' })).json(); if (j.all) okAll = j.all; } catch (e) {} }
     const mine = okAll.filter(x => x.ver === cur.ver); bar.hidden = !mine.length; bar.className = 'okbar done';
-    if (S.prog && S.prog.s === 8 && !mine.length) { bar.hidden = false; bar.className = 'okbar auto done'; bar.textContent = '⏱ 无反馈已自动确认，交付结算中'; return; }
+    if (HUSH) bar.textContent = '';
+    if (S.prog && S.prog.s === 8 && !mine.length && !HUSH) { bar.hidden = false; bar.className = 'okbar auto done'; bar.textContent = '⏱ 无反馈已自动确认，交付结算中'; return; }
     const ai = !mine.length && !notes.length && FBV && !FBV[cur.ver] ? autoInfo(okAll.some(x => x.ver === 'ext:' + cur.ver)) : null;
     bar.hidden = !mine.length && !ai; if (ai) bar.className = 'okbar auto' + (ai.left <= 0 ? ' done' : '');
     bar.textContent = mine.length ? '✓ ' + mine.map(x => x.name || '歌手').join('、') + ' 已确认 ' + vname(cur) + ' 整首通过' : ai ? (ai.left <= 0 ? '✓ 超过反馈时限无意见，已视为无意见，可进入母带交付' : '⏳ 自动确认倒计时 ' + leftTxt(ai.left) + (ai.ext ? ' · 已延长 24 小时' : '')) : '';
@@ -1887,7 +1892,7 @@ function ownerTools() {
       const lj = await fetch(live.api + '/lib', { headers: { Authorization: 'Bearer ' + key } }).then(r => r.json());
       const pj = lj.ok && lj.projects.find(x => x.tracks.some(t => t.slug === S.slug));
       const slugs = pj ? pj.tracks.map(t => t.slug) : [S.slug], title = pj && pj.tracks.length > 1 ? pj.title : S.title;
-      await new Promise((ok, no) => { if (window.cuListenStats) return ok(); const sc = document.createElement('script'); sc.src = '../ownstats.js?v=20261219a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+      await new Promise((ok, no) => { if (window.cuListenStats) return ok(); const sc = document.createElement('script'); sc.src = '../ownstats.js?v=20261231h'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
       window.cuListenStats({ api: live.api, key, slugs, current: S.slug, side: true, tracks: pj ? pj.tracks : [{ slug: S.slug, artist: S.artist }], title, vers: V.map(v => ({ ver: v.ver, name: vname(v) })), ver: () => cur.ver, mount: el => own.after(el) });
     } catch (e) {}
   })();
@@ -2375,7 +2380,7 @@ async function clientFb() {
   const at = new URLSearchParams(location.search).get('at');   // 看板链接 ?at=V1-24
   const m = at && /^(V\d{1,3})-(\d+(?:\.\d+)?)$/.exec(at);
   if (m) setTimeout(() => jumpTo(m[1], +m[2]), 300);
-  const key = store.get('insights:key'); if (!key) return;
+  const key = store.get('insights:key'); if (!key || HUSH) return;
   const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://stats.cumusic.work';
   try {
     const j = await (await fetch(API + '/q?days=365', { headers: { Authorization: 'Bearer ' + key } })).json();
