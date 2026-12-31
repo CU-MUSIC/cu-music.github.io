@@ -79,3 +79,9 @@ html.ndesk.cli:has(#app.in),html.ndesk.cli:has(#app.in) body{overflow:hidden}
 .ndesk.cli #dkL #okbar{padding-top:8px}.ndesk.cli #dkL #okbar button{min-height:0;height:40px}.ndesk.cli #dkL #okbar .okcd{margin-top:4px}
 .ndesk.cli #dkL #lyr .lyin{padding-block:8px var(--lyh,80px)}
 }
+
+/* 黑白灰，和客户手机版一致（只给客户版面） */
+.ndesk.cli .sprog:not(.settle) .spdot{background:var(--text)}
+.ndesk.cli .ovfill{background:var(--text)}
+.ndesk.cli .ovok .ovyes{border-color:transparent;background:var(--pearl);color:var(--ink)}
+.ndesk.cli .fbok{background:var(--fill-2);color:var(--text)}
