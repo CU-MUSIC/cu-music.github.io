@@ -81,7 +81,7 @@ window.cuAppBuild = function () {
     ['pause', 'ended'].forEach(k => au.addEventListener(k, () => { ht = 0; setTimeout(() => { if (!heard && au.paused && hs > 15000) { heard = true; try { localStorage.setItem(HK, '1'); } catch (e) {} sync(); } }, 400); }));
   }
   function sync() {
-    const s = src(), pass = s && s.classList.contains('okbtn'), pay = ['#fee', '#fdue', '#finBar'].some(shown), settle = ok && !ok.hidden && ok.classList.contains('settle');
+    const s = src(), pass = s && s.classList.contains('okbtn'), pay = ['#fee', '#fdue', '#finBar'].some(shown) && !(window.cuP && cuP.paid && cuP.paid()), settle = ok && !ok.hidden && ok.classList.contains('settle');
     set(bG, s ? pass ? arm ? '确认通过' : '通过' : arm ? '开始修改' : '写完了' : settle && pay ? '付尾款' : ok && !ok.hidden ? ok.classList.contains('settle') ? '' : !ok.querySelector('.fbok') ? '已确认' : '' : '');
     bG.hidden = !bG.textContent || typing() || (pass && !heard && !arm); bG.className = s ? arm ? 'arm' : pass ? 'st' : '' : settle && pay ? '' : 'st'; nav.classList.toggle('off', bG.hidden);
     root.classList.toggle('nx-st', !!ok && !ok.hidden && !s); tabs();

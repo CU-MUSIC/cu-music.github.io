@@ -1117,7 +1117,7 @@ function setProg(np) {
   try { if (etaRewire) etaRewire(); renderUrge(); renderOk(); renderFee(); } catch (e) {}
   return true;
 }
-window.cuP = { a, song: S, vpn: () => VP, setProg, vs: () => ({ i: vi, n: V.map(vname) }), sw: i => switchTo(i), ver: () => { try { return vname(cur); } catch (e) { return cur.ver; } }, peaks: () => cur.peaks || [], dur, time: () => curTime(), seek, toggle, ready: () => !$('#play').disabled, activate, pre: () => PRE, line: () => { try { return curLine(); } catch (e) { return ''; } }, hasLyr: () => { try { return miniHasLyr(); } catch (e) { return false; } }, full: () => { try { playFull(); return true; } catch (e) {} return false; } };
+window.cuP = { a, song: S, paid: () => dlPaid(), vpn: () => VP, setProg, vs: () => ({ i: vi, n: V.map(vname) }), sw: i => switchTo(i), ver: () => { try { return vname(cur); } catch (e) { return cur.ver; } }, peaks: () => cur.peaks || [], dur, time: () => curTime(), seek, toggle, ready: () => !$('#play').disabled, activate, pre: () => PRE, line: () => { try { return curLine(); } catch (e) { return ''; } }, hasLyr: () => { try { return miniHasLyr(); } catch (e) { return false; } }, full: () => { try { playFull(); return true; } catch (e) {} return false; } };
 if (SHELL && SHELL.__cuShellBar) document.documentElement.classList.add('inshell');
 if (PRE && window.__cuAct) setTimeout(() => activate(window.__cuAct), 0);   // 还没载完就被换到前台了
 document.addEventListener('keydown', e => {
@@ -1248,6 +1248,7 @@ function clipView(id) {
     w.appendChild(vd); w.classList.add('open'); vd.play().catch(() => {}); };
   return w;
 }
+const DRAFT_KEY = 'review:draft:' + S.slug;   // 写到一半的意见记在本机：微信里切出去再回来、刷新，都还在；发出或清空就删
 txt.addEventListener('input', () => {
   if (txt.value && locked === null && !noTime) {
     const lp = LOOP.a !== null && LOOP.b !== null && LOOP.b - LOOP.a >= 1;
@@ -1256,6 +1257,7 @@ txt.addEventListener('input', () => {
   if (!txt.value) { if (EDIT) { setEdit(null); document.querySelectorAll('#list > .row.ed').forEach(n => n.classList.remove('ed')); } locked = null; lockedE = null; ePin = false; $('#stamp').classList.remove('locked'); endUi(); }
   $('#add').classList.toggle('on', !!txt.value.trim() || !!(CLIP && CLIP.id));
   grow(txt);
+  if (!EDIT) { if (txt.value) store.set(DRAFT_KEY, JSON.stringify({ v: txt.value, t: locked, e: lockedE, nt: noTime ? 1 : 0 })); else store.del(DRAFT_KEY); }
 });
 $('#stamp').onclick = e => {
   const now = Math.floor(curTime());
@@ -1340,11 +1342,15 @@ function add() {
   if (noTime) { noTime = false; $('#stamp').classList.remove('off'); }   // 发完恢复带时间点
   if (EDIT && notes.includes(EDIT)) { o.id = EDIT.id; if (!o.v && EDIT.v) o.v = EDIT.v; notes = notes.filter(n => n !== EDIT); } setEdit(null);
   notes.push(o); notes.sort((x, y) => x.t - y.t);
-  txt.value = ''; locked = null; lockedE = null; ePin = false; endUi(); $('#stamp').classList.remove('locked'); $('#add').classList.remove('on'); grow(txt);
+  txt.value = ''; store.del(DRAFT_KEY); locked = null; lockedE = null; ePin = false; endUi(); $('#stamp').classList.remove('locked'); $('#add').classList.remove('on'); grow(txt);
   render(o.id); save(); updateCta();
   clearTimeout(syncT); track(vi, true);   // 点发送（回车）就立刻同步给你，不等防抖
 }
 $('#add').onclick = add;
+setTimeout(() => { try { const d = JSON.parse(store.get(DRAFT_KEY) || 'null'); if (!d || !d.v || txt.value) return;
+  noTime = !!d.nt; $('#stamp').classList.toggle('off', noTime);
+  if (!noTime && d.t !== null) { locked = d.t; lockedE = d.e; $('#stamp').classList.add('locked'); endUi(); }
+  txt.value = d.v; txt.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }, 0);
 txt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(hover:hover)').matches) { e.preventDefault(); add(); } });
 
 const tstr = ms => { const d = new Date(ms), p = n => String(n).padStart(2, '0'); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
@@ -1696,7 +1702,7 @@ async function renderOk() {
     return;
   }
   if (!okLoaded) { okLoaded = true; try { const j = await (await fetch(API_BASE + '/okq?s=' + S.slug + '&lid=' + lid + '&v=' + encodeURIComponent(cur.ver), { cache: 'no-store' })).json(); (j.mine || []).forEach(x => { OKS[x.ver] = x.ts; }); OKN = { need: j.need || 1, got: j.got || 0, fgot: j.fgot || 0 }; } catch (e) {} }
-  if (S.prog && S.prog.s === 8 && cur === V[V.length - 1]) { bar.hidden = false; bar.className = 'okbar settle'; bar.innerHTML = '<div class="okset"><b>交付结算</b>整首歌已确认通过。结清尾款后，即交付成品。</div>';
+  if (S.prog && S.prog.s === 8 && cur === V[V.length - 1]) { bar.hidden = false; bar.className = 'okbar settle'; bar.innerHTML = '<div class="okset"><b>交付结算</b>整首歌已确认通过。' + (Q && Array.isArray(Q.people) && Q.people.length && Q.people.every(p => p.fin) ? '费用已结清，等待交付成品。' : '结清尾款后，即交付成品。') + '</div>';
     // 点错了：还没领最终文件前可以撤回自己的确认，退回待审听（刀大厨会收到推送）
     if (OKS[cur.ver] && !store.get('review:got:' + S.slug)) { bar.insertAdjacentHTML('beforeend', '<button type="button" class="okundo">撤回确认</button>');
       bar.querySelector('.okundo').onclick = async () => { const v = cur.ver, u = bar.querySelector('.okundo'); u.disabled = true; u.textContent = '撤回中…';

@@ -110,7 +110,7 @@ button.em-r:active,a.em-r:active{opacity:.6}
 .eptl button{min-height:64px;padding:10px 12px;border:0;border-radius:14px;background:rgba(255,255,255,.09);color:var(--text);font:400 14px/1.35 var(--font);text-align:left;-webkit-tap-highlight-color:transparent;transition:transform .16s}.eptl button:active{transform:scale(.97)}
 .eptl b{display:block;font-size:20px;line-height:1.3;font-weight:700;font-variant-numeric:tabular-nums}.eptl small{font-size:14px;font-weight:500;color:var(--text-2)}.eptl span{color:var(--text-2)}
 .epm .go1{display:none}
-.epm .eptop{padding-right:58px;position:relative;top:-9px}   /* 和右上角外壳的侧栏按钮对齐 */
+.epm .eptop{padding-right:58px;position:relative;top:calc(-9px + max(0px, 12px - env(safe-area-inset-top,0px)))}   /* 和右上角外壳的侧栏按钮对齐 */
 .epm .eptop{margin-bottom:-9px}
 .epm .eptop{padding-right:58px}.epm .eptop .setb{position:static;width:44px;height:44px;border-radius:0;background:none;animation:none}
 .epm .epsw{padding-left:16px;padding-right:16px}
