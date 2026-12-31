@@ -347,6 +347,10 @@
       <div class="mn-go"><button id="mnSave"${saving ? ' disabled' : ''}>${saving ? '记录中…' : goLabel(chg + fl)}</button></div>`
     };
     PANE_HTML = k => panes[k]();
+    if (window.DK) {   // 电脑 App 版：记一笔和存钱一直在，右边切 收支 / 资产 / 全年
+      if (!['fl', 'as', 'yr'].includes(PN)) PN = 'fl';
+      return `<div class="dk-cols dk-money"><section data-pane="m1"><h2>记一笔</h2>${panes.rec()}</section><section data-pane="m2"><h2>存钱</h2>${panes.sv()}</section><section data-pane="m3"><div class="mn-seg" role="tablist">${PANES.filter(x => ['fl', 'as', 'yr'].includes(x[0])).map(([k, lb]) => `<button type="button" role="tab" data-pn="${k}" class="${k === PN ? 'on' : ''}" aria-selected="${k === PN}">${lb}</button>`).join('')}</div><div id="mnPane">${panes[PN]()}</div></section></div>`;
+    }
     return `<div class="mn-seg" role="tablist">${PANES.map(([k, lb]) => `<button type="button" role="tab" data-pn="${k}" class="${k === PN ? 'on' : ''}" aria-selected="${k === PN}">${lb}${k === 'rec' && chg + fl ? ' ·' + (chg + fl) : ''}</button>`).join('')}</div><div id="mnPane">${panes[PN]()}</div>`;
   };
   const PANES = [['sv', '存钱'], ['as', '资产'], ['fl', '收支'], ['yr', '全年'], ['rec', '记一笔']];

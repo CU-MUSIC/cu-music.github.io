@@ -1,0 +1,90 @@
+/* Insights 电脑 App 版：只在 html.dk 下生效（desk.js 加的类），手机和窄窗口不受影响 */
+html.dk{--bg:#0a0a0b;--sw:212px;--dw:0px;--rad:12px;overflow:hidden;height:100%}
+html.dk.dk-open{--dw:clamp(420px,27vw,500px)}
+html.dk body{background:var(--bg);height:100%;min-height:0;overflow:hidden;font-size:15px;line-height:1.5}
+html.dk .wrap{max-width:none;margin:0;position:fixed;top:0;bottom:0;left:var(--sw);right:var(--dw);padding:0 28px;display:flex;flex-direction:column;transition:right .32s cubic-bezier(.22,.8,.25,1)}
+html.dk .wrap>.msg{margin:auto}
+html.dk .dk-page{flex:1;min-height:0;overflow:hidden auto;padding-bottom:28px;scrollbar-width:none}
+html.dk [data-pane]{scrollbar-width:none}html.dk [data-pane]::-webkit-scrollbar{display:none}
+html.dk #tabs,html.dk .subseg{display:none!important}
+/* 顶栏 */
+html.dk .top{flex:none;height:64px;margin:0;align-items:center;gap:10px;flex-wrap:nowrap}
+html.dk .top .eyebrow{display:none}html.dk h1{font-size:22px;letter-spacing:-.02em;line-height:1.2}
+html.dk .top .seg{order:0;width:auto;border-radius:9px}html.dk .top .seg button{font-size:13px;padding:4px 14px;border-radius:7px;flex:none}
+.dk-tools{display:flex;align-items:center;gap:8px;position:relative}
+.dk-add{position:relative}#dkAdd{width:32px;height:32px;border-radius:50%;background:var(--pearl);color:var(--ink);display:grid;place-items:center;transition:transform .12s}#dkAdd:active{transform:scale(.94)}
+#dkAdd svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;transition:transform .2s}#dkAdd[aria-expanded=true] svg{transform:rotate(45deg)}
+.dk-tb.on{background:var(--fill-3);box-shadow:inset 0 0 0 1px var(--text-3)}.dk-tb{font-size:13px;padding:6px 14px;border-radius:9px;background:var(--fill-2);color:var(--text)}
+.dk-menu{position:absolute;right:0;top:40px;z-index:45;min-width:180px;padding:6px;border-radius:var(--rad);background:#1d1d1f;box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 18px 50px rgba(0,0,0,.55);animation:dkPop .16s cubic-bezier(.22,.8,.25,1);transform-origin:top right}.dk-menu[hidden]{display:none}
+@keyframes dkPop{from{opacity:0;transform:scale(.96)}}
+.dk-add .dk-menu button{display:block;width:100%;text-align:left;font-size:14px;padding:8px 12px;border-radius:8px}.dk-add .dk-menu button:hover{background:var(--fill-3)}
+.dk-fm{padding:14px;width:330px}html.dk .dk-fm .lbar{margin:0;gap:12px}html.dk .dk-fm .lr{margin:0;width:100%}html.dk .dk-fm .lsort{margin:0;flex:1}html.dk .dk-fm select{width:100%;max-width:none}
+/* 左栏 */
+html.dk .dk-side{position:fixed;left:0;top:0;bottom:0;width:var(--sw);z-index:30;display:flex;flex-direction:column;background:#111113;border-right:.5px solid var(--hair)}
+html.dk .side{position:static;display:block;width:auto;flex:1;min-height:0;max-height:none;overflow:hidden auto;padding:0 12px;scrollbar-width:none}
+.dk-brand{height:64px;display:flex;align-items:center;gap:6px;padding:0 10px;font-size:17px;font-weight:800;letter-spacing:-.02em}html.dk .dk-brand .dao{width:auto;height:15px;flex:none;fill:var(--text);stroke:none}.dk-brand{gap:9px}.dk-brand span{font-weight:500;color:var(--text-3)}
+html.dk .side .sg{margin:18px 10px 5px;font-size:12px;letter-spacing:.02em}html.dk .side .sgp+.sgp{margin-top:0}
+html.dk .side .sgp:nth-child(2) .sg{display:none}
+html.dk .side .sgp button[data-t2]{font-size:14.5px;font-weight:500;padding:0 10px;height:34px;gap:11px;border-radius:9px;color:var(--text-2)}
+html.dk .side .sgp button[data-t2].on{background:var(--fill-3);color:var(--text);font-weight:600}
+html.dk .side button svg,.dk-foot svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html.dk .side .k{border:0;width:14px;padding:0;text-align:right;margin-left:auto;opacity:.45;transition:opacity .15s}html.dk .side:hover .k{opacity:1}
+html.dk .side .dot,html.dk .side .ldot{margin-left:auto}html.dk .side .dot+.k,html.dk .side .ldot+.k{margin-left:0}
+.dk-foot{flex:none;display:flex;gap:6px;padding:12px 20px 16px;position:relative}
+html.dk .dk-foot .rfb{margin:0}html.dk .dk-foot .mmenu{position:absolute;left:14px;right:auto;top:auto;bottom:58px}html.dk .mmenu .bv{display:block;padding:8px 12px 4px;margin:0}
+.dk-pop{position:fixed;left:calc(var(--sw) + 12px);bottom:16px;width:400px;max-height:calc(100vh - 32px);overflow:auto;z-index:46;border-radius:var(--rad);background:#1d1d1f;box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 18px 50px rgba(0,0,0,.55);padding:16px;display:none}.dk-pop:has(.open){display:block}html.dk .dk-pop .nbar{margin:0 0 8px}
+/* 分栏 */
+.dk-cols{display:grid;gap:0 32px;height:100%;min-height:0}
+.dk-cols>section,.dk-list{min-height:0;min-width:0;overflow:hidden auto;padding-bottom:28px;overscroll-behavior:contain}
+html.dk .dk-page:has(>.dk-cols),html.dk .dk-page[data-tab=orders],html.dk .dk-page[data-tab=feed]{overflow:hidden;padding-bottom:0}
+.dk-cols h2,.dk-list h2{position:sticky;top:0;z-index:3;background:var(--bg);font-size:15px;font-weight:700;padding:2px 0 10px;display:flex;gap:8px;align-items:baseline}.dk-cols h2 span,.dk-list h2 span,.dk-cols h3 span{font-size:13px;font-weight:400;color:var(--text-3)}.dk-cols h2.mt{margin-top:26px}
+.dk-cols h3{font-size:13px;font-weight:600;color:var(--text-2);display:flex;gap:7px;margin:24px 0 4px 10px}
+.dk-row{display:flex;align-items:center;gap:12px;width:100%;padding:7px 10px;border-radius:10px;text-align:left;color:var(--text);text-decoration:none;position:relative;transition:background-color .12s}
+.dk-row:hover{background:var(--fill)}.dk-row:active{background:var(--fill-2)}.dk-row.on{background:var(--fill-3)}
+html.dk .dk-row b{color:var(--text)}html.dk .dk-row .lc{width:44px;height:44px;flex:none;border-radius:8px;display:block}html.dk .dk-row:hover .lc{transform:none}
+.dk-row>span:not(.lsnz){flex:1;min-width:0;display:block}.dk-row b{display:block;font-size:14.5px;font-weight:600;line-height:1.35;margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dk-row small{display:block;font-size:12.5px;color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dk-row>em{font-style:normal;font-size:13px;color:var(--text-2);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.dk-row>em.hot{color:var(--red)}
+.dk-row .av{width:36px;height:36px;font-size:12px;font-style:normal;flex:none}
+.dk-empty{font-size:13.5px;color:var(--text-3);padding:8px 10px}
+.dk-more summary{font-size:13px;color:var(--text-3);padding:16px 10px 6px;cursor:pointer;list-style:none}
+/* 工作 */
+.dk-work{grid-template-columns:minmax(0,1.45fr) minmax(360px,1fr);gap:0 56px}
+.dk-calw{padding:0 12px 0 4px}html.dk .wk-hero{margin:0 2px 10px;justify-content:start;grid-template-columns:auto auto;gap:0 56px}html.dk .wk-grow{margin-bottom:18px}
+html.dk .wk-calw .wk-nav{margin-bottom:10px}
+.dk-now{display:flex;align-items:center;gap:18px;width:100%;text-align:left;padding:16px;border-radius:16px;background:var(--fill-2);color:inherit;text-decoration:none;transition:background-color .15s,transform .12s}.dk-now:hover{background:var(--fill-3)}.dk-now:active{transform:scale(.99)}.dk-now.on{background:var(--fill-3)}
+html.dk .dk-now .lc{width:92px;height:92px;border-radius:10px;flex:none;display:block}.dk-now>span{min-width:0}.dk-now small{display:block;font-size:13px;color:var(--text-2)}.dk-now b{display:block;font-size:26px;font-weight:750;letter-spacing:-.02em;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dk-now i:not(.lc){font-style:normal;font-size:14px;color:var(--text-2)}
+.dk-back button{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--text-2)}.dk-back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dk-num{grid-template-columns:repeat(3,minmax(0,1fr))}html.dk .wk-rec{margin-top:0}
+/* 项目 */
+.dk-lib{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dk-lib .stg{margin:0 0 14px;padding:0;background:none;border-radius:0}.dk-lib .stg .sgh{border:0}.dk-lib .sgt{padding:4px 10px;font-size:13px}.dk-lib .sgt i{display:none}.dk-lib .sgo{opacity:0;padding:4px 10px;font-size:12.5px;transition:opacity .15s}.dk-lib .stg:hover .sgo,.dk-lib .stg.shut .sgo{opacity:1}
+html.dk .dk-lib .lcard{flex-direction:row;gap:12px}
+.dk-row .lsnz{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0!important;font-size:12.5px!important;padding:5px 12px!important;border-radius:99px;background:#2b2b2e;color:var(--text)!important;opacity:0;pointer-events:none;transition:opacity .12s;overflow:visible!important}.dk-row:hover .lsnz,.dk-row .lsnz:focus{opacity:1;pointer-events:auto}.dk-row:hover:has(.lsnz)>em{opacity:0}
+/* 订单、动态：左列表右内容 */
+html.dk .dk-page[data-tab=orders],html.dk .dk-page[data-tab=feed]{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:40px}
+html.dk .dk-page[data-tab=orders]>.dk-list{grid-row:2;grid-column:1}html.dk .dk-page[data-tab=orders]>.pmbox{grid-row:3;grid-column:1;margin:8px 0 20px}html.dk .dk-page[data-tab=orders]>.chips{grid-row:1;grid-column:1;margin:0 0 10px;padding:0;gap:4px;flex-wrap:wrap}html.dk #ochips button{font-size:12.5px;padding:4px 10px}html.dk .dk-page[data-tab=orders]>.feed{grid-column:2;grid-row:1/4;overflow:hidden auto;padding-bottom:28px;scrollbar-width:none}
+html.dk .order{border:0;padding:0;max-width:1120px}html.dk .order .who{font-size:20px}html.dk .order .flds{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dk-row em small{font-size:12px}
+html.dk .dk-page[data-tab=feed]>.dk-list{grid-row:1/4;grid-column:1}html.dk .dk-page[data-tab=feed]>:not(.dk-list){grid-column:2}html.dk .dk-page[data-tab=feed]>.chips{margin:0 0 6px;padding:0}html.dk .dk-page[data-tab=feed]>.feed{grid-row:2/4;overflow:hidden auto;scrollbar-width:none;max-width:820px}
+/* 记账 */
+.dk-money{grid-template-columns:minmax(290px,.85fr) minmax(0,1.1fr) minmax(0,1.1fr)}html.dk .mn-top{border-radius:var(--rad)}
+html.dk .mn-bar i{background:var(--pearl)}html.dk .mn-sp .sv{stroke:var(--pearl)}html.dk .mn-sp .dot{fill:var(--pearl)}html.dk b.ok,html.dk .mn-up,html.dk .mn-dv.ok{color:var(--text)!important}
+/* 右边停靠：项目、访问历史 */
+html.dk #pj,html.dk #hst{left:auto;width:var(--dw);background:#111113;border-left:.5px solid var(--hair);z-index:31;align-items:stretch;animation:dkIn .32s cubic-bezier(.22,.8,.25,1)}
+html.dk #pj.noin,html.dk #hst.noin{animation:none}html.dk #pj.out,html.dk #hst.out{animation:dkOut .18s ease-in forwards}
+@keyframes dkIn{from{transform:translateX(40px);opacity:0}}@keyframes dkOut{to{transform:translateX(40px);opacity:0}}
+html.dk #pj>.up-s,html.dk #hst>.up-s{max-width:none;max-height:none;border-radius:0;background:none;animation:none;scrollbar-width:none}
+html.dk #pj .pjh{margin-top:0}
+html.dk .toast{left:calc(var(--sw) + (100% - var(--sw) - var(--dw))/2)}
+@media (max-width:1300px){.dk-cols{gap:0 22px}html.dk .wrap{padding:0 20px}}
+@media (prefers-reduced-motion:reduce){html.dk *,html.dk{animation-duration:.01s!important;transition-duration:.01s!important}}
+.dk-st{display:grid;grid-template-columns:repeat(4,auto);gap:12px;justify-content:space-between}.dk-st small{display:block;font-size:12px;color:var(--text-3)}.dk-st b{font-size:14.5px;font-weight:600}
+html.dk .mn-seg{flex:none}
+html.dk .rc-free:not(.no){color:var(--text-2)}html.dk .rc-bar i:not(.x){background:rgba(232,230,226,.5)}html.dk .pl-b i:not(.rev){background:var(--fill-3);color:var(--text)}
+/* 其余页面 */
+.dk-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 48px}html.dk .hw.dk-two{max-width:none}
+html.dk .dk-page[data-tab=rec]>*{max-width:1300px}html.dk .dk-page[data-tab=rec]>:is(.pl,#plFold){float:right;clear:right;width:44%;margin-top:0}html.dk .dk-page[data-tab=rec]>:not(.pl,#plFold){margin-right:48%}
+html.dk .dk-page:is([data-tab=beat],[data-tab=survey],[data-tab=listen],[data-tab=rlib])>*{max-width:1040px}
+html.dk .hwlead{margin-top:0}html.dk .card svg circle{display:none}
+@media (max-width:1300px){html.dk .dk-page:has(>.dk-money){overflow:hidden auto;padding-bottom:28px}.dk-money{height:auto;grid-template-columns:minmax(270px,.8fr) minmax(0,1.2fr)}.dk-money>section{overflow:visible}.dk-money>section:first-child{grid-row:1/3}}

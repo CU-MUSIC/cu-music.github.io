@@ -88,7 +88,7 @@
     // 上次存在本机的待办缓存里带着留言条数，先清掉
     try { const td = JSON.parse(localStorage.getItem('insights:todo') || 'null'); if (td) { td.comments = []; localStorage.setItem('insights:todo', JSON.stringify(td)); } } catch (e) {}
   }
-  // 页面一直开着跨过到期时间：到点（或切回来时）自动重载。弹窗开着、正在打字就等一会儿，免得内容丢了
+  // 页面一直开着跨过到期时间：到点（或切回来时）自动重载。弹窗开着、正在打字就等一会儿，免得内容丢了（电脑版右边停靠的项目不算弹窗，除非改了没保存）
   if (on && flag !== 'keep') {
     let t = 0;
     const back = () => {
@@ -96,7 +96,7 @@
       const left = UNTIL - Date.now();
       if (left > 0) { t = setTimeout(back, Math.min(left + 200, 864e5)); return; }
       const a = document.activeElement;
-      if ((a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || document.querySelector('.up,.rp,.cdm,.eform')) { t = setTimeout(back, 15000); return; }
+      if ((a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || document.querySelector((window.DK ? DK.modal : '.up') + ',.rp,.cdm,.eform') || (document.querySelector('#pj') || {})._keep) { t = setTimeout(back, 15000); return; }
       location.reload();
     };
     back();

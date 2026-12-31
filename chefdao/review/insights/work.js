@@ -91,9 +91,9 @@
     const td = G.root.querySelector('.wk-todo'), extra = td && td.open ? td.offsetHeight - td.querySelector('summary').offsetHeight : 0;   // 待办展开时不把日历挤小
     const top = g.getBoundingClientRect().top + window.scrollY - extra, head = g.querySelector('.wd').offsetHeight;
     const lg = G.root.querySelector('.wk-leg'), foot = lg ? lg.offsetHeight + 4 : 0;
-    const ch = Math.max(40, Math.min(94, Math.floor((window.innerHeight - bar - top - head - foot - 6 - rows * 2) / rows)));
+    const ch = Math.max(40, Math.min(window.DK ? 122 : 94, Math.floor((window.innerHeight - bar - top - head - foot - 6 - rows * 2) / rows)));
     g.style.setProperty('--ch', ch + 'px');
-    g.style.setProperty('--d', Math.min(Math.floor((g.clientWidth - 12) / 7) - 5, ch - 6, 54) + 'px');
+    g.style.setProperty('--d', Math.min(Math.floor((g.clientWidth - 12) / 7) - 5, ch - 6, window.DK ? 68 : 54) + 'px');
   }
   window.addEventListener('resize', fitCal);
   let ck = ls.get('insights:calkind') || '';   // 日历选中的类别，可多选（如 'me' = 混音+编辑，空 = 全部），记住上次选的
@@ -275,6 +275,7 @@
     const alBody = albums.map(g => { const a = ago(g.last), stall = a != null && a >= 14; return `<div class="wk-al"><div class="t"><b>${G.esc(g.name)}</b><span class="${stall ? 'warn' : ''}">${g.done}/${g.total} 首 · ${a == null ? '还没开工' : a === 0 ? '今天动过' : a + ' 天' + (stall ? '没动了' : '前')}</span></div><div class="bar"><i style="width:${pct(g.done, g.total)}%"></i></div></div>`; }).join('');
     const stalled = albums.filter(g => { const a = ago(g.last); return a != null && a >= 14; }).length;
     const rpt = `<button class="wk-more" id="wkYear">${T0.getFullYear()} 年度总结 · 月报</button><div class="wk-rpt">推送到手机：<button data-rp="day">日报</button><button data-rp="week">周报</button><button data-rp="month">月报</button><span>每天 10:00 · 周日 21:00 · 每月 1 号</span></div>`;
+    if (window.DK) return DK.work({ hero, cal: calBody.replace(dayBox || '\0', ''), dayBox, me, others, sh, owe: (TD && TD.owe) || [], norm, all, yen, bar, numBody, rpt, albums: albums.length ? alBody : '', isNow, M });
     return hero + todoBox(all) + calBody + '<div class="wk-after">' + bar + '</div>' + nowCard + meList
       + (sh.length ? fold('shelf', '搁置的', sh.length + ' 首 · 逾期很久没动', 0, sh.map(rowHtml).join('')) : '')
       + fold('wait', '等别人', others.length + ' 首' + (nudges ? ' · ' + nudges + ' 首该催了' : ''), nudges, waitBody)
@@ -295,6 +296,7 @@
     const yr = q('#wkYear'); if (yr) yr.onclick = () => window.openReport(WK.rows);
     const al = q('#wkAll'); if (al) al.onclick = () => { allMe = !allMe; G.render(); };
     const td = q('.wk-todo'); if (td) td.ontoggle = () => { todoOpen = td.open; };
+    if (window.DK) DK.bindWork({ clearDay: () => { day = ''; G.render(); } });
     countUp(); fitCal(); requestAnimationFrame(fitCal);
   };
 })();
