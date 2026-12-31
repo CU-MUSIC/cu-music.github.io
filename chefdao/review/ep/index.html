@@ -222,7 +222,7 @@ try { const nx = new URLSearchParams(location.search).get('app'); if (nx === '1'
     window.fetch = (u, o) => { const m = String((o && o.method) || 'GET').toUpperCase(), t = typeof u === 'string' ? u : (u && u.url) || ''; return m !== 'GET' && t.startsWith('https://stats.cumusic.work') && !/^https:\/\/stats\.cumusic\.work\/(rs|pj)\?/.test(t) ? Promise.resolve(new Response('{"ok":true}', { headers: { 'Content-Type': 'application/json' } })) : F(u, o); }; navigator.sendBeacon = () => true; }
   // 电脑（≥1000px）用同一套 App 版面，左边专辑头固定、右边分块（epdk）
   const ph = matchMedia('(max-width:759px)').matches, dk = !ph && matchMedia('(min-width:1000px)').matches, hp = !!localStorage.getItem('review:hp');
-  if ((ph && (ap === '1' || (ap !== '0' && !hp))) || (dk && ap !== '0' && !hp)) { document.documentElement.classList.add('epn'); if (dk) document.documentElement.classList.add('epdk'); document.write('<link rel="stylesheet" href="phone.css?v=261231n"><script src="phone.js?v=261231n"><\/script>'); } } catch (e) {}
+  if ((ph && (ap === '1' || (ap !== '0' && !hp))) || (dk && ap !== '0' && !hp)) { document.documentElement.classList.add('epn'); if (dk) document.documentElement.classList.add('epdk'); document.write('<link rel="stylesheet" href="phone.css?v=261231o"><script src="phone.js?v=261231o"><\/script>'); } } catch (e) {}
 </script>
 </head>
 <body>
@@ -842,7 +842,7 @@ async function payPanel() {
     const [d, f] = half(q, p), all = d + f;
     total += all; got += (p.dep ? d : 0) + (p.fin ? f : 0); nPeople++; if (p.dep) nDep++; else depDue += d; if (p.ok) nOk++;
     // 每人选了什么：单独报价写服务名；否则列出加了的人声制作 / 编辑，没加就是仅混音
-    const opts = p.fix != null ? p.fixn : [p.v ? q.menu.vocal[p.v][0] + '人声' : '', p.e ? q.menu.edit[p.e][0] + '编辑' : ''].filter(Boolean).join(' + ') || '仅混音';
+    const opts = p.fix != null ? p.fixn : [p.v ? q.menu.vocal[p.v][0] + (/人声/.test(q.menu.vocal[p.v][0]) ? '' : '人声') : '', p.e ? q.menu.edit[p.e][0] + (/编辑/.test(q.menu.edit[p.e][0]) ? '' : '编辑') : ''].filter(Boolean).join(' + ') || '仅混音';
     return '<div class="pyr"><span class="n">' + esc(p.n) + '<i>' + esc(opts) + (p.ok ? '' : ' · 未确认') + '</i></span><span class="a">¥' + all + '</span>'
       + '<span class="' + (p.dep ? 'ok' : 'due') + '">定 ¥' + d + (p.dep ? ' ✓' : '') + '</span><span class="' + (p.fin ? 'ok' : '') + '">尾 ¥' + f + (p.fin ? ' ✓' : '') + '</span></div>';
   }).join('') + '</div>').join('');

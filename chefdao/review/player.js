@@ -1277,6 +1277,7 @@ const CHIPS = ['人声偏大', '人声偏小', '人声太亮', '太闷', '低频
 CHIPS.forEach(c => {
   const b = document.createElement('button'); b.textContent = c;
   b.onclick = () => { txt.value = txt.value ? txt.value + '，' + c : c; txt.dispatchEvent(new Event('input')); txt.focus(); };
+  b.onmousedown = e => e.preventDefault();   // 点短语时输入框不失去焦点（手机版面里短语只在写字时出现）
   $('#chips').appendChild(b);
 });
 // 评论附录屏：选视频 → 分块传到 R2（每块 ≤ 50MB）→ 评论里存录屏 id。传的时候可以接着写字，传完才能发

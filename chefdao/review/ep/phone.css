@@ -158,3 +158,10 @@ button.em-r:active,a.em-r:active{opacity:.6}
 .epdk .eptop::before,.epdk .eptop b,.epdk .eptop #epTp{display:none}
 .epdk.epo .epbar{left:50%;width:min(680px,calc(100% - 32px))}
 }
+
+/* 你的手机：只有一首歌时，三个数字和「全部改成」都是重复的，收起来 */
+@media (max-width:759px){.epm.ep1 .eptl,.epm.ep1 .pgall{display:none}}
+/* iPhone 的日期框默认比旁边的轮次框矮，拉齐 */
+.epm .pgr input[type=date]{-webkit-appearance:none;appearance:none;height:44px}
+.epm .pgr input[type=date]::-webkit-date-and-time-value{min-height:1.4em;text-align:center}
+.epm .pgr .rn{height:44px}

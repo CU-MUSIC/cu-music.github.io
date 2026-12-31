@@ -82,7 +82,7 @@ window.cuEpPhone = (P, o) => {
   /* 你的设备：三个数，点了直接去那一块 */
   if (o.own) { const tl = el('div', 'eptl'), wait = P.tracks.filter(t => t.prog && t.prog.s === 4).length, fin = P.tracks.filter(t => t.fin || (t.prog && t.prog.s === 5)).length, got = (P.paid || []).reduce((a, x) => a + (+x[1] || 0), 0);
     [[wait, '待审听', 0], [fin + '<small>/' + P.tracks.length + '</small>', '已定稿', 1], [got ? '¥' + got.toLocaleString('zh-CN') : '—', '已收款', 2]].forEach(([v, l, n]) => { const b = el('button', '', '<b>' + v + '</b><span>' + l + '</span>'); b.type = 'button'; b.onclick = () => to(n); tl.append(b); }); hd.after(tl);
-    const sb = $('.setb'); if (sb) top.append(sb); }
+    const sb = $('.setb'); if (sb) top.append(sb); if (P.tracks.length === 1) document.documentElement.classList.add('ep1'); }
   if (desk) { const L = el('div', 'epl'); m.prepend(L); [due, hd, $('.apg', m), $('.eptl', m)].forEach(n => n && L.append(n)); }
   slide(); fit(); roll();
 };

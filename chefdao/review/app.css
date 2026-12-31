@@ -422,6 +422,8 @@
 #nxOwn::-webkit-scrollbar{display:none}
 .napp:not([data-page=own]) .app>#nxOwn,.napp.nx-kb .app>#nxOwn,.napp[data-page=own] #nxRow,.napp[data-page=own] .app>.clipchip,.napp[data-page=own] .app>#chips,.napp[data-page=own] #chips{display:none!important}
 .napp #nxOwn .own{margin:0}
+/* 你的设备（不在客户视角时）：快捷短语点进输入框才出来，平时让歌词和内容多露几行；费用页不放输入框 */
+.napp:has(#cvBtn:not(.on)):not(:has(.composer.act)) .app>#chips,.napp:has(#cvBtn:not(.on))[data-page=pay] #nxRow,.napp:has(#cvBtn:not(.on))[data-page=pay] .app>.clipchip{display:none!important}
 .napp #nxOwn .ols.side{position:static;width:auto;max-height:none;margin:14px 0 0;box-shadow:none}
 /* 你的设备：「客户评论」这一行按钮多，放不下就换行，标题不被挤成两行 */
 .napp #nxFb .sect:has(#cgrp){flex-wrap:wrap;gap:8px;white-space:nowrap}.napp #nxFb .sect:has(#cgrp) .r{margin-left:auto}
