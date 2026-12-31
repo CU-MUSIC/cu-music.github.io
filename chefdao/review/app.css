@@ -455,7 +455,8 @@
 .napp.nx-me #nxFb>#cfb{order:-1}
 .napp.nx-me:not(.nx-full):not(.nx-cm) #pnedit,.napp.nx-me:not(.nx-full) #cgrp,.napp.nx-me:not(.nx-full) #cas,.napp.nx-me:not(.nx-full) #copen{display:none}
 .napp.nx-me:not(.nx-full) #nxFb #cfb>.sect,.napp.nx-me:not(.nx-full) #nxFb #cfcat{display:none}
-.napp.nx-me #nxFb>#okbar{order:5;margin-top:14px}   /* 倒计时和「整首歌通过」开关排在评价后面，第一眼先看评价 */
+.napp.nx-me #nxOwn>#okbar{margin:0 0 12px}
+.napp.nx-me #okbar .okown{border:0;background:rgba(255,255,255,.12);color:var(--text)}   /* 黑白灰 */
 .napp.nx-me:not(.nx-full) #cfl .row:not(.open) .acts{display:none}
 .napp.nx-me:not(.nx-cm) #nxFb>#empty{display:none}
 #nxSh{position:fixed;inset:0;z-index:120}#nxSh[hidden]{display:none}
@@ -470,4 +471,9 @@
 #nxSh .ok{display:block;width:100%;height:50px;margin:16px 0 0;border-radius:16px;background:#ecebe6;color:#0e0e0f;font-size:15px;font-weight:600}
 #nxSh .ok:disabled{background:rgba(255,255,255,.09);color:#8a8886}
 #nxSh .ls button{display:block;width:100%;height:52px;text-align:left;font-size:16px;background:none;box-shadow:inset 0 -1px rgba(255,255,255,.08)}#nxSh .ls button:last-child{box-shadow:none}
-
+#nxSh .py{padding:12px 0;box-shadow:inset 0 -1px rgba(255,255,255,.08)}
+#nxSh .pn{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;margin-bottom:4px}#nxSh .pn span{font-variant-numeric:tabular-nums}
+#nxSh .pl{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;font-size:15px;font-variant-numeric:tabular-nums}
+#nxSh .pl button{flex:none;min-width:104px;height:44px;padding:0 16px;border-radius:12px;font-size:14px;font-weight:600}
+#nxSh .pl button.do{background:#ecebe6;color:#0e0e0f}#nxSh .pl button.undo{background:rgba(255,255,255,.1)}#nxSh .pl button:disabled{opacity:.5}
+#nxSh .nt{margin:12px 0 0;font-size:13px;color:#8a8886}#nxSh .er{margin:0 0 4px;font-size:14px;color:#e6e4e0}

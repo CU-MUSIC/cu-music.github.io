@@ -55,20 +55,23 @@ window.cuAppBuild = function () {
     seg.before(st, hd);
     const hush = document.createElement('p'); hush.id = 'nxHu'; hush.textContent = '客户评价 1月3日 9:00 后显示'; hush.hidden = true; fb.prepend(hush);
     const sh = document.createElement('div'); sh.id = 'nxSh'; sh.hidden = true; sh.innerHTML = '<div class="bg"></div><div class="s" role="dialog" aria-modal="true"></div>'; document.body.append(sh);
-    const box = sh.lastChild, close = () => { sh.hidden = true; box.innerHTML = ''; };
+    const box = sh.lastChild, close = () => { sh.hidden = true; box.innerHTML = ''; moneyOn = false; clearTimeout(moneyT); };
     sh.firstChild.onclick = close;
     const TITLE = { fb: '客户评价', ly: '歌词', ov: '整体感觉', vp: '制作单', pay: '收款', own: '管理' };
+    const okb = $('#okbar'); if (okb) owb.prepend(okb);   // 「整首歌通过」开关和状态条不占第一屏，在「管理」里
+    let moneyOn = false, moneyT = 0;
     meUpd = () => {
+      const cd = okb && !okb.hidden ? (okb.querySelector('.okcd') || okb.firstChild || {}).textContent || '' : '', c1 = cd.match(/自动确认倒计时\s*(.+)/), c2 = cd.match(/^[⏳\s]*(.+?)自动确认/), left = c1 ? c1[1].trim() + '后自动确认' : c2 ? c2[1].trim() + '自动确认' : '';
       const g = cuP.prog(), m = cuP.money(), set = (e, t) => { if (e.textContent !== t) e.textContent = t; };
       const [, pt, ps] = st.firstChild.children, [, mt, ms] = st.lastChild.children;
-      set(pt, g && g.s >= 0 ? NAME[g.s] : '未设置'); set(ps, g && g.due ? '交付 ' + md(g.due) : '点这里改');
+      set(pt, g && g.s >= 0 ? NAME[g.s] : '未设置'); set(ps, left ? left : g && g.due ? '交付 ' + md(g.due) : '点这里改');
       set(mt, m ? yuan(m.got) : '—'); set(ms, !m ? '没有费用单' : m.got >= m.total ? '已结清' : '还差 ' + yuan(m.total - m.got) + ' / 共 ' + yuan(m.total));
       const main = page === 'fb'; hd.querySelector('#nxBk').hidden = main; set(hd.querySelector('b'), main ? (root.classList.contains('nx-cm') ? '评论' : '客户评价') : TITLE[page] || '');
       hush.hidden = !cuP.hush();
     };
     // 进度：选阶段 / 改交付日 → 按一下保存（客户马上看到）
     st.firstChild.onclick = () => {
-      const g = cuP.prog() || { s: -1, due: '' }; let s = g.s;
+      moneyOn = false; const g = cuP.prog() || { s: -1, due: '' }; let s = g.s;
       box.innerHTML = '<h3>进度</h3><div class="stg">' + ORDER.map(k => '<button type="button" data-s="' + k + '">' + NAME[k] + '</button>').join('') + '</div><label>交付日期<input type="date" value="' + (g.due || '') + '"></label><button type="button" class="ok" disabled></button>';
       const ok = box.querySelector('.ok'), due = box.querySelector('input');
       const paint = () => { box.querySelectorAll('.stg button').forEach(b => b.classList.toggle('on', +b.dataset.s === s)); const ch = s >= 0 && (s !== g.s || due.value !== (g.due || '')); ok.disabled = !ch; ok.textContent = !ch ? '没有改动' : s !== g.s ? '改成「' + NAME[s] + '」（客户马上看到）' : '保存交付日期（客户马上看到）'; };
@@ -76,9 +79,24 @@ window.cuAppBuild = function () {
       due.onchange = due.oninput = paint; paint(); sh.hidden = false;
       ok.onclick = async () => { ok.disabled = true; ok.textContent = '保存中…'; if (await cuP.saveProg(s, due.value)) location.reload(); else { ok.disabled = false; ok.textContent = '没改成，检查网络再按一次'; } };
     };
-    st.lastChild.onclick = () => { if (cuP.money()) { cuP.openFee(); show('pay', true); } else show('own', true); };   // 收款页里每人有「定金已收 / 尾款已收」，点错了原地撤销
+    // 收款：只放每人的定金、尾款和撤销；改价钱、改选项在「更多 → 费用单」。按钮走费用单里原来那两个键，保存方式不变
+    const money = note => {
+      const L = cuP.people(); if (!L) return;
+      box.innerHTML = '<h3>收款</h3>' + (note ? '<p class="er"></p>' : '') + L.map((p, i) => '<div class="py"><div class="pn"><b></b><span>' + yuan(p.total) + '</span></div>'
+        + [['dep', '定金', p.d, p.dep], ['fin', '尾款', p.f, p.fin]].map(([k, n, a, on]) => '<div class="pl"><span>' + n + ' ' + yuan(a) + (on ? ' · 已收' : '') + '</span><button type="button" data-k="' + k + '" data-i="' + i + '" class="' + (on ? 'undo' : 'do') + '">' + (on ? '撤销' : n + '已收') + '</button></div>').join('') + '</div>').join('')
+        + '<p class="nt">客户页上会跟着变。改价钱、改选项在「更多 → 费用单」。</p>';
+      box.querySelectorAll('.pn b').forEach((b, i) => { b.textContent = L[i].n; }); if (note) box.querySelector('.er').textContent = note;
+    };
+    st.lastChild.onclick = () => { if (!cuP.money()) return show('own', true); cuP.openFee(); moneyOn = true; money(); sh.hidden = false; };
+    box.addEventListener('click', e => { const b = moneyOn && e.target.closest('button[data-k]'); if (!b) return;
+      let real = document.querySelector('#fee [data-own="' + b.dataset.k + '"][data-i="' + b.dataset.i + '"]');
+      if (!real) { cuP.openFee(); real = document.querySelector('#fee [data-own="' + b.dataset.k + '"][data-i="' + b.dataset.i + '"]'); }
+      if (!real) return money('这里改不了，到「更多 → 费用单」里改');
+      box.querySelectorAll('button[data-k]').forEach(x => { x.disabled = true; }); b.textContent = '保存中…';   // 存完之前别再点
+      clearTimeout(moneyT); moneyT = setTimeout(() => { if (moneyOn) money('没保存上，检查网络再试'); }, 9000); real.click(); });
     hd.querySelector('#nxBk').onclick = () => { root.classList.remove('nx-cm', 'nx-full'); show('fb', true); tabs(); };
     hd.querySelector('#nxMo').onclick = () => {
+      moneyOn = false;
       const L = [['ly', '歌词', !pb.ly.hidden], ['ov', '整体感觉', !pb.ov.hidden], ['vp', '制作单', !pb.vp.hidden], ['pay', '费用单', !pb.pay.hidden], ['own', '管理', true], ['cm', '写一条评论', true], ['full', '评价管理（回复、分类、分享）', true]];
       box.innerHTML = '<div class="ls">' + L.filter(x => x[2]).map(x => '<button type="button" data-k="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>'; sh.hidden = false;
       box.firstChild.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; close(); root.classList.remove('nx-cm', 'nx-full');
@@ -87,7 +105,8 @@ window.cuAppBuild = function () {
         if (k === 'pay') cuP.openFee(); show(k, true); };
     };
     fb.addEventListener('click', e => { const row = e.target.closest('#cfl .row'); if (row && !e.target.closest('button,select,a,input,textarea,video,label')) row.classList.toggle('open'); });   // 点一条评价才露出回复、状态
-    new MutationObserver(() => meUpd()).observe($('#fee') || st, { childList: true, subtree: true });
+    new MutationObserver(() => { meUpd(); if (moneyOn) { clearTimeout(moneyT); money(); } }).observe($('#fee') || st, { childList: true, subtree: true });
+    if (okb) new MutationObserver(() => meUpd()).observe(okb, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
     meUpd();
   }
 

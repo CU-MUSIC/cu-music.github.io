@@ -1117,7 +1117,7 @@ function setProg(np) {
   try { if (etaRewire) etaRewire(); renderUrge(); renderOk(); renderFee(); } catch (e) {}
   return true;
 }
-window.cuP = { a, song: S, openFee: () => { if (Q) { feeOpen = true; renderFee(); } }, hush: () => HUSH, prog: () => S.prog,
+window.cuP = { a, song: S, people: () => Q && Q.people && Q.people.length ? Q.people.map(p => { const t = pPrice(p), d = Math.min(t, p.da ?? depOf(t)); return { n: p.n, total: t, d, f: t - d, dep: !!p.dep, fin: !!p.fin }; }) : null, openFee: () => { if (Q) { feeOpen = true; renderFee(); } }, hush: () => HUSH, prog: () => S.prog,
   money: () => { if (!Q || !Q.people || !Q.people.length) return null; let total = 0, got = 0; Q.people.forEach(p => { const t = pPrice(p), d = Math.min(t, p.da ?? depOf(t)); total += t; got += (p.dep ? d : 0) + (p.fin ? t - d : 0); }); return { got, total }; },
   saveProg: async (s, due) => {   // 和项目页「进度」同一套写法：每进入一次「修改中」算一轮
     const g = S.prog, r = ((g && g.r) || 0) + (s === 7 && !(g && g.s === 7) ? 1 : 0);
