@@ -47,3 +47,35 @@
 .ndesk #dkL .okbar:has(>.okown:only-child){margin-top:auto;padding:8px 0 0;background:none;border:0;box-shadow:none}
 .ndesk #dkL .okbar>.okown:only-child{width:auto;align-self:center;margin:0 auto;padding:5px 12px;border:0;border-radius:99px;background:rgba(255,255,255,.07);color:var(--text-3);font-size:12px;font-weight:500}
 @media (max-height:760px){.ndesk #dkL .wave{height:64px;margin-top:10px}.ndesk #dkL .loudrow{margin-top:0}.ndesk #dkL>#lyr.timed:not([hidden]){margin-top:4px}.ndesk #lyr .lyin{padding-block:24px var(--lyh,80px)}}
+
+/* 像 App（只给客户看到的版面；你自己的电脑页先不动）：整页不往下滚，左边播放器、右边意见、歌单各自滚 */
+@media (min-width:1080px){
+html.ndesk.cli:has(#app.in),html.ndesk.cli:has(#app.in) body{overflow:hidden}
+.ndesk.cli .app.in{box-sizing:border-box;height:100vh;height:100dvh;min-height:0;margin-block:0;padding-block:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
+.ndesk.cli .app.in>#dkL{position:static;height:100%;min-height:0}
+.ndesk.cli .app.in>#dkR{min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;padding-inline:8px;margin-inline:-8px}
+.ndesk.cli .app.in>#dkR::-webkit-scrollbar{display:none}
+.ndesk.cli .app.in>#plist{position:static;align-self:start;max-height:calc(100% - 96px)}
+}
+@media (min-width:1080px) and (max-width:1319px){
+.ndesk.cli .app.in,.ndesk.cli .app.in:has(>#plist:not([hidden])){grid-template-rows:minmax(0,1fr) auto}
+.ndesk.cli .app.in>#plist{max-height:max(20vh,120px);margin:12px 0 16px;overflow:hidden auto}
+}
+/* 引导气泡：不被左栏裁掉，也不盖住右栏的字 */
+.ndesk.cli #dkL .fstip{left:0;transform:none;animation:none}.ndesk.cli #dkL .fstip::before{left:36px}
+.ndesk.cli #tipline{display:none}
+/* 高度一般的屏幕：波形矮一点，歌词多露一两行 */
+@media (max-height:960px){.ndesk.cli #dkL .wave{height:88px;margin-top:8px}}
+
+/* 笔记本的矮窗口：播放器各行收紧，把高度让给歌词 */
+@media (min-width:1080px) and (max-height:820px){
+.ndesk.cli #dkL .head .art{width:56px;height:56px;min-width:56px}
+.ndesk.cli #dkL #seg{margin-top:10px}.ndesk.cli #dkL #seg button{height:34px;min-height:0}
+.ndesk.cli #dkL .wave{height:52px;margin-top:8px}
+.ndesk.cli #dkL .times{margin-top:6px}
+.ndesk.cli #dkL .transport{margin:6px 0 2px}.ndesk.cli #dkL .transport #play{width:52px;height:52px;min-height:0}
+.ndesk.cli #dkL #wmNote{margin-top:2px;font-size:11px}
+.ndesk.cli #dkL .loudrow{margin:2px 0}.ndesk.cli #dkL .loudrow button{min-height:0;height:28px;display:inline-flex;align-items:center;padding-block:0}
+.ndesk.cli #dkL #okbar{padding-top:8px}.ndesk.cli #dkL #okbar button{min-height:0;height:40px}.ndesk.cli #dkL #okbar .okcd{margin-top:4px}
+.ndesk.cli #dkL #lyr .lyin{padding-block:8px var(--lyh,80px)}
+}
