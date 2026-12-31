@@ -125,3 +125,36 @@ button.em-r:active,a.em-r:active{opacity:.6}
 .epm .pyr{font-size:15px;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.epm .pyr .n i,.epm .pysum span{font-size:14px;color:var(--text-2)}.epm .pyh{font-size:15px}
 .epm .pyr .a{text-align:right}.epm .ols .chips{gap:8px}.epm .ols .chips button{min-height:34px;padding:0 14px;border:0;font-size:14px}.epm .ols .r{font-size:15px}.epm .ols .sum,.epm .ols .r small,.epm .ols .r em,.epm .ols .hd b,.epm .ols .rf{font-size:14px;color:var(--text-2)}
 @media (prefers-reduced-motion:reduce){.epo .tr,.epo .apb i,.epbg canvas{animation:none}}
+
+/* ===== 电脑版（≥1000px）：左边专辑头固定，右边分块，只有列表自己滚动，整页不动 ===== */
+@media (min-width:1000px){
+.epdk.epo main{display:grid;grid-template-columns:340px minmax(0,640px);grid-template-rows:auto minmax(0,1fr);justify-content:center;column-gap:56px;padding:0 40px!important;overflow:hidden}
+.epdk.epo main::before{display:none}
+.epdk .epl{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;min-height:0;overflow:hidden auto;scrollbar-width:none;padding:24px 0}
+.epdk .epl::-webkit-scrollbar{display:none}
+.epdk .epl>*{flex:none}
+.epdk.epo .eph{padding:0}
+.epdk.epo:not(.epm) .eph .cv{width:min(320px,42vh)}
+.epdk.epo:not(.epm) .eph h1{margin-top:20px;font-size:28px}
+.epdk.epo .eph .pa{width:240px;margin-top:18px;cursor:pointer}
+.epdk.epm.epo .eph .pa{width:100%}
+.epdk.epm.epo .eph h1{padding-right:0}
+.epdk.epo .apg{margin:22px 24px 0}
+.epdk.epm.epo .apg{display:grid;margin:18px 0 0}
+.epdk .eptl{margin:14px 0 0}.epdk .eptl button{cursor:pointer}
+.epdk .epsw{grid-column:2;grid-row:1;position:relative;top:0;margin:0;padding:24px 0 8px}
+.epdk .epsw::before{display:none}
+.epdk .epseg,.epdk .epseg button{cursor:pointer}
+.epdk .eppg{grid-column:2;grid-row:2;height:100%!important;min-height:0;align-items:stretch}
+.epdk.epo .eppg>*{height:100%;min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:32px}
+.epdk.epo .eppg>*::-webkit-scrollbar{display:none}
+.epdk.epo:has(.epbar.in) main{padding-bottom:0!important}
+.epdk.epo:has(.epbar.in) .eppg>*{padding-bottom:104px}
+.epdk.epo #list{padding:0 12px}
+.epdk.epo .epdt{padding:6px 0 32px}
+.epdk.epo .tr:hover{background:rgba(255,255,255,.07)}
+.epdk .em-r{cursor:pointer}
+.epdk .eptop,.epdk.epm .eptop{position:fixed;left:auto;right:16px;top:14px;width:auto;height:44px;margin:0;padding:0;overflow:visible}
+.epdk .eptop::before,.epdk .eptop b,.epdk .eptop #epTp{display:none}
+.epdk.epo .epbar{left:50%;width:min(680px,calc(100% - 32px))}
+}

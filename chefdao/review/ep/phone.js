@@ -3,7 +3,7 @@
 window.cuEpPhone = (P, o) => {
   const $ = (q, r) => (r || document).querySelector(q), root = document.documentElement, m = $('#m'), list = $('#list'), cv = $('.cv', m); if (!m || !list || !cv || $('.eph')) return;
   const el = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h) n.innerHTML = h; return n; };
-  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, r0 = cv.getBoundingClientRect();
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, r0 = cv.getBoundingClientRect(), desk = root.classList.contains('epdk');   // desk：电脑版，左右两栏，只有右边的列表滚动
   document.body.classList.remove('kb'); scrollTo(0, 0);
 
   /* 头：大封面居中，下面歌名、歌手、播放键、进度，接着就是歌单 */
@@ -34,7 +34,7 @@ window.cuEpPhone = (P, o) => {
   root.classList.add('epo');
   /* 封面从解锁页的位置缩过来；之后跟着滚动：往上滑收小，往下拉放大 */
   const r1 = cv.getBoundingClientRect(); if (!calm && r0.width && r1.width) cv.animate([{ transform: `translate(${r0.left + r0.width / 2 - r1.left - r1.width / 2}px,${r0.top + r0.height / 2 - r1.top - r1.height / 2}px) scale(${r0.width / r1.width})` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.32,.72,0,1)' });
-  let raf = 0, pin = () => {}; const roll = () => { raf = 0; const y = m.scrollTop, h = cv.offsetHeight || 1; if (!calm) cv.style.transform = y > 0 ? `translateY(${Math.min(y, h) * .14}px) scale(${1 - Math.min(y / h, 1) * .3})` : y < 0 && !o.own ? `scale(${1 - y / h})` : 'none'; top.classList.toggle('in', !!h1 && h1.getBoundingClientRect().bottom < top.offsetHeight - 6); pin(); };
+  let raf = 0, pin = () => {}; const roll = () => { raf = 0; const y = m.scrollTop, h = cv.offsetHeight || 1; if (!calm && !desk) cv.style.transform = y > 0 ? `translateY(${Math.min(y, h) * .14}px) scale(${1 - Math.min(y / h, 1) * .3})` : y < 0 && !o.own ? `scale(${1 - y / h})` : 'none'; top.classList.toggle('in', !!h1 && h1.getBoundingClientRect().bottom < top.offsetHeight - 6); pin(); };
   m.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(roll); }, { passive: true }); roll();
 
   /* 播放键跟着底部播放条：在放就变暂停 */
@@ -54,7 +54,7 @@ window.cuEpPhone = (P, o) => {
       a.innerHTML = '<b></b><span>' + (r.s === null ? '确认素材' : r.done ? '定稿 · ' + r.n + ' 天' : own ? '第 ' + r.n + ' 天' : '制作中') + (own && r.wh && r.wh.h ? ' · ' + hf(r.wh.h) : '') + '</span><p><i style="left:' + X(s0) + '%;right:' + (100 - X(r.e + 1)) + '%"></i></p>'; a.firstChild.textContent = r.t.title; e.append(a); }); return e; };
   /* 后面陆续画出来的面板，各归各的块 */
   const seat = n => { if (n.nodeType !== 1) return; const t = (n.querySelector('.pyhd span') || {}).textContent || '', c = n.classList;
-    if (c.contains('cal')) { if (!n.cu) return; const e = calM(n.cu), old = $('.epcal', pg), box = pn[1]; n.after(e); n.hidden = true; if (old) old.replaceWith(e); else box.append(e); return; }
+    if (c.contains('cal')) { if (desk) { pn[1].append(n); return; } if (!n.cu) return; const e = calM(n.cu), old = $('.epcal', pg), box = pn[1]; n.after(e); n.hidden = true; if (old) old.replaceWith(e); else box.append(e); return; }
     if (!o.own) { if (c.contains('paidc')) pn[1].prepend(n); return; }
     if (c.contains('paidc') || t === '收款情况') pn[2].append(n); else if (t === '进度') { pn[1].prepend(n); n.querySelectorAll('.pgr').forEach(r => { $('.n', r).onclick = () => r.classList.toggle('op'); }); }
     else if (c.contains('ols')) pn[3].prepend(n); else if (c.contains('pay') || c.contains('tn') || (n.tagName === 'DIV' && !n.className)) pn[3].append(n); };
@@ -83,5 +83,6 @@ window.cuEpPhone = (P, o) => {
   if (o.own) { const tl = el('div', 'eptl'), wait = P.tracks.filter(t => t.prog && t.prog.s === 4).length, fin = P.tracks.filter(t => t.fin || (t.prog && t.prog.s === 5)).length, got = (P.paid || []).reduce((a, x) => a + (+x[1] || 0), 0);
     [[wait, '待审听', 0], [fin + '<small>/' + P.tracks.length + '</small>', '已定稿', 1], [got ? '¥' + got.toLocaleString('zh-CN') : '—', '已收款', 2]].forEach(([v, l, n]) => { const b = el('button', '', '<b>' + v + '</b><span>' + l + '</span>'); b.type = 'button'; b.onclick = () => to(n); tl.append(b); }); hd.after(tl);
     const sb = $('.setb'); if (sb) top.append(sb); }
+  if (desk) { const L = el('div', 'epl'); m.prepend(L); [due, hd, $('.apg', m), $('.eptl', m)].forEach(n => n && L.append(n)); }
   slide(); fit(); roll();
 };
