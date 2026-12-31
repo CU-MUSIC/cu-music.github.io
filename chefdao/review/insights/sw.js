@@ -35,8 +35,9 @@ self.addEventListener('push', e => e.waitUntil((async () => {
     if (sub) { const j = await (await fetch(API + '/push/last?e=' + await sha16(sub.endpoint), { cache: 'no-store' })).json(); if (j.ok && j.title) n = { title: j.title, body: j.body || '', url: j.url || n.url, silent: !!j.silent }; }
   } catch (err) {}
   // 客户意见先藏着：没来得及关掉推送的设备，评论类的换成一句中性的话、不出声（收到推送必须弹一条，不然苹果会取消订阅）
-  let hush = true;
-  try { const r = await (await caches.open('cu-hush')).match('/chefdao/review/insights/__hush'); if (r) hush = (await r.text()) !== '0'; } catch (err) {}
+  let flag = '1';
+  try { const r = await (await caches.open('cu-hush')).match('/chefdao/review/insights/__hush'); if (r) flag = await r.text(); } catch (err) {}
+  const hush = flag === 'keep' || (flag !== '0' && Date.now() < Date.parse('2027-01-03T09:00:00+09:00'));   // 到期时间和 hush.js 一致
   if (hush) {
     const words = /评论|回复|反馈|意见|评分|评价|打分|留言|问卷/;
     if (words.test(n.title.replace(/《[^》]*》/g, ''))) n = { title: 'CU MUSIC', body: '有新动态', url: '/chefdao/review/insights/', silent: true };

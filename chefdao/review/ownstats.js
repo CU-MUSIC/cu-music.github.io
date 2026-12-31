@@ -60,7 +60,8 @@
     async function load(manual) {
       let j; try { j = await (await fetch(o.api + '/q?days=365', { headers: { Authorization: 'Bearer ' + o.key }, cache: 'no-store' })).json(); } catch (e) { return; }
       if (!j || !j.ok) return;
-      if (localStorage.getItem('insights:hush') !== '0') (j.rows || []).forEach(r => { r.notes = 0; });   // 客户意见先藏着：不显示写了几条评论
+      const hv = localStorage.getItem('insights:hush');
+      if (hv === 'keep' || (hv !== '0' && Date.now() < Date.parse('2027-01-03T09:00:00+09:00'))) (j.rows || []).forEach(r => { r.notes = 0; });   // 客户意见先藏着：不显示写了几条评论
       await Promise.all(o.slugs.map(partsOf)); last = j; draw();
       if (manual) { const b = el.querySelector('.hd .rf'); if (b) { b.textContent = '✓ 已更新'; setTimeout(() => { const c = el.querySelector('.hd .rf'); if (c) c.textContent = '↻ 刷新'; }, 1500); } }
     }

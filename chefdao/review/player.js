@@ -280,8 +280,10 @@ let FBQ = {};   // 各版本最后一次有新意见的时间（来自 /cr，自
 let FBV = null;   // 各版本有没有人写过意见（来自 /cr）：2 = 别人写的还在，1 = 写过；null = 还没读到，先不显示自动确认倒计时
 let OTHERS = [], othersSeen = new Set();   // 开了「大家可见」的歌：其他人的评论（只读，来自 /cr）
 const IS_OWNER = !!store.get('insights:key');
-// 你自己的设备：客户意见先藏着（Insights 铃铛里「恢复显示客户意见」打开后照旧）。客户和助理没有看板钥匙，永远不受影响
-const HUSH = !!(store.get('insights:key') || window.__cuKey) && store.get('insights:hush') !== '0';
+// 你自己的设备：客户意见先藏着，到首尔 2027-01-03 09:00 自动恢复（Insights 铃铛里也能提前恢复）。客户和助理没有看板钥匙，永远不受影响
+const HUSH_UNTIL = Date.parse('2027-01-03T09:00:00+09:00');   // 和 insights/hush.js 一致
+const hushNow = () => { const v = store.get('insights:hush'); return !!(store.get('insights:key') || window.__cuKey) && (v === 'keep' || (v !== '0' && Date.now() < HUSH_UNTIL)); };
+let HUSH = hushNow(), fbAsked = false;
 const DL = S.dl || { on: 0, wm: 1 };   // on 允许客户下载（下载的是原文件）；wm 客户播放时叠合唱水印防内录（见下面「播放水印」）
 if (!IS_OWNER) document.documentElement.classList.add('cli');
 // 助理（服务端认出助理钥匙才给 S.helper）：不显示费用、下载、确认这一版、最终文件
@@ -1481,6 +1483,20 @@ async function liveCheck() {
 }
 setInterval(liveCheck, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) liveCheck(); });
+if (HUSH && store.get('insights:hush') !== 'keep') {   // 藏着的时候页面一直开着：到点（或切回来时）把客户评论补回来
+  let t = 0;
+  const back = () => {
+    clearTimeout(t);
+    if (!HUSH) return;
+    if (hushNow()) { t = setTimeout(back, Math.min(Math.max(0, HUSH_UNTIL - Date.now()) + 200, 864e5)); return; }
+    HUSH = false; okAll = null; okAt = 0;
+    if (fbAsked) clientFb(true);
+    loadReplies(); try { renderOk(); } catch (e) {}
+  };
+  setTimeout(back);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) back(); });
+  addEventListener('focus', back);
+}
 let NEWSQ = [], newsBusy = false;   // 同时有新版本和评论动态：一张看完再弹下一张
 function newsBar(txt, go, opt) {
   const kind = o => o && o.title || '', i = NEWSQ.findIndex(n => kind(n[2]) === kind(opt));
@@ -1892,7 +1908,7 @@ function ownerTools() {
       const lj = await fetch(live.api + '/lib', { headers: { Authorization: 'Bearer ' + key } }).then(r => r.json());
       const pj = lj.ok && lj.projects.find(x => x.tracks.some(t => t.slug === S.slug));
       const slugs = pj ? pj.tracks.map(t => t.slug) : [S.slug], title = pj && pj.tracks.length > 1 ? pj.title : S.title;
-      await new Promise((ok, no) => { if (window.cuListenStats) return ok(); const sc = document.createElement('script'); sc.src = '../ownstats.js?v=20261231h'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+      await new Promise((ok, no) => { if (window.cuListenStats) return ok(); const sc = document.createElement('script'); sc.src = '../ownstats.js?v=20261231i'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
       window.cuListenStats({ api: live.api, key, slugs, current: S.slug, side: true, tracks: pj ? pj.tracks : [{ slug: S.slug, artist: S.artist }], title, vers: V.map(v => ({ ver: v.ver, name: vname(v) })), ver: () => cur.ver, mount: el => own.after(el) });
     } catch (e) {}
   })();
@@ -2376,8 +2392,9 @@ async function openSwitch(API, key, n) {
       b.disabled = false; };
   } catch (e) {}
 }
-async function clientFb() {
-  const at = new URLSearchParams(location.search).get('at');   // 看板链接 ?at=V1-24
+async function clientFb(again) {
+  fbAsked = true;
+  const at = !again && new URLSearchParams(location.search).get('at');   // 看板链接 ?at=V1-24
   const m = at && /^(V\d{1,3})-(\d+(?:\.\d+)?)$/.exec(at);
   if (m) setTimeout(() => jumpTo(m[1], +m[2]), 300);
   const key = store.get('insights:key'); if (!key || HUSH) return;
