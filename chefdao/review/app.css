@@ -248,7 +248,7 @@
 .napp .head .sprog .etan{flex-wrap:nowrap;white-space:nowrap;gap:5px;font-size:14px}.napp .head .sprog .etan b{font-size:14px;font-weight:500}
 .napp .head .sprog .etan.wait>:not(.etd),.napp .head .sprog .etan:not(.wait):has(>b)>.etd,.napp .head .sprog .etar{display:none}
 .napp .head .sprog .spbar{grid-column:1/3}
-@media (max-width:440px){.napp .head .sprog .etan u{display:none}}   /* 手机上只写「预计 12月31日」，不然左边会被裁掉 */
+@media (max-width:440px){.napp .head .sprog .etan u{display:none}.napp .head .sprog .etan span>u{display:inline}.napp .head .sprog .etan em.yj{display:none}}   /* 手机上写「下一版 1月1日」：只写「预计」会被当成交付日 */
 
 /* ===== 版面尺寸（2026-12-30）：上半屏所有间距只在这里定，都是 4 的倍数；同一组贴近，换一组拉开 =====
    头（封面 = 歌名 + 歌手 + 进度，上下齐平） → 波形 + 时间和版本 → 播放键 → 分页 */
@@ -257,6 +257,7 @@
 .napp .app{padding-top:max(16px,env(safe-area-inset-top))}
 @media (max-height:699px){.napp .app{padding-top:max(10px,env(safe-area-inset-top))}}
 .napp .app:has(~#cvBtn.on),.napp:has(#cvBtn.on) .app{padding-top:calc(max(8px,env(safe-area-inset-top)) + 32px)}.napp #cvBtn{left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%)}   /* 退出键放在刘海下面，不然点不到 */
+.napp:has(#cvBtn) .app:not(:has(.pjb)){padding-top:calc(max(8px,env(safe-area-inset-top)) + 32px)}   /* 没有回项目页那一行时，「客户」键自己占一行，不压歌名 */
 .napp .urgeb{display:none!important}   /* 问问进度：在右上角「⋯」里 */
 .napp .app>.head{grid-template:auto auto auto minmax(0,1fr)/var(--art) minmax(0,1fr) 44px;gap:0 16px;align-items:start}
 .napp .app .head>.art{grid-area:2/1/5/2;width:var(--art);height:var(--art);border-radius:12px}

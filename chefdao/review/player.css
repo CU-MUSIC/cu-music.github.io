@@ -1177,7 +1177,7 @@ body.rlp-on .rlp-tab{display:none}
 
 .ovsend:disabled:not(.done){opacity:.4}
 .etan .etd{font-size:13px;color:var(--text-3)}.etan .etd b{font-weight:500;margin-left:5px;color:#e3d2a8}
-.etan u{text-decoration:none}
+.etan u{text-decoration:none}.etan em{font-style:normal}
 /* 进度条：六段等宽 + 阶段名。走过的灰、当前的亮、没到的暗 */
 .spbar span{font-size:11px;line-height:15px;gap:5px;text-align:center;text-overflow:clip}
 .spbar em{font-style:normal;color:rgba(255,255,255,.32)}

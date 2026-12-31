@@ -93,7 +93,7 @@ function etaBlock(g) {
   }
   const ed = store.get('insights:key') ? `<label class="etaed" title="改下一版预计日期（清空 = 自动按 2 个工作日）">改<input type="date" value="${eta.next || ''}"></label>` : '';
   const due = g.due && g.s !== 8 ? `<span class="etd">交付<b>${cdate(g.due)}</b></span>` : '';
-  const big = next ? `<div class="etan"><span><u>${lab}</u>预计</span><b>${cdate(next)}<u> ${wdate(next).slice(-2)}</u></b>${due}${ed}</div>`
+  const big = next ? `<div class="etan"><span><u>${lab}</u><em class="yj">预计</em></span><b>${cdate(next)}<u> ${wdate(next).slice(-2)}</u></b>${due}${ed}</div>`
     : g.s === 4 ? `<div class="etan wait"><span>下一版</span><b>意见发送后 2 个工作日内</b>${due}${ed}</div>` : due ? `<div class="etan">${due}${ed}</div>` : '';
   const row = ETA_K.filter(([k]) => eta[k]).map(([k, n]) => `<span class="${rank[k] < curR ? 'd' : k === curK && g.s !== 4 ? 'c' : ''}">${n}<b>${cdate(eta[k])}</b></span>`)
     .concat(g.due && g.s !== 8 ? [`<span class="etd">交付<b>${cdate(g.due)}</b></span>`] : []);
@@ -4253,6 +4253,7 @@ async function refDel(row) {
   document.addEventListener('click', e => { try {
     if (!front() || !inApp() || !e.target.closest) return;
     const o = IS_OWNER && e.target.closest('.own,.pendbar,.ols'); if (o) { const b = e.target.closest('button,a,summary'); if (b) add(o.matches('.ols') ? '管理 歌单' : ('管理 ' + (b.id || b.textContent.replace(/[^\u4e00-\u9fa5A-Za-z ]/g, '').trim().slice(0, 12)))); return; }
+    const tb = IS_OWNER && e.target.closest('#nxSeg button'); if (tb) { add('分页 ' + tb.textContent.replace(/[^\u4e00-\u9fa5A-Za-z]/g, '')); return; }   // 自己的设备分开记是哪个分页
     const h = NM.find(x => e.target.closest(x[0])); if (!h) { const b = e.target.closest('button,a'); if (b) add('其他按钮'); return; }
     add(h[1]); if (/^歌词 |^歌词栏|歌词条|评论这一句|修音/.test(h[1])) one('点过歌词');
   } catch (x) {} }, true);

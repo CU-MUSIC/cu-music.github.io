@@ -3,8 +3,10 @@
    用法：<script src="/chefdao/ux.js" data-pg="页面名" defer></script>   数据：stats.cumusic.work/ux → D1 ux_day（每页每天汇总） */
 (function () {
   var s = document.currentScript, pg = s && s.dataset.pg; if (!pg || /^(localhost|127\.)/.test(location.hostname) && !s.dataset.test) return;
-  // 自己的设备（登录过 Insights / 标过「这是我」/ 正在看客户视角）整页不计入
-  try { if (localStorage.getItem('insights:key') || localStorage.getItem('review:me') === '1' || sessionStorage.getItem('review:cv') === '1') return; } catch (e) {}
+  // 自己的设备（登录过 Insights / 标过「这是我」/ 正在看客户视角）整页不计入；只有专辑页单独记成 epme（12-31，他要按自己的实际点击排版面），不混进客户数据
+  var mine = false;
+  try { if (sessionStorage.getItem('review:cv') === '1') return;
+    if (localStorage.getItem('insights:key') || localStorage.getItem('review:me') === '1') { if (pg !== 'ep') return; pg = 'epme'; mine = true; } } catch (e) {}
   var API = (s.dataset.api || 'https://stats.cumusic.work') + '/ux';
   var doc = function () { return (document.title || '').replace(/\s+/g, ' ').trim().slice(0, 40); };
   var dev = matchMedia('(max-width:760px)').matches ? 'm' : 'd', c = {}, nc = 0, sec = 0, last = Date.now(), mx = 0, seen = 0, first = true;
@@ -34,10 +36,16 @@
   }
   document.addEventListener('click', function (e) {
     var el = e.target.closest && e.target.closest('button,a,[role=button],input[type=checkbox],input[type=radio],select,summary,label');
-    if (!el || nc > 300 || el.protocol === 'blob:') return; var k = lab(el); c[k] = (c[k] || 0) + 1; nc++;
+    if (!el || nc > 300 || el.protocol === 'blob:') return;
+    if (mine) {   // 自己的专辑页：只记一个固定名字（分页名 / 曲目 / 按钮字），后台只收中英文、数字、空格和 : . # -
+      var m = el.closest('.epseg') ? '分页 ' + nameOf(el) : el.matches('a.tr') ? '点曲目' : nameOf(el);
+      m = m.replace(/[^\u4e00-\u9fa5A-Za-z0-9 _:.#-]/g, '').trim().slice(0, 30) || lab(el); c[m] = (c[m] || 0) + 1; nc++; return; }
+    var k = lab(el); c[k] = (c[k] || 0) + 1; nc++;
     var t = nameOf(el);
     if (t) { t = 't:' + k + '｜' + t; c[t] = (c[t] || 0) + 1; }
   }, true);
+  // 有些控件拿不到点击（分页栏按住可以左右拖），由页面自己报一个固定名字
+  document.addEventListener('cu-ux', function (e) { var k = String(e.detail || '').slice(0, 30); if (k && nc <= 300) { c[k] = (c[k] || 0) + 1; nc++; } });
   function tick() { var n = Date.now(); if (document.visibilityState === 'visible') sec += Math.min(n - last, 6e4) / 1000; last = n; }
   // 看到多深：记看到过的最底下那一行，离开时除以当时的页面高度；一屏装得下的页面就是看完了
   var low = function () { mx = Math.max(mx, scrollY + innerHeight); };

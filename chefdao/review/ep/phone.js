@@ -77,7 +77,7 @@ window.cuEpPhone = (P, o) => {
   let s0 = 0, dx = 0;
   sg.addEventListener('pointerdown', e => { if (x0 !== null) return; x0 = e.clientX; s0 = pg.scrollLeft; dx = 0; sg.setPointerCapture(e.pointerId); });
   sg.addEventListener('pointermove', e => { if (x0 === null) return; dx = e.clientX - x0; if (Math.abs(dx) < 6) return; pg.style.scrollSnapType = 'none'; pg.scrollLeft = s0 + dx / th.offsetWidth * pg.clientWidth; });
-  const up = e => { if (x0 === null) return; x0 = null; const r = sg.getBoundingClientRect(), b0 = Math.round(s0 / pg.clientWidth), n = Math.abs(dx) < 6 ? (e.type === 'pointerup' ? Math.floor((e.clientX - r.left) / r.width * N) : b0) : Math.round(pg.scrollLeft / pg.clientWidth + Math.sign(dx) * .2); to(Math.max(0, Math.min(N - 1, n))); setTimeout(() => { pg.style.scrollSnapType = ''; }, 450); };
+  const up = e => { if (x0 === null) return; x0 = null; const r = sg.getBoundingClientRect(), b0 = Math.round(s0 / pg.clientWidth), n = Math.abs(dx) < 6 ? (e.type === 'pointerup' ? Math.floor((e.clientX - r.left) / r.width * N) : b0) : Math.round(pg.scrollLeft / pg.clientWidth + Math.sign(dx) * .2); const k = Math.max(0, Math.min(N - 1, n)); to(k); if (e.type === 'pointerup') document.dispatchEvent(new CustomEvent('cu-ux', { detail: '分页 ' + TB[k] })); setTimeout(() => { pg.style.scrollSnapType = ''; }, 450); };
   sg.addEventListener('pointerup', up); sg.addEventListener('pointercancel', up);
   /* 你的设备：三个数，点了直接去那一块 */
   if (o.own) { const tl = el('div', 'eptl'), wait = P.tracks.filter(t => t.prog && t.prog.s === 4).length, fin = P.tracks.filter(t => t.fin || (t.prog && t.prog.s === 5)).length, got = (P.paid || []).reduce((a, x) => a + (+x[1] || 0), 0);
