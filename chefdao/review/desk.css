@@ -43,3 +43,7 @@
 /* 你的设备：管理条和聆听情况在右栏里，不单独浮着 */
 .ndesk #dkR .ols.side{position:static;width:auto;max-height:none;margin:0 0 18px;box-shadow:none}
 .ndesk #dkR>.own{margin:14px 0}
+/* 你的设备：「客户页整首歌通过」开关缩成一行小字，地方让给歌词 */
+.ndesk #dkL .okbar:has(>.okown:only-child){margin-top:auto;padding:8px 0 0;background:none;border:0;box-shadow:none}
+.ndesk #dkL .okbar>.okown:only-child{width:auto;align-self:center;margin:0 auto;padding:5px 12px;border:0;border-radius:99px;background:rgba(255,255,255,.07);color:var(--text-3);font-size:12px;font-weight:500}
+@media (max-height:760px){.ndesk #dkL .wave{height:64px;margin-top:10px}.ndesk #dkL .loudrow{margin-top:0}.ndesk #dkL>#lyr.timed:not([hidden]){margin-top:4px}.ndesk #lyr .lyin{padding-block:24px var(--lyh,80px)}}

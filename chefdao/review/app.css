@@ -424,3 +424,14 @@
 .napp #nxOwn .ols.side{position:static;width:auto;max-height:none;margin:14px 0 0;box-shadow:none}
 /* 你的设备：「客户评论」这一行按钮多，放不下就换行，标题不被挤成两行 */
 .napp #nxFb .sect:has(#cgrp){flex-wrap:wrap;gap:8px;white-space:nowrap}.napp #nxFb .sect:has(#cgrp) .r{margin-left:auto}
+/* 矮屏手机（iPhone SE / 13 mini 带浏览器栏）：上半屏收紧，歌词和下面的内容多露几行 */
+@media (max-height:600px){
+.napp{--art:56px;--g1:8px;--wv:44px;--g2:2px;--g3:0px;--pl:46px;--g4:0px}
+.napp .app{padding-top:max(6px,env(safe-area-inset-top))}
+.napp .head .pjb{min-height:30px}
+.napp .head h1{font-size:20px;line-height:26px}.napp .head .hart{font-size:14px;line-height:18px}
+.napp .head .sprog .spbar em{display:none}
+.napp .app>#nxSeg{height:36px}#nxSeg button{line-height:36px}
+.napp .app>#nxFb,.napp .app>#nxOv{padding-top:8px}
+.napp:has(#cvBtn) .app{padding-top:calc(max(6px,env(safe-area-inset-top)) + 6px)}.napp #cvBtn{top:max(4px,env(safe-area-inset-top));height:24px}   /* 你的设备：「客户」键不压歌名 */
+}

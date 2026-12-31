@@ -208,6 +208,9 @@ body:has(.epbar.in) .app,body:has(.epbar.in) main{padding-bottom:96px}
 .apb i{display:block;height:100%;border-radius:2px;background:#e0b04f}
 .aps{display:flex;gap:20px;font-size:13px;color:var(--text-3)}
 .aps b{color:var(--text);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;margin-right:2px}
+/* 电脑版两栏：左边封面和专辑名，右边进度和曲目，第一屏就看得到全部歌 */
+@media (min-width:1000px){html:not(.epn) body:has(#list .tr) main{max-width:none;display:grid;grid-template-columns:300px minmax(0,560px);grid-template-rows:repeat(7,max-content) 1fr;justify-content:center;justify-items:center;align-content:start;column-gap:64px;padding-left:64px;padding-right:64px}
+html:not(.epn) body:has(#list .tr) main>*{grid-column:1}html:not(.epn) body:has(#list .tr) main>#list{grid-column:2;grid-row:1/-1;align-self:start}}
 </style>
 <script>
 // 手机新版面（phone.css / phone.js）：手机默认用（客户版和你自己的管理版）；整体退回旧版：把 ap !== '0' 改成 ap === '1'。单次看旧版 ?app=0，你自己的设备加 ?app=1 看客户看到的样子
