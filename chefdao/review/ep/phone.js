@@ -81,7 +81,10 @@ window.cuEpPhone = (P, o) => {
   sg.addEventListener('pointerup', up); sg.addEventListener('pointercancel', up);
   /* 你的设备：三个数，点了直接去那一块 */
   if (o.own) { const tl = el('div', 'eptl'), wait = P.tracks.filter(t => t.prog && t.prog.s === 4).length, fin = P.tracks.filter(t => t.fin || (t.prog && t.prog.s === 5)).length, got = (P.paid || []).reduce((a, x) => a + (+x[1] || 0), 0);
-    [[wait, '待审听', 0], [fin + '<small>/' + P.tracks.length + '</small>', '已定稿', 1], [got ? '¥' + got.toLocaleString('zh-CN') : '—', '已收款', 2]].forEach(([v, l, n]) => { const b = el('button', '', '<b>' + v + '</b><span>' + l + '</span>'); b.type = 'button'; b.onclick = () => to(n); tl.append(b); }); hd.after(tl);
+    const one = !desk && P.tracks.length === 1 && P.tracks[0], g1 = one && one.prog, paid = [got ? '¥' + got.toLocaleString('zh-CN') : '—', '已收款', 2];
+    const tiles = !one ? [[wait, '待审听', 0], [fin + '<small>/' + P.tracks.length + '</small>', '已定稿', 1], paid]   // 只有一首：就看进度和收款
+      : [[g1 && g1.s >= 0 ? ['待付款', '准备中', '编辑中', '混音中', '待审听', '已交付', '人声制作中', '修改中', '交付结算'][g1.s] : '未设置', g1 && g1.due ? '交付 ' + +g1.due.slice(5, 7) + '月' + +g1.due.slice(8, 10) + '日' : '进度', 1], paid];
+    tiles.forEach(([v, l, n]) => { const b = el('button', '', '<b>' + v + '</b><span>' + l + '</span>'); b.type = 'button'; b.onclick = () => to(n); tl.append(b); }); hd.after(tl);
     const sb = $('.setb'); if (sb) top.append(sb); if (P.tracks.length === 1) document.documentElement.classList.add('ep1'); }
   if (desk) { const L = el('div', 'epl'); m.prepend(L); [due, hd, $('.apg', m), $('.eptl', m)].forEach(n => n && L.append(n)); }
   slide(); fit(); roll();

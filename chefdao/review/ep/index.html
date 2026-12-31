@@ -222,7 +222,7 @@ try { const nx = new URLSearchParams(location.search).get('app'); if (nx === '1'
     window.fetch = (u, o) => { const m = String((o && o.method) || 'GET').toUpperCase(), t = typeof u === 'string' ? u : (u && u.url) || ''; return m !== 'GET' && t.startsWith('https://stats.cumusic.work') && !/^https:\/\/stats\.cumusic\.work\/(rs|pj)\?/.test(t) ? Promise.resolve(new Response('{"ok":true}', { headers: { 'Content-Type': 'application/json' } })) : F(u, o); }; navigator.sendBeacon = () => true; }
   // 电脑（≥1000px）用同一套 App 版面，左边专辑头固定、右边分块（epdk）
   const ph = matchMedia('(max-width:759px)').matches, dk = !ph && matchMedia('(min-width:1000px)').matches, hp = !!localStorage.getItem('review:hp');
-  if ((ph && (ap === '1' || (ap !== '0' && !hp))) || (dk && ap !== '0' && !hp)) { document.documentElement.classList.add('epn'); if (dk) document.documentElement.classList.add('epdk'); document.write('<link rel="stylesheet" href="phone.css?v=261231o"><script src="phone.js?v=261231o"><\/script>'); } } catch (e) {}
+  if ((ph && (ap === '1' || (ap !== '0' && !hp))) || (dk && ap !== '0' && !hp)) { document.documentElement.classList.add('epn'); if (dk) document.documentElement.classList.add('epdk'); document.write('<link rel="stylesheet" href="phone.css?v=261231q"><script src="phone.js?v=261231q"><\/script>'); } } catch (e) {}
 </script>
 </head>
 <body>

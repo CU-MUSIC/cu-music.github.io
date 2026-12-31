@@ -23,6 +23,7 @@ window.cuAppBuild = function () {
   /* 只有你的设备有：管理按钮、待确认版本、聆听情况收进「管理」一页（之后插到管理条后面的东西也跟着进来） */
   const own = $('#own'), owb = own && localStorage.getItem('insights:key') ? document.createElement('section') : null;
   if (owb) { owb.id = 'nxOwn'; owb.dataset.nx = 'play'; const tail = [...app.children].filter(n => n.matches('.own,.pendbar,.ols')); pyb.after(owb); owb.append(...tail); }
+  const me = !!owb && !window.__cuCV; let meUpd = null;   // 你的手机（不在客户视角）
   const seg = document.createElement('div'), PG = [['ly', '歌词'], ['fb', '意见'], ['ov', '整体'], ['vp', '制作单'], ['pay', '费用'], ['own', '管理']], pb = {}; seg.id = 'nxSeg'; seg.dataset.nx = 'play'; seg.setAttribute('role', 'tablist');
   seg.innerHTML = '<i></i>' + PG.map(([k, t]) => `<button type="button" role="tab" data-p="${k}">${t}<em></em></button>`).join(''); (lr || fb).before(seg); const tr = $('#app > .transport'); if (tr) tr.after(seg); if (lr) seg.after(lr);
   seg.querySelectorAll('button').forEach(b => { pb[b.dataset.p] = b; }); const ent = $('#vpEnt'); if (ent) ent.dataset.nx = 'none';
@@ -33,13 +34,62 @@ window.cuAppBuild = function () {
     pb.ly.hidden = !hasLy(); pb.ov.hidden = !ov; pb.vp.hidden = !ent || ent.hidden; pb.pay.hidden = !['#fee', '#fdue', '#finBar'].some(shown); pb.own.hidden = !owb;
     const c = document.querySelectorAll('#list > .row').length, s = ovb.querySelectorAll('.ovr.set').length + (($('#refs .rflist') || {}).childElementCount || 0);
     [[pb.fb, c], [pb.ov, s], [pb.vp, ((window.cuP && cuP.vpn && cuP.vpn()) || {}).n || 0]].forEach(([b, n]) => { const e = b.lastElementChild, t = n ? String(n) : ''; if (e.textContent !== t) { e.textContent = t; b.setAttribute('aria-label', b.firstChild.data + (t ? '，' + t + ' 条' : '')); } });
-    if (!touched || (page === 'ly' && !hasLy()) || (page === 'vp' && pb.vp.hidden) || (page === 'pay' && pb.pay.hidden)) { const k = root.classList.contains('nx-st') ? 'fb' : hasLy() ? 'ly' : c || !ov ? 'fb' : 'ov'; if (k !== page) return show(k); }
+    if (!touched || (page === 'ly' && !hasLy()) || (page === 'vp' && pb.vp.hidden) || (page === 'pay' && pb.pay.hidden)) { const k = me && !touched ? 'fb' : root.classList.contains('nx-st') ? 'fb' : hasLy() ? 'ly' : c || !ov ? 'fb' : 'ov'; if (k !== page) return show(k); }
     Object.keys(pb).forEach(k => pb[k].setAttribute('aria-selected', k === page));
     const cur = pb[page]; if (cur && cur.offsetWidth) { seg.style.setProperty('--x', cur.offsetLeft + 'px'); seg.style.setProperty('--w', cur.offsetWidth + 'px'); }
+    if (meUpd) meUpd();
   };
   seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p === 'vp') ent.click(); else show(b.dataset.p, true); };
   if (ent) ent.addEventListener('cu-vp', () => show('vp', true));
   new ResizeObserver(tabs).observe(seg); [lr, ent, ovb].forEach(n => n && new MutationObserver(tabs).observe(n, { attributes: true, childList: true, subtree: n === ovb, attributeFilter: ['hidden', 'class'] }));
+
+  /* 你的手机（12-31 他定）：第一屏只做四件事——听混音、看客户评价、当前进度、收款；不在手机上写东西。其余收进「更多」，一个不少 */
+  if (me && window.cuP && cuP.saveProg) {
+    root.classList.add('nx-me');
+    const NAME = ['待付款', '准备中', '编辑中', '混音中', '待审听', '已交付', '人声制作中', '修改中', '交付结算'], ORDER = [0, 1, 2, 6, 3, 4, 7, 8, 5];
+    const md = d => d ? (+d.slice(5, 7)) + '月' + (+d.slice(8, 10)) + '日' : '', yuan = n => '¥' + n.toLocaleString('zh-CN');
+    const st = document.createElement('div'); st.id = 'nxSt'; st.dataset.nx = 'play';
+    st.innerHTML = '<button type="button" id="nxSp"><span>进度</span><b></b><i></i></button><button type="button" id="nxSm"><span>收款</span><b></b><i></i></button>';
+    const hd = document.createElement('div'); hd.id = 'nxHd'; hd.dataset.nx = 'play';
+    hd.innerHTML = '<button type="button" id="nxBk" hidden>‹ 客户评价</button><b></b><button type="button" id="nxMo">更多</button>';
+    seg.before(st, hd);
+    const hush = document.createElement('p'); hush.id = 'nxHu'; hush.textContent = '客户评价 1月3日 9:00 后显示'; hush.hidden = true; fb.prepend(hush);
+    const sh = document.createElement('div'); sh.id = 'nxSh'; sh.hidden = true; sh.innerHTML = '<div class="bg"></div><div class="s" role="dialog" aria-modal="true"></div>'; document.body.append(sh);
+    const box = sh.lastChild, close = () => { sh.hidden = true; box.innerHTML = ''; };
+    sh.firstChild.onclick = close;
+    const TITLE = { fb: '客户评价', ly: '歌词', ov: '整体感觉', vp: '制作单', pay: '收款', own: '管理' };
+    meUpd = () => {
+      const g = cuP.prog(), m = cuP.money(), set = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+      const [, pt, ps] = st.firstChild.children, [, mt, ms] = st.lastChild.children;
+      set(pt, g && g.s >= 0 ? NAME[g.s] : '未设置'); set(ps, g && g.due ? '交付 ' + md(g.due) : '点这里改');
+      set(mt, m ? yuan(m.got) : '—'); set(ms, !m ? '没有费用单' : m.got >= m.total ? '已结清' : '还差 ' + yuan(m.total - m.got) + ' / 共 ' + yuan(m.total));
+      const main = page === 'fb'; hd.querySelector('#nxBk').hidden = main; set(hd.querySelector('b'), main ? (root.classList.contains('nx-cm') ? '评论' : '客户评价') : TITLE[page] || '');
+      hush.hidden = !cuP.hush();
+    };
+    // 进度：选阶段 / 改交付日 → 按一下保存（客户马上看到）
+    st.firstChild.onclick = () => {
+      const g = cuP.prog() || { s: -1, due: '' }; let s = g.s;
+      box.innerHTML = '<h3>进度</h3><div class="stg">' + ORDER.map(k => '<button type="button" data-s="' + k + '">' + NAME[k] + '</button>').join('') + '</div><label>交付日期<input type="date" value="' + (g.due || '') + '"></label><button type="button" class="ok" disabled></button>';
+      const ok = box.querySelector('.ok'), due = box.querySelector('input');
+      const paint = () => { box.querySelectorAll('.stg button').forEach(b => b.classList.toggle('on', +b.dataset.s === s)); const ch = s >= 0 && (s !== g.s || due.value !== (g.due || '')); ok.disabled = !ch; ok.textContent = !ch ? '没有改动' : s !== g.s ? '改成「' + NAME[s] + '」（客户马上看到）' : '保存交付日期（客户马上看到）'; };
+      box.querySelector('.stg').onclick = e => { const b = e.target.closest('button'); if (b) { s = +b.dataset.s; paint(); } };
+      due.onchange = due.oninput = paint; paint(); sh.hidden = false;
+      ok.onclick = async () => { ok.disabled = true; ok.textContent = '保存中…'; if (await cuP.saveProg(s, due.value)) location.reload(); else { ok.disabled = false; ok.textContent = '没改成，检查网络再按一次'; } };
+    };
+    st.lastChild.onclick = () => { if (cuP.money()) { cuP.openFee(); show('pay', true); } else show('own', true); };   // 收款页里每人有「定金已收 / 尾款已收」，点错了原地撤销
+    hd.querySelector('#nxBk').onclick = () => { root.classList.remove('nx-cm', 'nx-full'); show('fb', true); tabs(); };
+    hd.querySelector('#nxMo').onclick = () => {
+      const L = [['ly', '歌词', !pb.ly.hidden], ['ov', '整体感觉', !pb.ov.hidden], ['vp', '制作单', !pb.vp.hidden], ['pay', '费用单', !pb.pay.hidden], ['own', '管理', true], ['cm', '写一条评论', true], ['full', '评价管理（回复、分类、分享）', true]];
+      box.innerHTML = '<div class="ls">' + L.filter(x => x[2]).map(x => '<button type="button" data-k="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>'; sh.hidden = false;
+      box.firstChild.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; close(); root.classList.remove('nx-cm', 'nx-full');
+        if (k === 'vp') return ent.click();
+        if (k === 'cm' || k === 'full') { root.classList.add('nx-' + k); show('fb', true); tabs(); if (k === 'cm') { const t = $('#txt'); if (t) t.focus(); } return; }
+        if (k === 'pay') cuP.openFee(); show(k, true); };
+    };
+    fb.addEventListener('click', e => { const row = e.target.closest('#cfl .row'); if (row && !e.target.closest('button,select,a,input,textarea,video,label')) row.classList.toggle('open'); });   // 点一条评价才露出回复、状态
+    new MutationObserver(() => meUpd()).observe($('#fee') || st, { childList: true, subtree: true });
+    meUpd();
+  }
 
   /* 背景：封面放大虚化；播放时封面弹大一点 */
   if (art) { const bg = document.createElement('div'); bg.className = 'nx-bg'; bg.innerHTML = '<i></i>'; bg.firstChild.style.backgroundImage = getComputedStyle(art).backgroundImage; document.body.prepend(bg); }

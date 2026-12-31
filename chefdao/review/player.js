@@ -1117,7 +1117,13 @@ function setProg(np) {
   try { if (etaRewire) etaRewire(); renderUrge(); renderOk(); renderFee(); } catch (e) {}
   return true;
 }
-window.cuP = { a, song: S, paid: () => dlPaid(), vpn: () => VP, setProg, vs: () => ({ i: vi, n: V.map(vname) }), sw: i => switchTo(i), ver: () => { try { return vname(cur); } catch (e) { return cur.ver; } }, peaks: () => cur.peaks || [], dur, time: () => curTime(), seek, toggle, ready: () => !$('#play').disabled, activate, pre: () => PRE, line: () => { try { return curLine(); } catch (e) { return ''; } }, hasLyr: () => { try { return miniHasLyr(); } catch (e) { return false; } }, full: () => { try { playFull(); return true; } catch (e) {} return false; } };
+window.cuP = { a, song: S, openFee: () => { if (Q) { feeOpen = true; renderFee(); } }, hush: () => HUSH, prog: () => S.prog,
+  money: () => { if (!Q || !Q.people || !Q.people.length) return null; let total = 0, got = 0; Q.people.forEach(p => { const t = pPrice(p), d = Math.min(t, p.da ?? depOf(t)); total += t; got += (p.dep ? d : 0) + (p.fin ? t - d : 0); }); return { got, total }; },
+  saveProg: async (s, due) => {   // 和项目页「进度」同一套写法：每进入一次「修改中」算一轮
+    const g = S.prog, r = ((g && g.r) || 0) + (s === 7 && !(g && g.s === 7) ? 1 : 0);
+    const prog = s < 0 ? null : { s, due, r, at: (g && g.at) || {}, eta: (g && g.eta) || {}, okx: g && g.okx ? 1 : 0 };
+    try { const j = await (await fetch(API_BASE + '/radm/meta', { method: 'POST', headers: { Authorization: 'Bearer ' + store.get('insights:key'), 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: S.slug, prog }) })).json(); return !!j.ok; } catch (e) { return false; } },
+  paid: () => dlPaid(), vpn: () => VP, setProg, vs: () => ({ i: vi, n: V.map(vname) }), sw: i => switchTo(i), ver: () => { try { return vname(cur); } catch (e) { return cur.ver; } }, peaks: () => cur.peaks || [], dur, time: () => curTime(), seek, toggle, ready: () => !$('#play').disabled, activate, pre: () => PRE, line: () => { try { return curLine(); } catch (e) { return ''; } }, hasLyr: () => { try { return miniHasLyr(); } catch (e) { return false; } }, full: () => { try { playFull(); return true; } catch (e) {} return false; } };
 if (SHELL && SHELL.__cuShellBar) document.documentElement.classList.add('inshell');
 if (PRE && window.__cuAct) setTimeout(() => activate(window.__cuAct), 0);   // 还没载完就被换到前台了
 document.addEventListener('keydown', e => {
@@ -4244,7 +4250,7 @@ async function refDel(row) {
     ['#mpp', '悬浮条 播放'], ['#mbar', '悬浮条 进度'], ['#mini', '悬浮条 开全屏'], ['.head .art', '封面 开全屏'], ['.pjb', '回项目页'], ['#dlBtn', '下载'],
     ['.vcmp', '版本对比'], ['.vrow,#vlist [data-i]', '换版本'], ['.vsum,#vtog', '展开版本'], ['#play', '播放'], ['#back,#fwd', '前后5秒'], ['#rpt', '循环播放'], ['.pt', '点段落'], ['#wave', '点波形'],
     ['#nxVer', '版本键'], ['#nxSeg [data-p=pay]', '分页 费用'], ['#nxSeg button', '分页'], ['#nxGo', '通过/写完了'], ['#loud', '响度统一'], ['#abMix,#abRef', '混音和REF切换'], ['#refPick', '加REF'], ['#cmp', '对比上一版'], ['#loopBtn', '循环'], ['#snapBtn', '吸附'], ['#mstBtn', '数据'],
-    ['#plist a,#plist button', '播放列表'], ['#fee button,#fee a', '费用'], ['#fnote summary', '定稿说明'], ['#txt', '点评论框'], ['#add', '发评论'], ['#clipB', '附录屏'], ['#chips button', '快捷评论'], ['#ovtags button', '整体感觉 标签'], ['#overall', '整体感觉 输入'], ['#ovsend', '整体感觉 发送'], ['#cta', '发送给刀大厨'], ['#meName', '我的名字'], ['#list button', '我的评论'], ['#cfb [data-a=reply]', '回复客户'], ['#cfb [data-a=st]', '评论状态'], ['#cfb .row .t', '客户评论 点时间'], ['#cfb button', '客户评论']
+    ['#plist a,#plist button', '播放列表'], ['#fee button,#fee a', '费用'], ['#fnote summary', '定稿说明'], ['#txt', '点评论框'], ['#add', '发评论'], ['#clipB', '附录屏'], ['#chips button', '快捷评论'], ['#ovtags button', '整体感觉 标签'], ['#overall', '整体感觉 输入'], ['#ovsend', '整体感觉 发送'], ['#cta', '发送给刀大厨'], ['#meName', '我的名字'], ['#list button', '我的评论'], ['#nxSp', '进度卡'], ['#nxSm', '收款卡'], ['#nxMo', '更多'], ['#nxBk', '返回评价'], ['#nxSh .ok', '改进度 保存'], ['#cfb [data-a=reply]', '回复客户'], ['#cfb [data-a=st]', '评论状态'], ['#cfb .row .t', '客户评论 点时间'], ['#cfb button', '客户评论']
   ];
   const dev = matchMedia('(max-width:760px)').matches ? 'm' : 'd', once = new Set();
   let c = {}, sec = 0, last = Date.now(), first = true, seen = 0, t0 = Date.now();

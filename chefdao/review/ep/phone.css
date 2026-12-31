@@ -159,8 +159,8 @@ button.em-r:active,a.em-r:active{opacity:.6}
 .epdk.epo .epbar{left:50%;width:min(680px,calc(100% - 32px))}
 }
 
-/* 你的手机：只有一首歌时，三个数字和「全部改成」都是重复的，收起来 */
-@media (max-width:759px){.epm.ep1 .eptl,.epm.ep1 .pgall{display:none}}
+/* 你的手机：只有一首歌时，只看进度和收款两块，「全部改成」收起来 */
+@media (max-width:759px){.epm.ep1 .eptl{grid-template-columns:1fr 1fr}.epm.ep1 .pgall{display:none}}
 /* iPhone 的日期框默认比旁边的轮次框矮，拉齐 */
 .epm .pgr input[type=date]{-webkit-appearance:none;appearance:none;height:44px}
 .epm .pgr input[type=date]::-webkit-date-and-time-value{min-height:1.4em;text-align:center}

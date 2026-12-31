@@ -438,3 +438,36 @@
 .napp .app>#nxFb,.napp .app>#nxOv{padding-top:8px}
 .napp:has(#cvBtn) .app{padding-top:calc(max(6px,env(safe-area-inset-top)) + 6px)}.napp #cvBtn{top:max(4px,env(safe-area-inset-top));height:24px}   /* 你的设备：「客户」键不压歌名 */
 }
+
+/* ── 你的手机（nx-me）：听混音、客户评价、进度、收款；其余在「更多」里 ── */
+.napp.nx-me .head .sprog,.napp.nx-me #nxSeg{display:none}
+.napp.nx-me:not(.nx-cm) #nxRow,.napp.nx-me:not(.nx-cm) .app>#chips,.napp.nx-me:not(.nx-cm) .app>.clipchip{display:none!important}
+.napp.nx-me #nxSt{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0}
+#nxSt button{min-width:0;padding:9px 14px 10px;border:0;border-radius:16px;background:rgba(255,255,255,.1);color:var(--text);font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
+#nxSt button:active{background:rgba(255,255,255,.18)}
+#nxSt span{display:block;font-size:12px;line-height:16px;color:var(--text-3)}#nxSt b{display:block;font-size:18px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums}
+#nxSt i{display:block;font-style:normal;font-size:12px;line-height:16px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.napp.nx-me #nxHd{flex:none;display:flex;align-items:center;gap:12px;height:44px;margin:6px 0 0;box-shadow:inset 0 -1px var(--line)}
+#nxHd b{flex:1;min-width:0;font-size:15px;font-weight:600}#nxHd button{height:44px;padding:0;border:0;background:none;color:var(--text-2);font:500 14px/1 inherit;font-family:inherit}
+#nxHd button[hidden]{display:none}
+.napp.nx-me .app>#lyr,.napp.nx-me .app>#nxPay,.napp.nx-me .app>#nxOv{margin-top:8px}
+.napp.nx-me #nxFb>#nxHu{order:-3;margin:18px 0;text-align:center;font-size:14px;color:var(--text-3)}#nxHu[hidden]{display:none}
+.napp.nx-me #nxFb>#cfb{order:-1}
+.napp.nx-me:not(.nx-full):not(.nx-cm) #pnedit,.napp.nx-me:not(.nx-full) #cgrp,.napp.nx-me:not(.nx-full) #cas,.napp.nx-me:not(.nx-full) #copen{display:none}
+.napp.nx-me:not(.nx-full) #nxFb #cfb>.sect,.napp.nx-me:not(.nx-full) #nxFb #cfcat{display:none}
+.napp.nx-me #nxFb>#okbar{order:5;margin-top:14px}   /* 倒计时和「整首歌通过」开关排在评价后面，第一眼先看评价 */
+.napp.nx-me:not(.nx-full) #cfl .row:not(.open) .acts{display:none}
+.napp.nx-me:not(.nx-cm) #nxFb>#empty{display:none}
+#nxSh{position:fixed;inset:0;z-index:120}#nxSh[hidden]{display:none}
+#nxSh .bg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#nxSh .s{position:absolute;left:0;right:0;bottom:0;max-height:80vh;overflow-y:auto;padding:16px 20px calc(20px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#242426;color:#e6e4e0}
+#nxSh h3{margin:0 0 12px;font-size:17px}
+#nxSh button{border:0;font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+#nxSh .stg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#nxSh .stg button{height:44px;border-radius:12px;background:rgba(255,255,255,.09);font-size:14px}#nxSh .stg button.on{background:#ecebe6;color:#0e0e0f;font-weight:600}
+#nxSh label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0;font-size:14px;color:#a9a7a3}
+#nxSh label input{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:170px;height:44px;padding:0 12px;border:0;border-radius:12px;background:rgba(255,255,255,.09);color:#e6e4e0;font-size:16px;font-family:inherit}
+#nxSh .ok{display:block;width:100%;height:50px;margin:16px 0 0;border-radius:16px;background:#ecebe6;color:#0e0e0f;font-size:15px;font-weight:600}
+#nxSh .ok:disabled{background:rgba(255,255,255,.09);color:#8a8886}
+#nxSh .ls button{display:block;width:100%;height:52px;text-align:left;font-size:16px;background:none;box-shadow:inset 0 -1px rgba(255,255,255,.08)}#nxSh .ls button:last-child{box-shadow:none}
+
