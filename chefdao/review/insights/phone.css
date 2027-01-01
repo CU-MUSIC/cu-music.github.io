@@ -4,8 +4,10 @@ html.ph.lt{--bg:#f2f1ee;--fill:#fff;--fill-2:#eae8e4;--fill-3:#dbd9d4;--hair:rgb
 html.ph body{background:var(--bg);line-height:1.45;overflow-x:hidden}
 html.ph.lk *{transition:background-color .3s,color .3s!important}
 html.ph .wrap{max-width:620px;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(92px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-/* 状态栏的字是白的：浅色时给它垫一条深色，时间电量看得见 */
-html.ph.lt body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#161617;z-index:48}
+/* 状态栏后面垫一条和页面一样的底色：滑动时字不会从时间下面透出来 */
+html.ph body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--bg);z-index:48}
+/* 从主屏幕图标打开（html.edge）：iOS 26 会把状态栏下面约 40px 糊掉，关不了 → 标题、弹层都让开这一段，滑动时的小标题条不出现（它正好在糊的那段里） */
+html.ph .up-s>*{flex-shrink:0}html.edge .wrap{padding-top:calc(33px + env(safe-area-inset-top))}html.edge .top{min-height:40px;margin-bottom:8px}html.edge #phNav{display:none}html.edge .up-s{max-height:calc(100dvh - 44px - env(safe-area-inset-top))}html.edge .ptr{top:calc(40px + env(safe-area-inset-top))}
 /* 顶上：大标题 + 右边圆按钮；滑下去变小标题 */
 html.ph .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:48px;margin:0 0 10px}html.ph .top .eyebrow,html.ph #nfb,html.ph #mfb{display:none}
 html.ph .top h1{font-size:32px;font-weight:750;line-height:1.2;letter-spacing:-.025em}html.ph .top .mmenu{display:none!important}
