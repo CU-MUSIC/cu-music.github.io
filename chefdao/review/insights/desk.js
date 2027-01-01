@@ -9,19 +9,23 @@
   if (!wide.matches) { wide.addEventListener('change', () => location.reload()); return; }
   document.documentElement.classList.add('dk');
   wide.addEventListener('change', () => location.reload());   // 窗口缩窄到平板宽度：回原来的版面
+  // ── 外观：白天浅灰、晚上深灰，跟电脑走；也可以在左下角「⋯」里固定。色值见 gray.css ──
+  const H = document.documentElement, sys = matchMedia('(prefers-color-scheme: light)'), LOOK = [['', '自动'], ['l', '浅灰'], ['d', '深灰'], ['k', '黑']];
+  const look = () => { const v = ls.get('insights:dklook') || '', g = v === 'k' ? '' : v === 'l' || (!v && sys.matches) ? 'gl' : 'gd'; H.classList.toggle('gy', !!g); H.classList.toggle('gl', g === 'gl'); H.classList.toggle('gd', g === 'gd'); H.classList.toggle('lt', g === 'gl');
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = g === 'gl' ? '#bababa' : g ? '#414141' : '#0b0b0b'; if (PL.f) skin(); };
   const G = new Proxy({}, { get: (_, k) => window.__ins[k] }), $ = s => document.querySelector(s), esc = x => G.esc(x);
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const IC = { work: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3.5v3M15 3.5v3"/>', hp: '<circle cx="12" cy="8.5" r="3.8"/><path d="M5 19.5c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2"/>', feed: '<path d="M3.5 12h4l2.5-6.5 4 13 2.5-6.5h4"/>', lib: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>', orders: '<path d="M6.5 3.5h11v17l-2.75-1.6L12 20.5l-2.75-1.6L6.5 20.5z"/><path d="M9.5 8.5h5M9.5 12h5"/>', money: '<rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 10h17M15.5 14.5h2"/>', listen: '<path d="M4.5 15v-3a7.5 7.5 0 0 1 15 0v3"/><rect x="3.5" y="14" width="4" height="6" rx="1.6"/><rect x="16.5" y="14" width="4" height="6" rx="1.6"/>', rlib: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/>', rec: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>', home: '<path d="M4 11l8-6.5 8 6.5v8.5H4z"/>', price: '<path d="M4 12.5V4.5h8l8 8-8 8z"/><path d="M8.2 8.7h.01"/>', beat: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>', survey: '<rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 13h6M9 17h3"/>' };
 
   // ── 滚动位置：重画前记下每一栏滚到哪，重画后放回去 ──
-  let pos = {}, last = '', add = false, wv = ls.get('insights:wkview') || 'cal', osel = 0;
+  let pos = {}, last = '', add = false, wv = ls.get('insights:wkview') || 'cal', osel = 0, arch = false;
   const DOCK = '#pj,#hst', drafts = () => { try { return JSON.parse(sessionStorage.getItem('insights:dkdraft')) || {}; } catch (e) { return {}; } }, ss = d => { try { sessionStorage.setItem('insights:dkdraft', JSON.stringify(d)); } catch (e) {} };
   addEventListener('pagehide', () => { const el = document.querySelector('#pj'); if (el && el._keep && !el.classList.contains('out')) { const d = drafts(); d[el.dataset.slug] = el._keep; ss(d); } });
   const DK = window.DK = {
     modal: '.up:not(#pj):not(#hst)',
     pre(tab) {
       pos = {}; if (tab === last) document.querySelectorAll('[data-pane]').forEach(e => { pos[e.dataset.pane] = e.scrollTop; });
-      else { DK.stash(); document.querySelectorAll(DOCK).forEach(e => e.remove()); if (PL.on) plHide(); last = tab; }
+      else { arch = false; DK.stash(); document.querySelectorAll(DOCK).forEach(e => e.remove()); if (PL.on) plHide(); last = tab; }
     },
     // 右边的项目改了没保存就点了别处：先替他记着（只在这个窗口里），再打开那个项目时字还在
     stash(next) {
@@ -44,6 +48,8 @@
       // 顶栏：页名 + 这一页的开关 + 全局「＋」
       const tools = page.querySelector('.dk-tools'); if (tools) top.append(tools);
       const seg = $('#seg'); if (seg) top.append(seg);
+      const mm = $('#mmenu'); if (mm) { const v = ls.get('insights:dklook') || '', w = document.createElement('div'); w.className = 'dk-look'; w.innerHTML = '<small>外观</small><div class="seg" role="group" aria-label="外观">' + LOOK.map(([k, t]) => `<button type="button" data-lk="${k}" class="${k === v ? 'on' : ''}" aria-pressed="${k === v}">${t}</button>`).join('') + '</div>'; mm.prepend(w);
+        w.onclick = e => { const b = e.target.closest('[data-lk]'); if (!b) return; ls.set('insights:dklook', b.dataset.lk); w.querySelectorAll('button').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); look(); }; }
       const ha = $('#hwAdd'); if (ha) { ha.className = 'dk-tb'; ha.textContent = '加歌给 HanP'; top.append(ha); }
       top.insertAdjacentHTML('beforeend', `<div class="dk-add"><button type="button" id="dkAdd" aria-label="新建" aria-expanded="${add}" title="新建">${svg('<path d="M12 5v14M5 12h14"/>')}</button><div class="dk-menu" id="dkMenu"${add ? '' : ' hidden'}><button type="button" data-da="money">记一笔</button><button type="button" id="upOpen">上传审听版本</button><button type="button" id="lNew">新项目</button><button type="button" id="lDemo">压缩包出 Demo</button></div></div>`);
       document.querySelectorAll('[data-pane]').forEach(e => { if (pos[e.dataset.pane]) e.scrollTop = pos[e.dataset.pane]; });
@@ -51,7 +57,8 @@
       document.querySelectorAll('[data-dko]').forEach(b => b.onclick = () => { osel = +b.dataset.dko; pos = {}; G.render(); });
       document.querySelectorAll('[data-dkv]').forEach(b => b.onclick = () => { wv = b.dataset.dkv; ls.set('insights:wkview', wv); G.render(); });
       const fb = $('#dkFilt'); if (fb) fb.onclick = () => { const m = $('#dkFm'); m.hidden = !m.hidden; fb.setAttribute('aria-expanded', !m.hidden); };
-      document.querySelectorAll('[data-dkl]').forEach(b => b.onclick = () => { ls.set('insights:dklib', b.dataset.dkl); G.render(); });
+      document.querySelectorAll('[data-dkl]').forEach(b => b.onclick = () => { arch = b.dataset.dkl === 'arch'; ls.set('insights:dklib', arch ? 'board' : b.dataset.dkl); pos = {}; G.render(); });
+      const fx = $('#dkFx'); if (fx) fx.onclick = () => { ls.set('insights:libkind', ''); ls.set('insights:libart', ''); G.render(); };
       mark();
     },
     // 自动更新之后：停靠着的项目如果在别的设备上改过，就用新的重画；正在填就先不动
@@ -73,7 +80,11 @@
       else {
         const now = t ? `<${tp ? 'button type="button" data-dks="' + esc(tp.slug) + '" data-dkt="' + esc(t.t.slug) + '"' : 'a target="_blank" rel="noopener" href="' + esc(t.url || t.notion || '#') + '"'} class="dk-now">${cov(tp, t.t)}<span><small>现在做这首</small><b>${esc(t.name)}</b><i>${esc(t.why)}</i></span></${tp ? 'button' : 'a'}>` : '<div class="dk-now none"><span><small>现在</small><b>没有该你动的歌</b><i>球都在别人手里</i></span></div>';
         if (t && owe.has(w.norm(t.name))) seen.add(w.norm(t.name));
-        const next = w.me.slice(1).sort((a, b) => (a.dl || '9').localeCompare(b.dl || '9') || b.score - a.score).map(row).join(''), wait = w.others.map(row).join('');
+        const nx = w.me.slice(1).sort((a, b) => (a.dl || '9').localeCompare(b.dl || '9') || b.score - a.score),
+          // 同一张专辑只先露一首，最多 6 首；快到期的一定露出来，其余收在下面
+          al = new Set(), gid = x => { const p = pjOf(x); return p && p.tracks.length > 1 ? p.slug : x.album || ''; }, top = [], more = []; if (t && gid(t)) al.add(gid(t));
+        nx.forEach(x => { const g = gid(x), hot = x.warn || /今天|明天|逾期/.test(x.due || ''); if (hot || (top.length < 6 && !(g && al.has(g)))) top.push(x); else more.push(x); if (g) al.add(g); });
+        const next = top.map(row).join('') + (more.length ? `<details class="dk-more" data-hf="dknext"${ls.get('insights:hf:dknext') === '1' ? ' open' : ''}><summary>还有 ${more.length} 首</summary>${more.map(row).join('')}</details>` : ''), wait = w.others.map(row).join('');
         const un = [...owe].filter(([k]) => !seen.has(k)).map(([k, v]) => { const x = w.all.find(y => w.norm(y.name) === k); return x ? row(x) : ''; }).join('');
         right = now + (next ? `<h3>接下来<span>${w.me.length - 1}</span></h3>${next}` : '') + (wait ? `<h3>等别人<span>${w.others.length}</span></h3>${wait}` : '') + (un ? `<h3>还没收完款</h3>${un}` : '')
           + (w.sh.length ? `<details class="dk-more" data-hf="dkshelf"${ls.get('insights:hf:dkshelf') === '1' ? ' open' : ''}><summary>搁置的 ${w.sh.length}</summary>${w.sh.map(row).join('')}</details>` : '');
@@ -88,19 +99,25 @@
     },
 
     // ── 项目：按「球在谁手里」分三栏，点一个在右边停靠打开，列表不会被盖住 ──
-    libTools: (on, bar, filt) => `<div class="dk-tools"><button type="button" class="dk-tb${filt ? ' on' : ''}" id="dkFilt" aria-expanded="false">筛选</button><div class="dk-menu dk-fm" id="dkFm" hidden>${bar}</div><div class="seg"><button type="button" data-dkl="board" class="${on ? 'on' : ''}">三栏</button><button type="button" data-dkl="grid" class="${on ? '' : 'on'}">封面</button></div></div>`,
+    // 筛着的时候写明「只看什么」，旁边一键取消；已归档这些不常看的收进「归档」
+    libTools: (on, bar, filt) => `<div class="dk-tools"><button type="button" class="dk-tb${filt ? ' on' : ''}" id="dkFilt" aria-expanded="false">${filt ? '只看 ' + esc(filt) : '筛选'}</button>${filt ? `<button type="button" class="dk-tb" id="dkFx">看全部</button>` : ''}<div class="dk-menu dk-fm" id="dkFm" hidden>${bar}</div><div class="seg"><button type="button" data-dkl="board" class="${on && !arch ? 'on' : ''}">在做的</button><button type="button" data-dkl="grid" class="${on ? '' : 'on'}">封面</button><button type="button" data-dkl="arch" class="${on && arch ? 'on' : ''}">归档</button></div></div>`,
     board(c) {
       const by = {}; c.act.forEach(p => { const k = c.stgOf(p); (by[k] = by[k] || []).push(p); });
-      const due = p => { const x = c.ndtOf(p).dl; if (!x) return ''; const n = -c.dayN(x); return `<em class="${n <= 1 ? 'hot' : ''}">${n < 0 ? '逾期 ' + -n + ' 天' : n === 0 ? '今天' : n === 1 ? '明天' : n + ' 天'}</em>`; };
-      const row = p => `<button type="button" class="lcard dk-row" data-p="${c.esc(p.slug)}">${c.coverOf(p)}<span><b>${c.esc(p.title)}</b><small>${c.esc(p.artist || '未填歌手')}${p.tracks.length > 1 ? ' · ' + p.tracks.length + ' 首' : ''}</small></span>${p.deliv ? `<em>${c.dleft(p) ? c.dleft(p) + ' 天后归档' : '今天归档'}</em>` : due(p)}${p.deliv || p.archived ? '' : `<span class="lsnz" role="button" tabindex="0" data-snz="${c.esc(p.slug)}">${c.laterOf(p) ? c.dayLabel(c.laterOf(p)) : '排日子'}</span>`}</button>`;
+      const due = p => { const x = c.ndtOf(p).dl; if (!x || p.archived) return ''; const n = -c.dayN(x); return `<em class="${n <= 1 ? 'hot' : ''}">${n < 0 ? '逾期 ' + -n + ' 天' : n === 0 ? '今天' : n === 1 ? '明天' : n + ' 天'}</em>`; };
+      const row = p => `<button type="button" class="lcard dk-row" data-p="${c.esc(p.slug)}">${c.coverOf(p)}<span><b>${c.esc(p.title)}</b><small>${c.esc(p.artist || '未填歌手')}${p.tracks.length > 1 ? ' · ' + p.tracks.length + ' 首' : ''}</small></span>${p.deliv && !p.archived ? `<em>${c.dleft(p) ? c.dleft(p) + ' 天后归档' : '今天归档'}</em>` : due(p)}${p.deliv || p.archived ? '' : `<span class="lsnz" role="button" tabindex="0" data-snz="${c.esc(p.slug)}">${c.laterOf(p) ? c.dayLabel(c.laterOf(p)) : '排日子'}</span>`}</button>`;
       const shut = new Set(JSON.parse(ls.get('insights:stgshut') || '[]'));
       const grp = n => by[n] ? `<div class="stg${shut.has(n) ? ' shut' : ''}" data-sg="${n}" style="--c:${c.STGC[n]}"><div class="sgh"><button type="button" class="sgt" aria-expanded="${!shut.has(n)}"><i></i>${n}<span>${by[n].length}</span></button><button type="button" class="sgo">只看</button></div><div class="sgb"><div>${by[n].map(row).join('')}</div></div></div>` : '';
       const mine = ['修改中', '混音中', '音频编辑中', '录音中', '待录音', '准备中'], wait = ['待审听', '等素材'], rest = ['改天做', '其他'];
-      const cnt = a => a.reduce((s, n) => s + (by[n] || []).length, 0), col = (id, n, a, more = '') => `<section data-pane="${id}"><h2>${n}<span>${cnt(a)}</span></h2>${a.map(grp).join('') || (more ? '' : '<div class="dk-empty">没有</div>')}${more}</section>`;
-      const done = (c.dlv.length ? `<h2 class="${cnt(rest) ? 'mt' : ''}">已交付<span>${c.dlv.length}</span></h2>${c.dlv.map(row).join('')}` : '') + c.reqs
-        + (c.arch.length ? `<div class="lfold"><button id="lArch" class="${c.showArch ? 'on' : ''}">已归档 ${c.arch.length}</button></div>${c.showArch ? `<div data-fold="arch">${c.arch.map(row).join('')}</div>` : ''}` : '')
-        + (c.loose.length ? `<details class="lfold2"><summary>未归入项目 <span>${c.loose.length}</span></summary><div class="lloose">${c.loose.map(x => `<div>《${c.esc(x.title)}》<a href="${c.esc(x.url)}" target="_blank" rel="noopener">打开</a></div>`).join('')}</div></details>` : '');
-      return `<div class="dk-cols dk-lib">${col('l1', '该我做', mine)}${col('l2', '等客户', wait)}<section data-pane="l3">${cnt(rest) ? `<h2>先放着<span>${cnt(rest)}</span></h2>${rest.map(grp).join('')}` : ''}${done}</section></div>`;
+      const cnt = a => a.reduce((s, n) => s + (by[n] || []).length, 0), sec = (n, a) => cnt(a) ? `<h2>${n}<span>${cnt(a)}</span></h2>${a.map(grp).join('')}` : '';
+      if (arch) {   // 归档：已归档的、处理过的审听申请、没归进项目的歌
+        const side = (c.pend ? '' : c.reqs) + (c.loose.length ? `<h2 class="${c.reqs && !c.pend ? 'mt' : ''}">没归进项目的歌<span>${c.loose.length}</span></h2>${c.loose.map(x => `<a class="dk-row" href="${c.esc(x.url)}" target="_blank" rel="noopener">${cov(null, x)}<span><b>${c.esc(x.title)}</b><small>${c.esc(x.artist || '')}</small></span><em>${x.versions ? '' : '还没有版本'}</em></a>`).join('')}` : '');
+        return `<div class="dk-cols dk-lib n2"><section data-pane="a1"><h2>已归档<span>${c.arch.length}</span></h2><div class="dk-arch">${c.arch.map(row).join('') || '<div class="dk-empty">没有</div>'}</div></section>${side ? `<section data-pane="a2">${side}</section>` : ''}</div>`;
+      }
+      // 空的栏不占地方：有几栏排几栏
+      const done = c.dlv.length ? `<h2 class="${cnt(rest) ? 'mt' : ''}">已交付<span>${c.dlv.length}</span></h2>${c.dlv.map(row).join('')}` : '';
+      const cols = [(c.pend ? c.reqs : '') + sec('该我做', mine), sec('等客户', wait), sec('先放着', rest) + done].filter(Boolean);
+      if (!cols.length) return `<div class="dk-none"><b>${c.flt ? '没有符合筛选的项目' : '现在没有在做的项目'}</b></div>`;
+      return `<div class="dk-cols dk-lib n${cols.length}">${cols.map((x, i) => `<section data-pane="l${i + 1}">${x}</section>`).join('')}</div>`;
     },
 
     // ── 订单：左边一单一行，右边看这一单 ──
@@ -123,7 +140,9 @@
   const plApi = () => { try { return PL.f.contentWindow.cuP || null; } catch (e) { return null; } };
   const plPlaying = () => { const a = plApi(); return !!(a && a.a && !a.a.paused && !a.a.ended); };
   const trackOf = s => { if (G.LIB) for (const p of G.LIB.projects) { const t = p.tracks.find(x => x.slug === s); if (t) return [p, t]; } return [null, null]; };
-  const SKIN = '#cvBtn,#cuSideBtn,.pjb{display:none!important}html{background:#111113!important}';
+  // 放歌面板在两种灰里都用深灰（像播放器嵌在右边），黑色外观保持原样
+  const SKIN = () => '#cvBtn,#cuSideBtn,.pjb{display:none!important}html{background:' + (H.classList.contains('gy') ? '#484848' : '#111113') + '!important}' + (H.classList.contains('gy') ? ':root{--bg:#484848;--bg-2:#525252;--fill:#525252;--fill-2:#5a5a5a;--fill-3:#626262;--hair:rgba(255,255,255,.17);--text:#f2f2f2;--text-2:#e2e2e2;--text-3:#d2d2d2;--red:#ffccc6;--ink:#1c1c1c;--pearl:#f0f0f0}body{background:#484848!important}' : '');
+  const skin = () => { try { const d = PL.f.contentDocument, st = d.getElementById('dkSkin'); if (st) st.textContent = SKIN(); } catch (e) {} };
   function plOpen(slug, o = {}) {
     const [p, t] = trackOf(slug); DK.stash(); document.querySelectorAll(DOCK).forEach(e => e.remove());
     if (!PL.el) {
@@ -152,7 +171,7 @@
   const plPlay = (slug, n) => { if (PL.slug !== slug || n > 80) return; const a = plApi(); if (a && a.song && a.song.slug === slug && a.ready()) { if (!plPlaying()) a.toggle(); setTimeout(mini, 80); } else setTimeout(() => plPlay(slug, n + 1), 250); };
   function plLoaded(f) {
     if (f !== PL.f) return; f.className = ''; let d; try { d = f.contentDocument; } catch (e) {} if (!d) return;
-    const st = d.createElement('style'); st.textContent = SKIN; d.documentElement.append(st);
+    const st = d.createElement('style'); st.id = 'dkSkin'; st.textContent = SKIN(); d.documentElement.append(st);
     d.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !/INPUT|TEXTAREA|SELECT/.test((d.activeElement || {}).tagName)) plHide(); });
     if (PL.n++) G.reload();   // 在里面改了进度这类会整页重读：外面的列表跟着更新
   }
@@ -201,4 +220,5 @@
     if (e.target.closest('[data-da="money"]')) { if (G.tab !== 'money') G.go('money'); const i = $('[data-mg]'); if (i) i.focus(); }
   });
   addEventListener('keydown', e => { if (e.key !== 'Escape' || document.querySelector(DK.modal)) return; const x = $('#pjX') || $('#hsX') || (PL.on && $('#dkpX')); if (x && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) x.click(); });
+  look(); sys.addEventListener('change', look);
 })();

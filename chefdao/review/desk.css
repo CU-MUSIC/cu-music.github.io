@@ -47,3 +47,78 @@
 .ndesk #dkL .okbar:has(>.okown:only-child){margin-top:auto;padding:8px 0 0;background:none;border:0;box-shadow:none}
 .ndesk #dkL .okbar>.okown:only-child{width:auto;align-self:center;margin:0 auto;padding:5px 12px;border:0;border-radius:99px;background:rgba(255,255,255,.07);color:var(--text-3);font-size:12px;font-weight:500}
 @media (max-height:760px){.ndesk #dkL .wave{height:64px;margin-top:10px}.ndesk #dkL .loudrow{margin-top:0}.ndesk #dkL>#lyr.timed:not([hidden]){margin-top:4px}.ndesk #lyr .lyin{padding-block:24px var(--lyh,80px)}}
+
+/* ───── 客户：全屏歌词版面（html.ndesk.dkf）。你自己的电脑页还是上面的两栏 ───── */
+html.ndesk.dkf:has(#app.in),html.ndesk.dkf:has(#app.in) body{overflow:clip}
+.ndesk.dkf .app,.ndesk.dkf .app:has(>#plist:not([hidden])){display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;box-sizing:border-box;width:100%;height:100vh;height:100dvh;min-height:0;max-width:960px;margin:0 auto;padding:0 40px;gap:0}
+.ndesk.dkf #dfTop{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px) auto;align-items:center;gap:0 28px;padding:18px 0 6px}
+.ndesk.dkf #dfTop>.head{margin:0;min-width:0}
+.ndesk.dkf #dfTop .head .art{width:52px;height:52px;min-width:52px}
+.ndesk.dkf #dfTop .head h1{font-size:19px;margin:0}.ndesk.dkf #dfTop .head .meta,.ndesk.dkf .fstip,.ndesk.dkf #tipline{display:none}
+.ndesk.dkf #dfTop>.sprog{grid-column:2;margin:0;padding:0;border:0;background:none;display:grid;gap:5px}
+.ndesk.dkf #dfTop .sprog .sphead{margin:0}.ndesk.dkf #dfTop .sprog .sphead>span,.ndesk.dkf #dfTop .sprog .spbar em{display:none}
+.ndesk.dkf #dfTop .sprog .sphead b{font-size:13px;font-weight:600}
+.ndesk.dkf #dfTop .sprog .spbar{margin:0}.ndesk.dkf #dfTop .sprog .eta{margin:0;font-size:12px;animation:none}
+.ndesk.dkf .sprog:not(.settle) .spdot,.ndesk.dkf .ovfill{background:var(--text)}
+.ndesk.dkf #dfBtns{grid-column:3;display:flex;gap:6px}
+.ndesk.dkf #dfBtns button{height:34px;padding:0 14px;border:0;border-radius:99px;background:var(--fill);color:var(--text-2);font-size:13px}
+.ndesk.dkf #dfTop>.pnotice,.ndesk.dkf #dfTop>.urge{grid-column:1/-1;margin:8px 0 0}
+.ndesk.dkf #dfStage{flex:1 1 0;min-height:0;position:relative;display:flex;flex-direction:column}
+/* 歌词：大字，当前句在中间 */
+.ndesk.dkf #dfStage>#lyr.timed:not([hidden]){flex:1 1 0;display:block!important;position:relative;min-height:0;margin:0;overflow:hidden}
+.ndesk.dkf #dfStage #lyr.timed .lyrs{-webkit-mask-image:linear-gradient(transparent,#000 16%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 16%,#000 80%,transparent)}
+.ndesk.dkf #dfStage #lyr .lyin{max-width:720px;margin:0 auto}
+.ndesk.dkf #dfStage #lyr.timed .ln{min-height:0;padding:10px 0;font-size:clamp(22px,4vh,32px);line-height:1.4;gap:16px}
+.ndesk.dkf #dfStage #lyr .ln.on span{transform:none}
+.ndesk.dkf #dfStage #lyr .lph{display:block;margin:14px 0 2px}
+.ndesk.dkf #lyr .ln .lc{display:block!important;flex:none;padding:5px 14px;font-size:13px}
+.ndesk.dkf #lyr .ln:not(.on):not(:hover) .lc{opacity:0}
+.ndesk.dkf .dfn{display:block;width:fit-content;max-width:100%;margin:0 0 8px;padding:7px 14px;border:0;border-radius:14px;background:rgba(255,255,255,.09);color:var(--text-2);font:500 14px/1.5 inherit;text-align:left;cursor:pointer}
+.ndesk.dkf .dfn.done{opacity:.6}
+/* 没有带时间的歌词：波形放大放中间 */
+.ndesk.dkf .app.dfw #dfStage>.wave{flex:none;height:min(32vh,240px);margin:6vh 0 16px}
+.ndesk.dkf .app.dfw.dfn0 #dfStage>.group{flex:0 1 auto;min-height:0;overflow:auto;width:100%;max-width:720px;margin:0 auto}
+.ndesk.dkf .app.dfw.dfn0 #dfStage>.empty{width:100%;max-width:720px;margin:0 auto;text-align:center}
+.ndesk.dkf .app.dfw:not(.dfn0) #dfStage>#lyr:not([hidden]){display:block!important;flex:1 1 0;min-height:0;overflow:auto;margin:0 auto;width:100%;max-width:720px}
+.ndesk.dkf .app.dfw:not(.dfn0) #dfStage>.wave{margin:12px 0}
+/* 底部：波形、播放、写评论、确认 */
+.ndesk.dkf #dfBar{flex:none;padding:6px 0 16px}
+.ndesk.dkf #dfBar>.wave{height:44px;margin:0}
+.ndesk.dkf #dfCtl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;margin:4px 0}
+.ndesk.dkf #dfCtl>.vpick{grid-column:1;justify-self:start;margin:0;min-width:0;max-width:100%;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;overflow:auto hidden;scrollbar-width:none}.ndesk.dkf #dfCtl>.vpick button{min-height:0;height:32px}
+.ndesk.dkf #dfCtl>.transport{grid-column:2;margin:0}.ndesk.dkf #dfCtl>.transport #play{width:52px;height:52px;min-height:0}
+.ndesk.dkf #dfCtl>.times{grid-column:3;justify-self:end;margin:0;display:flex;gap:14px}
+.ndesk.dkf #dfBar>.wmnote{margin:0 0 6px;text-align:center;font-size:11px}
+.ndesk.dkf #dfAct{display:flex;align-items:flex-start;gap:12px}
+.ndesk.dkf #dfAct>#dfComp{flex:1 1 0;min-width:0}
+.ndesk.dkf #dfComp .composer{margin:0}
+.ndesk.dkf #dfStage>#dfComp.at{position:absolute;z-index:8;left:50%;transform:translateX(-50%);width:min(720px,100%);border-radius:22px;background:#262628;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.ndesk.dkf #dfStage>#dfComp.at .composer{background:none}
+.ndesk.dkf #dfAct>.okbar:not([hidden]){flex:0 0 auto;max-width:460px;margin:0;padding:0;display:flex;flex-flow:row wrap;justify-content:flex-end;gap:6px 8px;background:none;border:0;box-shadow:none}
+.ndesk.dkf #dfAct>.okbar.done,.ndesk.dkf #dfAct>.okbar.auto{padding:10px 14px;border-radius:16px;background:var(--fill);color:var(--text);font-size:13px;align-items:center}
+.ndesk.dkf #dfAct>.okbar .okbtn{order:1}.ndesk.dkf #dfAct>.okbar .fbbtn{order:2}.ndesk.dkf #dfAct>.okbar .okcd,.ndesk.dkf #dfAct>.okbar .okhint{order:3}
+.ndesk.dkf #dfAct>.okbar .okbtn,.ndesk.dkf #dfAct>.okbar .fbbtn{flex:0 0 auto;width:auto;min-height:48px;margin:0;padding:0 18px;border:0;border-radius:16px;background:var(--fill-2);color:var(--text);font-size:14px;font-weight:600}
+.ndesk.dkf #dfAct>.okbar .fbbtn.dim{background:var(--fill);color:var(--text-3)}.ndesk.dkf #dfAct>.okbar.hasfb .fbbtn{background:var(--pearl);color:var(--ink)}
+.ndesk.dkf #dfAct>.okbar .okcd,.ndesk.dkf #dfAct>.okbar .okhint{flex:0 0 100%;margin:0;font-size:12px;text-align:right;color:var(--text-3)}
+/* 二级入口：从右边滑出 */
+.ndesk.dkf #dfScrim{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s}
+.ndesk.dkf #dfScrim.open{opacity:1;pointer-events:auto}
+.ndesk.dkf #dfSide{position:fixed;z-index:59;top:0;right:0;bottom:0;width:440px;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:56px 24px 40px;background:#19191b;box-shadow:-24px 0 60px rgba(0,0,0,.5);transform:translateX(110%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
+.ndesk.dkf #dfSide.open{transform:none;visibility:visible}
+.ndesk.dkf #dfX{position:absolute;top:14px;right:18px;width:32px;height:32px;border:0;border-radius:99px;background:var(--fill);color:var(--text-2);font-size:20px;line-height:1}
+.ndesk.dkf #dfSide.list>:not(#plist):not(#dfX),.ndesk.dkf #dfSide.more>#plist{display:none!important}
+.ndesk.dkf #dfSide>#plist:not([hidden]){display:block;position:static;width:auto;max-height:none;margin:0}
+.ndesk.dkf #dfSide>.loudrow{justify-content:flex-start;flex-wrap:wrap}
+@media (max-height:720px){.ndesk.dkf #dfTop{padding-top:12px}.ndesk.dkf #dfBar{padding-bottom:10px}.ndesk.dkf #dfBar>.wave{height:32px}.ndesk.dkf #dfCtl>.transport #play{width:44px;height:44px}.ndesk.dkf #dfBar>.wmnote{display:none}}
+.ndesk.dkf #dfCtl>.vpick .vg{flex:none;flex-wrap:nowrap;align-items:center;margin:0}.ndesk.dkf #dfCtl>.vpick #vtog{flex:none;white-space:nowrap;margin:0}
+.ndesk.dkf #dfStage #lyr.timed .lyin{padding-block:7vh 34vh}
+.ndesk.dkf #dfBar{display:flex;flex-direction:column}.ndesk.dkf #dfBar>*{flex:none}.ndesk.dkf #dfBar>.wmnote{order:-1;margin:0 0 4px}
+.ndesk.dkf #plyr{display:none!important}
+.ndesk.dkf #dfSide{display:flex;flex-direction:column}.ndesk.dkf #dfSide>*{flex:none}
+.ndesk.dkf #dfSide>#fee{order:-1;margin:0 0 6px}.ndesk.dkf #dfSide>.loudrow{order:2}.ndesk.dkf #dfSide>.refname,.ndesk.dkf #dfSide>.refsw,.ndesk.dkf #dfSide>.refx,.ndesk.dkf #dfSide>.cmpat,.ndesk.dkf #dfSide>.refs{order:3}
+.ndesk.dkf .app.dfw:not(.dfn0) #dfStage>.wave{flex:none;height:min(20vh,160px)}
+.ndesk.dkf .app.dfw #dfStage #lyr .lyin{padding-block:4px}.ndesk.dkf .app.dfw #dfStage #lyr .lyrs{max-height:none;padding:0;overflow:visible;-webkit-mask-image:none;mask-image:none}
+.ndesk.dkf #dfAct>.okbar:not([hidden]){margin-left:auto}
+/* 交付后的评价小卡插在歌名后面：单独占一行 */
+.ndesk.dkf #dfTop>.head,.ndesk.dkf #dfTop>.sprog,.ndesk.dkf #dfTop>#dfBtns{grid-row:1}
+.ndesk.dkf #dfTop>.rcard{grid-column:1/-1;grid-row:2;width:100%;max-width:560px;justify-self:center;margin:10px 0 0}

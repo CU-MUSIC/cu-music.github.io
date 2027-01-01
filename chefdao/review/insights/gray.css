@@ -1,0 +1,26 @@
+/* 刀大厨的灰：电脑版 Insights 的浅灰（html.gl）和深灰（html.gd），desk.js 按电脑的深浅色加类。
+   规则：不用纯黑纯白；层次只靠明暗（侧栏 < 底 < 卡片 < 弹出）；正文 ≥7:1，次要字 ≥4.5:1；颜色只给「要注意」和分类。
+   完整说明和色值表：项目文件夹 insights/灰色设计.md。以后别的页要用，复制下面两组变量就行 */
+html.gl{--bg:#c6c6c6;--bg-2:#d4d4d4;--side:#bababa;--pop:#dedede;--fill:#d4d4d4;--fill-2:#b6b6b6;--fill-3:#a8a8a8;--hair:rgba(0,0,0,.16);--text:#1c1c1c;--text-2:#363636;--text-3:#464646;--red:#86201a;--pearl:#2a2a2a;--ink:#f2f2f2;--sheet:#c6c6c6;--card:#d4d4d4;--segon:#e2e2e2;--track:#b2b2b2;--warn:#5e4300;--shade:0 0 0 .5px rgba(0,0,0,.14),0 14px 40px rgba(0,0,0,.24);color-scheme:light}
+html.gd{--bg:#484848;--bg-2:#525252;--side:#414141;--pop:#585858;--fill:#525252;--fill-2:#5a5a5a;--fill-3:#626262;--hair:rgba(255,255,255,.17);--text:#f2f2f2;--text-2:#e2e2e2;--text-3:#d2d2d2;--red:#ffccc6;--pearl:#f0f0f0;--ink:#1c1c1c;--sheet:#484848;--card:#525252;--segon:#696969;--track:#3b3b3b;--warn:#f0d9a8;--shade:0 0 0 .5px rgba(255,255,255,.14),0 14px 40px rgba(0,0,0,.34);color-scheme:dark}
+html.gy body{background:var(--bg)}html.gy .dk-side{background:var(--side)}
+html.gy :is(.dk-menu,.dk-pop,.mmenu,.latm,#dkMini){background:var(--pop);box-shadow:var(--shade)}html.gy :is(#pj,#hst){background:var(--bg)}html.gy .up:not(#pj):not(#hst)>.up-s{background:var(--bg)}html.gy :is(.pjh,.pjbar){background:var(--sheet)!important}
+html.gy .seg{background:var(--track)}html.gy .seg button{color:var(--text-2)}html.gy .seg button.on{background:var(--segon);color:var(--text)}
+html.gy .dk-now{background:var(--fill)}html.gy .dk-now:hover{background:var(--fill-2)}html.gy .dk-row:hover{background:var(--fill)}html.gy .dk-row.on{background:var(--fill-2)}
+html.gy .side .k{opacity:1;color:var(--text-3)}html.gy .side .on .k{color:var(--text)}html.gl .side .sgp button[data-t2].on{background:#a6a6a6}html.gl .side .sgp button[data-t2].on,html.gl .side .sgp button[data-t2].on .k{color:#161616}html.gl :is(.dot,.ldot){color:#fff}
+html.gy ::placeholder{color:var(--text-3)!important;opacity:1}
+/* 工作日历：灰白三档，越忙越跳出来 */
+html.gy .wk-cal button.fut,html.gy .wk-cal .fut .sq{opacity:1;color:var(--text-3)}
+html.gl .wk-cal:not(.m):not(.e):not(.v),html.gl .wk-leg:not(.m):not(.e):not(.v){--l1:#a6a6a6;--l2:#6b6b6b;--l3:#1f1f1f}html.gl .wk-cal:not(.m):not(.e):not(.v) .sq.l1{color:#161616}html.gl .wk-cal:not(.m):not(.e):not(.v) :is(.sq.l2,.sq.l3){color:#f2f2f2}
+html.gd .wk-cal:not(.m):not(.e):not(.v),html.gd .wk-leg:not(.m):not(.e):not(.v){--l1:#666;--l2:#a6a6a6;--l3:#f2f2f2}html.gd .wk-cal:not(.m):not(.e):not(.v) .sq.l1{color:#f2f2f2}html.gd .wk-cal:not(.m):not(.e):not(.v) :is(.sq.l2,.sq.l3){color:#161616}
+html.gl :is(.wk-rec,.wk-lg,.wk-grow,.wk-wkb,.wk-cf,.wk-dbar) i.r,html.gl .wk-grow .g i.r,html.gl .wk-wkb .col i.r{background:#6e6e6e}
+/* 记账 */
+html.gl .mn-ic.mn-ic.mn-ic{color:color-mix(in srgb,var(--c) 42%,#000);background:color-mix(in srgb,var(--c) 32%,#dedede)}html.gd .mn-ic.mn-ic.mn-ic{color:color-mix(in srgb,var(--c) 40%,#fff);background:color-mix(in srgb,var(--c) 24%,#464646)}
+/* 外观开关 */
+.dk-look{padding:6px 8px 10px;border-bottom:.5px solid var(--hair);margin-bottom:6px}.dk-look small{display:block;font-size:12.5px;color:var(--text-3);margin:0 2px 6px}html.dk .dk-look .seg{display:flex;width:100%;margin:0;padding:2px;border-radius:9px}html.dk .dk-look .seg button{flex:1;padding:5px 9px;font-size:13px;border-radius:7px;white-space:nowrap}html.dk .dk-foot .mmenu:has(.dk-look){min-width:232px}
+/* 状态、提醒：不靠一堆颜色，只有「要注意」的才有色 */
+html.gy .sgt{color:var(--text-2)!important}html.gy .lcard .lst{color:var(--text-2)!important}html.gy .stg>.warn{color:var(--warn);opacity:1}html.gy .up .go:disabled,html.gy .mn-go button:disabled{opacity:.62}
+html.gd .hwrow em.hot,html.gd .hwrow em{background:#3f3f3f}html.gd .hwrow em{color:var(--warn)}html.gd .hwrow em.hot{color:var(--red)}
+/* 放歌面板：两种灰里都用深灰，像播放器嵌在右边 */
+html.gy #dkp{--bg:#484848;--fill:#525252;--fill-2:#5a5a5a;--fill-3:#626262;--hair:rgba(255,255,255,.17);--text:#f2f2f2;--text-2:#e2e2e2;--text-3:#d2d2d2;--pearl:#f0f0f0;--ink:#1c1c1c;--segon:#696969;--track:#3b3b3b;background:#484848;color:var(--text)}html.gy #dkp iframe{background:#484848}
+html.gy .lfold button,html.gy .lfold button i{opacity:1;color:var(--text-2)}html.gy .lcard:not(.dk-row) .lsnz{color:var(--text-2)!important}html.gy .dk-row .lsnz{background:var(--pearl);color:var(--ink)!important}html.gy .stg .warn{color:var(--warn)!important;opacity:1!important}html.gd .lcard .ldt :is(.soon,.late){color:var(--red)}html.gy .rc-day .rc-h b{color:var(--text-2)}html.gd .hwcards .hot b{color:var(--red)}

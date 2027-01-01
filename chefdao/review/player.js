@@ -1117,7 +1117,7 @@ function setProg(np) {
   try { if (etaRewire) etaRewire(); renderUrge(); renderOk(); renderFee(); } catch (e) {}
   return true;
 }
-window.cuP = { a, song: S, people: () => Q && Q.people && Q.people.length ? Q.people.map(p => { const t = pPrice(p), d = Math.min(t, p.da ?? depOf(t)); return { n: p.n, total: t, d, f: t - d, dep: !!p.dep, fin: !!p.fin }; }) : null, openFee: () => { if (Q) { feeOpen = true; renderFee(); } }, hush: () => HUSH, prog: () => S.prog,
+window.cuP = { a, song: S, lineT: () => LYR && LYR.lines ? LYR.lines.map(x => x.t == null ? null : x.t + lyrOff()) : [], notes: () => [...notes.map(o => { const r = REPLIES.get(rk(cur.ver, o.t, o.m)); return { id: o.id, t: o.t, nt: o.nt, m: o.m, rep: !!(r && r.reply), done: !!(r && r.done) }; }), ...(IS_OWNER ? [] : ONOTES.filter(o => o.ver === cur.ver).map(o => ({ t: o.t, m: o.m, ow: 1 })))], people: () => Q && Q.people && Q.people.length ? Q.people.map(p => { const t = pPrice(p), d = Math.min(t, p.da ?? depOf(t)); return { n: p.n, total: t, d, f: t - d, dep: !!p.dep, fin: !!p.fin }; }) : null, openFee: () => { if (Q) { feeOpen = true; renderFee(); } }, hush: () => HUSH, prog: () => S.prog,
   money: () => { if (!Q || !Q.people || !Q.people.length) return null; let total = 0, got = 0; Q.people.forEach(p => { const t = pPrice(p), d = Math.min(t, p.da ?? depOf(t)); total += t; got += (p.dep ? d : 0) + (p.fin ? t - d : 0); }); return { got, total }; },
   saveProg: async (s, due) => {   // 和项目页「进度」同一套写法：每进入一次「修改中」算一轮
     const g = S.prog, r = ((g && g.r) || 0) + (s === 7 && !(g && g.s === 7) ? 1 : 0);
@@ -1231,7 +1231,7 @@ const endUi = () => {
   const s = $('#stampT'), rg = $('#rng');
   if (locked === null) { rg.hidden = true; return; }
   if (lockedE === null) { s.textContent = fmt(locked); rg.hidden = true; return; }
-  if (ePin && lockedE === locked) { s.textContent = fmt(locked); rg.hidden = true; return; }
+  if (lockedE === locked) { s.textContent = fmt(locked); rg.hidden = true; return; }   // 起止同一秒：只写一个时间
   s.innerHTML = '<b>' + fmt(locked) + '</b><i> – ' + fmt(lockedE) + '</i>';
   const d = dur() || 1; rg.hidden = lockedE <= locked; rg.style.left = (locked / d * 100) + '%'; rg.style.width = Math.max(0, (lockedE - locked) / d * 100) + '%';
   rg.firstChild.textContent = fmt(locked) + ' — ' + fmt(lockedE);
