@@ -86,7 +86,7 @@
   }
   // 日历铺满第一屏：按屏幕剩下的高度定每行高和圆的大小
   function fitCal() {
-    const g = G.root.querySelector('.wk-cal'); if (!g) return;
+    if (!window.__ins) return; const g = G.root.querySelector('.wk-cal'); if (!g) return;
     const rows = +g.dataset.rows, tabs = document.querySelector('.tabs'), bar = tabs && getComputedStyle(tabs).position === 'fixed' ? tabs.offsetHeight : 0;
     const td = G.root.querySelector('.wk-todo'), extra = td && td.open ? td.offsetHeight - td.querySelector('summary').offsetHeight : 0;   // 待办展开时不把日历挤小
     const top = g.getBoundingClientRect().top + window.scrollY - extra, head = g.querySelector('.wd').offsetHeight;
@@ -276,6 +276,7 @@
     const stalled = albums.filter(g => { const a = ago(g.last); return a != null && a >= 14; }).length;
     const rpt = `<button class="wk-more" id="wkYear">${T0.getFullYear()} 年度总结 · 月报</button><div class="wk-rpt">推送到手机：<button data-rp="day">日报</button><button data-rp="week">周报</button><button data-rp="month">月报</button><span>每天 10:00 · 周日 21:00 · 每月 1 号</span></div>`;
     if (window.DK) return DK.work({ hero, cal: calBody.replace(dayBox || '\0', ''), dayBox, me, others, sh, owe: (TD && TD.owe) || [], norm, all, yen, bar, numBody, rpt, albums: albums.length ? alBody : '', isNow, M });
+    if (window.PH) return PH.work({ hero, todo: todoBox(all), cal: calBody, after: '<div class="wk-after">' + bar + '</div>' + fold('num', (isNow ? '本月' : M + 1 + ' 月') + '数字', yen(S.inc) + ' · ' + hr(S.hrs), 0, numBody) + (albums.length ? fold('album', '专辑进度', albums.length + ' 张在做' + (stalled ? ' · ' + stalled + ' 张停了两周' : ''), stalled, alBody) : '') + rpt, me, others, sh, owe: (TD && TD.owe) || [], norm, all });
     return hero + todoBox(all) + calBody + '<div class="wk-after">' + bar + '</div>' + nowCard + meList
       + (sh.length ? fold('shelf', '搁置的', sh.length + ' 首 · 逾期很久没动', 0, sh.map(rowHtml).join('')) : '')
       + fold('wait', '等别人', others.length + ' 首' + (nudges ? ' · ' + nudges + ' 首该催了' : ''), nudges, waitBody)

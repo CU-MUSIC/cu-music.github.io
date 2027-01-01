@@ -75,7 +75,7 @@
       const wd = new Date(Date.parse(d + 'T00:00:00Z')).getUTCDay();
       h += `<div class="pl-d">${d === today ? '今天' : d.slice(5).replace('-', '/') + ' 周' + WDN[wd]}</div>` + by[d].map(b => `<div class="pl-b"><em>${hm(b.s)}–${hm(b.e)}</em><span><i class="${b.kind}">${KN[b.kind]}${b.kind === 'rev' && b.r ? ' ' + b.r : ''}</i>${G.esc(short(b.title))}</span></div>`).join('');
     }
-    h += `${window.DK ? '<details class="dk-more"><summary>日历订阅链接</summary>' : ''}<div class="pl-bt"><button id="plSub">订阅到 Apple 日历</button><button id="plCopy">复制订阅链接</button>${PD.done ? '<button id="plDone">订阅实际工时</button><button id="plTeam">订阅助理工时</button><button id="plUin">订阅尤因工时</button><button id="plUinCopy">复制尤因链接</button>' : ''}</div>${window.DK ? '</details>' : ''}</div>`;
+    h += `${window.DK || window.PH ? '<details class="dk-more"><summary>日历订阅链接</summary>' : ''}<div class="pl-bt"><button id="plSub">订阅到 Apple 日历</button><button id="plCopy">复制订阅链接</button>${PD.done ? '<button id="plDone">订阅实际工时</button><button id="plTeam">订阅助理工时</button><button id="plUin">订阅尤因工时</button><button id="plUinCopy">复制尤因链接</button>' : ''}</div>${window.DK || window.PH ? '</details>' : ''}</div>`;
     // 排什么 / 怎么排
     const songs = PD.list || [], c = PD.conf;
     const projs = [...new Set(songs.filter(x => x.pslug).map(x => x.pslug + '\u0001' + x.proj))];
