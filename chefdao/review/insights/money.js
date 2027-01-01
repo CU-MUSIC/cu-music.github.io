@@ -114,7 +114,7 @@
     G.root.querySelectorAll('[data-mg=bal]').forEach(el => { const k = el.dataset.mk; if (k in D.bal) { el.oninput(); return; } const v = val(k); el.value = v == null ? '' : v; if (el === document.activeElement) el.select(); });
     const l = q('#mnLast'); if (l) l.textContent = lastLb(); const w = q('#mnPane'); if (w && !w.contains(document.activeElement)) { window.renderMoney(); w.innerHTML = PANE_HTML(PN); window.bindMoney(); }
   }
-  const lastLb = () => { const L = MD && MD.last; return (L ? '上一条 ' + L.date.slice(5).replace('-', '/') : '还没有记录') + (loading ? ' · 正在更新…' : err ? ' · 没连上，先显示上次的' : ''); };
+  const lastLb = () => { const L = MD && MD.last; if (window.PH && L && (loading || err)) return L.date.slice(5).replace('-', '/') + (loading ? ' · 更新中…' : ' · 没连上'); return (L ? '上一条 ' + L.date.slice(5).replace('-', '/') : '还没有记录') + (loading ? ' · 正在更新…' : err ? ' · 没连上，先显示上次的' : ''); };
   const inp = (grp, k, lb, v, b) => {
     const has = v !== undefined && v !== null && v !== '', d = grp === 'bal' && has && b != null ? Number(v) - b : 0;
     return `<div class="mn-row${grp === 'bal' && k in D.bal && d ? ' chg' : ''}"><label for="mn-${grp}-${k}">${kico(k)}<span>${lb}</span></label><input id="mn-${grp}-${k}" data-mg="${grp}" data-mk="${k}" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="${has ? G.esc(String(v)) : ''}" placeholder="${grp === 'flow' ? '0' : '—'}">${grp === 'bal' && k in D.bal && d ? `<small class="${d > 0 ? 'mn-up' : 'mn-dn'}">${d > 0 ? '+' : ''}${fmt(d)}</small>` : ''}</div>`;
