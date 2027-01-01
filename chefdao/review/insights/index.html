@@ -502,6 +502,8 @@ button.av{cursor:pointer;padding:0}
 .acts button.go{flex:1 1 100%;background:var(--pearl);color:var(--ink);font-weight:600;font-size:15px;padding:11px 12px}
 .warn{margin-top:8px;font-size:13px;color:var(--red)}
 .order.cxl .who b,.order.cxl .plan{opacity:.5}
+.osync{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;padding:14px 16px;border-radius:14px;background:var(--fill);font-size:15px}
+.osync small{font-size:13px;color:var(--text-3)}.osync button{align-self:flex-start;margin-top:4px;padding:8px 16px;border-radius:10px;background:var(--text);color:var(--bg);font-weight:600}
 .order .ed{margin-top:8px;font-size:13px;padding:2px 9px;border-radius:7px;background:var(--fill-2);color:var(--text-2)}
 .order .eform{margin-top:10px;padding:12px;border-radius:12px;background:var(--fill)}
 .eform .flds{margin-top:0}.eform textarea{background:var(--fill-2);border:0;border-radius:9px;padding:8px 10px;font:inherit;font-size:15px;color:var(--text);width:100%;min-height:120px;resize:vertical}
@@ -585,7 +587,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '270101.1645';
+const BUILD = '270101.1710';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -980,6 +982,7 @@ async function load() {
     const raw = { q: j, pq: j2, list: j3, lib: jl, at: Date.now() };
     IDB.set('raw', JSON.parse(JSON.stringify(raw)));   // 先存原样，applyRaw 会改对象
     window.__cachedAt = 0; applyRaw(raw);
+    osync();   // 只用刚取回来的数据推订单，不用本机缓存
     if (UPTO && !window.__upDone) { window.__upDone = 1; const p = LIB.projects.find(x => x.slug === UPTO); if (p) { history.replaceState(null, '', location.pathname); setTimeout(() => openUpload({ project: p }), 300); } }
     if (!window.__pushInit) { window.__pushInit = 1; setTimeout(setupPush, 300); }
     if (tab === 'beat') loadBeat();
@@ -1218,7 +1221,7 @@ window.__ins = { pjInfo: p => ({ st: laterOf(p) ? '改天做' : nstOf(p) || (p.d
 function render() {
   // 每分钟自动刷新时，保留展开着的报价单
   const opened = [...root.querySelectorAll('details[open][data-id]')].map(d => d.dataset.id);
-  const nNew = pdata ? pdata.orders.filter(OFILTERS[0][2]).length : 0;
+  const nNew = pdata ? pdata.orders.filter(OFILTERS[0][2]).length + (oOn() ? 0 : oplan().length) : 0;
   const TTL = Object.fromEntries(TABS), GR = groupOf(tab);
   try { sessionStorage.setItem('insights:tabnow', tab); } catch (e) {}
   if (KEY && tab !== useLast) { useLast = tab; USE.n[tab] = (USE.n[tab] || 0) + 1; useSave(); }
@@ -1255,6 +1258,7 @@ function render() {
   const lc = document.getElementById('lchips');
   if (lc) lc.onclick = e => { if (e.target.dataset.l !== undefined) { lis = e.target.dataset.l; render(); } };
   root.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => promoAct(b.dataset.pm, b.dataset.code, b));
+  const og = document.getElementById('osyncGo'); if (og) og.onclick = () => { store.set('insights:osync', '1'); og.disabled = true; og.textContent = '正在跟进…'; osync().then(() => render()); };
   const oc = document.getElementById('ochips');
   if (oc) oc.onclick = e => { if (e.target.dataset.f !== undefined) { ofilter = e.target.dataset.f; render(); } };
   root.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
@@ -1285,6 +1289,7 @@ function render() {
       if (!v) { el.value = o.review_url || ''; return; }
     }
     if (v && k !== 'eta' && !/^https?:\/\/\S+$/.test(v)) { alert('链接要以 https:// 开头'); return; }
+    if (k === 'review') { const u = ojson('insights:ounlink', []).filter(x => x !== o.id); if (!v) u.push(o.id); store.set('insights:ounlink', JSON.stringify(u)); }   // 你清掉的对应不再自动认回来
     stage(o, { [k]: v });
   });
   root.querySelectorAll('.lcard[data-p]').forEach(b => b.onclick = e => window.DK ? DK.card(b.dataset.p, !!e.target.closest('.lc')) : openProject(b.dataset.p));
@@ -1680,9 +1685,10 @@ const REVIEW = 'https://cumusic.work/chefdao/review/';
 function songOpts(cur) {
   const m = new Map();   // slug → [歌名, 链接]；看板上传的歌链接是 review/s/#slug
   (pdata.songs || []).forEach(x => m.set(x.slug, [x.title || x.slug, x.url || REVIEW + x.slug + '/']));
+  (LIB.projects || []).forEach(p => { (p.tracks || []).forEach(t => { if (!m.has(t.slug)) m.set(t.slug, [t.title, trackUrl(t)]); }); if ((p.tracks || []).length > 1) m.set('ep:' + p.slug, [p.title + ' · 整个项目', REVIEW + 'ep/#' + p.slug]); });
   (data ? data.rows : []).forEach(x => { if (!m.has(x.slug)) m.set(x.slug, [x.title || x.slug, REVIEW + x.slug + '/']); });
   const known = [...m.values()].some(([, u]) => u === cur);
-  let h = '<option value="">— 选择审听页 —</option>' + [...m].map(([k, [t, u]]) => `<option value="${esc(u)}"${u === cur ? ' selected' : ''}>《${esc(t)}》 ${esc(k)}</option>`).join('');
+  let h = '<option value="">— 选择审听页 —</option>' + [...m].map(([k, [t, u]]) => `<option value="${esc(u)}"${u === cur ? ' selected' : ''}>《${esc(t)}》 ${k.startsWith('ep:') ? '' : esc(k)}</option>`).join('');
   if (cur && !known) h += `<option value="${esc(cur)}" selected>${esc(/samply/i.test(cur) ? 'Samply · ' + cur.replace(/^https?:\/\//, '') : cur)}</option>`;
   h += '<option value="__other">其他链接（Samply 等）…</option>';
   return h;
@@ -2252,7 +2258,7 @@ addEventListener('drop', e => { const fs = [...(e.dataTransfer ? e.dataTransfer.
 async function libReload(open) {
   try { const j = await (await fetch(API + '/lib', { headers: { Authorization: 'Bearer ' + KEY } })).json(); if (j.ok) LIB = j; } catch (e) {}
   render(); if (open) openProject(open);
-  ensureWraps();
+  ensureWraps(); osync();
 }
 // 封面：浏览器里缩到 1200px 以内转 JPEG 再传
 async function shrink(file) {
@@ -3075,6 +3081,96 @@ function hsDraw() {
   box.querySelectorAll('.hst-r').forEach(r => { if (keep.has(r.dataset.r)) r.querySelectorAll('details').forEach(d => { d.open = true; }); });
   box.scrollTop = y; const c = box.querySelector('.chips'); if (c) c.scrollLeft = cx;
 }
+// ── 订单跟着项目走 ──
+// 订单和歌靠「对应的歌」（就是审听页链接）对上；没选过的，歌名和唯一一首歌 / 一个项目一模一样时自动认上。
+// 只往前推、只动进度：待付款的单不碰（钱没记），已取消不碰，手动退回过的步骤不再自动推回去，金额和收款一律不改。
+// 客户进度页跟着订单变，所以第一次要点一下按钮；点过以后打开 Insights 自动跟。
+const ORANK = ['pay', 'prep', 'edit', 'mix', 'review', 'done'];
+const TSTEP = { 1: 'prep', 2: 'edit', 3: 'mix', 4: 'review', 5: 'done', 6: 'mix', 7: 'review', 8: 'review' };   // 项目页的进度编号 → 订单阶段（修改中、交付结算都还算审听）
+const NSTEP = n => /已交付/.test(n) ? 'done' : /待审听|修改/.test(n) ? 'review' : /混音|人声/.test(n) ? 'mix' : /编辑/.test(n) ? 'edit' : /准备|录音|素材/.test(n) ? 'prep' : '';
+const okey = x => pnorm(String(x || '').replace(/[《》]/g, ''));
+const ojson = (k, d) => { try { return JSON.parse(store.get(k) || '') || d; } catch (e) { return d; } };
+const oOn = () => store.get('insights:osync') === '1';
+const oseen = (id, k) => { const m = ojson('insights:oseen', {}); if ((k || 0) > (m[id] || 0)) { m[id] = k; store.set('insights:oseen', JSON.stringify(m)); } return m[id] || 0; };
+const trackUrl = t => { const x = ((pdata && pdata.songs) || []).find(y => y.slug === t.slug); return (x && x.url) || new URL(t.url || REVIEW + 's/#' + t.slug, REVIEW).href; };
+// 一首歌走到哪：项目页进度和 Notion 状态取靠前的那个
+function tstep(p, t) {
+  if (p.deliv) return 'done';
+  const a = TSTEP[t.prog && t.prog.s] || '', b = NSTEP(NST[pnorm(t.title)] || '');
+  return ORANK.indexOf(a) >= ORANK.indexOf(b) ? a : b;
+}
+function pstep(p, ts) {
+  const a = ts.map(t => tstep(p, t)), n = x => ORANK.indexOf(x);
+  if (!a.some(Boolean)) return '';
+  if (a.every(x => x === 'done')) return 'done';
+  if (a.every(x => n(x) >= n('review'))) return 'review';
+  return a.some(x => n(x) >= n('mix')) ? 'mix' : a.includes('edit') ? 'edit' : 'prep';
+}
+function olinkOf(o) {
+  const ps = LIB.projects || [], all = ps.flatMap(p => (p.tracks || []).map(t => ({ p, t })));
+  const song = x => ({ title: x.t.title, url: trackUrl(x.t), step: pstep(x.p, [x.t]) });
+  const whole = p => ({ title: p.title, url: REVIEW + 'ep/#' + p.slug, step: pstep(p, p.tracks || []), whole: 1 });
+  if (o.review_url) {
+    const m = /\/chefdao\/review\/(?:(s|ep)\/(?:#|\?s=)([\w-]+)|([\w-]+)\/)/.exec(o.review_url);
+    if (!m) return { ext: 1 };
+    if (m[1] === 'ep') { const p = ps.find(x => x.slug === m[2]); return p ? whole(p) : null; }
+    const x = all.find(y => y.t.slug === (m[2] || m[3])); return x ? song(x) : null;
+  }
+  const k = okey(o.song);
+  if (!k || ojson('insights:ounlink', []).includes(o.id)) return null;
+  if (pdata.orders.some(y => y !== o && !y.cancelled && okey(y.song) === k)) return null;   // 同名订单不止一单，不猜
+  const fresh = at => (at || 0) >= (o.created || 0) - 30 * 864e5;   // 下单一个月前就没动过的同名旧歌不认
+  const ts = all.filter(x => okey(x.t.title) === k && fresh(pAct(x.p))), pj = ps.filter(p => okey(p.title) === k && (p.tracks || []).length && fresh(pAct(p)));
+  return ts.length === 1 ? { ...song(ts[0]), auto: 1 } : !ts.length && pj.length === 1 ? { ...whole(pj[0]), auto: 1 } : null;
+}
+// 这一单按项目该走到第几步；不用动返回 null
+function otarget(o) {
+  const k = o.stage || 0, st = stepsOf(o);
+  oseen(o.id, k);
+  if (o.cancelled || !o.code || k < 1 || isDone(o) || !(LIB.projects || []).length) return null;
+  const l = olinkOf(o); if (!l || l.ext || !l.step) return null;
+  let to = st.indexOf(l.step); if (to < 0 && l.step === 'edit') to = st.indexOf('mix');   // 没选音频编辑的单，开始编辑就算开工
+  if (to <= k || to <= oseen(o.id, k)) return null;
+  let tm = []; try { tm = JSON.parse(o.times || '[]') || []; } catch (e) {}
+  return tm[to] ? null : { o, to, l };   // 走到过又退回来的（别的设备上退的）也不推
+}
+const oplan = () => pdata ? pdata.orders.map(otarget).filter(Boolean) : [];
+const omove = x => '#' + x.o.id + (x.o.song ? '《' + x.o.song + '》' : ' ' + x.o.name) + ' ' + SNAME[stepsOf(x.o)[x.o.stage || 0]] + ' → ' + SNAME[stepsOf(x.o)[x.to]];
+async function opost(o, body) {
+  const j = await (await fetch(API + '/ostage', { method: 'POST', headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: o.id, ...body }) })).json();
+  if (!j.ok) throw new Error(j.e || '');
+  Object.assign(o, { code: j.code, stage: j.stage, cancelled: j.cancelled, times: j.times, eta: j.eta, review_url: j.review_url, deliver_url: j.deliver_url, steps: j.steps || o.steps, dates: j.dates || o.dates });
+}
+let oBusy = false;
+async function osync() {
+  if (oBusy || !pdata || !KEY || window.__cachedAt) return;
+  oBusy = true;
+  try {
+    await loadNPri();
+    if (!oOn()) { if (oplan().length && !typing()) render(); return; }
+    const done = [];
+    for (const o of pdata.orders) {
+      const x = otarget(o);
+      const l = !o.cancelled && o.code && (o.stage || 0) >= 1 && !isDone(o) ? olinkOf(o) : null;
+      try {
+        if (l && l.auto) await opost(o, { review: l.url });   // 认上的歌记到订单上，客户「待审听」时才有「审听 →」
+        if (x) { const line = omove(x); for (let i = (o.stage || 0) + 1; i <= x.to; i++) { await opost(o, { stage: i }); oseen(o.id, o.stage); } done.push(line); }   // 一步一步走，和手动点「下一步」一样，每步都记下时间
+      } catch (e) {}   // 没成功下次打开再推
+    }
+    if (done.length) { if (!typing()) render(); toast('订单跟上项目了：' + done.join('；'), 6000); }
+  } finally { oBusy = false; }
+}
+// 本机缓存的旧数据不拿来推
+const obar = () => { const l = oOn() || window.__cachedAt ? [] : oplan(); return l.length ? `<div class="osync"><b>有 ${l.length} 单的项目走得比订单靠前</b>${l.map(x => `<span>${esc(omove(x))}</span>`).join('')}<small>点了以后客户进度页跟着变，之后打开 Insights 自动跟，不用再点。</small><button type="button" id="osyncGo">让订单跟着项目走</button></div>` : ''; };
+function olineOf(o) {
+  if (o.cancelled || !o.code || isDone(o) || !(LIB.projects || []).length) return '';
+  const l = olinkOf(o), k = o.stage || 0;
+  if (!l) return '<div class="stg-t">还没对上项目：在下面「对应的歌」里选一下，进度才会跟着走</div>';
+  if (l.ext) return '<div class="stg-t">审听链接不在自己网站上，进度要手动点</div>';
+  const now = l.step ? SNAME[l.step] : '还没开始';
+  const held = k >= 1 && stepsOf(o).indexOf(l.step) > k && oOn() && !otarget(o);
+  return `<div class="stg-t">对应《${esc(l.title)}》${l.whole ? '整个项目' : ''} · 项目现在：${now}${k < 1 && ORANK.indexOf(l.step) > 0 ? '。订单还是待付款，收了定金点「已收款」就接上' : held ? '。这单手动退回过，不自动往前推' : ''}</div>`;
+}
 function renderOrders() {
   if (!pdata) return '<div class="msg">订单读不到（接口还没部署？）</div>';
   const now = pdata.now, all = pdata.orders;
@@ -3082,10 +3178,11 @@ function renderOrders() {
   const list = f ? all.filter(f[2]) : all;
   // 第几单：按微信号归并，没填微信就按访客编号；两个都没有不显示。只算网站上的单，已取消的不算
   const nth = {}, cnt = {}; all.filter(o => !o.cancelled).sort((a, b) => a.created - b.created).forEach(o => { const w = String(o.wechat || '').replace(/\s/g, '').toLowerCase(), who = w ? 'w:' + w : o.lid ? 'l:' + o.lid : ''; if (who) nth[o.id] = cnt[who] = (cnt[who] || 0) + 1; });
-  const pho = window.PH ? PH.orders(all, promoBox()) : ''; if (pho) return pho;
+  const bar = obar();
+  const pho = window.PH ? PH.orders(all, promoBox()) : ''; if (pho) return bar + pho;
   return (window.DK ? DK.orderList(list, nth) : '') + (window.PH ? '' : promoBox()) + `<div class="chips" id="ochips"><button data-f="" class="${f ? '' : 'on'}">全部 ${all.length}</button>${OFILTERS.map(([k, t, fn]) =>
       `<button data-f="${k}" class="${ofilter === k ? 'on' : ''}">${t} ${all.filter(fn).length}</button>`).join('')}</div>
-  <div class="feed">${list.length ? (window.DK ? DK.order(list) : window.PH ? PH.order(all) : list).map(o => {
+  <div class="feed">${bar}${list.length ? (window.DK ? DK.order(list) : window.PH ? PH.order(all) : list).map(o => {
     const st = stepsOf(o), L = st.length - 1, k = Math.min(o.stage || 0, L), url = o.code ? TRACK + o.code : '', dt = datesOf(o);
     const due = dt.done && !o.cancelled && k < L ? Math.round((new Date(dt.done + 'T00:00:00') - new Date(new Date().toDateString())) / 864e5) : null;
     return `<div class="order${o.cancelled ? ' cxl' : ''}">
@@ -3104,12 +3201,13 @@ function renderOrders() {
       <div class="segl" style="--n:${st.length}">${st.map((n, i) => `<span class="${i <= k ? 'on' : ''}">${SNAME[n]}</span>`).join('')}</div>
       ${o.lane ? `<div class="stg-t">${LANE[o.lane] || ''}${o.lane === 'rush' && o.target ? ' · 指定 ' + esc(o.target) : o.wd_max ? ' · ' + o.wd_min + '–' + o.wd_max + ' 个工作日' : ''}${st.includes('edit') ? ' · 含音频编辑' : ' · 不含音频编辑'}</div>` : ''}
       ${stepTimes(o) ? `<div class="stg-t">${stepTimes(o)}</div>` : ''}
+      ${olineOf(o)}
       <div class="link"><span>${esc(url.replace('https://', ''))}</span><button data-copy="${esc(url)}">复制</button><a href="${esc(url)}" target="_blank" rel="noopener">打开</a></div>
       <div class="flds">
         ${st.includes('edit') ? `<label>预计编辑完成<input type="date" data-f-date="edit" data-id="${o.id}" value="${esc(dt.edit || '')}"></label>` : ''}
         <label>预计交第一版<input type="date" data-f-date="mix" data-id="${o.id}" value="${esc(dt.mix || '')}"></label>
         <label>预计最终交付<input type="date" data-f-date="done" data-id="${o.id}" value="${esc(dt.done || '')}"></label>
-        <label>审听页<select data-f-review data-id="${o.id}">${songOpts(o.review_url)}</select></label>
+        <label>对应的歌（审听页）<select data-f-review data-id="${o.id}">${songOpts(o.review_url)}</select></label>
         <label>交付链接<input type="url" inputmode="url" data-f-deliver data-id="${o.id}" placeholder="网盘 / 下载地址" value="${esc(o.deliver_url || '')}"></label>
       </div>
       <div class="acts">${o.cancelled ? `<button class="go" data-act="restore" data-id="${o.id}">恢复订单</button>`
@@ -3180,6 +3278,7 @@ async function takeDeposit(o, next) {
 // 推进 / 退回 / 取消 / 改日期和链接：先改本地立刻重画，失败再退回
 async function stage(o, body) {
   const keep = { ...o };
+  oseen(o.id, keep.stage);   // 手动退回过的步骤，自动跟进不再推上去
   if (body.stage !== undefined) o.stage = body.stage;
   if (body.cancel !== undefined) o.cancelled = body.cancel ? Date.now() : 0;
   render();
@@ -3189,6 +3288,7 @@ async function stage(o, body) {
     Object.assign(o, { code: j.code, stage: j.stage, cancelled: j.cancelled, times: j.times, eta: j.eta, review_url: j.review_url, deliver_url: j.deliver_url,
       steps: j.steps || o.steps, dates: j.dates || o.dates });
     render();
+    if (body.review !== undefined || (keep.stage || 0) < 1 && o.stage > 0) osync();   // 刚收款 / 刚选了歌：接着按项目推
   } catch (e) { Object.assign(o, keep); render(); alert(e.message === 'url' ? '链接格式不对，要以 https:// 开头' : '没改成功，检查网络再试'); }
 }
 
