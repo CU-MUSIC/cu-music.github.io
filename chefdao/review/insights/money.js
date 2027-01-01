@@ -29,7 +29,7 @@
 .mn-mv span{color:var(--text-2)}.mn-mv b{font-weight:600}.mn-mv b.ok{color:#7fb894}.mn-mv b.warn{color:var(--red)}
 .mn-hist em i{font-style:normal;font-size:14px;margin-left:6px}.mn-hist em i.mn-up{color:#7fb894}.mn-hist em i.mn-dn{color:var(--red)}
 .mn-last{font-size:14px;line-height:1.7;color:var(--text-3);margin:2px 2px 10px;font-variant-numeric:tabular-nums}.mn-last .nw{white-space:nowrap}.mn-last b.ok{color:#7fb894;font-weight:500}.mn-last b.warn{color:var(--red);font-weight:500}
-.mn-h{font-size:14px;color:var(--text-3);margin:20px 2px 6px;letter-spacing:.03em}
+.yr-w{display:contents}.mn-h{font-size:14px;color:var(--text-3);margin:20px 2px 6px;letter-spacing:.03em}
 .mn-row{display:grid;grid-template-columns:1fr minmax(0,150px);align-items:center;gap:2px 12px;padding:6px 2px;border-top:.5px solid var(--hair)}.mn-list .mn-row:first-child{border-top:0}
 .mn-row label{font-size:16px;color:var(--text)}.mn-row small{grid-column:1/-1;text-align:right;font-size:13.5px;color:var(--text-3);font-variant-numeric:tabular-nums;margin-top:-2px}
 .mn-row small.mn-up{color:#7fb894}.mn-row small.mn-dn{color:var(--red)}
@@ -106,8 +106,15 @@
       const j = await (await fetch(G.API + '/money', { headers: { Authorization: 'Bearer ' + G.KEY } })).json();
       if (j.ok) { MD = j; err = ''; fresh = true; ls.set('insights:money', JSON.stringify(j)); } else err = j.err || 'err';
     } catch (e) { err = 'net'; }
-    loading = false; if (G.tab === 'money' && !G.typing()) G.render();
+    loading = false; if (G.tab !== 'money') return; if (!G.typing()) G.render(); else if (window.DK) patch();
   }
+  // 电脑版正在填的时候读到了最新数据：没改过的余额、上一条的日期、右边那块原地换成新的，光标不动
+  function patch() {
+    const q = s => G.root.querySelector(s);
+    G.root.querySelectorAll('[data-mg=bal]').forEach(el => { const k = el.dataset.mk; if (k in D.bal) { el.oninput(); return; } const v = val(k); el.value = v == null ? '' : v; if (el === document.activeElement) el.select(); });
+    const l = q('#mnLast'); if (l) l.textContent = lastLb(); const w = q('#mnPane'); if (w && !w.contains(document.activeElement)) { window.renderMoney(); w.innerHTML = PANE_HTML(PN); window.bindMoney(); }
+  }
+  const lastLb = () => { const L = MD && MD.last; return (L ? '上一条 ' + L.date.slice(5).replace('-', '/') : '还没有记录') + (loading ? ' · 正在更新…' : err ? ' · 没连上，先显示上次的' : ''); };
   const inp = (grp, k, lb, v, b) => {
     const has = v !== undefined && v !== null && v !== '', d = grp === 'bal' && has && b != null ? Number(v) - b : 0;
     return `<div class="mn-row${grp === 'bal' && k in D.bal && d ? ' chg' : ''}"><label for="mn-${grp}-${k}">${kico(k)}<span>${lb}</span></label><input id="mn-${grp}-${k}" data-mg="${grp}" data-mk="${k}" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="${has ? G.esc(String(v)) : ''}" placeholder="${grp === 'flow' ? '0' : '—'}">${grp === 'bal' && k in D.bal && d ? `<small class="${d > 0 ? 'mn-up' : 'mn-dn'}">${d > 0 ? '+' : ''}${fmt(d)}</small>` : ''}</div>`;
@@ -315,8 +322,8 @@
     return `<div class="mn-top"><div class="k">${G.esc(YR.range || '')} · 全年</div><div class="d">${G.esc(YR.verdict || '')}</div>
       <div class="mn-st yr-st"><div><span>工作收入</span><b>${yen(T.work)}</b></div><div><span>家里给的</span><b>${yen(T.fam)}</b></div><div><span>日常支出</span><b>${yen(T.spend)}</b></div><div><span>学费</span><b>${yen(T.tuition)}</b></div></div>
       <div class="d">只看自己挣的：工作收入 − 日常支出 = <b class="${T.self >= 0 ? 'ok' : 'warn'}" style="white-space:nowrap">${sgn(T.self)}</b>，<span style="white-space:nowrap">月均 ${sgn(T.self / 12)}</span></div></div>
-      <div class="mn-h">每月 · 工作收入 / 结余（工作 + 家里 − 全部支出）</div><div class="yr-list">${rows}</div>
-      <div class="mn-h">钱花在哪 · 学费以外</div><div class="yr-list">${cats}</div>
+      <div class="yr-w yr-m"><div class="mn-h">每月 · 工作收入 / 结余（工作 + 家里 − 全部支出）</div><div class="yr-list">${rows}</div></div>
+      <div class="yr-w"><div class="mn-h">钱花在哪 · 学费以外</div><div class="yr-list">${cats}</div></div>
       <div class="mn-last">${G.esc(YR.note || '')}${YR.asOf ? ' · 整理于 ' + G.esc(YR.asOf) : ''}</div>`;
   }
   window.renderMoney = () => {
@@ -335,6 +342,9 @@
     // 最近几天的已存和每天的变化（从存钱进度的序列来）
     const S = ((MD.prog && MD.prog.ser) || []).slice(-8).reverse();
     const hist = S.slice(0, 7).map((x, i) => { const pv = S[i + 1], d = pv ? x.s - pv.s : null; return `<div class="wk-row"><b>${x.d.slice(5).replace('-', '/')}</b><em>${yen(x.s)}${d != null ? ` <i class="${d >= 0 ? 'mn-up' : 'mn-dn'}">${d >= 0 ? '+' : '−'}${yen(Math.abs(d))}</i>` : ''}</em></div>`; }).join('');
+    const flowFold = `<details class="mn-fold" id="mnFlow"${fl || ls.get('insights:mnflow') === '1' ? ' open' : ''}><summary>收支（选填）<span>${fl ? '填了 ' + fl + ' 项' : '上一条之后的'}</span></summary><div class="mn-list">${FLOW.map(([k, lb]) => inp('flow', k, lb, D.flow[k], null)).join('')}</div></details>`;
+    const note = `<input class="mn-note" id="mnNote" placeholder="备注（选填，比如：买洗发水）" value="${G.esc(D.note || '')}" maxlength="80">`;
+    const goBtn = `<div class="mn-go"><button id="mnSave"${saving ? ' disabled' : ''}>${saving ? '记录中…' : goLabel(chg + fl)}</button></div>`;
     // 按功能分四块：存钱进度 / 资产 / 收支 / 记一笔，一次只看一块
     const panes = {
       sv: () => progCard(MD.prog) + (hist ? `<div class="mn-h">每天已存</div><div class="mn-hist">${hist}</div>` : ''),
@@ -342,14 +352,15 @@
       yr: () => yearPane(),
       fl: () => `<div id="mnPm">${flowPies() || '<div class="msg">还没有收支记录</div>'}</div>`,
       rec: () => `${last}<div class="mn-h">余额 · 改变了的才改</div><div class="mn-list">${BAL.map(([k, lb]) => inp('bal', k, lb, val(k), base(k))).join('')}</div>
-      <details class="mn-fold" id="mnFlow"${fl || ls.get('insights:mnflow') === '1' ? ' open' : ''}><summary>收支（选填）<span>${fl ? '填了 ' + fl + ' 项' : '上一条之后的'}</span></summary><div class="mn-list">${FLOW.map(([k, lb]) => inp('flow', k, lb, D.flow[k], null)).join('')}</div></details>
-      <input class="mn-note" id="mnNote" placeholder="备注（选填，比如：买洗发水）" value="${G.esc(D.note || '')}" maxlength="80">
-      <div class="mn-go"><button id="mnSave"${saving ? ' disabled' : ''}>${saving ? '记录中…' : goLabel(chg + fl)}</button></div>`
+      ${flowFold}
+      ${note}
+      ${goBtn}`
     };
     PANE_HTML = k => panes[k]();
-    if (window.DK) {   // 电脑 App 版：记一笔和存钱一直在，右边切 收支 / 资产 / 全年
-      if (!['fl', 'as', 'yr'].includes(PN)) PN = 'fl';
-      return `<div class="dk-cols dk-money"><section data-pane="m1"><h2>记一笔</h2>${panes.rec()}</section><section data-pane="m2"><h2>存钱</h2>${panes.sv()}</section><section data-pane="m3"><div class="mn-seg" role="tablist">${PANES.filter(x => ['fl', 'as', 'yr'].includes(x[0])).map(([k, lb]) => `<button type="button" role="tab" data-pn="${k}" class="${k === PN ? 'on' : ''}" aria-selected="${k === PN}">${lb}</button>`).join('')}</div><div id="mnPane">${panes[PN]()}</div></section></div>`;
+    if (window.DK) {   // 电脑 App 版：左边记一笔（按钮固定在最下面，不盖住任何一行），右边一次只看一块
+      if (PN === 'rec') PN = 'sv';
+      const rec = `<h2>记一笔<span id="mnLast">${lastLb()}</span></h2><div class="dk-recl" data-pane="m1"><div class="mn-list">${BAL.map(([k, lb]) => inp('bal', k, lb, val(k), base(k))).join('')}</div>${flowFold}</div><div class="dk-recf">${note}${goBtn}</div>`;
+      return `<div class="dk-tools"><div class="seg" role="tablist">${PANES.filter(x => x[0] !== 'rec').map(([k, lb]) => `<button type="button" role="tab" data-pn="${k}" class="${k === PN ? 'on' : ''}" aria-selected="${k === PN}">${lb}</button>`).join('')}</div></div><div class="dk-cols dk-money"><section class="dk-rec">${rec}</section><section data-pane="m2"><div id="mnPane">${panes[PN]()}</div></section></div>`;
     }
     return `<div class="mn-seg" role="tablist">${PANES.map(([k, lb]) => `<button type="button" role="tab" data-pn="${k}" class="${k === PN ? 'on' : ''}" aria-selected="${k === PN}">${lb}${k === 'rec' && chg + fl ? ' ·' + (chg + fl) : ''}</button>`).join('')}</div><div id="mnPane">${panes[PN]()}</div>`;
   };
