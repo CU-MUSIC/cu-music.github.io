@@ -574,7 +574,7 @@ button.av{cursor:pointer;padding:0}
     // 接口不走 Bunny：Bunny 会忽略 ?s= 把不同歌的回复当成同一份缓存（2026-11-10 出过事），只有 /ra/ 音频走 Bunny
     return direct(); }; })();</script>
 <link rel="stylesheet" href="desk.css?v=270101a"><script src="desk.js?v=270101a"></script>
-<link rel="stylesheet" href="phone.css?v=270101b"><script src="phone.js?v=270101a"></script>
+<link rel="stylesheet" href="phone.css?v=270101c"><script src="phone.js?v=270101b"></script>
 <script src="hush.js?v=261231c"></script>
 <script src="../upload.js?v=20261227a"></script>
 <script src="../reflib.js?v=20261109p"></script>
@@ -585,7 +585,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '270101.1645';
+const BUILD = '270101.1720';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复

@@ -8,7 +8,7 @@
   if (!(matchMedia('(max-width:760px)').matches || Math.min(screen.width, screen.height) < 500)) return;
   const H = document.documentElement, $ = s => document.querySelector(s), G = new Proxy({}, { get: (_, k) => window.__ins[k] }), esc = x => G.esc(x);
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  H.classList.add('ph');
+  H.classList.add('ph'); if (navigator.standalone) H.classList.add('edge');
 
   // ── 外观：跟系统深浅色走，也可以固定 ──
   const sys = matchMedia('(prefers-color-scheme: light)');
