@@ -119,3 +119,6 @@ html.ndesk.dkf:has(#app.in),html.ndesk.dkf:has(#app.in) body{overflow:clip}
 .ndesk.dkf .app.dfw:not(.dfn0) #dfStage>.wave{flex:none;height:min(20vh,160px)}
 .ndesk.dkf .app.dfw #dfStage #lyr .lyin{padding-block:4px}.ndesk.dkf .app.dfw #dfStage #lyr .lyrs{max-height:none;padding:0;overflow:visible;-webkit-mask-image:none;mask-image:none}
 .ndesk.dkf #dfAct>.okbar:not([hidden]){margin-left:auto}
+/* 交付后的评价小卡插在歌名后面：单独占一行 */
+.ndesk.dkf #dfTop>.head,.ndesk.dkf #dfTop>.sprog,.ndesk.dkf #dfTop>#dfBtns{grid-row:1}
+.ndesk.dkf #dfTop>.rcard{grid-column:1/-1;grid-row:2;width:100%;max-width:560px;justify-self:center;margin:10px 0 0}
