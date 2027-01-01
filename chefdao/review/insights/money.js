@@ -177,7 +177,7 @@
     const segs = [{ n: '现金', v: cash, c: '#7fb894' }, { n: '基金', v: fund, c: '#6f9fd8' }, { n: '负债', v: debt, c: '#d9776f' }];
     const acc = BAL.map(([k, lb]) => [k, lb.replace(' ₩', ''), b(k)]).filter(x => Math.abs(x[2]) >= .5).map(([k, lb, x]) => `<div>${kico(k)}<span>${lb}</span><b>${k === '韩元' ? '₩' + fmt(Math.round(x)) : yen(x)}</b></div>`).join('');
     return `<div class="mn-top mn-pc"><div class="k">净资产 · ${L.date.slice(5).replace('-', '/')}</div><div class="n">${yen(cash + fund - debt)}</div><div class="mn-pie">${donut(segs)}${legend(segs, 0)}</div><div class="mn-acc">${acc}</div>
-      <div class="d">负债里有 Uin 的 ¥10,000，「已存」按不算它的口径；已存含基金</div></div>`;
+      <div class="d${window.DK ? ' q' : ''}">负债里有 Uin 的 ¥10,000，「已存」按不算它的口径；已存含基金</div></div>`;
   }
   // 每月收入 / 支出：按类别分
   const PAL = ['#7fb894', '#6f9fd8', '#d8b86f', '#b48ad8', '#d9776f', '#6fc8c0', '#d88fb4', '#a0a39a'];
@@ -291,6 +291,15 @@
     const sp = splitMonth(ym), big = sp ? `<details class="mn-fold mn-big" id="mnBig"${ls.get('insights:mnbig') === '1' ? ' open' : ''}><summary>大额另算<span>${sp.once ? '一次性 ' + yen(sp.once) : '本月没有'}</span></summary>
       <div class="d mn-bigd">日常结余 = 工作赚的 − 日常生活 − 工作成本（设备订阅、外包 ${yen(sp.wcost)}）；房租和家里给的互相抵消，没算（交通费记在「生活杂类」，算日常）；一次性大额另算。</div><div class="d mn-bigd">机票这类一年几次的大额，不算进日常结余（补交保险算固定开销）。下面是含这些大额、含基金涨跌的资产实际变化。</div>${month}</details>` : month;
     const dim = new Date(Date.UTC(y0, m0, 0)).getUTCDate(), pd = new Date(Date.UTC(y0, m0 - 2, 1)), pym = pd.toISOString().slice(0, 7), pdim = new Date(Date.UTC(pd.getUTCFullYear(), pd.getUTCMonth() + 1, 0)).getUTCDate();
+    if (window.DK) {   // 电脑版：左边只有已存和曲线，右边是这个月和每天；计划、算法收进折叠
+      const self = sp ? sp.work - sp.daily - sp.wcost : 0, day = Math.max(1, +p.asOf.slice(8, 10)), avg = sp ? sp.daily / day : 0, psp = splitMonth(pym), fold = (id, t, sub, body) => `<details class="mn-fold mn-how" id="${id}" data-mf${ls.get('insights:' + id) === '1' ? ' open' : ''}><summary>${t}<span>${sub}</span></summary>${body}</details>`;
+      const plan = fold('mnPlan', '计划', '目标 ' + yen(p.goal), `<div class="mn-bar"><i style="width:${pct}%"></i><em style="left:${pp}%" title="计划线"></em></div><div class="d">${md} 计划到 ${yen(p.plan)}${ahead >= 0 ? '，现在领先 ' + yen(ahead) : ''}。照近 30 天的速度，2/28 能到 ${yen(p.projected)}。</div>
+        <div class="mn-st"><div><span>每月要存</span><b>${yen(p.monthly)}</b></div><div><span>实际每月</span><b>${yen(p.surplus)}</b></div><div><span>剩</span><b>${p.daysLeft} 天</b></div></div><div class="d">1/15 计划 ${yen(p.decide[1])}。学费 ${yen(TUITION)} = 自己攒 ${yen(GOAL)} + 家里补 ${yen(TUITION - GOAL)}。</div>`);
+      const how = !sp ? '' : fold('mnBig', '怎么算的', sp.once ? '大额另算 ' + yen(sp.once) : '', `<div class="d">日常结余 = 工作赚的 − 日常生活 − 工作成本 ${yen(sp.wcost)}（设备订阅、外包）。房租和家里给的互相抵消，没算。机票这类大额另算；补交保险算固定开销。</div>
+        <div class="d">按这个速度，月底日常共花 ${yen(avg * dim)}${psp ? `；上月日均 ${yen(psp.daily / pdim)}` : ''}。</div><div class="d">${m0} 月资产实际变化 ${mSaved >= 0 ? '+' : '−'}${yen(Math.abs(mSaved))}，含大额和基金涨跌，从 ${base ? base.d.slice(5).replace('-', '/') + ' 的 ' + yen(base.s) : '月初'} 算起；本月计划 ${yen(mTarget)}。</div>`);
+      return [`<div class="mn-top mn-prog"><div class="k">已存 · ${a ? stamp(a) : md}</div><div class="n">${yen(p.saved)}${dv != null ? `<small>${dv >= 0 ? '+' : '−'}${yen(Math.abs(dv))}</small>` : ''}</div>${spark}${plan}</div>`,
+        sp ? `<div class="mn-top mn-earn"><div class="k">${m0} 月 · 工作赚了</div><div class="n">${yen(sp.work)}</div><div class="mn-st"><div><span>日常花了</span><b>${yen(sp.daily)}</b></div><div><span>日常结余</span><b>${self >= 0 ? '+' : '−'}${yen(Math.abs(self))}</b></div><div><span>日均花</span><b>${yen(avg)}</b></div></div>${how}</div>` : ''];
+    }
     return earnCard(sp, m0, +p.asOf.slice(8, 10), dim, splitMonth(pym), pdim) + big + `<div class="mn-top mn-prog"><div class="k">已存 · 截至 ${a ? stamp(a) : md}</div><div class="n">${yen(p.saved)}<small> / ${yen(p.goal)}</small></div>
       ${dv != null ? `<div class="mn-dv ${dv >= 0 ? 'ok' : 'warn'}">比上一条（${stamp(b)}）${dv >= 0 ? '+' : '−'}¥${fmt(Math.abs(dv))}</div>` : ''}
       <div class="mn-bar"><i style="width:${pct}%"></i><em style="left:${pp}%" title="计划线"></em></div>
@@ -356,11 +365,17 @@
       ${note}
       ${goBtn}`
     };
+    if (window.DK) {
+      const two = (l, r) => `<div class="dk-m2"><div>${l}</div><div>${r}</div></div>`;
+      panes.sv = () => { const c = progCard(MD.prog) || ['', '']; return two(c[0], c[1] + (hist ? `<div class="mn-top mn-days"><div class="k">每天已存</div><div class="mn-hist">${hist}</div></div>` : '')); };
+      panes.as = () => two(assetPie(), (a && b ? `<div class="mn-top mn-days"><div class="k">最近变化 · ${G.esc(stamp(b))} → ${G.esc(stamp(a))}</div>${moved.length ? moved.map(([k, d]) => `<div class="mn-mv"><span>${lbOf(k)}</span><b>${d > 0 ? '+' : '−'}${fmt(Math.abs(d))}${k === '韩元' ? ' ₩' : ''}</b></div>`).join('') : '<div class="mn-mv"><span>余额都没变</span></div>'}</div>` : '')
+        + `<div class="mn-top mn-days"><div class="k">上一条 ${G.esc(L ? L.date.slice(5).replace('-', '/') + (L.note ? ' · ' + L.note : '') : '还没有记录')}</div><div class="mn-mv"><span>总资产</span><b>${L && Number.isFinite(L.total) ? yen(L.total) : '—'}</b></div>${diff != null ? `<div class="mn-mv"><span>对账差额</span><b>${diff > 0 ? '+' : ''}${fmt(diff)}</b></div>` : ''}</div>`);
+    }
     PANE_HTML = k => panes[k]();
     if (window.DK) {   // 电脑 App 版：左边记一笔（按钮固定在最下面，不盖住任何一行），右边一次只看一块
       if (PN === 'rec') PN = 'sv';
       const rec = `<h2>记一笔<span id="mnLast">${lastLb()}</span></h2><div class="dk-recl" data-pane="m1"><div class="mn-list">${BAL.map(([k, lb]) => inp('bal', k, lb, val(k), base(k))).join('')}</div>${flowFold}</div><div class="dk-recf">${note}${goBtn}</div>`;
-      return `<div class="dk-tools"><div class="seg" role="tablist">${PANES.filter(x => x[0] !== 'rec').map(([k, lb]) => `<button type="button" role="tab" data-pn="${k}" class="${k === PN ? 'on' : ''}" aria-selected="${k === PN}">${lb}</button>`).join('')}</div></div><div class="dk-cols dk-money"><section class="dk-rec">${rec}</section><section data-pane="m2"><div id="mnPane">${panes[PN]()}</div></section></div>`;
+      return `<div class="dk-cols dk-money"><section class="dk-rec">${rec}</section><section class="dk-mr"><div class="dk-mt"><div class="seg" role="tablist">${PANES.filter(x => x[0] !== 'rec').map(([k, lb]) => `<button type="button" role="tab" data-pn="${k}" class="${k === PN ? 'on' : ''}" aria-selected="${k === PN}">${lb}</button>`).join('')}</div></div><div class="dk-mb" data-pane="m2"><div id="mnPane" data-p="${PN}">${panes[PN]()}</div></div></section></div>`;
     }
     if (window.PH) {   // 手机 App 版：打开就是记一笔，直接改；存钱、资产这些在上面切
       const sv = MD.prog ? MD.prog.saved : null, dv = a && b && a.saved != null && b.saved != null ? a.saved - b.saved : null;
@@ -407,7 +422,8 @@
     const nt = q('#mnNote'); if (nt) nt.oninput = () => { D.note = nt.value; saveDraft(); };
     G.root.querySelectorAll('[data-wl]').forEach(d => d.onclick = () => { const o = d.getAttribute('aria-expanded') !== 'true'; d.setAttribute('aria-expanded', o); ls.set('insights:wl2:' + d.dataset.wl, o ? '1' : '0'); });
     const fd = q('#mnFlow'); if (fd) fd.ontoggle = () => ls.set('insights:mnflow', fd.open ? '1' : '0');
-    const bg = q('#mnBig'); if (bg) bg.ontoggle = () => ls.set('insights:mnbig', bg.open ? '1' : '0');
+    G.root.querySelectorAll('[data-mf]').forEach(d => d.ontoggle = () => ls.set('insights:' + d.id, d.open ? '1' : '0'));
+    const bg = q('#mnBig:not([data-mf])'); if (bg) bg.ontoggle = () => ls.set('insights:mnbig', bg.open ? '1' : '0');
     const sv = q('#mnSave'); if (sv) sv.onclick = async () => {
       if (saving) return;
       // 没改的余额会照上一条一起写进去，所以必须先读到服务器上的最新一条，不能拿本机缓存当基准

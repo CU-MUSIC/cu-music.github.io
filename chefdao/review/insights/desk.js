@@ -9,6 +9,10 @@
   if (!wide.matches) { wide.addEventListener('change', () => location.reload()); return; }
   document.documentElement.classList.add('dk');
   wide.addEventListener('change', () => location.reload());   // 窗口缩窄到平板宽度：回原来的版面
+  // ── 外观：白天浅灰、晚上深灰，跟电脑走；也可以在左下角「⋯」里固定。色值见 gray.css ──
+  const H = document.documentElement, sys = matchMedia('(prefers-color-scheme: light)'), LOOK = [['', '自动'], ['l', '浅灰'], ['d', '深灰'], ['k', '黑']];
+  const look = () => { const v = ls.get('insights:dklook') || '', g = v === 'k' ? '' : v === 'l' || (!v && sys.matches) ? 'gl' : 'gd'; H.classList.toggle('gy', !!g); H.classList.toggle('gl', g === 'gl'); H.classList.toggle('gd', g === 'gd'); H.classList.toggle('lt', g === 'gl');
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = g === 'gl' ? '#bababa' : g ? '#414141' : '#0b0b0b'; if (PL.f) skin(); };
   const G = new Proxy({}, { get: (_, k) => window.__ins[k] }), $ = s => document.querySelector(s), esc = x => G.esc(x);
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const IC = { work: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3.5v3M15 3.5v3"/>', hp: '<circle cx="12" cy="8.5" r="3.8"/><path d="M5 19.5c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2"/>', feed: '<path d="M3.5 12h4l2.5-6.5 4 13 2.5-6.5h4"/>', lib: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>', orders: '<path d="M6.5 3.5h11v17l-2.75-1.6L12 20.5l-2.75-1.6L6.5 20.5z"/><path d="M9.5 8.5h5M9.5 12h5"/>', money: '<rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 10h17M15.5 14.5h2"/>', listen: '<path d="M4.5 15v-3a7.5 7.5 0 0 1 15 0v3"/><rect x="3.5" y="14" width="4" height="6" rx="1.6"/><rect x="16.5" y="14" width="4" height="6" rx="1.6"/>', rlib: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/>', rec: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>', home: '<path d="M4 11l8-6.5 8 6.5v8.5H4z"/>', price: '<path d="M4 12.5V4.5h8l8 8-8 8z"/><path d="M8.2 8.7h.01"/>', beat: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>', survey: '<rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 13h6M9 17h3"/>' };
@@ -44,6 +48,8 @@
       // 顶栏：页名 + 这一页的开关 + 全局「＋」
       const tools = page.querySelector('.dk-tools'); if (tools) top.append(tools);
       const seg = $('#seg'); if (seg) top.append(seg);
+      const mm = $('#mmenu'); if (mm) { const v = ls.get('insights:dklook') || '', w = document.createElement('div'); w.className = 'dk-look'; w.innerHTML = '<small>外观</small><div class="seg" role="group" aria-label="外观">' + LOOK.map(([k, t]) => `<button type="button" data-lk="${k}" class="${k === v ? 'on' : ''}" aria-pressed="${k === v}">${t}</button>`).join('') + '</div>'; mm.prepend(w);
+        w.onclick = e => { const b = e.target.closest('[data-lk]'); if (!b) return; ls.set('insights:dklook', b.dataset.lk); w.querySelectorAll('button').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); look(); }; }
       const ha = $('#hwAdd'); if (ha) { ha.className = 'dk-tb'; ha.textContent = '加歌给 HanP'; top.append(ha); }
       top.insertAdjacentHTML('beforeend', `<div class="dk-add"><button type="button" id="dkAdd" aria-label="新建" aria-expanded="${add}" title="新建">${svg('<path d="M12 5v14M5 12h14"/>')}</button><div class="dk-menu" id="dkMenu"${add ? '' : ' hidden'}><button type="button" data-da="money">记一笔</button><button type="button" id="upOpen">上传审听版本</button><button type="button" id="lNew">新项目</button><button type="button" id="lDemo">压缩包出 Demo</button></div></div>`);
       document.querySelectorAll('[data-pane]').forEach(e => { if (pos[e.dataset.pane]) e.scrollTop = pos[e.dataset.pane]; });
@@ -134,7 +140,9 @@
   const plApi = () => { try { return PL.f.contentWindow.cuP || null; } catch (e) { return null; } };
   const plPlaying = () => { const a = plApi(); return !!(a && a.a && !a.a.paused && !a.a.ended); };
   const trackOf = s => { if (G.LIB) for (const p of G.LIB.projects) { const t = p.tracks.find(x => x.slug === s); if (t) return [p, t]; } return [null, null]; };
-  const SKIN = '#cvBtn,#cuSideBtn,.pjb{display:none!important}html{background:#111113!important}';
+  // 放歌面板在两种灰里都用深灰（像播放器嵌在右边），黑色外观保持原样
+  const SKIN = () => '#cvBtn,#cuSideBtn,.pjb{display:none!important}html{background:' + (H.classList.contains('gy') ? '#484848' : '#111113') + '!important}' + (H.classList.contains('gy') ? ':root{--bg:#484848;--bg-2:#525252;--fill:#525252;--fill-2:#5a5a5a;--fill-3:#626262;--hair:rgba(255,255,255,.17);--text:#f2f2f2;--text-2:#e2e2e2;--text-3:#d2d2d2;--red:#ffccc6;--ink:#1c1c1c;--pearl:#f0f0f0}body{background:#484848!important}' : '');
+  const skin = () => { try { const d = PL.f.contentDocument, st = d.getElementById('dkSkin'); if (st) st.textContent = SKIN(); } catch (e) {} };
   function plOpen(slug, o = {}) {
     const [p, t] = trackOf(slug); DK.stash(); document.querySelectorAll(DOCK).forEach(e => e.remove());
     if (!PL.el) {
@@ -163,7 +171,7 @@
   const plPlay = (slug, n) => { if (PL.slug !== slug || n > 80) return; const a = plApi(); if (a && a.song && a.song.slug === slug && a.ready()) { if (!plPlaying()) a.toggle(); setTimeout(mini, 80); } else setTimeout(() => plPlay(slug, n + 1), 250); };
   function plLoaded(f) {
     if (f !== PL.f) return; f.className = ''; let d; try { d = f.contentDocument; } catch (e) {} if (!d) return;
-    const st = d.createElement('style'); st.textContent = SKIN; d.documentElement.append(st);
+    const st = d.createElement('style'); st.id = 'dkSkin'; st.textContent = SKIN(); d.documentElement.append(st);
     d.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !/INPUT|TEXTAREA|SELECT/.test((d.activeElement || {}).tagName)) plHide(); });
     if (PL.n++) G.reload();   // 在里面改了进度这类会整页重读：外面的列表跟着更新
   }
@@ -212,4 +220,5 @@
     if (e.target.closest('[data-da="money"]')) { if (G.tab !== 'money') G.go('money'); const i = $('[data-mg]'); if (i) i.focus(); }
   });
   addEventListener('keydown', e => { if (e.key !== 'Escape' || document.querySelector(DK.modal)) return; const x = $('#pjX') || $('#hsX') || (PL.on && $('#dkpX')); if (x && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) x.click(); });
+  look(); sys.addEventListener('change', look);
 })();
