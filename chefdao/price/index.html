@@ -1343,7 +1343,8 @@ footer{display:flex;flex-direction:column-reverse}
 .quote-builder{display:flex;flex-direction:column;align-items:stretch}.qbf-prog{order:-1}
 @media(min-width:900px){.v-order .container{padding-top:calc(var(--hd) + 24px)}}
 .qb-seg-name .qb-badge{margin-left:8px}
-.qb-pay{margin-top:14px}
+.qb-pay{margin-top:14px}.qb-pay:not([open]){padding-block:0}.qb-pay[open]{padding-top:0}
+.qb-pay summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;list-style:none;cursor:pointer;font-size:16px;font-weight:500;text-align:left;color:var(--text-primary)}.qb-pay summary::-webkit-details-marker{display:none}.qb-pay summary::after{content:"+";font-size:20px;font-weight:300;line-height:1;color:var(--text-secondary);transition:transform .3s var(--ease)}.qb-pay[open] summary::after{transform:rotate(45deg)}
 /* 语言放顶栏，和主页一样 */
 .v-set .lang-switcher:not(.cur-switcher){display:none}
 #content-nav .lang{position:relative;display:flex;align-items:center;justify-content:flex-end;height:48px;min-width:36px;color:var(--text-secondary)}
@@ -5338,8 +5339,8 @@ function renderQuoteBuilder() {
 			+ qbWhy(q.depositWhy, q.recDepNote.replace("{d}", qbFmt(q, c.deposit)))
 			+ '</div></div>'
 			+ qbSumHtml(c, rv)
-			+ qbPayHtml(rv)
 			+ '<button class="qb-cta v-ask" onclick="qbOrderOpen()">' + qbAskHtml() + '</button>'
+			+ qbPayHtml(rv)
 			+ '<button class="qb-reset qb-copy" onclick="qbCopy()">' + q.cta + '</button>'
 			+ '<button class="qb-reset" onclick="qbReset()">' + q.reset + '</button>'
 			+ qbOwnHtml()
@@ -5438,8 +5439,8 @@ function renderQuoteBuilder() {
 				+ '</span><span class="qb-bd-val">' + delivStr + '</span></div>'
 				+ splitHtml + aaHtml + fineHtml + (qbState.taste ? '<div class="qb-taste-note">' + qbTasteText('note', q) + '</div>' : '') + '</div>'
 			+ qbSumHtml(c, v)
-			+ qbPayHtml(v)
 			+ '<button class="qb-cta v-ask" onclick="qbOrderOpen()">' + qbAskHtml() + '</button>'
+			+ qbPayHtml(v)
 			+ (c.count > 1 ? '<button class="qb-share" onclick="qbShareLink()">' + q.share + '</button>' : '')
 			+ '<button class="qb-reset qb-copy" onclick="qbCopy()">' + q.cta + '</button>'
 			+ '<button class="qb-reset" onclick="qbReset()">' + q.reset + '</button>'
@@ -5733,17 +5734,24 @@ function qbQuoteText() {
 // 客户先点「询单」进 Insights，刀大厨确认后再付款、核对到账。
 var QB_PAY_IMG = "../review/pay.jpg?v=20261115a";
 var QB_PAY_T = {
-	zh: { h: "扫码付定金", sub: "先点「询单」，我确认后再付款。微信或支付宝扫码；手机上长按图片保存后扫一扫，到账后确认档期。", save: "保存收款码" },
-	en: { h: "Scan to pay the deposit", sub: "WeChat Pay or Alipay. On a phone, long-press to save the image, then scan it. Send an inquiry first and pay after I confirm; the booking is set once payment is checked.", save: "Save QR code" },
-	ko: { h: "QR로 계약금 결제", sub: "위챗페이 또는 알리페이. 휴대폰에서는 이미지를 길게 눌러 저장한 뒤 스캔하세요. 먼저 문의하시고 확인 후 결제해 주세요. 입금이 확인되면 일정이 확정됩니다.", save: "QR 저장" }
+	zh: { more: "已经聊好了，直接付款", h: "扫码付定金", sub: "微信或支付宝扫码；手机上长按图片保存后扫一扫，到账后确认档期。", save: "保存收款码" },
+	en: { more: "Already confirmed? Pay now", h: "Scan to pay the deposit", sub: "WeChat Pay or Alipay. On a phone, long-press to save the image, then scan it. The booking is set once payment is checked.", save: "Save QR code" },
+	ko: { more: "이미 협의하셨나요? 바로 결제", h: "QR로 계약금 결제", sub: "위챗페이 또는 알리페이. 휴대폰에서는 이미지를 길게 눌러 저장한 뒤 스캔하세요. 입금이 확인되면 일정이 확정됩니다.", save: "QR 저장" }
 };
 function qbPayHtml(c) {
 	if (currentCur !== "zh" || !c || !(c.deposit > 0)) return "";
 	var t = QB_PAY_T[currentLang] || QB_PAY_T.zh, q = I18N[currentLang].quote;
-	return '<div class="qb-pay"><div class="qb-pay-h">' + t.h + ' <b>' + qbFmt(q, c.deposit) + '</b></div>'
+	return '<details class="qb-pay"' + (qbPayOpen ? " open" : "") + ' ontoggle="qbPayToggle(this)"><summary data-ck="pay-open">' + t.more + '</summary><div class="qb-pay-h">' + t.h + ' <b>' + qbFmt(q, c.deposit) + '</b></div>'
 		+ '<img src="' + QB_PAY_IMG + '" alt="WeChat Pay / Alipay" loading="lazy" width="1000" height="718">'
 		+ '<div class="qb-pay-s">' + t.sub + '</div>'
-		+ '<a class="qb-pay-save" href="' + QB_PAY_IMG + '" download="刀大厨收款码.jpg">' + t.save + '</a></div>';
+		+ '<a class="qb-pay-save" href="' + QB_PAY_IMG + '" download="刀大厨收款码.jpg">' + t.save + '</a></details>';
+}
+// 收款码默认折起，已经聊好的客户点开才看到（他 2027-01-02 定）。重画时保持开合；自己点开时滚到看得见的地方
+var qbPayOpen = false;
+function qbPayToggle(el) {
+	if (el.open === qbPayOpen) return;
+	qbPayOpen = el.open;
+	if (el.open) try { el.scrollIntoView({ block: "center", behavior: vStill() ? "instant" : "smooth" }); } catch (e) {}
 }
 // 手机桌面的 Insights、Safari、微信内置浏览器各存各的，所以 #me 打开一次就在这个浏览器记住；#notme 取消。
 function qbIsOwner() {
