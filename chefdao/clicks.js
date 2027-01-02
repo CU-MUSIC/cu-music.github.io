@@ -36,8 +36,8 @@
   document.addEventListener('click', function (e) { try { if (e.isTrusted === false && !window.__ckTest && e.target.tagName !== 'INPUT') return; var k = name(e.target); if (k) add(k); } catch (x) {} }, true);
   setInterval(function () {
     if (c['go:see-order'] || document.visibilityState !== 'visible') return;
-    var b = document.querySelector('[onclick^="qbOrderOpen"]'), r = b && b.getBoundingClientRect();
-    if (r && r.height && r.top < innerHeight - 20 && r.bottom > 0 && !document.getElementById('qbo')) c['go:see-order'] = 1;
+    if (!document.getElementById('qbo') && [].some.call(document.querySelectorAll('[onclick^="qbOrderOpen"]'), function (b) {
+      var r = b.getBoundingClientRect(); return r.height && r.top < innerHeight - 20 && r.bottom > 0; })) c['go:see-order'] = 1;
   }, 1000);
   // 停留 + 点击合成一份交出去；超过 30 项时先丢次数少的点击
   window.cdClicks = function (dw) {

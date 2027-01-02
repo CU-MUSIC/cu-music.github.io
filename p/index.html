@@ -61,7 +61,7 @@ main{max-width:420px;margin:0 auto;min-height:100%;display:flex;flex-direction:c
 const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://stats.cumusic.work';
 const WECHAT = 'Cookdao';
 // 阶段由订单决定：选了音频编辑就多一步「音频编辑」
-const NAME = { pay: '待付款', prep: '准备中', edit: '音频编辑', mix: '混音中', review: '待审听', done: '已交付' };
+const NAME = { pay: '待确认', prep: '准备中', edit: '音频编辑', mix: '混音中', review: '待审听', done: '已交付' };
 const SHORT = { pay: '付款', prep: '准备', edit: '编辑', mix: '混音', review: '审听', done: '交付' };
 const OLD = ['pay', 'prep', 'mix', 'review', 'done'];
 const $ = id => document.getElementById(id);
@@ -103,7 +103,7 @@ function show(d) {
     const weeks = d.lane === 'rush' && d.target ? on(d.target) + ' 交付' : d.lane === 'member' ? '约一周交付' : d.wdMax ? '约' + ['一', '两', '三', '四'][Math.min(3, Math.round(d.wdMax / 5) - 1)] + '周交付' : '';
     $('st').textContent = NAME[key];
     $('sub').textContent = {
-      pay: '订单已确认，付款后安排排期' + (weeks ? ' · ' + weeks : ''),
+      pay: '已收到，和你确认后再付款，付款后安排排期' + (weeks ? ' · ' + weeks : ''),
       prep: '已收款，正在检查素材',
       edit: dt.edit ? '预计 ' + on(dt.edit) + ' 完成编辑' : '正在进行音频编辑',
       mix: dt.mix ? '预计 ' + on(dt.mix) + ' 交付第一版' : '正在混音',
