@@ -6526,7 +6526,7 @@ function qbStatSend() {
 	qbStatClock();
 	qbs.dirty = false;
 	// lang 传币种（和下单一致）：Worker 按 lang 定 ¥ / ₩ / $，传界面语言会把韩元记成人民币
-	var body = JSON.stringify({ page: "price", sid: qbs.sid, lid: qbs.lid, visit: qbs.visit, dur: Math.round(qbs.dur * 10) / 10,
+	var body = JSON.stringify({ page: "price", scr: screen.width + "x" + screen.height, sid: qbs.sid, lid: qbs.lid, visit: qbs.visit, dur: Math.round(qbs.dur * 10) / 10,
 		lang: currentCur, cur: currentCur, device: qbs.device, ref: qbs.ref, utm: qbs.utm, picked: qbs.picked, quoted: qbs.quoted, steps: qbs.steps,
 		plan: qbStatPlan(), picks: qbStatPicks(), total: qbStatTotal(),
 		copy: qbs.copy, contact: qbs.contact, share: qbs.share, form: qbs.form, ordered: qbs.ordered,
@@ -7103,6 +7103,7 @@ function qbOrderSend(e) {
 			mine.unshift({ c: j.code, id: j.id, song: v("qbo-song"), t: Date.now() }); qbLsSet("cd_tracks", JSON.stringify(mine.slice(0, 20)));
 			sh.innerHTML = '<div class="qbo-grab"></div><div class="qbo-done">✓</div><div class="qbo-t">' + t.ok + ' · #' + j.id + '</div>'
 				+ (j.credit ? '<div class="qbo-sub">' + (currentLang === "zh" ? "推荐抵用额度已减 ¥" : "Referral credit −¥") + j.credit + '</div>' : '')
+				+ (/^https:\/\/cumusic\.work\/up\/#[a-z0-9]{12}$/.test(j.up || "") ? '<a class="qb-cta qbo-open" style="text-decoration:none;text-align:center;margin-bottom:12px" href="' + j.up + '" target="_blank" rel="noopener">' + ({ zh: "传素材（分轨、参考、压缩包）", en: "Upload files (stems, references, zip)", ko: "파일 보내기 (트랙, 레퍼런스, 압축파일)" }[currentLang] || "传素材") + '</a>' : '')
 				+ '<div class="qbo-sub">' + t.okTrack + '</div>'
 				+ '<div class="qbo-link" id="qbo-link">' + qbOrderEsc(url.replace(/^https?:\/\//, "")) + '</div>'
 				+ '<button type="button" class="qb-cta qbo-send" id="qbo-copy">' + t.copyLink + '</button>'

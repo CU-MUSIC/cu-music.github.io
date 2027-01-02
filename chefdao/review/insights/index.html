@@ -588,7 +588,7 @@ button.av{cursor:pointer;padding:0}
 <script src="/chefdao/hook/score.js?v=261117a"></script>
 <script>
 (() => {
-const BUILD = '270101.1900';
+const BUILD = '270102.1500';
 // 主打盲听：项目 slug → 投票页（hook/），结果在项目弹窗里
 const HOOK = { '43mxcv6g': { proj: 'lchenius', url: '/chefdao/hook/', pass: '1130' } };
 const replyBox = async o => { if (!window.cuReplyBox) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../faq.js?v=20261104a'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); return window.cuReplyBox(o); };   // 回复框：可搜 price 页 FAQ 填进回复
@@ -1561,6 +1561,14 @@ function refBox() {
   return l.length ? `<div class="blk"><div class="sect">推荐人<span>${l.length} 位</span></div><div class="rank">${l.slice(0, 20).map(p =>
     `<div class="rk"><b>${esc(p.id)}</b><span>${p.lids.size || p.ord ? `带来 ${p.lids.size} 位访客 · ${p.ord} 单` : '已生成链接 · ' + when(p.ts, pdata.now)}</span></div>`).join('')}</div></div>` : '';
 }
+// 屏幕和系统分布：按访客算（同一人只算最近一次），env = 宽x高|系统|机型
+function renderEnv(rows) {
+  const last = new Map(); rows.forEach(x => { if (x.env && (!last.has(x.lid) || last.get(x.lid).updated < x.updated)) last.set(x.lid, x); });
+  if (!last.size) return '<div class="blk"><div class="sect">屏幕和系统</div><div class="empty">新访问进来后开始记</div></div>';
+  const top = i => { const m = new Map(); last.forEach(x => { const k = x.env.split('|')[i]; if (k) m.set(k, (m.get(k) || 0) + 1); });
+    return [...m].sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ k, n, right: n + ' 人' })); };
+  return [['屏幕宽×高', 0], ['系统', 1], ['机型', 2]].map(([t, i]) => { const l = top(i); return l.length ? `<div class="blk"><div class="sect">${t}<span>${last.size} 位访客里</span></div><div class="rank">${rank(l, 8)}</div></div>` : ''; }).join('');
+}
 function renderPrice() {
   if (!pdata) return '<div class="msg">价格页数据读不到（接口还没部署？）</div>';
   const now = pdata.now, since = now - days * 864e5;
@@ -1611,6 +1619,7 @@ function renderPrice() {
   <div class="blk"><div class="sect">最常被选的方案<span>平均估价 ${avgTxt}${actTotals.length ? ' · 联系过的均价 ' + money(actTotals.reduce((a, b) => a + b, 0) / actTotals.length, 'CNY') : ''}</span></div>
     <div class="rank">${planList.length ? rank(planList, 8) : '<div class="empty">还没人动过选项</div>'}</div></div>
   <div class="blk"><div class="sect">来源</div><div class="rank">${rank(srcList, 6)}</div></div>
+  ${renderEnv(rows)}
   <div class="sect">最近访问<span>${recent.length} 条</span></div>
   <div class="feed">${recent.map(x => `<div class="item"><button class="av" data-hs="${esc(x.lid)}" title="看访问历史">${esc(x.lid)}</button><div class="body">
     <div class="who">${who(x.lid, '访客')}<time>${when(x.updated, now)}</time></div>
@@ -1673,6 +1682,7 @@ function renderHome() {
   ${pdata.trace && pdata.trace.length ? hf('trace', '停留和离开', '在哪看得久、在哪走掉', renderTrace(rows)) : ''}
   ${hf('src', '来源和专辑', topSrc ? topSrc.k + ' 最多' + (topAlb ? ' · ' + esc(topAlb.k) : '') : '', `<div class="blk"><div class="sect">来源</div><div class="rank">${rank(srcList, 8)}</div></div>
   <div class="blk"><div class="sect">最多人点的专辑</div><div class="rank">${albList.length ? rank(albList, 10) : '<div class="empty">还没人点专辑</div>'}</div></div>`)}
+  ${hf('env', '屏幕和系统', '', renderEnv(rows))}
   ${hf('recent', '最近访问', recent.length + ' 条', `<div class="feed">${recent.map(x => `<div class="item"><button class="av" data-hs="${esc(x.lid)}" title="看访问历史">${esc(x.lid)}</button><div class="body">
     <div class="who">${who(x.lid, '访客')}<time>${when(x.updated, now)}</time></div>
     <div class="dev">${esc(x.device || '设备')}${x.visit > 1 ? ' · 第 ' + x.visit + ' 次打开' : ''} · 停留 ${mins(x.dur)} · ${esc(srcOf(x))}${place(x.sid, x.country) ? ' · ' + esc(place(x.sid, x.country)) : ''}</div>

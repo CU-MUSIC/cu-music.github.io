@@ -42,6 +42,7 @@ main{max-width:420px;margin:0 auto;min-height:100%;display:flex;flex-direction:c
 .cta{margin-top:44px;align-self:flex-start;font-size:15px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--hair);padding-bottom:2px}
 .cta:focus-visible{outline:2px solid var(--text);outline-offset:4px}
 .cta[hidden]{display:none}
+#cta:not([hidden]) + #up{margin-top:22px}
 .loading .st,.loading .sub{opacity:.25}
 </style>
 </head>
@@ -55,6 +56,7 @@ main{max-width:420px;margin:0 auto;min-height:100%;display:flex;flex-direction:c
   <div class="track" id="track"></div>
   <div class="labels" id="labels"></div>
   <a class="cta" id="cta" href="#" target="_blank" rel="noopener" hidden></a>
+  <a class="cta" id="up" href="#" target="_blank" rel="noopener" hidden>传素材（分轨、参考、压缩包）</a>
 </main>
 <script>
 (() => {
@@ -85,7 +87,7 @@ const code = () => (location.hash.match(/[A-Za-z0-9]{16,32}/) || [''])[0];
 
 function msg(st, sub) {
   $('m').className = 'off'; $('st').textContent = st; $('sub').textContent = sub; $('song').textContent = ''; $('due').textContent = '';
-  track.forEach(el => el.className = ''); labels.forEach(el => el.classList.remove('on')); $('cta').hidden = true;
+  track.forEach(el => el.className = ''); labels.forEach(el => el.classList.remove('on')); $('cta').hidden = true; $('up').hidden = true;
 }
 function show(d) {
   const steps = Array.isArray(d.steps) && d.steps.length ? d.steps : OLD; build(steps);
@@ -116,6 +118,8 @@ function show(d) {
   track.forEach((el, i) => { el.className = i < k || (done && i === k) ? 'on' : i === k && !d.cancelled ? 'cur' : ''; });
   labels.forEach((el, i) => el.classList.toggle('on', i <= k));
   const link = !d.cancelled && (key === 'review' ? d.review : key === 'done' ? d.deliver : null);
+  const up = $('up'), ok = /^https:\/\/cumusic\.work\/up\/#[a-z0-9]{12}$/.test(d.up || '');
+  up.hidden = !ok; if (ok) up.href = d.up;
   const cta = $('cta');
   cta.hidden = !link;
   if (link) { cta.href = link; cta.textContent = key === 'review' ? '审听 →' : '下载文件 →'; }

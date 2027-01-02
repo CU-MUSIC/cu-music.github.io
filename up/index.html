@@ -109,7 +109,7 @@ const post = (p, b) => fetch(API + p, { method: 'POST', headers: { 'Content-Type
 async function one(it, last) {
   const st = it.el.querySelector('.s'), bar = it.el.querySelector('.bar i'), f = it.f;
   const s = await post('/inbox/start', { t: T, name: it.name, size: f.size, who: $('who').value.trim() });
-  if (!s.ok) { st.className = 's bad'; st.textContent = s.e === 'full' ? '空间满了，请联系刀大厨' : s.e === 'link' ? '链接已失效' : '没传上，稍后再试'; return false; }
+  if (!s.ok) { st.className = 's bad'; st.textContent = s.e === 'full' ? '空间满了，请联系刀大厨' : s.e === 'link' ? '链接已失效' : s.e === 'big' ? '单个文件最大 1.5GB' : s.e === 'quota' ? '超出上限（共 2GB、20 个文件），请打包后发给刀大厨' : '没传上，稍后再试'; return false; }
   const n = Math.ceil(f.size / s.part), parts = [];
   try {
     for (let i = 0; i < n; i++) {
