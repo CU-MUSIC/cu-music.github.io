@@ -1531,6 +1531,10 @@ html[lang^="en"] .v-order .hero h1{font-size:20px!important}
 @media(max-width:374px){.v-order .hero h1{font-size:21px!important}html[lang^="en"] .v-order .hero h1{font-size:17px!important}.v-order .v-set .cur-btn{min-width:36px}}
 /* 交付通道：手机上「最多人选」落到名字下面，日期不再从中间断开 */
 @media(max-width:480px){[data-qstep="lane"] .qb-seg-btn .qb-seg-name{flex-direction:column;align-items:flex-start}[data-qstep="lane"] .qb-seg-btn .qb-seg-price{word-break:keep-all}}
+/* 手机上工期和日期分两行，行尾不再挂一个「·」（2027-01-02，访客多数是 iPhone） */
+.qb-dot{font-style:normal}@media(max-width:420px){[data-qstep="lane"] .qb-dot{display:block;height:0;overflow:hidden}}
+/* 「流程与常见问题」只在「与」后面换行 */
+html[lang^="zh"] .v-info .hero h1{word-break:keep-all}
 /* 币种最后一个字和下面卡片的右边对齐（按钮点击范围不变） */
 .v-order .v-set{margin-right:-18px}@media(max-width:374px){.v-order .v-set{margin-right:-14px}}
 
@@ -5271,7 +5275,7 @@ function renderQuoteBuilder() {
 		var minISO = qbFmtISO(qbAddDays(RUSH_MIN_DAYS + cut));
 		var relaxBtn = '<button class="qb-seg-btn' + (QB_REC.lane === 0 ? " qb-rec" : "") + (qbState.lane === 0 ? " active" : "") + '" onclick="qbSet(\'lane\',0)">'
 			+ '<span class="qb-seg-name">' + (qbIsFull() ? q.laneRelaxed : q.lanes[0].name) + qbBadge(q.recMost) + '</span>'
-			+ '<span class="qb-seg-price">' + q.laneStdSub.replace("{n}", qbWeekLabel(q)).replace("{r}", '<span style="white-space:nowrap">' + stdRange + '</span>') + '</span></button>';
+			+ '<span class="qb-seg-price">' + q.laneStdSub.replace(" · ", '<i class="qb-dot"> · </i>').replace("{n}", qbWeekLabel(q)).replace("{r}", '<span style="white-space:nowrap">' + stdRange + '</span>') + '</span></button>';
 		var specBtn = '<button class="qb-seg-btn' + (qbState.lane === 1 ? " active" : "") + '" onclick="qbSet(\'lane\',1)">'
 			+ '<span class="qb-seg-name">' + q.lanes[1].name + '</span>'
 			+ '<span class="qb-seg-price">' + q.laneSpecSub + '</span></button>';
@@ -5320,7 +5324,7 @@ function renderQuoteBuilder() {
 		var rv = qbSumView(c);
 		html += '<div class="qb-step" data-qstep="summary">'
 			+ '<div class="qb-summary">'
-			+ '<div class="qb-bd-line"><span>' + q.recLine + ' · ' + c.recOpt.name + ' · ' + c.recH + q.recHrUnit + '</span><span class="qb-bd-val">' + qbFmt(q, c.rec) + '</span></div>'
+			+ '<div class="qb-bd-line"><span>' + q.recLine + ' · ' + c.recOpt.name + ' · <span style="white-space:nowrap">' + c.recH + q.recHrUnit + '</span></span><span class="qb-bd-val">' + qbFmt(q, c.rec) + '</span></div>'
 			+ (c.roundOff > 0 ? '<div class="qb-bd-line discount"><span>' + q.roundLine + '</span><span class="qb-bd-val">−' + qbFmt(q, c.roundOff) + '</span></div>' : '')
 			+ qbSumLine(rv, q)
 			+ '<div class="qb-total-row"><span class="qb-total-label">' + q.totalLabel + '</span><span class="qb-total">' + qbFmt(q, rv.total) + '</span></div>' + qbKrwLine(rv.total)
@@ -5362,7 +5366,7 @@ function renderQuoteBuilder() {
 			lines += '<div class="qb-bd-line rush"><span>' + q.rushName + ' +' + Math.round(c.rushRate * 100) + '%</span><span class="qb-bd-val">+' + qbFmt(q, c.rush) + '</span></div>';
 		}
 		if (c.rec > 0) {
-			lines += '<div class="qb-bd-line"><span>' + q.recLine + ' · ' + c.recOpt.name + ' · ' + c.recH + q.recHrUnit + '</span><span class="qb-bd-val">+' + qbFmt(q, c.rec) + '</span></div>';
+			lines += '<div class="qb-bd-line"><span>' + q.recLine + ' · ' + c.recOpt.name + ' · <span style="white-space:nowrap">' + c.recH + q.recHrUnit + '</span></span><span class="qb-bd-val">+' + qbFmt(q, c.rec) + '</span></div>';
 			if (qbRecWhenText(q, qbState.rec)) lines += '<div class="qb-bd-line"><span>' + q.recOnlyWhen + '</span><span class="qb-bd-val">' + qbRecWhenText(q, qbState.rec) + '</span></div>';
 		}
 		if (c.recPerk > 0) {
@@ -6239,7 +6243,7 @@ function render(lang) {
 	document.getElementById("hero-kicker").innerHTML = t.heroKicker;
 	document.getElementById("hero-title").innerHTML = t.heroTitle;
 	document.getElementById("hero-sub").innerHTML = t.heroSub;
-	document.getElementById("footer-text").textContent = t.footer;
+	document.getElementById("footer-text").textContent = t.footer.replace("2026", Math.max(2026, new Date().getFullYear()));
 	document.getElementById("chat-link").textContent = /^ko/.test(t.lang) ? "익명 1:1 상담 →" : /^en/.test(t.lang) ? "Anonymous 1:1 chat →" : "匿名一对一咨询 →";
 	document.getElementById("cta-label").textContent = t.ctaLabel;
 	document.getElementById("back-link").textContent = t.back;
@@ -7681,7 +7685,7 @@ qbLoadOrder = function () { vCartSetId(""); vLoadOrder0(); }; // 「上次报价
 // 混音类型示意图：同一首歌，贴唱的伴奏是合好的一整块，分轨的每件乐器各占一轨；下面人声两边一样
 // 每轨写「起点 长度」，单位是整首歌的百分比
 var V_INST = ["0 100", "12 38 56 44", "12 22 40 10 56 44", "0 24 28 22 56 20 80 20", "12 88", "28 22 78 22", "0 50 56 18", "40 10 56 44"], V_VOX = ["14 22 40 26 72 24", "40 26 72 24", "44 8 58 8 84 12"], vTrkSeen = false;
-var V_TT = { zh: ["一条伴奏 + 人声", "每件乐器一轨", "伴奏"], en: ["Beat + vocals", "Every instrument", "Beat"], ko: ["비트 + 보컬", "악기마다 한 트랙", "비트"] };
+var V_TT = { zh: ["一条伴奏 + 人\u2060声", "每件乐器一轨", "伴奏"], en: ["Beat + vocals", "Every instrument", "Beat"], ko: ["비트 + 보컬", "악기마다 한 트랙", "비트"] };
 function vTrk(row, c) {
 	var n = row.split(" "), h = "";
 	for (var i = 0; i < n.length; i += 2) h += '<i style="left:' + n[i] + '%;width:' + n[i + 1] + '%"></i>';
