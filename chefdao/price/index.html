@@ -6684,6 +6684,7 @@ function qbPromoApply(auto) {   // auto = 打开表单时自动带入的码
 			if (!j.ok) { pm.className = "qbo-pm err"; pm.textContent = (t["promo_" + j.e] || t.promoErr).replace("{min}", j.min || "");
 				// 自动带入的旧码已经失效：说明原因、清空输入框，不挡客户提交
 				if (qbCodeDead(j.e)) { qbDeadCode = code; if (auto) { inp.value = ""; if (qbLsGet("cd_promo") === code) qbLsSet("cd_promo", ""); } }
+				else if (auto && code === qbSurprise().code) inp.value = ""; // 自动带入的惊喜券用不上这一单：说明原因，不挡提交
 				return; }
 			qbPromo = { code: j.code, off: j.off, final: j.final };
 			pm.className = "qbo-pm ok"; pm.textContent = t.promoOk.replace("{off}", sym + j.off.toLocaleString("en-US")).replace("{final}", sym + j.final.toLocaleString("en-US"));
@@ -8047,7 +8048,7 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 </script>
 <style>
-/* 惊喜券预览（只在 ?surprise=preview 出现，不发券、不改价） */
+/* 惊喜券 */
 .spz{position:fixed;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top));max-width:420px;margin:0 auto;z-index:1000;padding:24px;border:1px solid var(--border-hover);border-radius:var(--r);background:var(--surface);color:var(--text-primary);box-shadow:0 18px 48px rgba(0,0,0,.35);animation:spzIn .6s cubic-bezier(.2,.9,.3,1.1) both}
 .spz p{margin:0;font-size:16px;line-height:1.5;color:var(--text-secondary)}
 .spz b{display:block;margin:10px 0 0 -.03em;font:900 72px/1 DaoNum,var(--font)}
@@ -8056,14 +8057,95 @@ document.addEventListener("DOMContentLoaded", function() {
 @keyframes spzIn{from{transform:translateY(-140%);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.spz{animation:none}}
 </style>
+<script src="/chefdao/price/surprise-ok.js"></script>
 <script>
+// 惊喜券（规则不写给客户看）：不同的 3 天来过、本机没下过单、不是刀门、没带朋友推荐的中文访客才掉一次。
+// 码和金额、有效期都以后台 /claim 返回为准，下单走现有 /promo 规则。?surprise=preview 只看样子，不发券。
+function qbSurprise() { try { return JSON.parse(qbLsGet("cd_surprise") || "null") || {}; } catch (e) { return {}; } }
 (function () {
-	if (new URLSearchParams(location.search).get("surprise") !== "preview") return;
-	var el = document.createElement("div"); el.className = "spz"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "混音券");
-	el.innerHTML = '<p>送你一张</p><b>¥50</b><p class="spz-n">混音券</p><p>7 天内有效</p><button type="button" class="sv-x spz-x" aria-label="关闭">×</button><button type="button" class="qb-cta">收下</button>';
-	el.querySelector(".spz-x").onclick = function () { el.remove(); };
-	el.querySelector(".qb-cta").onclick = function () { this.textContent = "已收下"; this.disabled = true; setTimeout(function () { el.remove(); }, 900); };
-	setTimeout(function () { document.body.appendChild(el); }, 800);
+	var KEY = "SURPRISE50";
+	var preview = new URLSearchParams(location.search).get("surprise") === "preview";
+	function list(k) { try { var a = JSON.parse(qbLsGet(k) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+	function day(t) { return new Date(t + 8 * 3600e3).toISOString().slice(0, 10); } // 按北京时间分日
+	function card() {
+		var el = document.createElement("div"); el.className = "spz"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "混音券");
+		el.innerHTML = '<p>送你一张</p><b>¥50</b><p class="spz-n">混音券</p><p class="spz-d" role="status">7 天内有效</p><button type="button" class="sv-x spz-x" aria-label="关闭">×</button><button type="button" class="qb-cta">收下</button>';
+		return el;
+	}
+	if (preview) {
+		var pv = card();
+		pv.querySelector(".spz-x").onclick = function () { pv.remove(); };
+		pv.querySelector(".qb-cta").onclick = function () { this.textContent = "已收下"; this.disabled = true; setTimeout(function () { pv.remove(); }, 900); };
+		setTimeout(function () { document.body.appendChild(pv); }, 800);
+		return;
+	}
+	var days = list("cd_days").filter(function (t) { return typeof t === "number" && t > 0; });
+	if (!days.some(function (t) { return day(t) === day(Date.now()); })) { days.push(Date.now()); days = days.slice(-5); qbLsSet("cd_days", JSON.stringify(days)); }
+	var had = qbSurprise();
+	// 过期的码不再自动带入；后来从朋友链接进来的，让位给首单推荐立减（同样 ¥50，推荐人才记得上）
+	if (had.code && qbLsGet("cd_promo") === had.code && ((had.expires && Date.now() > had.expires) || qbFrom())) qbLsSet("cd_promo", "");
+	function eligible() {
+		if (qbEdit || currentLang !== "zh" || qbIsRemembered() || [].some.call(qbState.mem, Boolean) || qbFrom() || svRefIn()) return false;
+		if (document.getElementById("qbo") || document.getElementById("sv-sheet")) return false;
+		var m = qbSurprise();
+		return surpriseOk(days, qbOrders().concat(list("cd_tracks")), !!(m.code || m.off));
+	}
+	// 收下后放进下单用的 cd_promo；他手上另有能用的码就不盖掉。回调 true = 已放进去
+	function keep(code, cb) {
+		var cur = String(qbLsGet("cd_promo") || "").toUpperCase();
+		var put = function () { qbLsSet("cd_promo", code); qbSum.key = ""; qbSum.draft = null; try { renderQuoteBuilder(); } catch (e) {} cb(true); };
+		if (!cur || cur === code || cur === qbDeadCode) return put();
+		fetch(QBS_API + "/promo?c=" + encodeURIComponent(cur) + "&total=1000&lang=zh&lid=" + encodeURIComponent(qbs.lid || ""))
+			.then(function (r) { return r.json(); })
+			.then(function (j) { if (!j.ok && qbCodeDead(j.e)) put(); else cb(false); }, function () { cb(false); });
+	}
+	function show() {
+		var el = card(), btn = el.querySelector(".qb-cta"), note = el.querySelector(".spz-d"), busy = false, over = false;
+		if (currentCur !== "zh") note.textContent += " · 人民币付款可用";
+		el.querySelector(".spz-x").onclick = function () { if (!busy && !over) qbLsSet("cd_surprise", JSON.stringify({ off: 1 })); el.remove(); };
+		var fail = function (msg, final) { busy = false; note.textContent = msg; btn.disabled = !!final; btn.textContent = final ? "领不了" : "再试一次"; };
+		btn.onclick = function () {
+			busy = true; btn.disabled = true; btn.textContent = "领取中…";
+			fetch(QBS_API + "/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k: KEY, lid: qbs.lid, sid: qbs.sid, device: qbs.device }) })
+				.then(function (r) { return r.json(); })
+				.then(function (j) {
+					if (!j.ok || !j.code) {
+						if (j.e === "ordered") { over = true; qbLsSet("cd_surprise", JSON.stringify({ off: 1 })); }
+						return fail(j.e === "rate" || j.e === "busy" ? "人有点多，稍后再试" : "这张券暂时领不了", !(j.e === "rate" || j.e === "busy"));
+					}
+					var code = String(j.code).toUpperCase(), exp = +j.expires || 0;
+					over = true; qbLsSet("cd_surprise", JSON.stringify({ code: code, expires: exp }));
+					if (exp && Date.now() > exp) return fail("这张券已经过期", true);
+					var d = new Date(exp + 8 * 3600e3), till = exp ? (d.getUTCMonth() + 1) + " 月 " + d.getUTCDate() + " 日前有效" : "已到手";
+					keep(code, function (filled) {
+						busy = false; btn.textContent = "已收下";
+						note.textContent = till + (filled ? "，下单时自动填好" : "。你还有别的优惠码，想用这张就在下单时填 " + code);
+						if (filled) setTimeout(function () { el.remove(); }, 1800);
+					});
+				})
+				.catch(function () { fail("没领上，检查一下网络", false); });
+		};
+		document.body.appendChild(el);
+	}
+	document.addEventListener("DOMContentLoaded", function () {
+		setTimeout(function () {
+			if (!eligible()) return;
+			// 先问后台：领过（换过浏览器数据的）不再弹，活动没开也不弹
+			fetch(QBS_API + "/claim/info?lid=" + encodeURIComponent(qbs.lid || "") + "&k=" + KEY, { cache: "no-store" })
+				.then(function (r) { return r.json(); })
+				.then(function (j) {
+					var c = j.ok && j.campaigns && j.campaigns[0];
+					if (!c) return;
+					if (c.mine) {
+						var code = String(c.mine.code || "").toUpperCase(), exp = +c.mine.expires || 0;
+						qbLsSet("cd_surprise", JSON.stringify({ code: code, expires: exp }));
+						if (code && !c.mine.used && !(exp && Date.now() > exp) && !qbLsGet("cd_promo")) qbLsSet("cd_promo", code);
+						return;
+					}
+					if (eligible()) show();
+				}).catch(function () {});
+		}, 800);
+	});
 })();
 </script>
 </body>

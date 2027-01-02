@@ -1,4 +1,4 @@
-// 惊喜券资格（还没接到页面上）：同一台设备在 3 个不同日期来过、没下过单、没领过券，才返回 true。
+// 惊喜券资格（价格页用）：同一台设备在 3 个不同日期来过、没下过单、没领过券，才返回 true。
 // days: 来访时间（毫秒或可解析的日期串），按北京时间分日；orders: 本机下单记录数组；claimed: 是否领过券
 function surpriseOk(days, orders, claimed) {
 	if (claimed || (orders && orders.length)) return false;

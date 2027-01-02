@@ -43,6 +43,7 @@ function mineCard(c, code, exp, used) {
     + (used ? '<div class="n">这个码已使用</div>' : '<div class="n">' + day(exp) + ' 前有效 · 一次性</div><div class="row"><button class="sub" data-copy="' + esc(code) + '">复制</button><a class="go" href="/chefdao/price/?code=' + esc(code) + '&from=moments">去下单</a></div>') + '</div>';
 }
 function render(list) {
+  list = list.filter(c => c.k !== 'SURPRISE50' || c.mine); // 惊喜券只从价格页掉，这里不给领
   if (!list.length) { box.innerHTML = '<div class="empty">本月福利暂未开放</div>'; return; }
   box.innerHTML = '<div style="display:flex;flex-direction:column;gap:16px">' + list.map(c => {
     if (c.mine) return mineCard(c, c.mine.code, c.mine.expires, c.mine.used);
