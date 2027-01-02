@@ -6519,7 +6519,7 @@ function qbStatSend() {
 		lang: currentCur, cur: currentCur, device: qbs.device, ref: qbs.ref, utm: qbs.utm, picked: qbs.picked, quoted: qbs.quoted, steps: qbs.steps,
 		plan: qbStatPlan(), picks: qbStatPicks(), total: qbStatTotal(),
 		copy: qbs.copy, contact: qbs.contact, share: qbs.share, form: qbs.form, ordered: qbs.ordered,
-		dw: qbTrace.dw, last: qbTrace.last, sc: qbTrace.sc });
+		dw: window.cdClicks ? cdClicks(qbTrace.dw) : qbTrace.dw, last: qbTrace.last, sc: qbTrace.sc });
 	try { fetch(QBS_API + "/p", { method: "POST", body: body, keepalive: true, headers: { "Content-Type": "text/plain" } }).catch(function () {}); } catch (e) {}
 }
 document.addEventListener("visibilitychange", function () {
@@ -8152,5 +8152,6 @@ function qbSurprise() { try { return JSON.parse(qbLsGet("cd_surprise") || "null"
 	});
 })();
 </script>
+<script src="/chefdao/clicks.js?v=270102" defer></script>
 </body>
 </html>

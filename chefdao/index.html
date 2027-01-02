@@ -1251,7 +1251,7 @@ const hs = (() => {
     clock(); st.dirty = false;
     const body = JSON.stringify({ page: 'home', sid: st.sid, lid, visit, dur: Math.round(st.dur * 10) / 10, lang: (document.documentElement.lang || 'zh').slice(0, 2), device, ref, utm,
       picked: st.picked, quoted: st.quoted, steps: 0, picks: st.albums, copy: st.copy, contact: st.contact, share: st.share, form: st.form, ordered: 0,
-      dw: st.dw, last: st.last, sc: st.sc });
+      dw: window.cdClicks ? cdClicks(st.dw) : st.dw, last: st.last, sc: st.sc });
     try { fetch(API + '/p', { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {}); } catch (e) {}
   };
   const soon = ms => { clearTimeout(st.timer); st.timer = setTimeout(send, ms); };
@@ -1321,5 +1321,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/chefdao/sw.js', { scope: '/chefdao/' }).catch(() => {});
 }
 </script>
+<script src="/chefdao/clicks.js?v=270102" defer></script>
 </body>
 </html>
